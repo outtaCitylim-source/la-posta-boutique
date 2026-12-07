@@ -58,3 +58,12 @@ jobs:
       - name: Report persistence gate
         run: |
           node -e 'const x=require("/tmp/health.json"); console.log("configuredStoreMode:", x.configuredStoreMode, "storeStatus:", x.storeStatus, "durableStoreReady:", x.durableStoreReady)'
+
+      - name: Upload staging smoke evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-posta-staging-smoke-${{ github.run_id }}
+          path: /tmp/*.json
+          if-no-files-found: ignore
+          retention-days: 30
