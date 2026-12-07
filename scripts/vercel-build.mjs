@@ -32,7 +32,7 @@ for (const { source: sourceRelative, output: outputRelative } of files) {
     fileName: sourceRelative,
   });
   const output = result.outputText
-    .replaceAll(".ts\\"", ".js\\"")
+    .replaceAll('.ts"', '.js"')
     .replaceAll(".ts'", ".js'");
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, output);
