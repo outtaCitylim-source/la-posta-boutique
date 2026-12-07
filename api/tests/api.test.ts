@@ -86,12 +86,57 @@ describe("catalog (seed truth)", () => {
     assert.equal(priced[0].stock, 9);
   });
 
+  test("GET /catalog is public and returns the approved storefront catalog", async () => {
+    const { call } = await setup();
+    const res = await call("GET", "/catalog");
+    assert.equal(res.status, 200);
+    const products = (res.body as { products: { id: number; priceCents: number | null; stock: number }[] }).products;
+    assert.equal(products.length, 11);
+    assert.equal(products.reduce((s, p) => s + p.stock, 0), 81);
+    assert.equal(products.filter((p) => p.priceCents !== null).length, 1);
+  });
+
+  test("public business, settings, and looks reads are available", async () => {
+    const { call } = await setup();
+    assert.equal((await call("GET", "/business")).status, 200);
+    assert.equal((await call("GET", "/settings")).status, 200);
+    assert.equal((await call("GET", "/looks")).status, 200);
+  });
+
   test("health reports business 1 in memory mode", async () => {
     const { call } = await setup();
     const res = await call("GET", "/health");
     assert.equal(res.status, 200);
     assert.equal((res.body as { businessId: number }).businessId, 1);
     assert.equal((res.body as { mode: string }).mode, "memory");
+  });
+});
+
+describe("public reserve orders", () => {
+  test("customer can reserve a priced item without a staff token", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call("POST", "/orders", {
+      customerName: "Staging Customer",
+      customerPhone: "8065550100",
+      items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }],
+    });
+    assert.equal(res.status, 201);
+    const order = (res.body as { order: { paymentStatus: string; totalCents: number } }).order;
+    assert.equal(order.paymentStatus, "pending");
+    assert.equal(order.totalCents, 10706);
+    const products = await call("GET", "/products", undefined, ownerToken);
+    const belt = (products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)!;
+    assert.equal(belt.stock, 8);
+  });
+
+  test("public reserve cannot invent a price for an unpriced item", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/orders", {
+      customerName: "Staging Customer",
+      items: [{ productId: 1, productName: "Embroidered Jeans", size: "6", qty: 1, priceCents: 5000 }],
+    });
+    assert.equal(res.status, 422);
+    assert.equal((res.body as { error: { code: string } }).error.code, "UNPRICED_PRODUCT");
   });
 });
 
@@ -239,10 +284,12 @@ describe("roles", () => {
     assert.equal(allowed.status, 200);
   });
 
-  test("unauthenticated requests are rejected", async () => {
+  test("unauthenticated requests protect admin products but allow the storefront catalog", async () => {
     const { call } = await setup();
-    const res = await call("GET", "/products");
-    assert.equal(res.status, 401);
+    const admin = await call("GET", "/products");
+    assert.equal(admin.status, 401);
+    const storefront = await call("GET", "/catalog");
+    assert.equal(storefront.status, 200);
   });
 
   test("claiming an already-claimed place returns 409", async () => {
