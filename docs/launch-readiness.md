@@ -4,7 +4,7 @@ The Dec 3 public-launch **NO-GO** remains in force.
 
 ## Current evidence update — December 7, 2026
 
-The staging-native implementation is CI-green and now includes schema-aware status plus a secure native cash/check offline queue. The Android APK artifact exists, but it predates the latest native commits. Neon remains schema-missing, the current branch has not received a fresh Vercel deployment because the free daily deployment quota is exhausted, iOS signing is open, and no physical-device evidence has been recorded.
+The authoritative branch head is `997955023aa1cb0d3d5a38e884515c6b9ed09405` and [CI run 222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782634392) passes the code checks. The implementation includes schema-aware status plus a secure native cash/check offline queue. The Android APK artifact exists, but it predates the latest native commits. Neon remains schema-missing with 22 missing tables, the newest READY Vercel branch deployment is stale, iOS signing is open, and no physical-device evidence has been recorded.
 
 The remaining gates are:
 
