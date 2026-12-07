@@ -7,11 +7,11 @@ This document is the operator handoff for producing the first real Android and i
 - Repository: [outtaCitylim-source/la-posta-boutique](https://github.com/outtaCitylim-source/la-posta-boutique)
 - Working branch: `codex/staging-native-build-prep`
 - Pull request: [#1 — Prepare staging-native build verification](https://github.com/outtaCitylim-source/la-posta-boutique/pull/1)
-- CI: [La Posta CI run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47768287817) — completed successfully for the exact branch head `35d59d1`, including API tests/typecheck, public storefront/reserve-order tests, and Expo config/typecheck.
-- Vercel staging deployment: [READY deployment dpl_GCQTq84BqTcCnZ1yUqcRbs1LAmeG](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_GCQTq84BqTcCnZ1yUqcRbs1LAmeG)
-- Exact staging deployment URL: https://la-posta-boutique-staging-bjgh3gfl1.vercel.app
+- CI: [La Posta CI run 105](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47768885731) — completed successfully for the exact branch head `35d59d1`, including API tests/typecheck, public storefront/reserve-order tests, and Expo config/typecheck.
+- Vercel staging deployment: [READY deployment dpl_GpYDFbuGWmJH8jwA6qA9TPtZgnRe](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_GpYDFbuGWmJH8jwA6qA9TPtZgnRe)
+- Exact staging deployment URL: https://la-posta-boutique-staging-368zp0hrz.vercel.app
 - Stable staging alias for native configuration: https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app
-- Read-only health check: https://la-posta-boutique-staging-bjgh3gfl1.vercel.app/api/v1/health — HTTP 200, contractVersion `0.1.0`, configuredStoreMode `memory`.
+- Read-only health check: https://la-posta-boutique-staging-368zp0hrz.vercel.app/api/v1/health — HTTP 200, contractVersion `0.1.0`, configuredStoreMode `memory`.
 - Public storefront checks on the current deployment: `GET /api/v1/catalog`, `/business`, `/settings`, and `/looks` each return HTTP 200. The catalog is 11 visible products / 81 total units; only product ID 8 (Turquoise Belt) is priced at $98.90.
 - Protected admin checks on the current deployment: guest `GET /api/v1/products` and guest `GET /api/v1/orders` each return HTTP 401. Public reserve-order success/rejection cases are covered by CI; the connector used for this audit is read-only for HTTP GET, so a live POST receipt is not claimed here.
 - Current native artifact status: no APK, AAB, or IPA has been produced by this workflow; no physical-device evidence exists yet.
