@@ -12,7 +12,7 @@ The remaining gates are:
 - current-branch staging deployment and smoke;
 - fresh Android and iOS development builds;
 - iPhone, iPad, Android, and Mac browser evidence;
-- verified product photo storage;
+- device-verified product photo capture, reload, and removal;
 - Dana’s pilot and approval of her operating data;
 - separate payment test authorization and matrix.
 
