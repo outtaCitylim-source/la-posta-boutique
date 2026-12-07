@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "La Posta Boutique",
+    "slug": "la-posta-boutique",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "laposta",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "backgroundColor": "#fffcfd"
+    },
+    "ios": {
+      "bundleIdentifier": "com.laposta.boutique",
+      "supportsTablet": true,
+      "_note": "PLACEHOLDER \u2014 owner must confirm; requires Apple Developer account owned by Dana"
+    },
+    "android": {
+      "package": "com.laposta.boutique",
+      "_note": "PLACEHOLDER \u2014 owner must confirm; requires Google Play Console owned by Dana"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-camera"
+    ]
+  }
+}

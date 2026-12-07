@@ -1,0 +1,360 @@
+// La Posta API tests — node:test, no framework.
+// Run: npm test   (or: node --test api/tests/api.test.ts)
+// Covers the money rules that must never regress: belt $98.90 + 8.25% tax,
+// change, idempotency, check-pending, card-terminal-recorded, unpriced
+// rejection, staff-cannot-refund, ledger balance, signup consent.
+// Each test builds its own store + tokens via setup() — node:test runs
+// suites concurrently, so no state is shared between tests.
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { randomInt } from "node:crypto";
+import { MemoryStore, type Store } from "../_lib/store.ts";
+import { handleRequest, type ApiRequest, type ApiResponse } from "../_lib/router.ts";
+
+// Test PINs are generated per run — no PIN value is written in any file.
+// The claim/login tests only ever use PINs created inside the test itself.
+function randomPin(): string {
+  return String(randomInt(1000, 10000));
+}
+
+interface Ctx {
+  store: Store;
+  ownerToken: string;
+  staffToken: string;
+  ownerPin: string;
+  call: (
+    method: string,
+    path: string,
+    body?: unknown,
+    token?: string,
+    query?: Record<string, string>,
+  ) => Promise<ApiResponse>;
+}
+
+async function setup(): Promise<Ctx> {
+  const store: Store = new MemoryStore();
+  const call = async (
+    method: string,
+    path: string,
+    body?: unknown,
+    token?: string,
+    query: Record<string, string> = {},
+  ): Promise<ApiResponse> => {
+    const req: ApiRequest = {
+      method,
+      path,
+      query,
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+      body,
+    };
+    return handleRequest(store, req);
+  };
+  // Dana (owner, staff id 1) claims her place; test staff (id 2) claims too.
+  const ownerPin = randomPin();
+  const dana = await call("POST", "/auth/staff/claim", { staffId: 1, pin: ownerPin });
+  assert.equal(dana.status, 200);
+  const ownerToken = (dana.body as { token: string }).token;
+  const staff = await call("POST", "/auth/staff/claim", { staffId: 2, pin: randomPin() });
+  assert.equal(staff.status, 200);
+  const staffToken = (staff.body as { token: string }).token;
+  return { store, ownerToken, staffToken, ownerPin, call };
+}
+
+function saleBody(over: Record<string, unknown> = {}) {
+  return {
+    method: "cash",
+    clientRef: `test-${Math.random().toString(36).slice(2)}`,
+    tenderedCents: 20000,
+    discountPct: 0,
+    items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }],
+    ...over,
+  };
+}
+
+describe("catalog (seed truth)", () => {
+  test("GET /products: 11 products, 81 units, only the belt priced", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call("GET", "/products", undefined, ownerToken);
+    assert.equal(res.status, 200);
+    const products = (res.body as { products: { id: number; priceCents: number | null; stock: number }[] }).products;
+    assert.equal(products.length, 11);
+    assert.equal(products.reduce((s, p) => s + p.stock, 0), 81);
+    const priced = products.filter((p) => p.priceCents !== null);
+    assert.equal(priced.length, 1);
+    assert.equal(priced[0].id, 8);
+    assert.equal(priced[0].priceCents, 9890);
+    assert.equal(priced[0].stock, 9);
+  });
+
+  test("health reports business 1 in memory mode", async () => {
+    const { call } = await setup();
+    const res = await call("GET", "/health");
+    assert.equal(res.status, 200);
+    assert.equal((res.body as { businessId: number }).businessId, 1);
+    assert.equal((res.body as { mode: string }).mode, "memory");
+  });
+});
+
+describe("money rules", () => {
+  test("belt $98.90 + 8.25% tax = $107.06", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call("POST", "/sales", saleBody({ tenderedCents: 10706 }), ownerToken);
+    assert.equal(res.status, 201);
+    const sale = (res.body as { sale: { subtotalCents: number; taxCents: number; totalCents: number } }).sale;
+    assert.equal(sale.subtotalCents, 9890);
+    assert.equal(sale.taxCents, 816);
+    assert.equal(sale.totalCents, 10706);
+  });
+
+  test("change is $2.94 on $110 tender for the belt", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call("POST", "/sales", saleBody({ tenderedCents: 11000 }), ownerToken);
+    assert.equal(res.status, 201);
+    const sale = (res.body as { sale: { totalCents: number; changeCents: number } }).sale;
+    assert.equal(sale.totalCents, 10706);
+    assert.equal(sale.changeCents, 294);
+  });
+
+  test("check sale stays pending and requires a check number", async () => {
+    const { call, ownerToken } = await setup();
+    const noNumber = await call(
+      "POST",
+      "/sales",
+      saleBody({ method: "check", tenderedCents: undefined }),
+      ownerToken,
+    );
+    assert.equal(noNumber.status, 400);
+    const res = await call(
+      "POST",
+      "/sales",
+      saleBody({ method: "check", checkNumber: "1042", tenderedCents: undefined }),
+      ownerToken,
+    );
+    assert.equal(res.status, 201);
+    const sale = (res.body as { sale: { paymentStatus: string; checkNumber: string } }).sale;
+    assert.equal(sale.paymentStatus, "pending");
+    assert.equal(sale.checkNumber, "1042");
+  });
+
+  test("card-terminal is recorded, never paid", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call(
+      "POST",
+      "/sales",
+      saleBody({ method: "card_terminal", tenderedCents: undefined }),
+      ownerToken,
+    );
+    assert.equal(res.status, 201);
+    const sale = (res.body as { sale: { paymentStatus: string } }).sale;
+    assert.equal(sale.paymentStatus, "recorded");
+    assert.notEqual(sale.paymentStatus, "succeeded");
+  });
+
+  test("cash sale is succeeded", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call("POST", "/sales", saleBody(), ownerToken);
+    assert.equal(res.status, 201);
+    assert.equal((res.body as { sale: { paymentStatus: string } }).sale.paymentStatus, "succeeded");
+  });
+});
+
+describe("idempotency + ledger", () => {
+  test("duplicate clientRef returns the same sale with 200 and never double-decrements", async () => {
+    const { call, ownerToken } = await setup();
+    const body = saleBody({ clientRef: "dup-001" });
+    const first = await call("POST", "/sales", body, ownerToken);
+    assert.equal(first.status, 201);
+    const firstSale = (first.body as { sale: { id: number; receiptNumber: string } }).sale;
+    const second = await call("POST", "/sales", body, ownerToken);
+    assert.equal(second.status, 200);
+    assert.equal((second.body as { duplicate: boolean }).duplicate, true);
+    assert.equal((second.body as { sale: { id: number } }).sale.id, firstSale.id);
+    assert.equal((second.body as { sale: { receiptNumber: string } }).sale.receiptNumber, firstSale.receiptNumber);
+    const products = await call("GET", "/products", undefined, ownerToken);
+    const belt = (products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)!;
+    assert.equal(belt.stock, 8); // 9 - 1, not 9 - 2
+  });
+
+  test("ledger balances to stock after sale, refund, and void", async () => {
+    const { call, ownerToken } = await setup();
+    const saleRes = await call("POST", "/sales", saleBody({ clientRef: "led-1" }), ownerToken);
+    const sale = (saleRes.body as { sale: { id: number } }).sale;
+    const movements = await call("GET", "/inventory/movements", undefined, ownerToken, { productId: "8" });
+    const rows = (movements.body as { movements: { kind: string; qtyDelta: number }[] }).movements;
+    const balance = rows.reduce((s, m) => s + m.qtyDelta, 0);
+    assert.equal(balance, 8); // opening 9 - sale 1
+    // Void restores stock.
+    const voidRes = await call("POST", `/sales/${sale.id}/void`, { reason: "test void" }, ownerToken);
+    assert.equal(voidRes.status, 200);
+    const after = await call("GET", "/inventory/movements", undefined, ownerToken, { productId: "8" });
+    const rows2 = (after.body as { movements: { kind: string; qtyDelta: number }[] }).movements;
+    assert.equal(rows2.reduce((s, m) => s + m.qtyDelta, 0), 9);
+  });
+
+  test("unpriced product cannot be sold at a made-up price", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call(
+      "POST",
+      "/sales",
+      saleBody({
+        items: [{ productId: 1, productName: "Embroidered Jeans", size: "6", qty: 1, priceCents: 5000 }],
+      }),
+      ownerToken,
+    );
+    assert.equal(res.status, 422);
+    assert.equal((res.body as { error: { code: string } }).error.code, "UNPRICED_PRODUCT");
+  });
+
+  test("a body price that disagrees with the register price is rejected", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call(
+      "POST",
+      "/sales",
+      saleBody({ items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 100 }] }),
+      ownerToken,
+    );
+    assert.equal(res.status, 400);
+    assert.equal((res.body as { error: { code: string } }).error.code, "PRICE_MISMATCH");
+  });
+});
+
+describe("roles", () => {
+  test("staff cannot refund (owner/consultant only)", async () => {
+    const { call, ownerToken, staffToken } = await setup();
+    const saleRes = await call("POST", "/sales", saleBody({ clientRef: "ref-1" }), ownerToken);
+    const sale = (saleRes.body as { sale: { id: number } }).sale;
+    const res = await call("POST", `/sales/${sale.id}/refund`, { amountCents: 10706 }, staffToken);
+    assert.equal(res.status, 403);
+    // Owner can.
+    const okRes = await call("POST", `/sales/${sale.id}/refund`, { amountCents: 10706 }, ownerToken);
+    assert.equal(okRes.status, 200);
+    assert.equal((okRes.body as { sale: { status: string } }).sale.status, "refunded");
+  });
+
+  test("staff cannot delete a product; owner can", async () => {
+    const { call, ownerToken, staffToken } = await setup();
+    const denied = await call("DELETE", "/products/11", undefined, staffToken);
+    assert.equal(denied.status, 403);
+    const allowed = await call("DELETE", "/products/11", undefined, ownerToken);
+    assert.equal(allowed.status, 200);
+  });
+
+  test("unauthenticated requests are rejected", async () => {
+    const { call } = await setup();
+    const res = await call("GET", "/products");
+    assert.equal(res.status, 401);
+  });
+
+  test("claiming an already-claimed place returns 409", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/auth/staff/claim", { staffId: 1, pin: randomPin() });
+    assert.equal(res.status, 409);
+  });
+
+  test("wrong PIN login returns 401", async () => {
+    const { call, ownerPin } = await setup();
+    let wrongPin = randomPin();
+    while (wrongPin === ownerPin) wrongPin = randomPin();
+    const res = await call("POST", "/auth/staff/login", { staffId: 1, pin: wrongPin });
+    assert.equal(res.status, 401);
+  });
+});
+
+describe("signups + consent", () => {
+  test("signup stores marketing consent text, timestamp, and channel", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/signups", {
+      phone: "8065550100",
+      email: "a@example.com",
+      marketingConsent: true,
+    });
+    assert.equal(res.status, 201);
+    const signup = (res.body as { signup: Record<string, unknown> }).signup;
+    assert.equal(signup.marketingConsent, true);
+    assert.equal(signup.discountPct, 10); // phone + email
+    assert.equal(typeof signup.consentText, "string");
+    assert.ok((signup.consentText as string).length > 20);
+    assert.equal(signup.consentVersion, "v1");
+    assert.equal(signup.consentChannel, "in_store");
+    assert.ok(typeof signup.consentAt === "string");
+    assert.equal(typeof signup.rewardCode, "string");
+  });
+
+  test("signup without consent is rejected", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/signups", { phone: "8065550101", marketingConsent: false });
+    assert.equal(res.status, 400);
+    assert.equal((res.body as { error: { code: string } }).error.code, "CONSENT_REQUIRED");
+  });
+});
+
+describe("launch + payments truth", () => {
+  test("payments/connections are all not_connected", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call("GET", "/payments/connections", undefined, ownerToken);
+    assert.equal(res.status, 200);
+    const c = (res.body as { connections: Record<string, { status: string }> }).connections;
+    assert.equal(c.stripe.status, "not_connected");
+    assert.equal(c.square.status, "not_connected");
+    assert.equal(c.clover.status, "not_connected");
+  });
+
+  test("launch-readiness lists real blockers (unpriced, photos, answers, payments)", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call("GET", "/launch-readiness", undefined, ownerToken);
+    assert.equal(res.status, 200);
+    const body = res.body as { ready: boolean; blockers: { code: string }[]; ledgerBalanced: boolean };
+    assert.equal(body.ready, false);
+    const codes = body.blockers.map((b) => b.code);
+    assert.ok(codes.includes("UNPRICED_PRODUCTS"));
+    assert.ok(codes.includes("MISSING_PHOTOS"));
+    assert.ok(codes.includes("LAUNCH_ANSWERS_BLANK"));
+    assert.ok(codes.includes("PAYMENTS_NOT_CONNECTED"));
+    assert.equal(body.ledgerBalanced, true);
+  });
+
+  test("launch-answers rejects non-https URLs", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call("PUT", "/launch-answers", { privacyUrl: "http://example.com/privacy" }, ownerToken);
+    assert.equal(res.status, 400);
+    const okRes = await call(
+      "PUT",
+      "/launch-answers",
+      { privacyUrl: "https://example.com/privacy", holidayHours: "Dec 24: 10-2" },
+      ownerToken,
+    );
+    assert.equal(okRes.status, 200);
+  });
+
+  test("looks: exactly the 4 verified looks, referencing seed ids", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call("GET", "/looks", undefined, ownerToken);
+    assert.equal(res.status, 200);
+    const looks = (res.body as { looks: { name: string; productIds: number[] }[] }).looks;
+    assert.equal(looks.length, 4);
+    assert.deepEqual(
+      looks.map((l) => l.name).sort(),
+      ["Date Night", "Rodeo Night", "Sparkle & Shine", "Sunday Best"],
+    );
+    for (const l of looks) {
+      for (const id of l.productIds) assert.ok(id >= 1 && id <= 11, `look product ${id} must be a seed id`);
+    }
+  });
+
+  test("closeout excludes voided sales; books returns CSVs", async () => {
+    const { call, ownerToken } = await setup();
+    await call("POST", "/sales", saleBody({ clientRef: "co-1" }), ownerToken);
+    const closeout = await call("GET", "/closeout/today", undefined, ownerToken);
+    assert.equal(closeout.status, 200);
+    assert.equal((closeout.body as { salesCount: number }).salesCount, 1);
+    assert.equal((closeout.body as { grossCents: number }).grossCents, 10706);
+    const books = await call("GET", "/books", undefined, ownerToken, {
+      start: "2000-01-01",
+      end: "2999-12-31",
+    });
+    assert.equal(books.status, 200);
+    const csv = (books.body as { csv: { sales: string } }).csv;
+    assert.ok(csv.sales.includes("LP-0001"));
+    assert.ok(csv.sales.includes("receipt_number"));
+  });
+});

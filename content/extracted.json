@@ -1,0 +1,104 @@
+{
+  "version": "2026-12-03",
+  "rule": "HTML is source content, never runtime DB. Nothing publishes without Dana approval.",
+  "items": [
+    {
+      "content_id": "hero-made-to-be-different",
+      "source_file": "La Posta.html (la-posta)",
+      "destination": [
+        "public_storefront_hero",
+        "customer_mobile_home"
+      ],
+      "status": "NEEDS_DANA_APPROVAL",
+      "conflict": "Competes with boutique hero voice; pick one (D8)"
+    },
+    {
+      "content_id": "hero-boots-denim-turquoise",
+      "source_file": "La Posta Boutique.html (la-posta-boutique)",
+      "destination": [
+        "public_storefront_hero"
+      ],
+      "status": "NEEDS_DANA_APPROVAL",
+      "conflict": "Competes with Made to Be Different"
+    },
+    {
+      "content_id": "catalog-canonical-11",
+      "source_file": "La Posta Boutique.html + la-posta-app DB",
+      "destination": [
+        "public_catalog",
+        "customer_mobile_catalog",
+        "staff_register"
+      ],
+      "status": "APPROVED_STRUCTURE_PRICES_BLOCKED",
+      "conflict": null,
+      "products": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "content_id": "catalog-static-18",
+      "source_file": "La Posta.html (la-posta)",
+      "destination": [],
+      "status": "RETIRED_UNVERIFIED",
+      "conflict": "18 names/stock conflict with canonical 11; do not migrate without Dana per-SKU confirmation"
+    },
+    {
+      "content_id": "looks-4",
+      "source_file": "La Posta Boutique.html + la-posta-app looks",
+      "destination": [
+        "public_looks",
+        "customer_mobile_looks"
+      ],
+      "status": "NEEDS_DANA_APPROVAL",
+      "conflict": "Membership must use stable product IDs, not names"
+    },
+    {
+      "content_id": "visit-verified",
+      "source_file": "handoff 01 + all storefronts",
+      "destination": [
+        "public_visit",
+        "customer_mobile_visit"
+      ],
+      "status": "VERIFIED",
+      "conflict": "Holiday hours NEED DANA"
+    },
+    {
+      "content_id": "rewards-copy",
+      "source_file": "La Posta.html Get Rewarded + app settings",
+      "destination": [
+        "customer_registration",
+        "loyalty_explainer"
+      ],
+      "status": "NEEDS_DANA_APPROVAL",
+      "conflict": "Browser-only code generation retired; consent wording required"
+    },
+    {
+      "content_id": "marketing-plan-all",
+      "source_file": "La Posta Marketing Plan.html",
+      "destination": [
+        "internal_docs_only"
+      ],
+      "status": "INTERNAL",
+      "conflict": "Nov 28 dates historical; benchmark prices are not product prices"
+    },
+    {
+      "content_id": "owner-console-demo",
+      "source_file": "La Posta.html owner sections",
+      "destination": [
+        "staff_ux_reference_only"
+      ],
+      "status": "RETIRED_RUNTIME",
+      "conflict": "In-memory duplicate of la-posta-app; never describe as shop records"
+    }
+  ]
+}

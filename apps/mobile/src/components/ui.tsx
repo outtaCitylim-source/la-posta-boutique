@@ -1,0 +1,125 @@
+// Shared presentational bits: header, buttons, cards, banners.
+// No business logic here — screens own data.
+import React from 'react';
+import {
+  ActivityIndicator,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { colors, s, type } from '../theme';
+import { useApp } from '../store';
+
+export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => void }) {
+  const { goBack } = useApp();
+  const back = onBack ?? goBack;
+  return (
+    <View style={[s.rowBetween, { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 }]}>
+      <TouchableOpacity onPress={back} style={{ padding: 8, marginLeft: -8 }}>
+        <Text style={{ fontSize: 17, color: colors.hotPinkDark, fontWeight: '700' }}>‹ Back</Text>
+      </TouchableOpacity>
+      <Text style={type.h2}>{title}</Text>
+      <View style={{ width: 52 }} />
+    </View>
+  );
+}
+
+export function PrimaryButton({
+  label,
+  onPress,
+  disabled,
+  danger,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  danger?: boolean;
+}) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={disabled}
+      style={[danger ? s.dangerButton : s.primaryButton, disabled ? s.disabledButton : null, { marginTop: 12 }]}
+    >
+      <Text style={s.primaryButtonText}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+export function SecondaryButton({
+  label,
+  onPress,
+  disabled,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={disabled}
+      style={[s.secondaryButton, disabled ? s.disabledButton : null, { marginTop: 12 }]}
+    >
+      <Text style={s.secondaryButtonText}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+/** Banner shown whenever the catalog is the seed fallback, not live API data. */
+export function SeedBanner() {
+  const { usingSeedFallback } = useApp();
+  if (!usingSeedFallback) return null;
+  return (
+    <View
+      style={{
+        backgroundColor: colors.blush,
+        borderColor: colors.border,
+        borderWidth: 1,
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 12,
+      }}
+    >
+      <Text style={{ fontSize: 14, color: colors.inkSoft }}>
+        Staging preview — showing the approved seed catalog while the shop API is
+        unreachable. Prices shown are only the ones Dana has approved.
+      </Text>
+    </View>
+  );
+}
+
+export function Loading({ label }: { label?: string }) {
+  return (
+    <View style={s.center}>
+      <ActivityIndicator size="large" color={colors.hotPink} />
+      <Text style={[type.small, { marginTop: 12 }]}>{label ?? 'Loading…'}</Text>
+    </View>
+  );
+}
+
+export function Empty({ label }: { label: string }) {
+  return (
+    <View style={[s.center, { paddingVertical: 32 }]}>
+      <Text style={s.emptyText}>{label}</Text>
+    </View>
+  );
+}
+
+export function ScrollScreen({
+  children,
+  header,
+}: {
+  children: React.ReactNode;
+  header?: React.ReactNode;
+}) {
+  return (
+    <View style={s.screen}>
+      {header}
+      <ScrollView style={s.scroll} contentContainerStyle={s.pad}>
+        {children}
+      </ScrollView>
+    </View>
+  );
+}

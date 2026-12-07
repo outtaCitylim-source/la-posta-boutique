@@ -1,0 +1,293 @@
+openapi: 3.1.0
+info:
+  title: La Posta Staging API Contract
+  version: 0.1.0
+  description: >
+    Contract for the La Posta native-app backend, mapped 1:1 from the proven
+    la-posta-app v11 server actions (staging-verified P0, Dec 3 2026).
+    All endpoints are business-scoped: business_id comes from the session,
+    never from the request body. Money is integer cents. Payment states are
+    truthful and distinct: recorded / pending / succeeded / failed /
+    refunded / voided. A manually recorded card tender is NEVER "succeeded".
+servers:
+  - url: https://staging-api.laposta.example/api/v1
+    description: Staging (placeholder host — set at hosting pick; no live server yet)
+security:
+  - staffToken: []
+paths:
+  /auth/staff/claim:
+    post:
+      summary: Claim an invited staff place by setting a PIN (claimstaffaccount)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [staffId, pin]
+              properties:
+                staffId: { type: integer, minimum: 1 }
+                pin: { type: string, minLength: 4, maxLength: 8, pattern: '^[0-9]+$' }
+      responses:
+        '200': { description: Token issued (30 days), staff summary; PIN never returned }
+        '409': { description: Place already claimed }
+  /auth/staff/login:
+    post:
+      summary: Staff PIN login + device registration (stafflogin)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [staffId, pin]
+              properties:
+                staffId: { type: integer, minimum: 1 }
+                pin: { type: string, minLength: 4, maxLength: 8 }
+                deviceLabel: { type: [string, 'null'], maxLength: 80 }
+                platform: { type: [string, 'null'], maxLength: 40 }
+                appVersion: { type: [string, 'null'], maxLength: 40 }
+      responses:
+        '200': { description: Token + staff summary }
+        '401': { description: Wrong PIN or inactive place }
+  /auth/staff/logout:
+    post:
+      summary: Sign out current device (stafflogout)
+      responses: { '200': { description: Signed out } }
+  /staff:
+    get:
+      summary: List staff places, no PINs/tokens (liststaff)
+      responses: { '200': { description: Staff list with role, status, hasPin, lastLoginAt } }
+    post:
+      summary: Invite a staff place (invitestaff, owner only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, role]
+              properties:
+                name: { type: string, maxLength: 120 }
+                role: { type: string, enum: [owner, staff, consultant] }
+      responses: { '201': { description: Invited place (PIN unclaimed) } }
+  /staff/{id}/active:
+    post:
+      summary: Activate/deactivate a staff place (setstaffactive, owner only; last owner protected)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Updated } }
+  /products:
+    get:
+      summary: Shared catalog incl. hidden (listproducts)
+      responses: { '200': { description: Products with priceCents (null = Dana has not priced), stock, sizes, imageKey/imageUrl } }
+    post:
+      summary: Create/update product (saveproduct; id null = create)
+      responses: { '200': { description: Saved product } }
+  /products/{id}:
+    delete:
+      summary: Delete product (deleteproduct, owner/consultant only)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Deleted; past sales keep their records } }
+  /products/{id}/photo:
+    post:
+      summary: Set product photo (setproductphoto)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Photo saved } }
+    delete:
+      summary: Remove product photo (removeproductphoto)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Photo removed } }
+  /inventory/adjust:
+    post:
+      summary: Signed stock adjustment with reason (adjustinventory; any signed-in staff)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId, qtyDelta, kind, reason]
+              properties:
+                productId: { type: integer }
+                qtyDelta: { type: integer }
+                kind: { type: string, enum: [receiving, damage, correction, recount] }
+                reason: { type: string, maxLength: 300 }
+      responses: { '200': { description: Movement written; balanceAfter returned } }
+  /inventory/movements:
+    get:
+      summary: Inventory ledger (listinventorymovements)
+      parameters: [{ name: productId, in: query, required: false, schema: { type: integer } }]
+      responses: { '200': { description: Movements newest first; ledger must balance to product stock } }
+  /sales:
+    get:
+      summary: Sales with receipts (listsales)
+      responses: { '200': { description: Sales incl. receiptNumber LP-xxxx, status, paymentStatus } }
+    post:
+      summary: Ring a sale (completesale) — idempotent on clientRef
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method, items, discountPct]
+              properties:
+                method: { type: string, enum: [cash, check, la_posta_payments, square, clover, card_terminal, pay_in_store, gift_card] }
+                clientRef: { type: [string, 'null'], maxLength: 80, description: 'Unique per business; repeat returns the same sale (duplicate-tap guard)' }
+                checkNumber: { type: [string, 'null'], maxLength: 40, description: Required when method=check; status stays pending }
+                tenderedCents: { type: [integer, 'null'] }
+                customerId: { type: [integer, 'null'] }
+                customerName: { type: [string, 'null'], maxLength: 120 }
+                signupId: { type: [integer, 'null'] }
+                discountPct: { type: number, minimum: 0, maximum: 100 }
+                useLoyaltyReward: { type: boolean }
+                orderId: { type: [integer, 'null'] }
+                items:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [productId, productName, qty, priceCents]
+                    properties:
+                      productId: { type: [integer, 'null'] }
+                      productName: { type: string }
+                      size: { type: [string, 'null'] }
+                      qty: { type: integer, minimum: 1, maximum: 999 }
+                      priceCents: { type: integer, minimum: 0 }
+      responses:
+        '201': { description: Sale created; receipt number, totals, change }
+        '200': { description: Duplicate clientRef — original sale returned unchanged }
+  /sales/{id}/refund:
+    post:
+      summary: Refund a sale (refundsale, owner/consultant only)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amountCents]
+              properties:
+                amountCents: { type: integer, minimum: 1 }
+                note: { type: [string, 'null'], maxLength: 300 }
+      responses: { '200': { description: Refunded; full refund restores stock + audit event } }
+  /sales/{id}/void:
+    post:
+      summary: Void a sale (voidsale, owner/consultant only)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: [string, 'null'], maxLength: 300 }
+      responses: { '200': { description: Voided; stock restored; excluded from closeout } }
+  /orders:
+    get:
+      summary: Orders newest first (listorders)
+      responses: { '200': { description: Orders with items } }
+    post:
+      summary: Place reserve/pay-in-store order (placeorder)
+      responses: { '201': { description: Order placed; stock decremented } }
+  /orders/{id}/status:
+    post:
+      summary: Move order status (setorderstatus; cancel restores stock)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [new, preparing, ready, picked_up, shipped, cancelled] }
+      responses: { '200': { description: Updated } }
+  /closeout/today:
+    get:
+      summary: Daily closeout (getdailycloseout)
+      responses: { '200': { description: By-method totals, refunds, tax, net, voided count } }
+  /books:
+    get:
+      summary: Books breakdown + CSVs (getbooks)
+      parameters:
+        - { name: start, in: query, required: true, schema: { type: string, format: date } }
+        - { name: end, in: query, required: true, schema: { type: string, format: date } }
+      responses: { '200': { description: Summary + sales/expenses/summary CSV payloads } }
+  /signups:
+    post:
+      summary: Rewards signup with consent record (addsignup)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, marketingConsent]
+              properties:
+                phone: { type: string }
+                email: { type: [string, 'null'], format: email }
+                marketingConsent: { type: boolean, description: 'TCPA: stored with consent text, timestamp, channel, opt-out method' }
+      responses: { '201': { description: Signup + personal reward code } }
+  /customers:
+    get:
+      summary: Customer book (listcustomers)
+      responses: { '200': { description: Customers with consent, VIP, loyalty standing } }
+    post:
+      summary: Create/update customer (savecustomer)
+      responses: { '200': { description: Saved } }
+  /customers/lookup:
+    get:
+      summary: Register lookup by phone (lookupcustomerrewards)
+      parameters: [{ name: phone, in: query, required: true, schema: { type: string } }]
+      responses: { '200': { description: Customer + unused reward + loyalty progress } }
+  /business:
+    get:
+      summary: Business record (getbusinessprofile)
+      responses: { '200': { description: Name, address, phone, email, hours, taxRatePct } }
+    put:
+      summary: Update business record (savebusinessprofile, owner/consultant)
+      responses: { '200': { description: Updated } }
+  /settings:
+    get:
+      summary: Shop settings + Launch Answers (getsettings)
+      responses: { '200': { description: Tax, delivery, loyalty, analytics IDs, launch answers (blank = Dana has not written) } }
+    put:
+      summary: Save tax/delivery settings (savesettings, owner/consultant)
+      responses: { '200': { description: Saved } }
+  /launch-answers:
+    put:
+      summary: Save Dana's Launch Answers (savelaunchsetup, owner/consultant; https URLs validated)
+      responses: { '200': { description: Saved; audit event written } }
+  /launch-readiness:
+    get:
+      summary: Launch checklist from real records (getlaunchreadiness)
+      responses: { '200': { description: Ready items + tap-through blockers + ledger balance } }
+  /payments/connections:
+    get:
+      summary: Card provider states (getpaymentconnections)
+      responses: { '200': { description: 'stripe/square/clover: not_connected until Dana connects on the provider site' } }
+  /audit-events:
+    get:
+      summary: Audit trail (listauditevents, owner/consultant)
+      responses: { '200': { description: Refunds, voids, sign-ins, staff/settings changes with actor } }
+  /devices:
+    get:
+      summary: Registered devices (listdevices, owner/consultant)
+      responses: { '200': { description: Label, platform, app version, last activity } }
+  /dashboard:
+    get:
+      summary: Today summary (getdashboard)
+      responses: { '200': { description: Open orders, today sales, low stock, unpriced count } }
+components:
+  securitySchemes:
+    staffToken:
+      type: http
+      scheme: bearer
+      description: Staff session token from claim/login (30-day). Customer endpoints use their own session; role checks are server-side.
