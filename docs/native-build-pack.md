@@ -11,12 +11,12 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Latest documented head: `671a224155b91cd7b531b52400c251d8900851ec`
-- [CI run 205](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47781519930) passed API tests/typecheck and Expo config/typecheck.
+- Latest verified code head: `a543dc6f897b67b4d643e2a5a3287017a3eab191`
+- [CI run 216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782399396) passed API tests, Expo config/typecheck, and native TypeScript validation.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
 - Cash/check offline failures now persist locally with the original `clientRef`, retry when the app becomes active, and show a pending count. Card and processor-backed tenders are never silently queued.
-- The photo/media feature is not yet complete: `media_assets` exists in the database schema, but the native product screen does not yet have a verified object-storage upload path. The photo checklist item remains open.
+- The native product-photo feature now uses CameraView, validates compressed image data, uploads through the authenticated API, persists in `media_assets`, reloads in the catalog, and supports removal. Physical-device/live Neon evidence remains open; external object storage can replace the bounded Postgres media adapter later if scale requires it.
 
 ## Artifact state
 
