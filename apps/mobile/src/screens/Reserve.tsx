@@ -1,8 +1,8 @@
 // Reserve — reserve/pay-in-store. No card needed; the order is saved and
 // paid on pickup. Unpriced items reserve at "PRICE IN STORE".
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Alert, Text, TextInput, View } from 'react-native';
-import { api, ApiError } from '../api';
+import { api, ApiError, newClientRef } from '../api';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
 import { PrimaryButton, ScrollScreen, ScreenHeader, SecondaryButton } from '../components/ui';
@@ -13,6 +13,7 @@ export default function Reserve({ productId, size }: { productId: number; size: 
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const pendingOrder = useRef<{ fingerprint: string; clientRef: string } | null>(null);
 
   const product = products.find((p) => p.id === productId);
   if (!product) {
@@ -38,14 +39,22 @@ export default function Reserve({ productId, size }: { productId: number; size: 
       setError('Reservations need the shop API — it is not configured yet. Call the shop and we will hold it for you.');
       return;
     }
+    const items = [{ productId: product.id, productName: product.name, size, qty: 1, priceCents: product.priceCents ?? 0 }];
+    const fingerprint = JSON.stringify({ customerName: name.trim(), customerPhone: phone.trim(), items });
+    const pending = pendingOrder.current;
+    const clientRef = pending?.fingerprint === fingerprint ? pending.clientRef : newClientRef();
+    pendingOrder.current = { fingerprint, clientRef };
+
     setBusy(true);
     setError('');
     try {
       const order = await api.createOrder({
         customerName: name.trim(),
         customerPhone: phone.trim(),
-        items: [{ productId: product.id, productName: product.name, size, qty: 1, priceCents: product.priceCents ?? 0 }],
+        items,
+        clientRef,
       });
+      pendingOrder.current = null;
       navigate({ name: 'orderPlaced', orderId: order.id });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not save the reservation. Please call the shop.');
