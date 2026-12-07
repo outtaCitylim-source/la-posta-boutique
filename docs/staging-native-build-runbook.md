@@ -7,7 +7,7 @@ This document is the operator handoff for producing the first real Android and i
 - Repository: [outtaCitylim-source/la-posta-boutique](https://github.com/outtaCitylim-source/la-posta-boutique)
 - Working branch: `codex/staging-native-build-prep`
 - Pull request: [#1 — Prepare staging-native build verification](https://github.com/outtaCitylim-source/la-posta-boutique/pull/1)
-- CI: [La Posta CI run 86](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47767129983) — completed successfully for the exact branch head `35d59d1`, including API tests/typecheck, public storefront/reserve-order tests, and Expo config/typecheck.
+- CI: [La Posta CI run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47768287817) — completed successfully for the exact branch head `35d59d1`, including API tests/typecheck, public storefront/reserve-order tests, and Expo config/typecheck.
 - Vercel staging deployment: [READY deployment dpl_GCQTq84BqTcCnZ1yUqcRbs1LAmeG](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_GCQTq84BqTcCnZ1yUqcRbs1LAmeG)
 - Exact staging deployment URL: https://la-posta-boutique-staging-bjgh3gfl1.vercel.app
 - Stable staging alias for native configuration: https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app
@@ -25,7 +25,7 @@ In GitHub, open **Settings → Secrets and variables → Actions → New reposit
 1. `EXPO_TOKEN` — an Expo access token for the Expo project that owns this app. Do not paste it into chat or commit it.
 2. `EXPO_PUBLIC_API_BASE_URL` — `https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app`. Do not include `/api/v1`; the native client appends that path.
 
-For the pilot, configure `DATABASE_URL` on the Vercel staging project with a dedicated staging database. Never point staging at Dana's production database. Rerun the health check and require `configuredStoreMode: postgres` before Dana uses the environment. Verify backup/restore and reset/reseed before allowing write tests.
+For the pilot, configure `DATABASE_URL` on the Vercel staging project with a dedicated staging database. Never point staging at Dana's production database. The manual [staging database verification workflow](../.github/workflows/staging-db-verify.yml) accepts `STAGING_DATABASE_URL` and, optionally, a separate `STAGING_RESTORE_DATABASE_URL`; it requires an explicit `YES` confirmation, seeds only a fresh empty database, and checks the approved 11/81/one-priced-item invariants. Rerun the health check and require `configuredStoreMode: postgres` before Dana uses the environment. Verify backup/restore and reset/reseed before allowing write tests.
 
 ## Run the builds
 
