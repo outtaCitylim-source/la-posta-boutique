@@ -39,7 +39,7 @@ missingTableCount: 22
 
 Run the manual staging database workflow with a dedicated `STAGING_DATABASE_URL`, `STAGING_WRITE_CONFIRMATION=YES`, and a separate restore database for backup evidence. Approve the staging environment only after the health status is `ready`, the seed invariants are 11 products/81 units/one priced belt, and backup/restore passes.
 
-The last verified code head is `997955023aa1cb0d3d5a38e884515c6b9ed09405`; later commits on this branch are documentation-only reconciliation commits. The newest READY Vercel deployment record is still a stale code commit (`3c69a8d482f71e65cfa93ed90ccc4df38198f0da`); a fresh deployment of the verified code was refused by Vercel's free daily deployment quota. The stable alias and that older preview are not current-code evidence. Do not use either older deployment as final-branch evidence.
+A current staging deployment is READY at [`dpl_Se1xm49a6mTqiXHyawNY1ZajxyKc`](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/Se1xm49a6mTqiXHyawNY1ZajxyKc), built from commit `3b24c10c44f1ca2ac986e56d8b5d758a0c31a65d`. The stable staging alias now points to it. Its health response is `configuredStoreMode: postgres`, `storeStatus: schema_missing`, `schemaReady: false`, `durableStoreReady: false`, `missingTableCount: 22`; it is current-code evidence but not pilot-ready until migration passes. Do not treat schema-missing health as final-branch pilot evidence.
 
 ## Required build sequence
 
