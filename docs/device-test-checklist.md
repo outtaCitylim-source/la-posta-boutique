@@ -8,7 +8,7 @@
 - [x] Android EAS development build is available from the staging app: [build `af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) · [APK](https://expo.dev/artifacts/eas/y4wtFrXimozDACDRa7Wl-mArXrTOqfdBw50HnvfoyTM.apk).
 - [ ] Android and iOS builds show `STAGING · Development build` (Android artifact exists; iOS build remains pending signing)
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval
-- [ ] `GET /api/v1/health` returns `200` with `ok: true`; `configuredStoreMode: postgres` is required before a durable pilot (memory mode is demo-only)
+- [ ] `GET /api/v1/health` returns `200` with `ok: true`, `configuredStoreMode: postgres`, `storeStatus: ready`, and `durableStoreReady: true`; postgres mode alone is not enough (memory mode and schema_missing are demo/not-ready states)
 - [ ] App is configured to use the stable staging host, not a local host or production host
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build
