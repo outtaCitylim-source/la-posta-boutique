@@ -8,14 +8,14 @@ As of December 7, 2026:
 
 - Repository: [outtaCitylim-source/la-posta-boutique](https://github.com/outtaCitylim-source/la-posta-boutique)
 - Authoritative branch: `codex/staging-native-final`
-- Latest verified code head: `a543dc6f897b67b4d643e2a5a3287017a3eab191`
+- Latest verified code head: `997955023aa1cb0d3d5a38e884515c6b9ed09405`
 - CI run [216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782399396) passed API tests, Expo configuration/typecheck, and native TypeScript validation.
 - Native code now includes the Apple-first adaptive shell, iPad rotation/layout support, secure staff sessions, schema-aware staging status, and a device-local cash/check offline queue with idempotent retry.
 - Android EAS development APK [build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists, but it predates the latest offline-queue commits. A fresh build is required for current-device evidence.
 - No iOS development build or physical-device evidence exists yet. Apple Developer signing access is still required.
 - iPhone and iPad are the primary native business surfaces. Mac uses the responsive browser/business surface. Android keeps the same business workflows.
 - Neon is connected to the Vercel staging project, but the current live probe reports `configuredStoreMode: postgres`, `storeStatus: schema_missing`, `schemaReady: false`, `durableStoreReady: false`, and `missingTableCount: 22`. Postgres mode alone is not durable readiness.
-- The latest Vercel branch preview is a prior commit (`d9ed09b1cf22a28fe3e200f0d22b92bec1769792`). A fresh staging deployment of the current branch was requested and Vercel refused it because the free `api-deployments-free-per-day` quota is exhausted for 24 hours. The stable alias is not evidence for the current branch.
+- The latest branch head is `997955023aa1cb0d3d5a38e884515c6b9ed09405`. The newest READY Vercel deployment record for this branch is still a stale commit (`3c69a8d482f71e65cfa93ed90ccc4df38198f0da`); a fresh deployment of the current branch was refused by Vercel's free daily deployment quota. The stable alias and that older preview are not current-branch evidence.
 - Production, live payments, Apple App Store, and Google Play remain untouched.
 
 ## One-time GitHub secrets
@@ -38,7 +38,7 @@ The database workflow rejects missing confirmation, apparently production URLs, 
 
 1. Run **Actions → La Posta staging database verification → Run workflow** on `codex/staging-native-final`.
 2. The workflow runs `npm run migrate`, seeds only an empty database, checks the approved invariants, and optionally performs `pg_dump`/restore verification.
-3. Require the verification report to show 11 visible products, 81 inventory units, one priced variant, belt retail value 98,901 cents, and all required tables.
+3. Require the verification report to show 11 visible products, 81 inventory units, one priced variant, belt inventory retail value 89,010 cents ($890.10), and all required tables.
 4. After migration, require the live health response to show `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
 5. Do not run Dana’s write tests until the health and backup/restore gates pass.
 
