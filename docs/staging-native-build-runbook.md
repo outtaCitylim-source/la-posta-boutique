@@ -22,7 +22,7 @@ In GitHub, open **Settings → Secrets and variables → Actions → New reposit
 1. `EXPO_TOKEN` — an Expo access token for the Expo project that owns this app. Do not paste it into chat or commit it.
 2. `EXPO_PUBLIC_API_BASE_URL` — `https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app`. Do not include `/api/v1`; the native client appends that path.
 
-For the pilot, configure `DATABASE_URL` on the Vercel staging project with a dedicated staging database. Never point staging at Dana's production database. The manual [staging database verification workflow](../.github/workflows/staging-db-verify.yml) accepts `STAGING_DATABASE_URL` and, optionally, a separate `STAGING_RESTORE_DATABASE_URL`; it requires an explicit `YES` confirmation, seeds only a fresh empty database, and checks the approved 11/81/one-priced-item invariants. Rerun the health check and require `configuredStoreMode: postgres` before Dana uses the environment. Verify backup/restore and reset/reseed before allowing write tests.
+For the pilot, configure `DATABASE_URL` on the Vercel staging project with a dedicated staging database. Never point staging at Dana's production database. The manual [staging database verification workflow](../.github/workflows/staging-db-verify.yml) accepts `STAGING_DATABASE_URL` and, optionally, a separate `STAGING_RESTORE_DATABASE_URL`; it requires an explicit `YES` confirmation, seeds only a fresh empty database, and checks the approved 11/81/one-priced-item invariants. Rerun the health check and require `configuredStoreMode: postgres`, `storeStatus: ready`, and `durableStoreReady: true` before Dana uses the environment. Verify backup/restore and reset/reseed before allowing write tests.
 
 ## Run the builds
 
