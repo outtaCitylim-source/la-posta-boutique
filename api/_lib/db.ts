@@ -714,7 +714,7 @@ export class PostgresStore implements Store {
   // -- orders (reserve / pay-in-store) ---------------------------------------------------
   private async orderFromRow(id: number): Promise<Order | null> {
     const rows = await this.q(
-      "SELECT id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, created_at FROM orders WHERE business_id=$1 AND id=$2",
+      "SELECT id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key, created_at FROM orders WHERE business_id=$1 AND id=$2",
       [BUSINESS_ID, id],
     );
     if (!rows.length) return null;
@@ -747,6 +747,7 @@ export class PostgresStore implements Store {
     return {
       id: o.id as number,
       businessId: BUSINESS_ID,
+      clientRef: (o.idempotency_key as string | null) ?? null,
       customerId: (o.customer_id as number | null) ?? null,
       customerName: null,
       status: o.status as OrderStatus,
@@ -761,12 +762,23 @@ export class PostgresStore implements Store {
       createdAt: new Date(o.created_at as string).toISOString(),
     };
   }
+  async findOrderByClientRef(clientRef: string): Promise<Order | null> {
+    const rows = await this.q("SELECT id FROM orders WHERE business_id=$1 AND idempotency_key=$2 LIMIT 1", [BUSINESS_ID, clientRef]);
+    return rows.length ? this.orderFromRow(rows[0].id as number) : null;
+  }
   async createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order> {
+    const clientRef = o.clientRef ?? `order-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
     const rows = await this.q(
       `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-      [BUSINESS_ID, o.customerId, o.status, o.fulfillment, o.subtotalCents, o.discountCents, o.taxCents, o.totalCents, `order-${Date.now()}-${Math.floor(Math.random() * 1e6)}`],
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       ON CONFLICT (business_id,idempotency_key) DO NOTHING RETURNING id`,
+      [BUSINESS_ID, o.customerId, o.status, o.fulfillment, o.subtotalCents, o.discountCents, o.taxCents, o.totalCents, clientRef],
     );
+    if (!rows.length) {
+      const existing = await this.findOrderByClientRef(clientRef);
+      if (existing) return existing;
+      throw new Error("ORDER_IDEMPOTENCY_CONFLICT");
+    }
     const id = rows[0].id as number;
     for (const it of o.items) {
       const vid = it.productId == null ? null : await this.variantIdFor(it.productId);
