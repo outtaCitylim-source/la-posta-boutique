@@ -15,7 +15,7 @@
 //   hashed with node:crypto scrypt — never stored, returned, or logged.
 
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import seed from "../../db/seed-approved.json" with { type: "json" };
+import { SEED_APPROVED } from "./seed.ts";
 
 export const BUSINESS_ID = 1;
 export const TAX_RATE_PCT = 8.25;
@@ -51,7 +51,7 @@ interface SeedFile {
 // The seed file is snake_case (price_cents, tax_rate_pct, hours_note).
 // Map it explicitly to the API's camelCase shapes — never read a seed
 // field by a name it does not have.
-const SEED = seed as unknown as SeedFile;
+const SEED = SEED_APPROVED as unknown as SeedFile;
 
 export type Role = "owner" | "staff" | "consultant";
 export type MovementKind =
@@ -966,3 +966,4 @@ export function publicStaff(s: StaffPlace) {
     createdAt: s.createdAt,
   };
 }
+

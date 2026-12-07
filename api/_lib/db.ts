@@ -57,6 +57,7 @@ import {
   type Alert,
   type Expense,
 } from "./store.ts";
+import { SEED_APPROVED } from "./seed.ts";
 
 type PoolLike = {
   query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
@@ -179,8 +180,7 @@ export class PostgresStore implements Store {
     await this.pool.query(AUX_SCHEMA);
     const existing = await this.pool.query("SELECT id FROM businesses WHERE id = $1", [BUSINESS_ID]);
     if (existing.rows.length > 0) return;
-    const seedMod = await import("../../db/seed-approved.json", { with: { type: "json" } });
-    const seed = seedMod.default as unknown as {
+    const seed = SEED_APPROVED as unknown as {
       business: { name: string; address: string; phone: string; email: string; hours: string; hours_note: string };
       settings: Record<string, number>;
       products: { id: number; name: string; category: string; price_cents: number | null; sizes: string[]; stock_seeded: number }[];
@@ -1082,3 +1082,4 @@ export async function getStore(): Promise<Store> {
   const pool = new PoolCtor({ connectionString: url });
   return new PostgresStore(pool);
 }
+
