@@ -5,18 +5,15 @@ This document is the operator handoff for producing the first real Android and i
 ## Verified repository state (Dec 7, 2026)
 
 - Repository: [outtaCitylim-source/la-posta-boutique](https://github.com/outtaCitylim-source/la-posta-boutique)
-- Working branch: `codex/staging-native-build-prep`
-- Pull request: [#1 — Prepare staging-native build verification](https://github.com/outtaCitylim-source/la-posta-boutique/pull/1)
-- CI: [La Posta CI run 117](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47770433915) — completed successfully for the exact branch head `fcaf0a1`, including API tests/typecheck, public storefront/reserve-order tests, and Expo config/typecheck.
-- Vercel staging deployment: [READY deployment dpl_HZT7qakYMsKnovdutZx73jW1iKL9](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_HZT7qakYMsKnovdutZx73jW1iKL9)
-- Exact staging deployment URL: https://la-posta-boutique-staging-ju3qb7fmx.vercel.app
-- Stable staging alias for native configuration: https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app
-- Read-only health check: https://la-posta-boutique-staging-ju3qb7fmx.vercel.app/api/v1/health — HTTP 200, contractVersion `0.1.0`, configuredStoreMode `memory`.
-- Public storefront checks on the current deployment: `GET /api/v1/catalog`, `/business`, `/settings`, and `/looks` each return HTTP 200. The catalog is 11 visible products / 81 total units; only product ID 8 (Turquoise Belt) is priced at $98.90.
-- Protected admin checks on the current deployment: guest `GET /api/v1/products` and guest `GET /api/v1/orders` each return HTTP 401. Public reserve-order success, customer-linking, duplicate-tap, and unpriced-item rejection cases are covered by CI; the connector used for this audit is read-only for HTTP GET, so a live POST receipt is not claimed here.
-- Current native artifact status: no APK, AAB, or IPA has been produced by this workflow; no physical-device evidence exists yet.
+- Authoritative staging-native branch: `codex/staging-native-final`
+- Exact branch head: `1c5f7dcc2e59340f5a02c6608bf890939159f264`
+- CI: [La Posta CI run 180](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47777490099) — passed API tests/typecheck and Expo config/typecheck for the adaptive Apple-first shell.
+- Native status: Android EAS development build [`af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) is available with [APK artifact](https://expo.dev/artifacts/eas/y4wtFrXimozDACDRa7Wl-mArXrTOqfdBw50HnvfoyTM.apk). No physical-device evidence exists yet. iOS development build remains pending Apple Developer signing access.
+- Platform direction: iPhone/iPad are the primary business surfaces; Mac uses the responsive browser/business surface; Android keeps the same catalog, staff, register, orders, inventory, people, money, payments, and guide workflows.
+- Vercel staging: the project is connected and the handoff reports `DATABASE_URL` is present with health in `postgres` mode, but the schema migration and 11-product/81-unit row-count verification are not complete. The stable alias still serves an older `main` deployment, and a fresh branch deployment is currently blocked by the free deployment quota. Do not treat the live alias as proof of this branch.
+- Main/production remains untouched. No App Store or Google Play submission is included in this runbook.
 
-The current Vercel staging deployment is intentionally memory-backed because no `DATABASE_URL` has been configured. It is a deployable integration target and API smoke-test environment, not a pilot-ready durable system. Do not use it for real sales, Dana's live records, or destructive testing.
+The development build and current Vercel deployment are staging artifacts only. Do not use them for real sales, Dana's live records, or destructive testing until the Neon migration, backup/restore, and device/pilot gates pass.
 
 ## One-time repository setup
 
@@ -30,14 +27,14 @@ For the pilot, configure `DATABASE_URL` on the Vercel staging project with a ded
 ## Run the builds
 
 1. Open **Actions → La Posta EAS development build**.
-2. Choose **Run workflow** on `codex/staging-native-build-prep`.
+2. Choose **Run workflow** on `codex/staging-native-final`.
 3. Run `android` first and record the EAS build ID and artifact URL.
 4. Run `ios` separately and record the EAS build ID and artifact URL.
 5. Install each development client on the intended test device. Do not use `eas submit`.
 6. Complete [the device checklist](device-test-checklist.md), recording device model, OS, build ID, date, pass/fail, and screenshots or receipt IDs.
 7. Attach the evidence to the PR or handoff folder; keep the PR draft until the storage, build, and device gates pass.
 
-The workflow sets `EXPO_PUBLIC_ENVIRONMENT=staging`, initializes/links the EAS project under `@drich710/la-posta-boutique`, uses the `development` profile, and contains no store-submit step. This development profile intentionally uses Expo's default icon/splash until Dana supplies approved PNG assets; that is a release gate, not an approval to publish.
+The workflow sets `EXPO_PUBLIC_ENVIRONMENT=staging`, initializes/links the EAS project under `@drich710/la-posta-boutique`, uses the `development` profile, and contains no store-submit step. It is a development-build workflow only; it does not submit to Apple or Google. This development profile intentionally uses Expo's default icon/splash until Dana supplies approved PNG assets; that is a release gate, not an approval to publish.
 
 ## Stop conditions
 
