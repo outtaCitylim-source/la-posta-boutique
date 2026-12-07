@@ -56,17 +56,17 @@ jobs:
       - name: Apply canonical schema to staging
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: npm run migrate
+        run: npm run migrate | tee /tmp/la-posta-migrate.log
 
       - name: Seed approved staging manifest (fresh database only)
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: node scripts/seed-staging.mjs
+        run: node scripts/seed-staging.mjs | tee /tmp/la-posta-seed.json
 
       - name: Verify approved staging invariants
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: node scripts/verify-staging-db.mjs
+        run: node scripts/verify-staging-db.mjs | tee /tmp/la-posta-verify.json
 
       - name: Backup and restore to isolated restore database
         if: ${{ env.BACKUP_RESTORE == 'YES' }}
@@ -78,7 +78,16 @@ jobs:
           trap 'rm -f /tmp/la-posta-staging.dump' EXIT
           pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$STAGING_DATABASE_URL"
           pg_restore --clean --if-exists --no-owner --dbname="$STAGING_RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
-          DATABASE_URL="$STAGING_RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs
+          DATABASE_URL="$STAGING_RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs | tee /tmp/la-posta-restore-verify.json
+
+      - name: Upload database verification evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-posta-staging-database-${{ github.run_id }}
+          path: /tmp/la-posta-*.json
+          if-no-files-found: ignore
+          retention-days: 30
 
 # Manual-only. It does not read or write production and does not upload dumps.
 # Required secrets: STAGING_DATABASE_URL and STAGING_WRITE_CONFIRMATION=YES.
