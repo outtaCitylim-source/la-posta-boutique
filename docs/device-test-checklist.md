@@ -1,11 +1,11 @@
 # La Posta Device-Test Checklist (Dec 7, 2026)
 
-**Status (Dec 7, 2026):** Android EAS development build `af6391ed-2f67-4a1f-8446-e76d6720a253` exists for the staging app; physical-device evidence is still pending. iOS is still waiting on Apple Developer signing access. The adaptive Apple-first shell is CI-green, but no device pass is claimed until the app is installed and each box below is recorded. Simulator results never count for camera, secure storage, push, or payments.
+**Status (Dec 7, 2026):** An earlier Android EAS development build exists, but it predates the current offline-queue commits and must be rebuilt. iOS is still waiting on Apple Developer signing access. The current branch is CI-green, but no device pass is claimed until a current build is installed and each box below is recorded. Simulator results never count for camera, secure storage, push, or payments.
 
 ## 0. Build and environment gates
 
-- [x] [La Posta CI run 180](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47777490099) is green for exact branch head `1c5f7dcc2e59340f5a02c6608bf890939159f264` (API tests/typecheck and Expo config/typecheck).
-- [x] Android EAS development build is available from the staging app: [build `af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) · [APK](https://expo.dev/artifacts/eas/y4wtFrXimozDACDRa7Wl-mArXrTOqfdBw50HnvfoyTM.apk).
+- [x] [La Posta CI run 205](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47781519930) is green for the current native implementation; documentation-only commits may follow this code head.
+- [ ] Current-branch Android EAS development build is available. Earlier artifact [build `af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists but predates the current offline-queue code.
 - [ ] Android and iOS builds show `STAGING · Development build` (Android artifact exists; iOS build remains pending signing)
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval
 - [ ] `GET /api/v1/health` returns `200` with `ok: true`, `configuredStoreMode: postgres`, `storeStatus: ready`, and `durableStoreReady: true`; postgres mode alone is not enough (memory mode and schema_missing are demo/not-ready states)
