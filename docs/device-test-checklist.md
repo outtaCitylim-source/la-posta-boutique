@@ -1,15 +1,18 @@
-# La Posta Device-Test Checklist (Dec 3, 2026)
+# La Posta Device-Test Checklist (Dec 6, 2026)
 
-**Status: checklist produced; NO device test has been run yet.** Nothing is verified on a physical device or simulator. Builds are blocked (see §0) — this checklist runs the moment dev builds exist. Simulator results never count for camera, secure storage, push, or payments.
+**Status: no compiled native build or device test has been verified yet.** The checklist is ready for the first Android/iOS development builds. Simulator results never count for camera, secure storage, push, or payments.
 
-## 0. Build blockers (checked Dec 3, 2026)
-- This machine: Linux, Node 24 / npm 10 / Bun present; **no Java, no Android SDK, no EAS login** → local Android build impossible until JDK + Android SDK are installed; EAS cloud build impossible until an Expo account login exists (Dillon/Dana hands).
-- **iOS build impossible on Linux** (needs macOS/Xcode or EAS cloud + Apple Developer account owned by Dana, $99/yr).
-- Android also needs Dana's Google Play Console ($25) for store track; internal dev builds can side-load without it.
-- Bundle ID `com.laposta.boutique` is a placeholder — Dana confirms before first store upload.
+## 0. Build blockers (checked Dec 6, 2026)
+- GitHub CI passed on the staging-prep branch: API tests/typecheck and Expo config/typecheck are green.
+- The first real EAS workflow run stopped at its prerequisite guard because `EXPO_TOKEN` is not configured; no Android/iOS artifact was created.
+- The staging API URL secret is also required. It must be the HTTPS host root; the native client appends `/api/v1`.
+- iOS cloud builds additionally require Expo/Apple signing access. Android development artifacts can be side-loaded without store submission.
+- Bundle ID/package `com.laposta.boutique` remains a placeholder — Dana confirms before any store upload.
 
 ## 1. Install & update (each device: Dana's iPhone + one Android)
-- [ ] Dev build installs clean; app name/icon correct; opens to Login
+- [ ] `GET /api/v1/health` returns `200` with `ok: true`; `storeMode: postgres` is required before a durable pilot (memory mode is demo-only)
+- [ ] App shows `STAGING · Development build` and the configured API is the approved staging host
+- [ ] Dev build installs clean; app name/icon correct; opens to Shop/Catalog; `I work here` opens staff login
 - [ ] Update over previous build keeps login + local queue
 - [ ] Uninstall/reinstall: no stale session; PIN required again
 
@@ -21,7 +24,7 @@
 
 ## 3. Catalog & stock
 - [ ] 11 products / 81 units match staging manifest; belt $98.90 only priced
-- [ ] Camera: take product photo → uploads → shows in Shop + Register
+- [ ] Photo flow: only mark pass after a real upload/storage path exists; the current P0 build intentionally shows a photo placeholder and this remains open
 - [ ] Stock adjustment (damage −1) writes signed ledger line; counts match web staging
 
 ## 4. Register (cash/check pilot scope)

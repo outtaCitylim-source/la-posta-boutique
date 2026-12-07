@@ -10,11 +10,18 @@ info:
     truthful and distinct: recorded / pending / succeeded / failed /
     refunded / voided. A manually recorded card tender is NEVER "succeeded".
 servers:
-  - url: https://staging-api.laposta.example/api/v1
-    description: Staging (placeholder host — set at hosting pick; no live server yet)
+  - url: https://la-posta-boutique-staging-kscooy1vj.vercel.app/api/v1
+    description: Isolated Vercel staging deployment; memory-backed until DATABASE_URL is configured
 security:
   - staffToken: []
 paths:
+  /health:
+    get:
+      summary: Read-only staging API reachability and store-mode check
+      security: []
+      responses:
+        '200': { description: API is reachable; includes contractVersion and configuredStoreMode }
+        '405': { description: Method not allowed }
   /auth/staff/claim:
     post:
       summary: Claim an invited staff place by setting a PIN (claimstaffaccount)
