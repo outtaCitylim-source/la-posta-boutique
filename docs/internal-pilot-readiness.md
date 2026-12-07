@@ -63,3 +63,14 @@ Keep the pilot closed if any of these are true:
 - Dana has not approved the final policies and pilot scope.
 
 This document does not authorize public launch, payment activation, App Store submission, or Google Play submission.
+
+
+## Evidence update — December 7, 2026
+
+This section supersedes earlier status rows where they differ.
+
+- **Android development build:** an internal EAS APK is complete: [build af6391ed-2f67-4a1f-8446-e76d6720a253](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253). This proves the build artifact exists; physical install and checklist evidence are still pending.
+- **iOS development build:** still blocked on Apple Developer signing credentials. No IPA or iPhone/iPad device evidence is claimed.
+- **Neon/Postgres:** Vercel health now reports `configuredStoreMode: postgres`, proving the integration-managed `DATABASE_URL` is present. The schema migration and row-count verification have not passed yet, so durable storage is not approved.
+- **Apple-first operating surface:** iPhone and iPad use the native Expo client; Mac uses the responsive browser/business surface until a separate macOS target is deliberately scoped. Android must retain the same register, catalog, customer, reservation, consent, and audit capabilities.
+- **Store submissions:** none. Production writes: none.
