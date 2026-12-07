@@ -197,6 +197,10 @@ export interface ApiHealth {
   contractVersion: string;
   storeMode?: "memory" | "postgres";
   configuredStoreMode?: "memory" | "postgres";
+  storeStatus?: "memory" | "ready" | "schema_missing" | "unavailable";
+  schemaReady?: boolean;
+  durableStoreReady?: boolean;
+  missingTableCount?: number;
   businessName?: string;
 }
 
