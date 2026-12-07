@@ -1,6 +1,9 @@
 name: La Posta EAS development build
 
 'on':
+  push:
+    branches:
+      - codex/staging-native-build-prep
   workflow_dispatch:
     inputs:
       platform:
@@ -29,14 +32,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check Expo credentials
+      - name: Check staging build prerequisites
         run: |
           if [ -z "$EXPO_TOKEN" ]; then
-            echo "EXPO_TOKEN is required for a real EAS build; no build was submitted."
+            echo "EXPO_TOKEN is required for a real EAS build."
+            exit 1
+          fi
+          if [ -z "$EXPO_PUBLIC_API_BASE_URL" ]; then
+            echo "EXPO_PUBLIC_API_BASE_URL is required; refusing to build an unusable native client."
             exit 1
           fi
       - run: npm install --no-audit --no-fund
       - name: Build development client
-        run: npx eas-cli@latest build --profile development --platform ${{ inputs.platform }} --non-interactive
+        run: npx eas-cli@latest build --profile development --platform ${{ inputs.platform || 'all' }} --non-interactive
 
 # This workflow never submits to App Store Connect or Google Play.
