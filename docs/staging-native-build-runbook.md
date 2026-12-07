@@ -52,3 +52,13 @@ Stop and report the exact error if:
 - a test would use Dana's live PIN, customer data, Stripe account, or production database.
 
 No public launch or store submission is authorized by this runbook.
+
+
+## Apple-first device order
+
+1. Validate the iPhone/iPad development client first because Dana’s business workflow is Apple-first.
+2. On iPad, test both portrait and landscape, split-screen/resizable behavior, camera permission, large tap targets, receipt visibility, and the staff tab bar.
+3. On Mac, use the responsive browser/business surface against the same staging API; verify keyboard entry, mouse/trackpad navigation, wide-screen layout, CSV export, and receipt printing/sharing.
+4. Run the same business cases on Android: catalog, staff session, cash/check register, reservation, duplicate-tap retry, customer consent, refund, void, closeout, and truthful card-disabled states.
+
+The Android APK is an internal development client only. The iOS build remains pending Apple signing access. Neither path submits to a store.
