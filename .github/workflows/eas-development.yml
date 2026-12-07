@@ -42,7 +42,20 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Initialize or link the Expo project
         run: npx eas-cli@latest init --account drich710 --force --non-interactive
-      - name: Build development client
-        run: npx eas-cli@latest build --profile development --platform ${{ inputs.platform || 'all' }} --non-interactive
+      - name: Build development client and wait for completion
+        run: |
+          npx eas-cli@latest build \
+            --profile development \
+            --platform ${{ inputs.platform || 'all' }} \
+            --wait \
+            --json > eas-build-result.json
+      - name: Upload EAS build evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-posta-eas-build-result-${{ inputs.platform || 'all' }}
+          path: apps/mobile/eas-build-result.json
+          if-no-files-found: warn
+          retention-days: 30
 
 # This workflow never submits to App Store Connect or Google Play.
