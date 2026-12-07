@@ -12,8 +12,8 @@
 - [ ] Dedicated Neon schema migration and seed verification.
 - [ ] Backup/restore and reset/reseed evidence.
 - [ ] Current-branch Vercel deployment and staging smoke pass.
-- [ ] Product photo capture plus real upload/storage path.
-- [ ] Dana’s prices, photos, policies, launch answers, and pilot approval.
+- [x] Product photo capture plus bounded database-backed upload/storage path implemented; device/live staging evidence remains.
+- [ ] Dana’s prices, photo approvals, policies, launch answers, and pilot approval.
 - [ ] Cash/check sale, receipt, refund, void, closeout, consent, and duplicate-tap evidence.
 - [ ] Stripe test matrix after Dana authorizes test mode.
 - [ ] Final store metadata and release approval.
