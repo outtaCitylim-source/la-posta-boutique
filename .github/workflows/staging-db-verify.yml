@@ -12,13 +12,17 @@ name: La Posta staging database verification
           - "NO"
           - "YES"
       backup_restore:
-        description: Run pg_dump/pg_restore against the separate restore database
+        description: Type YES to run pg_dump/pg_restore against the separate restore database
         required: true
-        default: false
-        type: boolean
+        default: "NO"
+        type: choice
+        options:
+          - "NO"
+          - "YES"
 
 jobs:
   verify:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     name: Verify isolated staging database
     runs-on: ubuntu-latest
     env:
@@ -44,7 +48,7 @@ jobs:
               exit 1
               ;;
           esac
-          if [ "${{ inputs.backup_restore }}" = "true" ] && [ -z "$STAGING_RESTORE_DATABASE_URL" ]; then
+          if [ "${{ inputs.backup_restore }}" = "YES" ] && [ -z "$STAGING_RESTORE_DATABASE_URL" ]; then
             echo "STAGING_RESTORE_DATABASE_URL is required for backup/restore."
             exit 1
           fi
@@ -74,7 +78,7 @@ jobs:
         run: node scripts/verify-staging-db.mjs
 
       - name: Backup and restore to isolated restore database
-        if: ${{ inputs.backup_restore }}
+        if: ${{ inputs.backup_restore == 'YES' }}
         env:
           STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
           STAGING_RESTORE_DATABASE_URL: ${{ secrets.STAGING_RESTORE_DATABASE_URL }}
