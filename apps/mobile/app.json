@@ -2,6 +2,7 @@
   "expo": {
     "name": "La Posta Boutique",
     "slug": "la-posta-boutique",
+    "owner": "drich710",
     "version": "0.1.0",
     "orientation": "portrait",
     "scheme": "laposta",
