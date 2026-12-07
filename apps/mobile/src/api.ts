@@ -196,6 +196,7 @@ export interface ApiHealth {
   service: string;
   contractVersion: string;
   storeMode?: "memory" | "postgres";
+  configuredStoreMode?: "memory" | "postgres";
   businessName?: string;
 }
 
@@ -419,7 +420,8 @@ export class ApiClient {
 
   // ---- catalog & inventory ----
   getProducts(): Promise<Product[]> {
-    return this.request('/products', { auth: false });
+    // Customer-facing catalog route; staff admin uses /products directly.
+    return this.request('/catalog', { auth: false });
   }
   saveProduct(product: Partial<Product> & { id?: number | null }): Promise<Product> {
     return this.request('/products', { method: 'POST', body: product });
