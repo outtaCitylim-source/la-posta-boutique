@@ -447,6 +447,12 @@ export class ApiClient {
   deleteProduct(id: number): Promise<void> {
     return this.request(`/products/${id}`, { method: 'DELETE' });
   }
+  setProductPhoto(id: number, imageKey: string): Promise<{ product: Product }> {
+    return this.request(`/products/${id}/photo`, { method: 'POST', body: { imageKey } });
+  }
+  removeProductPhoto(id: number): Promise<{ product: Product }> {
+    return this.request(`/products/${id}/photo`, { method: 'DELETE' });
+  }
   adjustInventory(productId: number, qtyDelta: number, kind: string, reason: string): Promise<InventoryMovement> {
     return this.request('/inventory/adjust', { method: 'POST', body: { productId, qtyDelta, kind, reason } });
   }
