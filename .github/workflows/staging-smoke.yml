@@ -1,6 +1,9 @@
 name: La Posta staging API smoke
 
 'on':
+  push:
+    branches:
+      - codex/staging-native-build-prep
   workflow_dispatch:
 
 jobs:
@@ -10,9 +13,20 @@ jobs:
     env:
       STAGING_API_BASE_URL: https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app
     steps:
+      - name: Wait for staging alias
+        run: |
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error "$STAGING_API_BASE_URL/api/v1/health" > /tmp/health.json; then
+              echo "staging alias is reachable on attempt $attempt"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "staging alias did not become reachable"
+          exit 1
       - name: Check health
         run: |
-          curl --fail --silent --show-error "$STAGING_API_BASE_URL/api/v1/health" > /tmp/health.json
+          test -s /tmp/health.json
           node -e 'const x=require("/tmp/health.json"); if (!x.ok || x.contractVersion !== "0.1.0") process.exit(1); console.log(x)'
       - name: Check public storefront reads
         run: |
