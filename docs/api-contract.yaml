@@ -11,10 +11,17 @@ info:
     refunded / voided. A manually recorded card tender is NEVER "succeeded".
 servers:
   - url: https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app/api/v1
-    description: Isolated Vercel staging deployment (production alias); memory-backed until DATABASE_URL is configured
+    description: Stable alias for the isolated Vercel staging deployment; memory-backed until DATABASE_URL is configured
 security:
   - staffToken: []
 paths:
+  /health:
+    get:
+      summary: Read-only staging API reachability and store-mode check
+      security: []
+      responses:
+        '200': { description: API is reachable; includes contractVersion and configuredStoreMode }
+        '405': { description: Method not allowed }
   /auth/staff/claim:
     post:
       summary: Claim an invited staff place by setting a PIN (claimstaffaccount)
@@ -78,6 +85,11 @@ paths:
       summary: Activate/deactivate a staff place (setstaffactive, owner only; last owner protected)
       parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses: { '200': { description: Updated } }
+  /catalog:
+    get:
+      summary: Public storefront catalog (read-only; hidden products excluded)
+      security: []
+      responses: { '200': { description: Products with stock and null price when Dana has not priced an item } }
   /products:
     get:
       summary: Shared catalog incl. hidden (listproducts)
@@ -193,7 +205,36 @@ paths:
       responses: { '200': { description: Orders with items } }
     post:
       summary: Place reserve/pay-in-store order (placeorder)
-      responses: { '201': { description: Order placed; stock decremented } }
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                clientRef: { type: [string, 'null'], maxLength: 80, description: 'Repeat-safe client key; duplicate request returns the original order' }
+                customerName: { type: [string, 'null'], maxLength: 120 }
+                customerPhone: { type: [string, 'null'], maxLength: 40, description: 'Links the reservation to the customer book when supplied' }
+                customerId: { type: [integer, 'null'] }
+                fulfillment: { type: string, enum: [pickup, delivery, shipping] }
+                items:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [productId, productName, qty, priceCents]
+                    properties:
+                      productId: { type: integer }
+                      productName: { type: string }
+                      size: { type: [string, 'null'] }
+                      qty: { type: integer, minimum: 1, maximum: 999 }
+                      priceCents: { type: integer, minimum: 0 }
+      responses:
+        '200': { description: Duplicate clientRef; original order returned and no second hold written }
+        '201': { description: Order placed; stock held and customer contact linked when supplied }
+        '422': { description: An unpriced item cannot be reserved }
   /orders/{id}/status:
     post:
       summary: Move order status (setorderstatus; cancel restores stock)
