@@ -15,6 +15,13 @@ servers:
 security:
   - staffToken: []
 paths:
+  /health:
+    get:
+      summary: Read-only staging API health and persistence check
+      security: []
+      responses:
+        '200': { description: API is reachable; includes contractVersion and storeMode }
+        '503': { description: API or database is unavailable }
   /auth/staff/claim:
     post:
       summary: Claim an invited staff place by setting a PIN (claimstaffaccount)
