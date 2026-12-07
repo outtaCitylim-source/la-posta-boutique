@@ -1,14 +1,23 @@
-# La Posta Native Build Pack (Dec 3, 2026)
+# La Posta Native Build Pack (Updated Dec 7, 2026)
 
-Goal: turn the proven Muse-space system (la-posta-app v11 + staging-verified P0) into **real native iPhone + Android apps** from one Expo/React Native codebase. This pack is preparation only — **no build has been run, no account created, no store submission made.** Pilot in the Muse app continues in parallel and is not blocked by this.
+Goal: turn the proven La Posta system into real native iPhone/iPad and Android development clients from one Expo/React Native codebase, with a responsive browser/business surface for Mac. This pack is now an active staging handoff, not preparation-only.
+
+## Current verified state
+
+- Authoritative branch: `codex/staging-native-final`; final CI run [187](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47778562311) passed API tests/typecheck and Expo config/typecheck.
+- Android EAS development build [`af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists; physical install evidence is still required.
+- iOS development build remains pending Apple Developer signing access; no IPA or iPhone/iPad evidence is claimed.
+- The native configuration supports iPad, rotation, wide layouts, and camera-only permission. Android retains the same register, catalog, orders, inventory, people, money, payments, and guide workflows.
+- The manual [EAS development workflow](../.github/workflows/eas-development.yml) is present on the staging branch and never submits to App Store Connect or Google Play.
+- No production write, public launch, or app-store submission has occurred.
 
 ## What already exists (verified Dec 3, 2026)
 - Expo scaffold `apps/mobile/` (Expo SDK 52, expo-router, expo-secure-store, expo-camera; 10 screen scaffolds: Catalog, ProductDetail, Reserve, Account, Loyalty, Register, Orders, People, Closeout, Login).
-- `app.json`: name "La Posta Boutique", slug `la-posta-boutique`, scheme `laposta`, bundle/package `com.laposta.boutique` (**PLACEHOLDER — Dana must confirm**; changing it after store creation is painful, decide before first submission).
-- `eas.json`: development (dev client, internal), preview (internal), production (autoIncrement) profiles; submit.production empty (needs store credentials at submit time).
-- Canonical Postgres schema `db/schema.sql` (business_id on every business-owned record, inventory ledger, payment states, audit events, device registrations) + `db/seed-approved.json` (11 products / 81 units / belt 9890¢ only).
-- Server logic modules `server/src/` (money, ledger, permissions, offline queue contract) with 8 passing unit tests.
-- `.env.example` names only: DATABASE_URL, API_BASE_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PUBLISHABLE_KEY, EXPO_PUBLIC_API_BASE_URL. **No secret values exist anywhere in this pack.**
+- `app.json`: name "La Pos## Hosted backend status
+
+The staging API is implemented and covered by the branch contract/tests. It is deployed through the Vercel staging project, but the stable alias still serves an older `main` deployment while Vercel's free deployment quota is exhausted. The Neon integration is linked and health reports `configuredStoreMode: postgres`; the canonical schema, seed, row-count verification, and backup/restore workflow still must run before durable staging is approved. See [the API contract](api-contract.yaml), [the staging database workflow](../.github/workflows/staging-db-verify.yml), and [internal pilot readiness](internal-pilot-readiness.md).
+
+secret values exist anywhere in this pack.**
 
 ## The one missing piece: a hosted backend API
 The Muse space's server actions cannot be called by a native app. The native app needs a public HTTPS API implementing `docs/api-spec.md` against the Postgres schema. Checked options (Dillon/Dana pick; no account created by the builder):
@@ -17,13 +26,20 @@ The Muse space's server actions cannot be called by a native app. The native app
 3. **Vercel serverless + Neon/Postgres** — fits Dillon's Next.js/Vercel history; watch cold starts for register use.
 Recommendation: Option 1 or 2; decide before API build. Whichever is chosen: server-side Stripe only, webhooks + idempotency keys, no raw card storage, tax rate snapshotted onto each order, business_id enforced server-side.
 
-## Build runbook (when accounts exist)
-Prereqs (Dana's hands): Apple Developer ($99/yr) + Google Play Console ($25) in her name; Expo account (Dillon or Dana — decide; EAS builds run under it); bundle ID confirmed; privacy + support URLs live.
-```
-cd workspace/la-posta-p0/apps/mobile
-npm install
-npx eas login
-npx eas build --profile development --platform android   # dev client for device testing
+## Build runbook
+
+The supported path is the manual GitHub Actions workflow. It creates internal development clients only.
+
+1. Add `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL` as GitHub Actions secrets. Keep both out of chat and source control.
+2. Open **Actions → La Posta EAS development build** on `codex/staging-native-final`.
+3. Run `android` or `ios` (or `all`) using the `development` profile.
+4. Record the EAS build ID and artifact URL.
+5. Install on the target device and complete the physical-device checklist.
+6. Do not run `eas submit`; store submission is outside this goal and requires separate approval.
+
+Apple-first order: iPhone, iPad portrait/landscape and split-screen, then Mac responsive browser/business workflows; Android runs the same business cases for parity.
+
+d --profile development --platform android   # dev client for device testing
 npx eas build --profile development --platform ios
 npx eas build --profile preview --platform all           # internal test builds
 npx eas build --profile production --platform all        # store builds (after gates)
