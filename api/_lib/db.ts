@@ -714,7 +714,7 @@ export class PostgresStore implements Store {
   // -- orders (reserve / pay-in-store) ---------------------------------------------------
   private async orderFromRow(id: number): Promise<Order | null> {
     const rows = await this.q(
-      "SELECT id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key, created_at FROM orders WHERE business_id=$1 AND id=$2",
+      "SELECT o.id, o.customer_id, c.name AS customer_name, c.phone AS customer_phone, o.status, o.fulfillment, o.subtotal_cents, o.discount_cents, o.tax_cents, o.total_cents, o.idempotency_key, o.created_at FROM orders o LEFT JOIN customers c ON c.business_id=o.business_id AND c.id=o.customer_id WHERE o.business_id=$1 AND o.id=$2",
       [BUSINESS_ID, id],
     );
     if (!rows.length) return null;
@@ -749,7 +749,8 @@ export class PostgresStore implements Store {
       businessId: BUSINESS_ID,
       clientRef: (o.idempotency_key as string | null) ?? null,
       customerId: (o.customer_id as number | null) ?? null,
-      customerName: null,
+      customerName: (o.customer_name as string | null) ?? null,
+      customerPhone: (o.customer_phone as string | null) ?? null,
       status: o.status as OrderStatus,
       fulfillment: (o.fulfillment as Order["fulfillment"]) ?? "pickup",
       method: extra.method ? (extra.method as Order["method"]) : pays.length ? saleMethodFromDb(pays[0].tender as string, null) : null,
