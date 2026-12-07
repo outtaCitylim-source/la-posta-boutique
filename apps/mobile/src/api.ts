@@ -1,6 +1,6 @@
 // La Posta API client — typed fetch wrapper for /api/v1 (docs/api-spec.md,
 // docs/api-contract.yaml). Base URL comes from EXPO_PUBLIC_API_BASE_URL;
-// empty string = same-origin staging placeholder (no live server yet).
+// empty string = intentionally unavailable; the app surfaces a configuration error.
 // Staff token lives ONLY in expo-secure-store. No hardcoded API URL,
 // no token/PIN values anywhere in this file.
 import * as SecureStore from 'expo-secure-store';
