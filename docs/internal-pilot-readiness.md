@@ -10,7 +10,7 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PASS | [CI run 205](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47781519930) passed on the current native implementation. |
+| API contract and backend typecheck | PASS | [CI run 216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782399396) passed API tests, Expo config/typecheck, and native TypeScript validation. |
 | Native schema-aware status | PASS | The client distinguishes live, seed fallback, schema missing, and unavailable states. |
 | Offline cash/check queue | IMPLEMENTED — DEVICE EVIDENCE PENDING | SecureStore queue preserves the sale idempotency key, retries on app foreground, and shows pending count. Card/processor tenders are never queued. |
 | Public staging catalog | CI PASS / LIVE PROOF PENDING | The approved seed invariants are covered by code/tests, but the current Vercel branch deployment is older than the current branch head. |
@@ -21,7 +21,7 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 | Android development build | ARTIFACT EXISTS — REBUILD REQUIRED | Earlier EAS APK exists; the current branch adds the offline queue. |
 | iOS development build | BLOCKED — APPLE SIGNING | No IPA/development client exists yet. |
 | Physical-device evidence | NOT RUN | Android, iPhone, iPad, and Mac browser evidence is not recorded. |
-| Product photo storage | OPEN | The database has `media_assets`, but the native app has no verified object-storage upload path yet. |
+| Product photo storage | IMPLEMENTED — DEVICE/LIVE EVIDENCE PENDING | Camera capture, bounded upload, Postgres `media_assets` persistence, catalog reload, and removal are implemented and covered by API tests. |
 | Dana’s operating data | BLOCKED | Ten products remain unpriced; photos, policy wording, privacy/support URLs, and holiday hours require Dana. |
 | Live payments | INTENTIONALLY OFF | Stripe/Square/Clover remain `not_connected`; cards stay disabled until a separate test-mode matrix is authorized. |
 
