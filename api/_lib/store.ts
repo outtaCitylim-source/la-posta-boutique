@@ -15,7 +15,7 @@
 //   hashed with node:crypto scrypt — never stored, returned, or logged.
 
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { SEED_APPROVED } from "./seed.ts";
+import { SEED_APPROVED } from "./seed.js";
 
 export const BUSINESS_ID = 1;
 export const TAX_RATE_PCT = 8.25;
@@ -164,8 +164,10 @@ export type OrderStatus =
 export interface Order {
   id: number;
   businessId: number;
+  clientRef?: string | null;
   customerId: number | null;
   customerName: string | null;
+  customerPhone?: string | null;
   status: OrderStatus;
   fulfillment: "pickup" | "delivery" | "shipping";
   method: SaleMethod | null;
@@ -403,6 +405,7 @@ export interface Store {
   listSales(): Promise<Sale[]>;
   updateSale(id: number, patch: Partial<Sale>): Promise<Sale | null>;
 
+  findOrderByClientRef(clientRef: string): Promise<Order | null>;
   createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order>;
   getOrder(id: number): Promise<Order | null>;
   listOrders(): Promise<Order[]>;
@@ -755,7 +758,15 @@ export class MemoryStore implements Store {
   }
 
   // -- orders -----------------------------------------------------------------
+  async findOrderByClientRef(clientRef: string): Promise<Order | null> {
+    const row = this.orders.find((o) => o.clientRef === clientRef);
+    return row ? { ...row, items: row.items.map((i) => ({ ...i })) } : null;
+  }
   async createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order> {
+    if (o.clientRef) {
+      const existing = await this.findOrderByClientRef(o.clientRef);
+      if (existing) return existing;
+    }
     const row: Order = {
       ...o,
       id: nextId(this.orders),
@@ -966,4 +977,3 @@ export function publicStaff(s: StaffPlace) {
     createdAt: s.createdAt,
   };
 }
-
