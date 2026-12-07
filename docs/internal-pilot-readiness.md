@@ -10,11 +10,11 @@ This is the acceptance gate for Dana’s business system. A green code build is 
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PASS | [La Posta CI run 105](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47768885731) passed the API and Expo validation jobs for the current branch head. |
-| Public staging catalog | PASS | Current READY deployment [dpl_GpYDFbuGWmJH8jwA6qA9TPtZgnRe](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_GpYDFbuGWmJH8jwA6qA9TPtZgnRe) returns 11 visible products and 81 seeded units; only the Turquoise Belt is priced at $98.90. |
+| API contract and backend typecheck | PASS | [La Posta CI run 117](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47770433915) passed the API and Expo validation jobs for the current branch head. |
+| Public staging catalog | PASS | Current READY deployment [dpl_HZT7qakYMsKnovdutZx73jW1iKL9](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_HZT7qakYMsKnovdutZx73jW1iKL9) returns 11 visible products and 81 seeded units; only the Turquoise Belt is priced at $98.90. |
 | Public business/settings/looks reads | PASS | Current deployment returns HTTP 200 for all four public reads. |
 | Staff authorization boundary | PASS | Guest `GET /api/v1/products` and `GET /api/v1/orders` return HTTP 401. |
-| Reserve-order logic | PASS in CI | Public `POST /api/v1/orders` has success and unpriced-item rejection tests. A live POST receipt is still required before calling the HTTP path fully verified. |
+| Reserve-order logic | PASS in CI | Public `POST /api/v1/orders` has success, customer-linking, duplicate-tap, and unpriced-item rejection tests. A live POST receipt is still required before calling the HTTP path fully verified. |
 | Durable staging database | BLOCKED | Current health reports `configuredStoreMode: memory`; no `DATABASE_URL` is configured. Memory mode forgets writes on restart and is demo-only. |
 | Database migration/seed/restore | READY TO RUN | Manual workflow [.github/workflows/staging-db-verify.yml](../.github/workflows/staging-db-verify.yml) requires `STAGING_DATABASE_URL`, explicit `YES`, and an optional separate `STAGING_RESTORE_DATABASE_URL`. It has not been run. |
 | Android development build | BLOCKED | No APK/AAB exists. The manual EAS workflow stops unless `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL` are configured. |
