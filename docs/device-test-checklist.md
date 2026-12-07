@@ -4,7 +4,7 @@
 
 ## 0. Build and environment gates
 
-- [ ] [La Posta CI run 86](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47767129983) remains green for the exact branch head
+- [ ] [La Posta CI run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47768287817) remains green for the exact branch head
 - [ ] EAS development build is created from `codex/staging-native-build-prep`; record the EAS build ID and artifact URL
 - [ ] Android and iOS builds show `STAGING · Development build`
 - [ ] `GET /api/v1/health` returns `200` with `ok: true`; `configuredStoreMode: postgres` is required before a durable pilot (memory mode is demo-only)
