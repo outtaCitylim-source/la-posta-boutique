@@ -6,6 +6,7 @@
 import React from 'react';
 import { SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { AppProvider, StaffTab, useApp } from './src/store';
+import { APP_ENVIRONMENT, APP_ENVIRONMENT_LABEL } from './src/environment';
 import { colors, s, type } from './src/theme';
 import Catalog from './src/screens/Catalog';
 import ProductDetail from './src/screens/ProductDetail';
@@ -36,6 +37,24 @@ const TABS: { id: StaffTab; label: string }[] = [
   { id: 'payments', label: 'Payments' },
   { id: 'guide', label: 'Guide' },
 ];
+
+function EnvironmentBanner() {
+  const isProduction = APP_ENVIRONMENT === 'production';
+  return (
+    <View
+      accessibilityRole="text"
+      style={{
+        backgroundColor: isProduction ? colors.danger : colors.warning,
+        paddingVertical: 4,
+        alignItems: 'center',
+      }}
+    >
+      <Text style={{ color: colors.white, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>
+        {APP_ENVIRONMENT_LABEL} · {isProduction ? 'Store build' : 'Development build'}
+      </Text>
+    </View>
+  );
+}
 
 function OrderPlaced({ orderId }: { orderId: number }) {
   const { navigate, business } = useApp();
@@ -174,7 +193,10 @@ function Root() {
   const { staff } = useApp();
   return (
     <SafeAreaView style={s.screen}>
-      {staff ? <StaffShell /> : <CustomerStack />}
+      <EnvironmentBanner />
+      <View style={{ flex: 1 }}>
+        {staff ? <StaffShell /> : <CustomerStack />}
+      </View>
     </SafeAreaView>
   );
 }
