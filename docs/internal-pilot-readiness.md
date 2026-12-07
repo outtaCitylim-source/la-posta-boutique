@@ -10,8 +10,8 @@ This is the acceptance gate for Dana’s business system. A green code build is 
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PASS | [La Posta CI run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47768287817) passed the API and Expo validation jobs for the current branch head. |
-| Public staging catalog | PASS | Current READY deployment [dpl_GCQTq84BqTcCnZ1yUqcRbs1LAmeG](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_GCQTq84BqTcCnZ1yUqcRbs1LAmeG) returns 11 visible products and 81 seeded units; only the Turquoise Belt is priced at $98.90. |
+| API contract and backend typecheck | PASS | [La Posta CI run 105](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47768885731) passed the API and Expo validation jobs for the current branch head. |
+| Public staging catalog | PASS | Current READY deployment [dpl_GpYDFbuGWmJH8jwA6qA9TPtZgnRe](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_GpYDFbuGWmJH8jwA6qA9TPtZgnRe) returns 11 visible products and 81 seeded units; only the Turquoise Belt is priced at $98.90. |
 | Public business/settings/looks reads | PASS | Current deployment returns HTTP 200 for all four public reads. |
 | Staff authorization boundary | PASS | Guest `GET /api/v1/products` and `GET /api/v1/orders` return HTTP 401. |
 | Reserve-order logic | PASS in CI | Public `POST /api/v1/orders` has success and unpriced-item rejection tests. A live POST receipt is still required before calling the HTTP path fully verified. |
