@@ -8,6 +8,13 @@ import path from "node:path";
 import * as ts from "typescript";
 
 const root = process.cwd();
+
+// Older staging attempts generated JavaScript route duplicates. Remove only
+// those ephemeral route artifacts so Vercel selects the typechecked TypeScript
+// entrypoints; never remove the tracked .ts sources.
+for (const staleRoute of ["api/v1/[...route].js", "api/v1/health.js"]) {
+  fs.rmSync(path.join(root, staleRoute), { force: true });
+}
 const files = [
   { source: "api/_lib/router.ts", output: "api/_lib/router.js" },
   { source: "api/_lib/db.ts", output: "api/_lib/db.js" },
