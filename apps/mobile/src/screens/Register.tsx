@@ -4,9 +4,10 @@
 // and La Posta Payments follow the same recorded/pending honesty.
 // Every sale carries an idempotency clientRef (duplicate-tap guard).
 // Loyalty lookup by phone; receipts show LP-xxxx numbers.
-import React, { useMemo, useRef, useState } from 'react';
-import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { api, ApiError, LookupResult, PaymentMethod, Product, SaleItem, newClientRef } from '../api';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, AppState, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { api, ApiError, CreateSaleInput, LookupResult, PaymentMethod, Product, SaleItem, newClientRef } from '../api';
+import { getQueuedSales, queueSale, recordQueuedSaleError, removeQueuedSale, QueuedSale } from '../offlineQueue';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
 import { Empty, PrimaryButton, ScrollScreen, SecondaryButton } from '../components/ui';
@@ -40,6 +41,64 @@ export default function Register() {
   const [lastReceipt, setLastReceipt] = useState<string | null>(null);
   const [error, setError] = useState('');
   const pendingSale = useRef<{ fingerprint: string; clientRef: string } | null>(null);
+  const [queuedSales, setQueuedSales] = useState<QueuedSale[]>([]);
+  const [syncing, setSyncing] = useState(false);
+
+  const refreshQueuedSales = useCallback(async () => {
+    setQueuedSales(await getQueuedSales());
+  }, []);
+
+  const syncQueuedSales = useCallback(async () => {
+    const queue = await getQueuedSales();
+    if (queue.length === 0) {
+      setQueuedSales([]);
+      return;
+    }
+    setSyncing(true);
+    let sent = 0;
+    let stoppedOnConflict = false;
+    try {
+      for (const queued of queue) {
+        try {
+          await api.createSale(queued.body);
+          await removeQueuedSale(queued.clientRef);
+          sent += 1;
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 409) {
+            // The server already accepted this idempotency key. It is safe to
+            // remove the local copy without creating a duplicate sale.
+            await removeQueuedSale(queued.clientRef);
+            sent += 1;
+            continue;
+          }
+          if (e instanceof ApiError && e.status === 0) break;
+          await recordQueuedSaleError(
+            queued.clientRef,
+            e instanceof Error ? e.message : 'Could not sync this sale.',
+          );
+          stoppedOnConflict = true;
+          break;
+        }
+      }
+      const remaining = await getQueuedSales();
+      setQueuedSales(remaining);
+      if (sent > 0 && remaining.length === 0) {
+        Alert.alert('Waiting sales sent', `${sent} cash/check sale${sent === 1 ? '' : 's'} saved.`);
+      } else if (stoppedOnConflict) {
+        setError('A waiting sale needs review before the next one can sync.');
+      }
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshQueuedSales();
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') void syncQueuedSales();
+    });
+    return () => subscription.remove();
+  }, [refreshQueuedSales, syncQueuedSales]);
 
   const priced = products.filter((p) => p.priceCents !== null && p.stock > 0);
   const subtotal = ticket.reduce((sum, l) => sum + (l.product.priceCents ?? 0) * l.qty, 0);
@@ -108,20 +167,22 @@ export default function Register() {
     const clientRef = pending?.fingerprint === fingerprint ? pending.clientRef : newClientRef();
     pendingSale.current = { fingerprint, clientRef };
 
+    const saleBody: CreateSaleInput = {
+      method,
+      items,
+      discountPct: Number(discountPct) || 0,
+      checkNumber: method === 'check' ? checkNumber.trim() : null,
+      tenderedCents: method === 'cash' ? tenderedCents : null,
+      customerId: lookup?.customer?.id ?? null,
+      customerName: lookup?.customer?.name ?? null,
+      useLoyaltyReward: useReward,
+      clientRef,
+    };
+
     setBusy(true);
     setError('');
     try {
-      const sale = await api.createSale({
-        method,
-        items,
-        discountPct: Number(discountPct) || 0,
-        checkNumber: method === 'check' ? checkNumber.trim() : null,
-        tenderedCents: method === 'cash' ? tenderedCents : null,
-        customerId: lookup?.customer?.id ?? null,
-        customerName: lookup?.customer?.name ?? null,
-        useLoyaltyReward: useReward,
-        clientRef,
-      });
+      const sale = await api.createSale(saleBody);
       pendingSale.current = null;
       setLastReceipt(
         `Receipt ${sale.receiptNumber} — ${money(sale.totalCents)} · ${sale.paymentStatus.toUpperCase()}${
@@ -135,7 +196,22 @@ export default function Register() {
       setUseReward(false);
       Alert.alert('Sale complete', `Receipt ${sale.receiptNumber}`);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not ring the sale.');
+      if (e instanceof ApiError && e.status === 0 && (method === 'cash' || method === 'check')) {
+        await queueSale(saleBody);
+        await refreshQueuedSales();
+        pendingSale.current = null;
+        setLastReceipt(`Waiting to send — ${money(total)} · ${method.toUpperCase()}`);
+        setTicket([]);
+        setTendered('');
+        setCheckNumber('');
+        setDiscountPct('0');
+        setUseReward(false);
+        setError('No connection. This cash/check sale is stored securely on this device and will sync when the app reconnects.');
+      } else if (e instanceof ApiError && e.status === 0) {
+        setError('This payment method needs a connection. No payment was recorded.');
+      } else {
+        setError(e instanceof ApiError ? e.message : 'Could not ring the sale.');
+      }
     } finally {
       setBusy(false);
     }
@@ -149,6 +225,20 @@ export default function Register() {
       {lastReceipt && (
         <View style={[s.card, { borderColor: colors.teal }]}>
           <Text style={{ color: colors.teal, fontWeight: '700' }}>{lastReceipt}</Text>
+        </View>
+      )}
+
+      {queuedSales.length > 0 && (
+        <View style={[s.card, { borderColor: colors.warning }]}>
+          <Text style={type.h3}>Waiting to send: {queuedSales.length}</Text>
+          <Text style={[type.small, { marginTop: 4 }]}>
+            Cash/check sales are stored securely on this device until the staging API reconnects.
+          </Text>
+          <SecondaryButton
+            label={syncing ? 'Syncing…' : 'Sync waiting sales'}
+            onPress={() => void syncQueuedSales()}
+            disabled={syncing}
+          />
         </View>
       )}
 
