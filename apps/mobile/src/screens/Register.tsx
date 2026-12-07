@@ -4,9 +4,9 @@
 // and La Posta Payments follow the same recorded/pending honesty.
 // Every sale carries an idempotency clientRef (duplicate-tap guard).
 // Loyalty lookup by phone; receipts show LP-xxxx numbers.
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { api, ApiError, LookupResult, PaymentMethod, Product, SaleItem } from '../api';
+import { api, ApiError, LookupResult, PaymentMethod, Product, SaleItem, newClientRef } from '../api';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
 import { Empty, PrimaryButton, ScrollScreen, SecondaryButton } from '../components/ui';
@@ -39,6 +39,7 @@ export default function Register() {
   const [busy, setBusy] = useState(false);
   const [lastReceipt, setLastReceipt] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const pendingSale = useRef<{ fingerprint: string; clientRef: string } | null>(null);
 
   const priced = products.filter((p) => p.priceCents !== null && p.stock > 0);
   const subtotal = ticket.reduce((sum, l) => sum + (l.product.priceCents ?? 0) * l.qty, 0);
@@ -87,16 +88,29 @@ export default function Register() {
       setError('Cash tendered is less than the total.');
       return;
     }
+    const items: SaleItem[] = ticket.map((l) => ({
+      productId: l.product.id,
+      productName: l.product.name,
+      size: l.size,
+      qty: l.qty,
+      priceCents: l.product.priceCents ?? 0,
+    }));
+    const fingerprint = JSON.stringify({
+      method,
+      items,
+      discountPct: Number(discountPct) || 0,
+      checkNumber: method === 'check' ? checkNumber.trim() : null,
+      tenderedCents: method === 'cash' ? tenderedCents : null,
+      customerId: lookup?.customer?.id ?? null,
+      useReward,
+    });
+    const pending = pendingSale.current;
+    const clientRef = pending?.fingerprint === fingerprint ? pending.clientRef : newClientRef();
+    pendingSale.current = { fingerprint, clientRef };
+
     setBusy(true);
     setError('');
     try {
-      const items: SaleItem[] = ticket.map((l) => ({
-        productId: l.product.id,
-        productName: l.product.name,
-        size: l.size,
-        qty: l.qty,
-        priceCents: l.product.priceCents ?? 0,
-      }));
       const sale = await api.createSale({
         method,
         items,
@@ -106,7 +120,9 @@ export default function Register() {
         customerId: lookup?.customer?.id ?? null,
         customerName: lookup?.customer?.name ?? null,
         useLoyaltyReward: useReward,
+        clientRef,
       });
+      pendingSale.current = null;
       setLastReceipt(
         `Receipt ${sale.receiptNumber} — ${money(sale.totalCents)} · ${sale.paymentStatus.toUpperCase()}${
           sale.changeCents ? ` · change ${money(sale.changeCents)}` : ''
