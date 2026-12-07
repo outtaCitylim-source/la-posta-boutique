@@ -1,0 +1,79 @@
+// Device-local queue for cash/check sales when the network is unavailable.
+// SecureStore keeps the queue across app restarts without treating it as a
+// payment secret. Card and processor-backed tenders are never queued here.
+import * as SecureStore from 'expo-secure-store';
+import { CreateSaleInput } from './api';
+
+export interface QueuedSale {
+  clientRef: string;
+  body: CreateSaleInput;
+  queuedAt: string;
+  attempts: number;
+  lastError?: string;
+}
+
+const QUEUE_KEY = 'laposta.offlineSales.v1';
+const MAX_QUEUE_SIZE = 25;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isQueuedSale(value: unknown): value is QueuedSale {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.clientRef === 'string' &&
+    typeof value.body === 'object' &&
+    value.body !== null &&
+    typeof value.queuedAt === 'string' &&
+    typeof value.attempts === 'number'
+  );
+}
+
+export async function getQueuedSales(): Promise<QueuedSale[]> {
+  const raw = await SecureStore.getItemAsync(QUEUE_KEY);
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(isQueuedSale) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeQueue(queue: QueuedSale[]): Promise<void> {
+  await SecureStore.setItemAsync(QUEUE_KEY, JSON.stringify(queue.slice(-MAX_QUEUE_SIZE)));
+}
+
+export async function queueSale(body: CreateSaleInput): Promise<QueuedSale> {
+  if (body.method !== 'cash' && body.method !== 'check') {
+    throw new Error('OFFLINE_TENDER_NOT_SUPPORTED');
+  }
+  const queue = await getQueuedSales();
+  const existing = queue.find((item) => item.clientRef === body.clientRef);
+  if (existing) return existing;
+  const entry: QueuedSale = {
+    clientRef: body.clientRef ?? `queued-${Date.now().toString(36)}`,
+    body: { ...body, clientRef: body.clientRef ?? undefined },
+    queuedAt: new Date().toISOString(),
+    attempts: 0,
+  };
+  await writeQueue([...queue, entry]);
+  return entry;
+}
+
+export async function removeQueuedSale(clientRef: string): Promise<void> {
+  const queue = await getQueuedSales();
+  await writeQueue(queue.filter((item) => item.clientRef !== clientRef));
+}
+
+export async function recordQueuedSaleError(clientRef: string, message: string): Promise<void> {
+  const queue = await getQueuedSales();
+  await writeQueue(
+    queue.map((item) =>
+      item.clientRef === clientRef
+        ? { ...item, attempts: item.attempts + 1, lastError: message }
+        : item,
+    ),
+  );
+}
