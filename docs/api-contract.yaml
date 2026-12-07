@@ -10,8 +10,8 @@ info:
     truthful and distinct: recorded / pending / succeeded / failed /
     refunded / voided. A manually recorded card tender is NEVER "succeeded".
 servers:
-  - url: https://la-posta-boutique-staging-kscooy1vj.vercel.app/api/v1
-    description: Isolated Vercel staging deployment; memory-backed until DATABASE_URL is configured
+  - url: https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app/api/v1
+    description: Stable alias for the isolated Vercel staging deployment; memory-backed until DATABASE_URL is configured
 security:
   - staffToken: []
 paths:
@@ -85,6 +85,11 @@ paths:
       summary: Activate/deactivate a staff place (setstaffactive, owner only; last owner protected)
       parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses: { '200': { description: Updated } }
+  /catalog:
+    get:
+      summary: Public storefront catalog (read-only; hidden products excluded)
+      security: []
+      responses: { '200': { description: Products with stock and null price when Dana has not priced an item } }
   /products:
     get:
       summary: Shared catalog incl. hidden (listproducts)
@@ -200,7 +205,8 @@ paths:
       responses: { '200': { description: Orders with items } }
     post:
       summary: Place reserve/pay-in-store order (placeorder)
-      responses: { '201': { description: Order placed; stock decremented } }
+      security: []
+      responses: { '201': { description: Order placed; stock decremented }, '422': { description: An unpriced item cannot be reserved } }
   /orders/{id}/status:
     post:
       summary: Move order status (setorderstatus; cancel restores stock)
