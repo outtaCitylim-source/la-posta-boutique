@@ -2,40 +2,26 @@ name: La Posta staging database verification
 
 'on':
   workflow_dispatch:
-    inputs:
-      confirm_staging_write:
-        description: Type YES to allow migration against the dedicated staging database
-        required: true
-        default: "NO"
-        type: choice
-        options:
-          - "NO"
-          - "YES"
-      backup_restore:
-        description: Type YES to run pg_dump/pg_restore against the separate restore database
-        required: true
-        default: "NO"
-        type: choice
-        options:
-          - "NO"
-          - "YES"
+
+permissions:
+  contents: read
 
 jobs:
   verify:
-    if: ${{ github.event_name == 'workflow_dispatch' }}
     name: Verify isolated staging database
     runs-on: ubuntu-latest
     env:
       STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
       STAGING_RESTORE_DATABASE_URL: ${{ secrets.STAGING_RESTORE_DATABASE_URL }}
-      CONFIRM_STAGING_WRITE: ${{ inputs.confirm_staging_write }}
+      CONFIRM_STAGING_WRITE: ${{ secrets.STAGING_WRITE_CONFIRMATION }}
+      BACKUP_RESTORE: ${{ secrets.STAGING_BACKUP_RESTORE }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Require explicit staging-only inputs
         run: |
           if [ "$CONFIRM_STAGING_WRITE" != "YES" ]; then
-            echo "Refusing to run: choose YES only after confirming this is a dedicated staging database."
+            echo "Refusing to run: set STAGING_WRITE_CONFIRMATION to YES only after confirming this is a dedicated staging database."
             exit 1
           fi
           if [ -z "$STAGING_DATABASE_URL" ]; then
@@ -48,8 +34,8 @@ jobs:
               exit 1
               ;;
           esac
-          if [ "${{ inputs.backup_restore }}" = "YES" ] && [ -z "$STAGING_RESTORE_DATABASE_URL" ]; then
-            echo "STAGING_RESTORE_DATABASE_URL is required for backup/restore."
+          if [ "$BACKUP_RESTORE" = "YES" ] && [ -z "$STAGING_RESTORE_DATABASE_URL" ]; then
+            echo "STAGING_RESTORE_DATABASE_URL is required when STAGING_BACKUP_RESTORE is YES."
             exit 1
           fi
 
@@ -72,13 +58,18 @@ jobs:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: npm run migrate
 
-      - name: Seed approved staging manifest (fresh database only)\n        env:\n          DATABASE_URL: \${{ secrets.STAGING_DATABASE_URL }}\n        run: node scripts/seed-staging.mjs\n\n      - name: Verify approved staging invariants
+      - name: Seed approved staging manifest (fresh database only)
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: node scripts/seed-staging.mjs
+
+      - name: Verify approved staging invariants
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: node scripts/verify-staging-db.mjs
 
       - name: Backup and restore to isolated restore database
-        if: ${{ inputs.backup_restore == 'YES' }}
+        if: ${{ secrets.STAGING_BACKUP_RESTORE == 'YES' }}
         env:
           STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
           STAGING_RESTORE_DATABASE_URL: ${{ secrets.STAGING_RESTORE_DATABASE_URL }}
@@ -89,5 +80,7 @@ jobs:
           pg_restore --clean --if-exists --no-owner --dbname="$STAGING_RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
           DATABASE_URL="$STAGING_RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs
 
-# This workflow is manual-only. It does not read or write production and does not
-# upload database dumps as artifacts.
+# Manual-only. It does not read or write production and does not upload dumps.
+# Required secrets: STAGING_DATABASE_URL and STAGING_WRITE_CONFIRMATION=YES.
+# Optional restore evidence: STAGING_RESTORE_DATABASE_URL and
+# STAGING_BACKUP_RESTORE=YES.
