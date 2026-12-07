@@ -7,6 +7,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { colors, s, type } from '../theme';
 import { useApp } from '../store';
@@ -114,10 +115,16 @@ export function ScrollScreen({
   children: React.ReactNode;
   header?: React.ReactNode;
 }) {
+  const { width } = useWindowDimensions();
+  const contentMaxWidth = width >= 1100 ? 1080 : width >= 700 ? 900 : undefined;
   return (
     <View style={s.screen}>
       {header}
-      <ScrollView style={s.scroll} contentContainerStyle={s.pad}>
+      <ScrollView
+        style={s.scroll}
+        contentContainerStyle={[s.pad, { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' }]}
+        keyboardShouldPersistTaps="handled"
+      >
         {children}
       </ScrollView>
     </View>
