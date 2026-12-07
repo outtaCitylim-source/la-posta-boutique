@@ -4,7 +4,7 @@
 
 ## 0. Build and environment gates
 
-- [x] [La Posta CI run 205](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47781519930) is green for the current native implementation; documentation-only commits may follow this code head.
+- [x] [La Posta CI run 216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782399396) is green for the current native implementation; documentation-only commits may follow this code head.
 - [ ] Current-branch Android EAS development build is available. Earlier artifact [build `af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists but predates the current offline-queue code.
 - [ ] Android and iOS builds show `STAGING · Development build` (Android artifact exists; iOS build remains pending signing)
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval
@@ -31,7 +31,7 @@
 ## 3. Catalog & stock
 
 - [ ] Public catalog reads 11 products / 81 units from the approved staging manifest; belt $98.90 only priced
-- [ ] Photo flow: only mark pass after a real upload/storage path exists; the current P0 build intentionally shows a photo placeholder and this remains open
+- [ ] Photo flow: native capture and bounded database-backed upload are implemented; pass only after a physical device saves, reloads, and removes a photo against schema-ready staging
 - [ ] Stock adjustment (damage −1) writes a signed ledger line; counts match web staging
 - [ ] Refresh/restart does not invent or lose stock
 
