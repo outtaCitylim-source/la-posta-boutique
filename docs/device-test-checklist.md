@@ -1,6 +1,6 @@
 # La Posta Device-Test Checklist (Dec 6, 2026)
 
-**Status: no compiled native build or device test has been verified yet.** The checklist is ready for the first Android/iOS development builds. Simulator results never count for camera, secure storage, push, or payments.
+**Status: no compiled native build or device test has been verified yet.** The staging API storefront reads are live; native artifacts remain blocked on Expo credentials. The checklist is ready for the first Android/iOS development builds. Simulator results never count for camera, secure storage, push, or payments.
 
 ## 0. Build blockers (checked Dec 6, 2026)
 - GitHub CI passed on the staging-prep branch: API tests/typecheck and Expo config/typecheck are green.
@@ -10,7 +10,7 @@
 - Bundle ID/package `com.laposta.boutique` remains a placeholder — Dana confirms before any store upload.
 
 ## 1. Install & update (each device: Dana's iPhone + one Android)
-- [ ] `GET /api/v1/health` returns `200` with `ok: true`; `storeMode: postgres` is required before a durable pilot (memory mode is demo-only)
+- [ ] `GET /api/v1/health` returns `200` with `ok: true`; `configuredStoreMode: postgres` is required before a durable pilot (memory mode is demo-only)
 - [ ] App shows `STAGING · Development build` and the configured API is the approved staging host
 - [ ] Dev build installs clean; app name/icon correct; opens to Shop/Catalog; `I work here` opens staff login
 - [ ] Update over previous build keeps login + local queue
@@ -23,7 +23,7 @@
 - [ ] Deactivated staff place is signed out everywhere
 
 ## 3. Catalog & stock
-- [ ] 11 products / 81 units match staging manifest; belt $98.90 only priced
+- [ ] Public catalog reads 11 products / 81 units from the approved staging manifest; belt $98.90 only priced
 - [ ] Photo flow: only mark pass after a real upload/storage path exists; the current P0 build intentionally shows a photo placeholder and this remains open
 - [ ] Stock adjustment (damage −1) writes signed ledger line; counts match web staging
 
@@ -37,7 +37,7 @@
 
 ## 5. Customer flows
 - [ ] Signup phone-only (5%) and phone+email (10%); consent yes/no stored; reward found by phone at register
-- [ ] Reserve order → appears in Orders → status flow → pickup
+- [ ] Reserve order (public POST) → appears in staff Orders → status flow → pickup
 
 ## 6. Payments (only after Stripe test matrix)
 - [ ] Terminal pairing, tap, chip, decline, refund, reader restart mid-sale, webhook delay
