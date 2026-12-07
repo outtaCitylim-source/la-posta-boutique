@@ -301,7 +301,7 @@ export const SHOP_THE_LOOK: { name: string; productNames: string[] }[] = [
 
 // ---------------------------------------------------------------- client ---
 
-function newClientRef(): string {
+export function newClientRef(): string {
   // Idempotency key for sales/orders: unique per business, repeat-safe.
   return `lp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -451,9 +451,10 @@ export class ApiClient {
     signupId?: number | null;
     useLoyaltyReward?: boolean;
     orderId?: number | null;
+    clientRef?: string | null;
   }): Promise<Sale> {
-    // Idempotency: every sale carries a fresh clientRef (duplicate-tap guard).
-    return this.request('/sales', { method: 'POST', body: { ...body, clientRef: newClientRef() } });
+    // The screen supplies a stable key across a network retry; direct callers get a safe fallback.
+    return this.request('/sales', { method: 'POST', body: { ...body, clientRef: body.clientRef ?? newClientRef() } });
   }
   getSales(): Promise<Sale[]> {
     return this.request('/sales');
@@ -468,8 +469,9 @@ export class ApiClient {
     customerName: string;
     customerPhone: string;
     items: SaleItem[];
+    clientRef?: string | null;
   }): Promise<Order> {
-    return this.request('/orders', { method: 'POST', body: { ...body, clientRef: newClientRef() }, auth: false });
+    return this.request('/orders', { method: 'POST', body: { ...body, clientRef: body.clientRef ?? newClientRef() }, auth: false });
   }
   getOrders(): Promise<Order[]> {
     return this.request('/orders');
