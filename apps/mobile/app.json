@@ -5,11 +5,7 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "scheme": "laposta",
-    "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/splash.png",
-      "backgroundColor": "#fffcfd"
-    },
+    "backgroundColor": "#fffcfd",
     "ios": {
       "bundleIdentifier": "com.laposta.boutique",
       "supportsTablet": true,
