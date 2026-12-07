@@ -414,6 +414,11 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
 
     if (method === "POST" && segments.length === 1 && segments[0] === "orders") {
       const b = bodyObj(req);
+      const clientRef = optStr(b.clientRef, 200);
+      if (clientRef) {
+        const existing = await store.findOrderByClientRef(clientRef);
+        if (existing) return ok(200, { order: existing, duplicate: true });
+      }
       const { items, subtotalCents } = await validateItems(store, b.items);
       const settings = await store.getSettings();
       const discountPct = b.discountPct == null ? 0 : reqNum(b.discountPct, "discountPct");
@@ -422,6 +427,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
       const { taxCents: tax, totalCents } = saleTotal(subtotalCents, discountCents, settings.taxRatePct);
       const fulfillment = b.fulfillment === "delivery" || b.fulfillment === "shipping" ? b.fulfillment : "pickup";
       const order = await store.createOrder({
+        clientRef,
         customerId: b.customerId == null ? null : reqInt(b.customerId, "customerId"),
         customerName: optStr(b.customerName, 120),
         status: "new",
@@ -447,7 +453,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         });
       }
       await audit(store, null, "order.place", { orderId: order.id, totalCents });
-      return ok(201, { order });
+      return ok(201, { order, duplicate: false });
     }
 
     // -- everything below requires a staff session ----------------------------
