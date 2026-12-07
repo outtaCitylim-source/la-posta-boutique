@@ -34,7 +34,7 @@ function integer(value: unknown, field: string): number {
 
 async function createPublicOrder(store: Store, body: unknown) {
   const input = bodyObject(body);
-  const clientRef = optionalString(input.clientRef, 200);
+  const clientRef = optionalString(input.clientRef, 80);
   if (clientRef) {
     const existing = await store.findOrderByClientRef(clientRef);
     if (existing) return { order: existing, duplicate: true };
@@ -73,10 +73,20 @@ async function createPublicOrder(store: Store, body: unknown) {
       ? input.fulfillment
       : "pickup";
 
+  const customerName = optionalString(input.customerName, 120);
+  const customerPhone = optionalString(input.customerPhone, 40);
+  let customerId = input.customerId == null ? null : integer(input.customerId, "customer_id");
+  if (customerPhone) {
+    const existingCustomer = await store.findCustomerByPhone(customerPhone);
+    const customer = existingCustomer ?? await store.saveCustomer({ name: customerName ?? "Customer", phone: customerPhone });
+    customerId = customer.id;
+  }
+
   const order = await store.createOrder({
     clientRef,
-    customerId: input.customerId == null ? null : integer(input.customerId, "customer_id"),
-    customerName: optionalString(input.customerName, 120),
+    customerId,
+    customerName,
+    customerPhone,
     status: "new",
     fulfillment,
     method: "pay_in_store",
