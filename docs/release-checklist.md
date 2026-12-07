@@ -1,21 +1,27 @@
-# Release Checklist (P0)
-- [ ] Dana prices + stock + photos loaded and triple-checked
-- [ ] Return/hold/shipping policies approved in plain words
-- [ ] Staff invites issued; permission tests pass
-- [ ] Cash + check sale, receipt, refund, void, closeout tested
-- [ ] Stripe test mode matrix passes (then $1 live + refund)
-- [ ] Physical iPhone + physical Android tests pass (see launch-readiness)
-- [ ] Export/restore tested; SOP refreshed; Dana rings sale unaided
-- [ ] Dana final launch approval recorded
-Store: bundle ID, package name, privacy details, support/privacy URLs,
-screenshots, icons, age rating, release notes — owner accounts required.
+# La Posta Release Checklist
 
+## Current state
 
-## Current gate status (Dec 7, 2026)
+- [x] CI and Expo configuration pass on the staging-native branch.
+- [x] Schema-aware mobile staging status is implemented.
+- [x] Device-local cash/check queue with idempotent retry is implemented.
+- [x] Android development APK exists as an earlier staging artifact.
+- [ ] Fresh Android build from the current branch.
+- [ ] iOS development build and Apple signing.
+- [ ] Physical iPhone, iPad, Android, and Mac browser evidence.
+- [ ] Dedicated Neon schema migration and seed verification.
+- [ ] Backup/restore and reset/reseed evidence.
+- [ ] Current-branch Vercel deployment and staging smoke pass.
+- [ ] Product photo capture plus real upload/storage path.
+- [ ] Dana’s prices, photos, policies, launch answers, and pilot approval.
+- [ ] Cash/check sale, receipt, refund, void, closeout, consent, and duplicate-tap evidence.
+- [ ] Stripe test matrix after Dana authorizes test mode.
+- [ ] Final store metadata and release approval.
 
-- CI and Expo configuration are green on `codex/staging-native-final`.
-- Android development APK exists; physical Android, iPhone, iPad, and Mac browser evidence is still pending.
-- iOS development build awaits Apple Developer signing access.
-- Neon is linked and health reports Postgres mode; schema migration, seed counts, and backup/restore evidence are still pending.
-- The stable Vercel alias is not yet proof of the final branch because the latest branch deployment is blocked by quota.
-- This checklist authorizes no production write, App Store submission, or Google Play submission.
+## Safety rules
+
+- No production writes.
+- No live customer data, Dana’s production PIN, or live payment credentials.
+- Card states remain disabled or truthful until a separate provider test matrix passes.
+- No App Store or Google Play submission in this workstream.
+
