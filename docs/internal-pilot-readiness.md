@@ -17,8 +17,8 @@ This is the acceptance gate for Dana’s business system. A green code build is 
 | Reserve-order logic | PASS in CI | Public `POST /api/v1/orders` has success, customer-linking, duplicate-tap, and unpriced-item rejection tests. A live POST receipt is still required before calling the HTTP path fully verified. |
 | Durable staging database | BLOCKED | Current health reports `configuredStoreMode: memory`; no `DATABASE_URL` is configured. Memory mode forgets writes on restart and is demo-only. |
 | Database migration/seed/restore | READY TO RUN | Manual workflow [.github/workflows/staging-db-verify.yml](../.github/workflows/staging-db-verify.yml) requires `STAGING_DATABASE_URL`, explicit `YES`, and an optional separate `STAGING_RESTORE_DATABASE_URL`. It has not been run. |
-| Android development build | BLOCKED | No APK/AAB exists. The manual EAS workflow stops unless `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL` are configured. |
-| iOS development build | BLOCKED | No IPA/development client exists. Expo/Apple signing access is still an external prerequisite. |
+| Android development build | BLOCKED | No APK/AAB exists yet. The manual EAS workflow stops unless `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL` are configured; the development profile now avoids missing binary asset paths by using Expo defaults. |
+| iOS development build | BLOCKED | No IPA/development client exists yet. Expo/Apple signing access is still an external prerequisite; the development profile now avoids missing binary asset paths by using Expo defaults. |
 | Physical-device evidence | NOT RUN | No Android or iPhone checklist has been completed. |
 | Dana’s final catalog/policies/photos | BLOCKED | Ten products remain unpriced; photos, return/shipping/hold wording, privacy/support URLs, and holiday hours still require Dana. |
 | Live payments | INTENTIONALLY OFF | Stripe/Square/Clover remain `not_connected`; cards must stay disabled until Dana authorizes a separate test-mode matrix. |
