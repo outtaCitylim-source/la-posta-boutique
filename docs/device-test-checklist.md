@@ -12,7 +12,7 @@
 - [ ] App is configured to use the stable staging host, not a local host or production host
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build
-- [ ] A Vercel deployment built from `codex/staging-native-final` is READY, but the newest READY deployment is stale at commit `3c69a8d`; redeploying the verified code head `9979550` is currently blocked by Vercel's free deployment quota, so no current-code smoke pass is claimed.
+- [ ] A current READY deployment built from `codex/staging-native-final` is available at `3b24c10`; the stable staging alias points to it. Current-code health is reachable, but reports `schema_missing`, so no pilot smoke pass is claimed until migration.
 
 ## 1. Install & update (Apple-first: Dana's iPhone + iPad + Mac browser, then Android)
 
