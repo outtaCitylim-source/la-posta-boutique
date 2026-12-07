@@ -191,6 +191,14 @@ export interface LaunchReadiness {
   ledgerBalanced: boolean;
 }
 
+export interface ApiHealth {
+  ok: boolean;
+  service: string;
+  contractVersion: string;
+  storeMode?: "memory" | "postgres";
+  businessName?: string;
+}
+
 export interface PaymentConnection {
   provider: 'stripe' | 'square' | 'clover';
   status: 'not_connected' | 'connected';
@@ -478,6 +486,10 @@ export class ApiClient {
   getBooks(start: string, end: string): Promise<{ summary: BooksSummary; salesCsv: string; expensesCsv: string; summaryCsv: string }> {
     return this.request(`/books?start=${start}&end=${end}`);
   }
+  getHealth(): Promise<ApiHealth> {
+    return this.request("/health", { auth: false });
+  }
+
   getPaymentsConnections(): Promise<PaymentConnection[]> {
     return this.request('/payments/connections');
   }
