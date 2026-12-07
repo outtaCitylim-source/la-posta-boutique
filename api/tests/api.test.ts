@@ -113,17 +113,24 @@ describe("catalog (seed truth)", () => {
 });
 
 describe("public reserve orders", () => {
-  test("customer can reserve a priced item without a staff token", async () => {
+  test("customer can reserve a priced item without a staff token and duplicate taps do not double-hold", async () => {
     const { call, ownerToken } = await setup();
-    const res = await call("POST", "/orders", {
+    const payload = {
+      clientRef: "reserve-duplicate-test",
       customerName: "Staging Customer",
       customerPhone: "8065550100",
       items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }],
-    });
+    };
+    const res = await call("POST", "/orders", payload);
     assert.equal(res.status, 201);
-    const order = (res.body as { order: { paymentStatus: string; totalCents: number } }).order;
+    const order = (res.body as { order: { id: number; paymentStatus: string; totalCents: number } }).order;
     assert.equal(order.paymentStatus, "pending");
     assert.equal(order.totalCents, 10706);
+    const duplicate = await call("POST", "/orders", payload);
+    assert.equal(duplicate.status, 200);
+    const duplicateBody = duplicate.body as { duplicate: boolean; order: { id: number } };
+    assert.equal(duplicateBody.duplicate, true);
+    assert.equal(duplicateBody.order.id, order.id);
     const products = await call("GET", "/products", undefined, ownerToken);
     const belt = (products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)!;
     assert.equal(belt.stock, 8);
