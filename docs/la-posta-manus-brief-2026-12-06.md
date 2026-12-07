@@ -24,7 +24,8 @@ One actual app for Dana Bird's La Posta Boutique, Post, TX. La Posta is client #
 - Catalog: 11 products / 81 units. ONLY priced: Turquoise Belt $98.90. Stripe/Square/Clover: not_connected. Production `la-posta-app` v11 untouched.
 - Android: real native project at `apps/mobile/android/` (applicationId `com.laposta.boutique`). The old `la-posta-android.zip` is a WebView wrapper — NOT the real POS, ignore it. See `docs/android-studio.md`.
 - Costs: app fee $1,000; Apple $99/yr + Google Play $25 = $124; total $1,124 to start. **Stores in Dillon's name** (changed Dec 6). Bundle `com.laposta.boutique` is a placeholder — confirm before submission.
-- **Vercel BLOCKED:** `list_projects` 403, scope `outtacitylim-sources-projects`, team `team_3wSWO7I3ZstA8zLwCugDuo0E`. Dillon must approve team access in Muse Settings → Connectors → Vercel. No Vercel project, no Postgres, no DATABASE_URL yet. API is in-memory seed store only until then.
+- **Vercel BLOCKED — corrected Dec 7 (browser diagnosis):** there is NO separate "outtacitylim-source" team. The only scope is the personal Hobby account, "outtacitylim-source's projects"; `team_3wSWO7I3ZstA8zLwCugDuo0E` is that personal account's default team ID. The earlier "approve team access" instruction is wrong — stop chasing it. 21 projects exist under the personal scope, including `la-posta-boutique-staging` (GitHub-linked, last deployment ~22 min before the Dec 7 00:14 UTC check); NO project named exactly `la-posta-boutique` exists. A new token "Muse La Posta", Full Account / No Expiration, was created in the browser Dec 7 — but the token saved via Secure Vault STILL cannot see projects via the API (projects empty, staging 404, deployments forbidden, teams 403). Do NOT deploy until a saved token can list projects; the saved token is likely not the new Full Account one. No Vercel project named `la-posta-boutique`, no Postgres, no DATABASE_URL yet. API is in-memory seed store only until then.
+- **Staging FRESH Dec 7** (reset/reseed verified): 11/81, belt back to 9 at $98.90 only priced, 0 sales / 0 holds / 0 signups, 2 test customers, staff unclaimed, cards not_connected, P0 evidence back to not_run. Latest commit `202b127`. Tests re-run Dec 7, all green: API 23/23, server 8/8, typechecks clean.
 
 ## 5. Must-fix list — review these, in order
 1. Live Postgres adapter (`api/_lib/db.ts`) is written against `db/schema.sql` but has NEVER run against a real database. Review it, then verify it the moment Vercel/Postgres exists.
@@ -35,7 +36,7 @@ One actual app for Dana Bird's La Posta Boutique, Post, TX. La Posta is client #
 6. No live Stripe, no public launch, no production writes until Dana's pilot passes + Stripe test matrix passes. PINs: Dana/staff set their own; builders never see/store one. No secrets in code/chat/files.
 
 ## 6. Collaboration rules — Codex + Manus + Strider, together
-- GitHub `main` is the source of truth. Vercel deploys from `main` once team access is approved.
+- GitHub `main` is the source of truth. Vercel deploys from `main` once a saved Full Account token can list projects (personal Hobby scope, not a team).
 - Codex implements + deploys. Manus reviews + keeps this must-fix list. Strider owns the Muse spaces + Dana pilot.
 - Each review ends with: what you checked, must-fix items (file + issue + fix), what is cleared, remaining blockers.
 
