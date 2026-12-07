@@ -1,6 +1,6 @@
 // Seed a fresh, dedicated La Posta staging database from the approved manifest.
 // This script is intentionally insert-only: if business 1 already exists it
-// refuses to seed, so it cannot overwrite or merge into an existing database.
+// skips seeding, so it cannot overwrite or merge into an existing database.
 // Run only after npm run migrate with DATABASE_URL set.
 import { readFileSync } from "node:fs";
 import pg from "pg";
@@ -23,8 +23,8 @@ try {
     const existing = await client.query("SELECT id FROM businesses WHERE id=$1 FOR UPDATE", [seed.business.id]);
     if (existing.rows.length) {
       await client.query("ROLLBACK");
-      console.error("STAGING_SEED_REFUSED: business 1 already exists; refusing to overwrite or merge.");
-      process.exit(1);
+      console.log("STAGING_SEED_SKIPPED: business 1 already exists; no rows changed.");
+      process.exit(0);
     }
 
     await client.query(
