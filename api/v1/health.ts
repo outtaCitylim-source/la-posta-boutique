@@ -17,4 +17,3 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     configuredStoreMode: process.env.DATABASE_URL ? "postgres" : "memory",
   });
 }
-
