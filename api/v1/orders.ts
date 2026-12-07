@@ -34,6 +34,11 @@ function integer(value: unknown, field: string): number {
 
 async function createPublicOrder(store: Store, body: unknown) {
   const input = bodyObject(body);
+  const clientRef = optionalString(input.clientRef, 200);
+  if (clientRef) {
+    const existing = await store.findOrderByClientRef(clientRef);
+    if (existing) return { order: existing, duplicate: true };
+  }
   if (!Array.isArray(input.items) || input.items.length === 0) throw new Error("BAD_ITEMS");
 
   const items: SaleItem[] = [];
@@ -69,6 +74,7 @@ async function createPublicOrder(store: Store, body: unknown) {
       : "pickup";
 
   const order = await store.createOrder({
+    clientRef,
     customerId: input.customerId == null ? null : integer(input.customerId, "customer_id"),
     customerName: optionalString(input.customerName, 120),
     status: "new",
@@ -99,7 +105,7 @@ async function createPublicOrder(store: Store, body: unknown) {
     action: "order.place",
     detail: { orderId: order.id, totalCents },
   });
-  return order;
+  return { order, duplicate: false };
 }
 
 function requestHeaders(req: VercelRequest): Record<string, string | undefined> {
@@ -121,8 +127,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const store = await getStore();
 
     if (req.method === "POST") {
-      const order = await createPublicOrder(store, readBody(req));
-      res.status(201).json({ order });
+      const result = await createPublicOrder(store, readBody(req));
+      res.status(result.duplicate ? 200 : 201).json(result);
       return;
     }
 
