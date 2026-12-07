@@ -1,6 +1,6 @@
 name: La Posta EAS development build
 
-on:
+'on':
   workflow_dispatch:
     inputs:
       platform:
@@ -16,7 +16,6 @@ on:
 jobs:
   development-build:
     name: EAS development build (staging only)
-    if: ${{ secrets.EXPO_TOKEN != '' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -30,6 +29,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check Expo credentials
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "EXPO_TOKEN is required for a real EAS build; no build was submitted."
+            exit 1
+          fi
       - run: npm install --no-audit --no-fund
       - name: Build development client
         run: npx eas-cli@latest build --profile development --platform ${{ inputs.platform }} --non-interactive
