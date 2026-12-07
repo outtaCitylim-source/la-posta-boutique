@@ -4,13 +4,13 @@
 
 ## 0. Build and environment gates
 
-- [ ] [La Posta CI run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47768287817) remains green for the exact branch head
+- [ ] [La Posta CI run 105](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47768885731) remains green for the exact branch head
 - [ ] EAS development build is created from `codex/staging-native-build-prep`; record the EAS build ID and artifact URL
 - [ ] Android and iOS builds show `STAGING · Development build`
 - [ ] `GET /api/v1/health` returns `200` with `ok: true`; `configuredStoreMode: postgres` is required before a durable pilot (memory mode is demo-only)
 - [ ] App is configured to use the stable staging host, not a local host or production host
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed
-- [ ] Current API deployment evidence is attached: [READY staging deployment](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_GCQTq84BqTcCnZ1yUqcRbs1LAmeG)
+- [ ] Current API deployment evidence is attached: [READY staging deployment](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_GpYDFbuGWmJH8jwA6qA9TPtZgnRe)
 
 ## 1. Install & update (each device: Dana's iPhone + one Android)
 
