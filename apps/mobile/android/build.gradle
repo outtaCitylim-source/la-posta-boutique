@@ -17,7 +17,9 @@ buildscript {
     dependencies {
         classpath('com.android.tools.build:gradle')
         classpath('com.facebook.react:react-native-gradle-plugin')
-        classpath('org.jetbrains.kotlin:kotlin-gradle-plugin')
+        // Pinned: EAS build 2a71a6d7 failed — Compose Compiler 1.5.15 needs Kotlin
+        // 1.9.25, but the unpinned plugin resolved to 1.9.24.
+        classpath('org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25')
     }
 }
 
