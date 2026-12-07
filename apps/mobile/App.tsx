@@ -135,7 +135,6 @@ function StaffTabScreen({ tab }: { tab: StaffTab }) {
       return <Today />;
     }
   }
-}
 
 function StaffShell() {
   const { staffTab, setStaffTab, route, staff, signOut } = useApp();
