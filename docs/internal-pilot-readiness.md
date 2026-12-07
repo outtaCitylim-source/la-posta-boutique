@@ -10,16 +10,16 @@ This is the acceptance gate for Dana’s business system. A green code build is 
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PASS | [La Posta CI run 117](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47770433915) passed the API and Expo validation jobs for the current branch head. |
-| Public staging catalog | PASS | Current READY deployment [dpl_HZT7qakYMsKnovdutZx73jW1iKL9](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_HZT7qakYMsKnovdutZx73jW1iKL9) returns 11 visible products and 81 seeded units; only the Turquoise Belt is priced at $98.90. |
-| Public business/settings/looks reads | PASS | Current deployment returns HTTP 200 for all four public reads. |
-| Staff authorization boundary | PASS | Guest `GET /api/v1/products` and `GET /api/v1/orders` return HTTP 401. |
+| API contract and backend typecheck | PASS | [La Posta CI run 185](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47778113446) passed API tests/typecheck and Expo config/typecheck on commit `f16df31`. |
+| Public staging catalog | PASS in CI / LIVE BRANCH DEPLOYMENT PENDING | The approved seed and catalog invariants are covered by code/tests, but the stable Vercel alias still serves an older `main` deployment. A deployment built from `codex/staging-native-final` must pass smoke before this is live proof. |
+| Public business/settings/looks reads | PASS in CI / LIVE BRANCH DEPLOYMENT PENDING | The route contract is covered in the branch, but the current alias is not the final branch deployment. |
+| Staff authorization boundary | PASS in CI | Guest `GET /api/v1/products` and guest `GET /api/v1/orders` return HTTP 401 in the protected-route tests. |
 | Reserve-order logic | PASS in CI | Public `POST /api/v1/orders` has success, customer-linking, duplicate-tap, and unpriced-item rejection tests. A live POST receipt is still required before calling the HTTP path fully verified. |
-| Durable staging database | BLOCKED | Current health reports `configuredStoreMode: memory`; no `DATABASE_URL` is configured. Memory mode forgets writes on restart and is demo-only. |
+| Durable staging database | BLOCKED — MIGRATION REQUIRED | Vercel health now reports `configuredStoreMode: postgres`, proving `DATABASE_URL` is present, but the schema has not been migrated and row-count/restore evidence has not passed. |
 | Database migration/seed/restore | READY TO RUN | Manual workflow [.github/workflows/staging-db-verify.yml](../.github/workflows/staging-db-verify.yml) requires `STAGING_DATABASE_URL`, explicit `YES`, and an optional separate `STAGING_RESTORE_DATABASE_URL`. It has not been run. |
-| Android development build | BLOCKED | No APK/AAB exists yet. The manual EAS workflow stops unless `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL` are configured; it now initializes/links the `@drich710/la-posta-boutique` EAS project and avoids missing binary asset paths by using Expo defaults. |
-| iOS development build | BLOCKED | No IPA/development client exists yet. Expo/Apple signing access is still an external prerequisite; the workflow now initializes/links the `@drich710/la-posta-boutique` EAS project and avoids missing binary asset paths by using Expo defaults. |
-| Physical-device evidence | NOT RUN | No Android or iPhone checklist has been completed. |
+| Android development build | PASS — DEVICE EVIDENCE PENDING | Internal EAS APK [build `af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists. Install and checklist evidence are still required. |
+| iOS development build | BLOCKED — APPLE SIGNING | No IPA/development client exists yet. Apple Developer signing access is still required; the EAS workflow is present on the staging branch and contains no store-submit step. |
+| Physical-device evidence | NOT RUN | Android, iPhone, iPad, and Mac browser evidence has not been recorded yet. |
 | Dana’s final catalog/policies/photos | BLOCKED | Ten products remain unpriced; photos, return/shipping/hold wording, privacy/support URLs, and holiday hours still require Dana. |
 | Live payments | INTENTIONALLY OFF | Stripe/Square/Clover remain `not_connected`; cards must stay disabled until Dana authorizes a separate test-mode matrix. |
 
@@ -42,7 +42,7 @@ The internal pilot is limited to:
 3. Run **La Posta staging database verification** with `confirm_staging_write=YES`; choose backup/restore only when the restore database is separate and disposable.
 4. Configure the Vercel staging project’s `DATABASE_URL` to the same dedicated staging database. Never use the production database.
 5. Re-run the staging API health and smoke checks. Health must report `configuredStoreMode: postgres`.
-6. Add `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL` to GitHub Actions secrets, then run Android and iOS from **La Posta EAS development build**. This workflow contains no submit step.
+6. Add `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL` to GitHub Actions secrets, then run Android and iOS from **La Posta EAS development build** on `codex/staging-native-final`. This workflow is manual, staging-only, and contains no submit step.
 7. Install the development clients on one Android device and Dana’s iPhone. Complete [the device checklist](device-test-checklist.md), including restart, duplicate-tap, offline cash/check, permission, consent, reserve, refund, void, and closeout evidence.
 8. Re-run the manual staging smoke workflow and attach the run URL, EAS build IDs, screenshots, receipt IDs, and backup/restore output to the PR.
 9. Dana reviews the evidence, confirms the pilot scope, and records approval. Only then is the environment ready for an internal pilot.
