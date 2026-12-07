@@ -8,8 +8,8 @@ As of December 7, 2026:
 
 - Repository: [outtaCitylim-source/la-posta-boutique](https://github.com/outtaCitylim-source/la-posta-boutique)
 - Authoritative branch: `codex/staging-native-final`
-- Latest documented branch head: `671a224155b91cd7b531b52400c251d8900851ec`
-- CI run [205](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47781519930) passed the API tests/typecheck and Expo configuration/typecheck.
+- Latest verified code head: `a543dc6f897b67b4d643e2a5a3287017a3eab191`
+- CI run [216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782399396) passed API tests, Expo configuration/typecheck, and native TypeScript validation.
 - Native code now includes the Apple-first adaptive shell, iPad rotation/layout support, secure staff sessions, schema-aware staging status, and a device-local cash/check offline queue with idempotent retry.
 - Android EAS development APK [build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists, but it predates the latest offline-queue commits. A fresh build is required for current-device evidence.
 - No iOS development build or physical-device evidence exists yet. Apple Developer signing access is still required.
@@ -63,7 +63,7 @@ The workflow sets `EXPO_PUBLIC_ENVIRONMENT=staging`, uses the staging API base U
 3. Mac: use the responsive browser/business surface; verify keyboard/mouse navigation, CSV export, and receipt sharing/printing.
 4. Android: repeat the same catalog, staff, register, customer, order, inventory, closeout, consent, duplicate-tap, offline, refund, void, and truthful card-disabled cases.
 
-The current product-photo path is still an open gate: a real capture/upload/storage path and evidence must exist before that checklist item can pass. No placeholder is counted as a photo.
+The P0 product-photo path now captures on-device, persists a bounded compressed data URI through the authenticated API into `media_assets`, reloads from the catalog, and supports removal. Physical-device and live Neon evidence are still required; no placeholder is counted as a photo.
 
 ## Stop conditions
 
