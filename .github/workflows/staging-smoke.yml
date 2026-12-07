@@ -1,0 +1,59 @@
+name: La Posta staging API smoke
+
+'on':
+  push:
+    branches:
+      - codex/staging-native-build-prep
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    name: Verify isolated staging API
+    runs-on: ubuntu-latest
+    env:
+      STAGING_API_BASE_URL: https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app
+    steps:
+      - name: Wait for staging alias
+        run: |
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error "$STAGING_API_BASE_URL/api/v1/health" > /tmp/health.json; then
+              echo "staging alias is reachable on attempt $attempt"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "staging alias did not become reachable"
+          exit 1
+      - name: Check health
+        run: |
+          test -s /tmp/health.json
+          node -e 'const x=require("/tmp/health.json"); if (!x.ok || x.contractVersion !== "0.1.0") process.exit(1); console.log(x)'
+      - name: Check public storefront reads
+        run: |
+          for path in catalog business settings looks; do
+            curl --fail --silent --show-error "$STAGING_API_BASE_URL/api/v1/$path" > "/tmp/$path.json"
+          done
+          node <<'NODE'
+          const catalog = require('/tmp/catalog.json');
+          if (catalog.products.length !== 11) throw new Error('catalog count mismatch');
+          const units = catalog.products.reduce((sum, p) => sum + p.stock, 0);
+          if (units !== 81) throw new Error('catalog stock mismatch');
+          const priced = catalog.products.filter((p) => p.priceCents !== null);
+          if (priced.length !== 1 || priced[0].id !== 8 || priced[0].priceCents !== 9890) {
+            throw new Error('catalog pricing mismatch');
+          }
+          if (!require('/tmp/business.json').business) throw new Error('business read missing');
+          if (!require('/tmp/settings.json').settings) throw new Error('settings read missing');
+          if (require('/tmp/looks.json').looks.length !== 4) throw new Error('looks count mismatch');
+          console.log('public storefront checks passed');
+          NODE
+      - name: Confirm admin guards remain protected
+        run: |
+          product_status=$(curl --silent --output /tmp/products.json --write-out '%{http_code}' "$STAGING_API_BASE_URL/api/v1/products")
+          order_status=$(curl --silent --output /tmp/orders.json --write-out '%{http_code}' "$STAGING_API_BASE_URL/api/v1/orders")
+          test "$product_status" = "401"
+          test "$order_status" = "401"
+          echo "admin guards returned 401 as expected"
+      - name: Report persistence gate
+        run: |
+          node -e 'const x=require("/tmp/health.json"); console.log("configuredStoreMode:", x.configuredStoreMode); if (x.configuredStoreMode === "memory") console.log("DEMO-ONLY: add DATABASE_URL before pilot writes")'
