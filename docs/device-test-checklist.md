@@ -42,7 +42,7 @@
 - [ ] Check sale with number → pending, never "paid"
 - [ ] Refund + void (owner) restore stock; closeout reconciles to counted cash
 - [ ] Restart app mid-sale: no duplicate, no lost sale
-- [ ] Airplane mode: cash/check queue locally with visible "waiting to send"; card attempt refused with plain words; reconnect syncs once, conflicts shown not hidden
+- [ ] Airplane mode: cash/check queue locally with visible "waiting to send"; card attempt refused with plain words; reconnect/foreground syncs once, conflicts shown not hidden. Native implementation now persists the queue in SecureStore with the same clientRef used by the API; physical-device evidence is still required.
 
 ## 5. Customer flows
 
