@@ -250,6 +250,20 @@ export interface DeviceInfo {
   lastActivityAt?: string | null;
 }
 
+export interface CreateSaleInput {
+  method: PaymentMethod;
+  items: SaleItem[];
+  discountPct: number;
+  checkNumber?: string | null;
+  tenderedCents?: number | null;
+  customerId?: number | null;
+  customerName?: string | null;
+  signupId?: number | null;
+  useLoyaltyReward?: boolean;
+  orderId?: number | null;
+  clientRef?: string | null;
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -444,19 +458,7 @@ export class ApiClient {
   }
 
   // ---- sales & orders ----
-  createSale(body: {
-    method: PaymentMethod;
-    items: SaleItem[];
-    discountPct: number;
-    checkNumber?: string | null;
-    tenderedCents?: number | null;
-    customerId?: number | null;
-    customerName?: string | null;
-    signupId?: number | null;
-    useLoyaltyReward?: boolean;
-    orderId?: number | null;
-    clientRef?: string | null;
-  }): Promise<Sale> {
+  createSale(body: CreateSaleInput): Promise<Sale> {
     // The screen supplies a stable key across a network retry; direct callers get a safe fallback.
     return this.request('/sales', { method: 'POST', body: { ...body, clientRef: body.clientRef ?? newClientRef() } });
   }
