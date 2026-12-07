@@ -15,7 +15,7 @@
 //   hashed with node:crypto scrypt — never stored, returned, or logged.
 
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { SEED_APPROVED } from "./seed.ts";
+import { SEED_APPROVED } from "./seed.js";
 
 export const BUSINESS_ID = 1;
 export const TAX_RATE_PCT = 8.25;
