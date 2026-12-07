@@ -86,6 +86,24 @@ describe("catalog (seed truth)", () => {
     assert.equal(priced[0].stock, 9);
   });
 
+  test("owner can save, read, and remove a captured photo data URI", async () => {
+    const { call, ownerToken } = await setup();
+    const imageKey = "data:image/jpeg;base64,ZmFrZQ==";
+    const saved = await call("POST", "/products/8/photo", { imageKey }, ownerToken);
+    assert.equal(saved.status, 200);
+    assert.equal((saved.body as { product: { imageUrl: string } }).product.imageUrl, imageKey);
+
+    const listed = await call("GET", "/products", undefined, ownerToken);
+    const belt = (listed.body as { products: { id: number; imageUrl: string | null }[] }).products.find((p) => p.id === 8);
+    assert.equal(belt?.imageUrl, imageKey);
+
+    const removed = await call("DELETE", "/products/8/photo", undefined, ownerToken);
+    assert.equal(removed.status, 200);
+    const after = await call("GET", "/products", undefined, ownerToken);
+    const cleared = (after.body as { products: { id: number; imageUrl: string | null }[] }).products.find((p) => p.id === 8);
+    assert.equal(cleared?.imageUrl, null);
+  });
+
   test("GET /catalog is public and returns the approved storefront catalog", async () => {
     const { call } = await setup();
     const res = await call("GET", "/catalog");
