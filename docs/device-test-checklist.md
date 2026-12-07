@@ -4,7 +4,7 @@
 
 ## 0. Build and environment gates
 
-- [x] [La Posta CI run 216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782399396) is green for the current native implementation; documentation-only commits may follow this code head.
+- [x] [La Posta CI run 222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782634392) is green for the current native implementation; documentation-only commits may follow this code head.
 - [ ] Current-branch Android EAS development build is available. Earlier artifact [build `af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists but predates the current offline-queue code.
 - [ ] Android and iOS builds show `STAGING · Development build` (Android artifact exists; iOS build remains pending signing)
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval
@@ -12,7 +12,7 @@
 - [ ] App is configured to use the stable staging host, not a local host or production host
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build
-- [ ] A Vercel deployment built from `codex/staging-native-final` is READY and the staging smoke workflow passes. The current stable alias still serves an older `main` deployment; redeploy is currently blocked by Vercel's free deployment quota, so it is not evidence for this branch.
+- [ ] A Vercel deployment built from `codex/staging-native-final` is READY, but the newest READY deployment is stale at commit `3c69a8d`; redeploying the current branch head `9979550` is currently blocked by Vercel's free deployment quota, so no current-branch smoke pass is claimed.
 
 ## 1. Install & update (Apple-first: Dana's iPhone + iPad + Mac browser, then Android)
 
