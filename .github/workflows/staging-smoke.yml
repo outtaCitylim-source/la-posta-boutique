@@ -4,6 +4,7 @@ name: La Posta staging API smoke
   push:
     branches:
       - codex/staging-native-build-prep
+      - codex/staging-native-final
   workflow_dispatch:
 
 jobs:
