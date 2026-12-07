@@ -1,20 +1,20 @@
 # La Posta Device-Test Checklist (Dec 7, 2026)
 
-**Status: no compiled native build or device test has been verified yet.** The current staging API reads are live and CI is green; native artifacts remain blocked on Expo credentials. This checklist is ready for the first Android/iOS development builds. Simulator results never count for camera, secure storage, push, or payments.
+**Status (Dec 7, 2026):** Android EAS development build `af6391ed-2f67-4a1f-8446-e76d6720a253` exists for the staging app; physical-device evidence is still pending. iOS is still waiting on Apple Developer signing access. The adaptive Apple-first shell is CI-green, but no device pass is claimed until the app is installed and each box below is recorded. Simulator results never count for camera, secure storage, push, or payments.
 
 ## 0. Build and environment gates
 
-- [ ] [La Posta CI run 117](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47770433915) remains green for the exact branch head
-- [ ] EAS development build is created from `codex/staging-native-build-prep`; record the EAS build ID and artifact URL
-- [ ] Android and iOS builds show `STAGING · Development build`
+- [x] [La Posta CI run 180](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47777490099) is green for exact branch head `1c5f7dcc2e59340f5a02c6608bf890939159f264` (API tests/typecheck and Expo config/typecheck).
+- [x] Android EAS development build is available from the staging app: [build `af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) · [APK](https://expo.dev/artifacts/eas/y4wtFrXimozDACDRa7Wl-mArXrTOqfdBw50HnvfoyTM.apk).
+- [ ] Android and iOS builds show `STAGING · Development build` (Android artifact exists; iOS build remains pending signing)
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval
 - [ ] `GET /api/v1/health` returns `200` with `ok: true`; `configuredStoreMode: postgres` is required before a durable pilot (memory mode is demo-only)
 - [ ] App is configured to use the stable staging host, not a local host or production host
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build
-- [ ] Current API deployment evidence is attached: [READY staging deployment](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_HZT7qakYMsKnovdutZx73jW1iKL9)
+- [ ] A Vercel deployment built from `codex/staging-native-final` is READY and the staging smoke workflow passes. The current stable alias still serves an older `main` deployment; redeploy is currently blocked by Vercel's free deployment quota, so it is not evidence for this branch.
 
-## 1. Install & update (each device: Dana's iPhone + one Android)
+## 1. Install & update (Apple-first: Dana's iPhone + iPad + Mac browser, then Android)
 
 - [ ] App installs clean; app name/icon correct; opens to Shop/Catalog; `I work here` opens staff login
 - [ ] Update over previous build keeps login + local queue
