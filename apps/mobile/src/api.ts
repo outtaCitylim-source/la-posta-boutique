@@ -1,6 +1,6 @@
 // La Posta API client — typed fetch wrapper for /api/v1 (docs/api-spec.md,
 // docs/api-contract.yaml). Base URL comes from EXPO_PUBLIC_API_BASE_URL;
-// empty string = same-origin staging placeholder (no live server yet).
+// empty string = intentionally unavailable; the app surfaces a configuration error.
 // Staff token lives ONLY in expo-secure-store. No hardcoded API URL,
 // no token/PIN values anywhere in this file.
 import * as SecureStore from 'expo-secure-store';
@@ -191,6 +191,15 @@ export interface LaunchReadiness {
   ledgerBalanced: boolean;
 }
 
+export interface ApiHealth {
+  ok: boolean;
+  service: string;
+  contractVersion: string;
+  storeMode?: "memory" | "postgres";
+  configuredStoreMode?: "memory" | "postgres";
+  businessName?: string;
+}
+
 export interface PaymentConnection {
   provider: 'stripe' | 'square' | 'clover';
   status: 'not_connected' | 'connected';
@@ -292,7 +301,7 @@ export const SHOP_THE_LOOK: { name: string; productNames: string[] }[] = [
 
 // ---------------------------------------------------------------- client ---
 
-function newClientRef(): string {
+export function newClientRef(): string {
   // Idempotency key for sales/orders: unique per business, repeat-safe.
   return `lp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -411,7 +420,8 @@ export class ApiClient {
 
   // ---- catalog & inventory ----
   getProducts(): Promise<Product[]> {
-    return this.request('/products', { auth: false });
+    // Customer-facing catalog route; staff admin uses /products directly.
+    return this.request('/catalog', { auth: false });
   }
   saveProduct(product: Partial<Product> & { id?: number | null }): Promise<Product> {
     return this.request('/products', { method: 'POST', body: product });
@@ -441,9 +451,10 @@ export class ApiClient {
     signupId?: number | null;
     useLoyaltyReward?: boolean;
     orderId?: number | null;
+    clientRef?: string | null;
   }): Promise<Sale> {
-    // Idempotency: every sale carries a fresh clientRef (duplicate-tap guard).
-    return this.request('/sales', { method: 'POST', body: { ...body, clientRef: newClientRef() } });
+    // The screen supplies a stable key across a network retry; direct callers get a safe fallback.
+    return this.request('/sales', { method: 'POST', body: { ...body, clientRef: body.clientRef ?? newClientRef() } });
   }
   getSales(): Promise<Sale[]> {
     return this.request('/sales');
@@ -458,8 +469,9 @@ export class ApiClient {
     customerName: string;
     customerPhone: string;
     items: SaleItem[];
+    clientRef?: string | null;
   }): Promise<Order> {
-    return this.request('/orders', { method: 'POST', body: { ...body, clientRef: newClientRef() }, auth: false });
+    return this.request('/orders', { method: 'POST', body: { ...body, clientRef: body.clientRef ?? newClientRef() }, auth: false });
   }
   getOrders(): Promise<Order[]> {
     return this.request('/orders');
@@ -478,6 +490,10 @@ export class ApiClient {
   getBooks(start: string, end: string): Promise<{ summary: BooksSummary; salesCsv: string; expensesCsv: string; summaryCsv: string }> {
     return this.request(`/books?start=${start}&end=${end}`);
   }
+  getHealth(): Promise<ApiHealth> {
+    return this.request("/health", { auth: false });
+  }
+
   getPaymentsConnections(): Promise<PaymentConnection[]> {
     return this.request('/payments/connections');
   }
