@@ -1,61 +1,71 @@
 # La Posta Staging Native Build Runbook
 
-This document is the operator handoff for producing the first real Android and iOS development builds. It does not submit to either store and does not write to production.
+This is the operator handoff for the internal staging build. It does not submit to Apple or Google and does not write to production.
 
-## Verified repository state (Dec 7, 2026)
+## Current evidence
+
+As of December 7, 2026:
 
 - Repository: [outtaCitylim-source/la-posta-boutique](https://github.com/outtaCitylim-source/la-posta-boutique)
-- Authoritative staging-native branch: `codex/staging-native-final`
-- Native validation commit: `1c5f7dcc2e59340f5a02c6608bf890939159f264` (documentation-only commits may follow this commit).
-- CI: [La Posta CI run 180](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47777490099) — passed API tests/typecheck and Expo config/typecheck for the adaptive Apple-first shell.
-- Native status: Android EAS development build [`af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) is available with [APK artifact](https://expo.dev/artifacts/eas/y4wtFrXimozDACDRa7Wl-mArXrTOqfdBw50HnvfoyTM.apk). No physical-device evidence exists yet. iOS development build remains pending Apple Developer signing access.
-- Platform direction: iPhone/iPad are the primary business surfaces; Mac uses the responsive browser/business surface; Android keeps the same catalog, staff, register, orders, inventory, people, money, payments, and guide workflows.
-- Vercel staging: the project is connected and the handoff reports `DATABASE_URL` is present with health in `postgres` mode, but the schema migration and 11-product/81-unit row-count verification are not complete. The stable alias still serves an older `main` deployment, and a fresh branch deployment is currently blocked by the free deployment quota. Do not treat the live alias as proof of this branch.
-- Main/production remains untouched. No App Store or Google Play submission is included in this runbook.
+- Authoritative branch: `codex/staging-native-final`
+- Latest documented branch head: `671a224155b91cd7b531b52400c251d8900851ec`
+- CI run [205](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47781519930) passed the API tests/typecheck and Expo configuration/typecheck.
+- Native code now includes the Apple-first adaptive shell, iPad rotation/layout support, secure staff sessions, schema-aware staging status, and a device-local cash/check offline queue with idempotent retry.
+- Android EAS development APK [build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists, but it predates the latest offline-queue commits. A fresh build is required for current-device evidence.
+- No iOS development build or physical-device evidence exists yet. Apple Developer signing access is still required.
+- iPhone and iPad are the primary native business surfaces. Mac uses the responsive browser/business surface. Android keeps the same business workflows.
+- Neon is connected to the Vercel staging project, but the current live probe reports `configuredStoreMode: postgres`, `storeStatus: schema_missing`, `schemaReady: false`, `durableStoreReady: false`, and `missingTableCount: 22`. Postgres mode alone is not durable readiness.
+- The latest Vercel branch preview is a prior commit (`d9ed09b1cf22a28fe3e200f0d22b92bec1769792`). A fresh staging deployment of the current branch was requested and Vercel refused it because the free `api-deployments-free-per-day` quota is exhausted for 24 hours. The stable alias is not evidence for the current branch.
+- Production, live payments, Apple App Store, and Google Play remain untouched.
 
-The development build and current Vercel deployment are staging artifacts only. Do not use them for real sales, Dana's live records, or destructive testing until the Neon migration, backup/restore, and device/pilot gates pass.
+## One-time GitHub secrets
 
-## One-time repository setup
+In **GitHub → Settings → Secrets and variables → Actions**, add these without putting values in chat or source control:
 
-In GitHub, open **Settings → Secrets and variables → Actions → New repository secret** and add:
+1. `EXPO_TOKEN`: the Expo access token for the `@drich710/la-posta-boutique` project.
+2. `EXPO_PUBLIC_API_BASE_URL`: `https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app`
+3. `STAGING_DATABASE_URL`: the pooled connection string for the dedicated `la-posta-neon` staging database.
+4. `STAGING_WRITE_CONFIRMATION`: exactly `YES`.
 
-1. `EXPO_TOKEN` — an Expo access token for the Expo project that owns this app. Do not paste it into chat or commit it.
-2. `EXPO_PUBLIC_API_BASE_URL` — `https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app`. Do not include `/api/v1`; the native client appends that path.
+For backup/restore evidence, also add a separate disposable restore database:
 
-For the pilot, configure `DATABASE_URL` on the Vercel staging project with a dedicated staging database. Never point staging at Dana's production database. The manual [staging database verification workflow](../.github/workflows/staging-db-verify.yml) accepts `STAGING_DATABASE_URL` and, optionally, a separate `STAGING_RESTORE_DATABASE_URL`; it requires an explicit `YES` confirmation, seeds only a fresh empty database, and checks the approved 11/81/one-priced-item invariants. Rerun the health check and require `configuredStoreMode: postgres`, `storeStatus: ready`, and `durableStoreReady: true` before Dana uses the environment. Verify backup/restore and reset/reseed before allowing write tests.
+5. `STAGING_RESTORE_DATABASE_URL`
+6. `STAGING_BACKUP_RESTORE`: exactly `YES`
 
-## Run the builds
+The database workflow rejects missing confirmation, apparently production URLs, and restore requests without a separate restore database.
 
-1. Open **Actions → La Posta EAS development build**.
-2. Choose **Run workflow** on `codex/staging-native-final`.
-3. Run `android` first and record the EAS build ID and artifact URL.
-4. Run `ios` separately and record the EAS build ID and artifact URL.
-5. Install each development client on the intended test device. Do not use `eas submit`.
-6. Complete [the device checklist](device-test-checklist.md), recording device model, OS, build ID, date, pass/fail, and screenshots or receipt IDs.
-7. Attach the evidence to the PR or handoff folder; keep the PR draft until the storage, build, and device gates pass.
+## Migrate the isolated staging database
 
-The workflow sets `EXPO_PUBLIC_ENVIRONMENT=staging`, initializes/links the EAS project under `@drich710/la-posta-boutique`, uses the `development` profile, and contains no store-submit step. It is a development-build workflow only; it does not submit to Apple or Google. This development profile intentionally uses Expo's default icon/splash until Dana supplies approved PNG assets; that is a release gate, not an approval to publish.
+1. Run **Actions → La Posta staging database verification → Run workflow** on `codex/staging-native-final`.
+2. The workflow runs `npm run migrate`, seeds only an empty database, checks the approved invariants, and optionally performs `pg_dump`/restore verification.
+3. Require the verification report to show 11 visible products, 81 inventory units, one priced variant, belt retail value 98,901 cents, and all required tables.
+4. After migration, require the live health response to show `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
+5. Do not run Dana’s write tests until the health and backup/restore gates pass.
 
-## Stop conditions
+The workflow is manual and staging-only. It does not read or write production.
 
-Stop and report the exact error if:
+## Build the current native clients
 
-- the health endpoint is not reachable;
-- health reports `configuredStoreMode: memory` during a pilot run;
-- the build is not visibly marked `STAGING · Development build`;
-- an API write changes production data;
-- a payment state is presented as succeeded without provider confirmation;
-- the build workflow proposes `eas submit` or a store upload;
-- a test would use Dana's live PIN, customer data, Stripe account, or production database.
+1. Confirm `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL` are saved as Actions secrets.
+2. Open **Actions → La Posta EAS development build**.
+3. Choose `codex/staging-native-final`.
+4. Run `android`, then `ios`. Use the `development` profile.
+5. Record each EAS build ID and artifact URL.
+6. Install the development clients. Do not run `eas submit`.
+7. Complete [device-test-checklist.md](device-test-checklist.md) with device model, OS, build ID, timestamps, screenshots, and receipt IDs.
 
-No public launch or store submission is authorized by this runbook.
-
+The workflow sets `EXPO_PUBLIC_ENVIRONMENT=staging`, uses the staging API base URL, and contains no store-submit step.
 
 ## Apple-first device order
 
-1. Validate the iPhone/iPad development client first because Dana’s business workflow is Apple-first.
-2. On iPad, test both portrait and landscape, split-screen/resizable behavior, camera permission, large tap targets, receipt visibility, and the staff tab bar.
-3. On Mac, use the responsive browser/business surface against the same staging API; verify keyboard entry, mouse/trackpad navigation, wide-screen layout, CSV export, and receipt printing/sharing.
-4. Run the same business cases on Android: catalog, staff session, cash/check register, reservation, duplicate-tap retry, customer consent, refund, void, closeout, and truthful card-disabled states.
+1. iPhone: open Shop, sign in as test staff, run the cash/check pilot, and verify Keychain-backed session behavior.
+2. iPad: repeat in portrait, landscape, and a resized/split-screen layout; check camera permission, tap targets, staff rail, receipt visibility, and keyboard behavior.
+3. Mac: use the responsive browser/business surface; verify keyboard/mouse navigation, CSV export, and receipt sharing/printing.
+4. Android: repeat the same catalog, staff, register, customer, order, inventory, closeout, consent, duplicate-tap, offline, refund, void, and truthful card-disabled cases.
 
-The Android APK is an internal development client only. The iOS build remains pending Apple signing access. Neither path submits to a store.
+The current product-photo path is still an open gate: a real capture/upload/storage path and evidence must exist before that checklist item can pass. No placeholder is counted as a photo.
+
+## Stop conditions
+
+Stop the pilot if health is memory mode or schema-missing, a native build is not visibly staging-labeled, a payment is shown as succeeded without provider confirmation, a write reaches production, a duplicate sale is created, or a workflow proposes an App Store/Google Play submission.
+
