@@ -37,7 +37,7 @@ For the pilot, configure `DATABASE_URL` on the Vercel staging project with a ded
 6. Complete [the device checklist](device-test-checklist.md), recording device model, OS, build ID, date, pass/fail, and screenshots or receipt IDs.
 7. Attach the evidence to the PR or handoff folder; keep the PR draft until the storage, build, and device gates pass.
 
-The workflow sets `EXPO_PUBLIC_ENVIRONMENT=staging`, uses the `development` profile, and contains no store-submit step.
+The workflow sets `EXPO_PUBLIC_ENVIRONMENT=staging`, uses the `development` profile, and contains no store-submit step. This development profile intentionally uses Expo's default icon/splash until Dana supplies approved PNG assets; that is a release gate, not an approval to publish.
 
 ## Stop conditions
 
