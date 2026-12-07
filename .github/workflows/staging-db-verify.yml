@@ -1,6 +1,6 @@
 name: La Posta staging database verification
 
-on:
+'on':
   workflow_dispatch:
     inputs:
       confirm_staging_write:
