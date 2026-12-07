@@ -20,7 +20,7 @@ paths:
       summary: Read-only staging API reachability and store-mode check
       security: []
       responses:
-        '200': { description: API is reachable; includes contractVersion and configuredStoreMode }
+        '200': { description: API is reachable; includes configuredStoreMode, storeStatus, schemaReady, durableStoreReady, and missingTableCount }
         '405': { description: Method not allowed }
   /auth/staff/claim:
     post:
