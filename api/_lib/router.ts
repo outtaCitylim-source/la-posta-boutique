@@ -542,8 +542,17 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         const id = asId(segments[1]);
         if (method === "POST") {
           const b = bodyObj(req);
-          // Accept imageKey only — no binary upload in P0.
-          const imageKey = reqStr(b.imageKey, "imageKey", 500);
+          // P0 media is intentionally bounded and database-backed: the
+          // client sends a compressed JPEG data URI, which is persisted in
+          // media_assets. HTTPS image URLs remain accepted for later storage
+          // adapters, but arbitrary strings are rejected.
+          const imageKey = reqStr(b.imageKey, "imageKey", 2_000_000);
+          if (
+            !imageKey.startsWith("https://") &&
+            !/^data:image\/(jpeg|jpg|png);base64,[A-Za-z0-9+/=]+$/.test(imageKey)
+          ) {
+            throw err(400, "BAD_IMAGE", "Photo must be an HTTPS URL or a base64 image data URI.");
+          }
           const updated = await store.setProductPhoto(id, imageKey);
           if (!updated) throw err(404, "PRODUCT_NOT_FOUND", "No such product.");
           await audit(store, staff, "product.photo_set", { productId: id });
