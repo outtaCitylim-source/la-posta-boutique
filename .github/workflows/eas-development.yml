@@ -40,6 +40,8 @@ jobs:
             exit 1
           fi
       - run: npm install --no-audit --no-fund
+      - name: Initialize or link the Expo project
+        run: npx eas-cli@latest init --account drich710 --force --non-interactive
       - name: Build development client
         run: npx eas-cli@latest build --profile development --platform ${{ inputs.platform || 'all' }} --non-interactive
 
