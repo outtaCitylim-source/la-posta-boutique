@@ -56,8 +56,8 @@ import {
   type Hold,
   type Alert,
   type Expense,
-} from "./store.ts";
-import { SEED_APPROVED } from "./seed.ts";
+} from "./store.js";
+import { SEED_APPROVED } from "./seed.js";
 
 type PoolLike = {
   query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
@@ -1071,7 +1071,7 @@ function defaultSettings(): Settings {
 export async function getStore(): Promise<Store> {
   const url = process.env.DATABASE_URL;
   if (!url) {
-    const { MemoryStore } = await import("./store.ts");
+    const { MemoryStore } = await import("./store.js");
     return new MemoryStore();
   }
   // pg is imported lazily so the memory path never needs the dependency.
