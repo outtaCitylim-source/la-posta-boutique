@@ -71,7 +71,7 @@ jobs:
       - name: Verify approved staging invariants
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: node --import tsx scripts/verify-staging-db.ts
+        run: node scripts/verify-staging-db.mjs
 
       - name: Backup and restore to isolated restore database
         if: ${{ inputs.backup_restore }}
@@ -83,7 +83,7 @@ jobs:
           trap 'rm -f /tmp/la-posta-staging.dump' EXIT
           pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$STAGING_DATABASE_URL"
           pg_restore --clean --if-exists --no-owner --dbname="$STAGING_RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
-          DATABASE_URL="$STAGING_RESTORE_DATABASE_URL" node --import tsx scripts/verify-staging-db.ts
+          DATABASE_URL="$STAGING_RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs
 
 # This workflow is manual-only. It does not read or write production and does not
 # upload database dumps as artifacts.
