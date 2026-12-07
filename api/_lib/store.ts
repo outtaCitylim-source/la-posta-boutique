@@ -167,6 +167,7 @@ export interface Order {
   clientRef?: string | null;
   customerId: number | null;
   customerName: string | null;
+  customerPhone?: string | null;
   status: OrderStatus;
   fulfillment: "pickup" | "delivery" | "shipping";
   method: SaleMethod | null;
