@@ -68,7 +68,7 @@ jobs:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: npm run migrate
 
-      - name: Verify approved staging invariants
+      - name: Seed approved staging manifest (fresh database only)\n        env:\n          DATABASE_URL: \${{ secrets.STAGING_DATABASE_URL }}\n        run: node scripts/seed-staging.mjs\n\n      - name: Verify approved staging invariants
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: node scripts/verify-staging-db.mjs
