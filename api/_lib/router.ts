@@ -7,8 +7,8 @@
 // "succeeded". business_id is always 1, server-side — never from the body.
 
 import { randomBytes } from "node:crypto";
-import { taxCents, saleTotal, changeDue } from "../../server/src/money.ts";
-import { balance, assertCanSell } from "../../server/src/ledger.ts";
+import { taxCents, saleTotal, changeDue } from "../../server/src/money.js";
+import { balance, assertCanSell } from "../../server/src/ledger.js";
 import {
   BUSINESS_ID,
   CONSENT_TEXT_V1,
@@ -23,7 +23,7 @@ import {
   type PaymentStatus,
   type SaleItem,
   type OrderStatus,
-} from "./store.ts";
+} from "./store.js";
 
 export interface ApiRequest {
   method: string;
