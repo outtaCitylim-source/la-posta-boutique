@@ -48,12 +48,17 @@ function EnvironmentBanner() {
         ? 'API connected'
         : apiConnection === 'seed-fallback'
           ? 'Seed preview'
-          : 'API unavailable';
+          : apiConnection === 'schema-missing'
+            ? 'Database setup required'
+            : 'API unavailable';
   return (
     <View
       accessibilityRole="text"
       style={{
-        backgroundColor: isProduction || apiConnection === 'unavailable' ? colors.danger : colors.warning,
+        backgroundColor:
+          isProduction || apiConnection === 'unavailable' || apiConnection === 'schema-missing'
+            ? colors.danger
+            : colors.warning,
         paddingVertical: 4,
         alignItems: 'center',
       }}
