@@ -67,7 +67,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const message = error instanceof Error ? error.message : "API initialization failed";
     res.status(500).json({
       message: "API initialization failed",
-      code: process.env.NODE_ENV === "production" ? "API_INIT_FAILED" : message,
+      code: process.env.VERCEL_ENV === "production" ? "API_INIT_FAILED" : message,
     });
   }
 }
