@@ -426,10 +426,19 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
       const discountCents = Math.min(Math.round((subtotalCents * discountPct) / 100), subtotalCents);
       const { taxCents: tax, totalCents } = saleTotal(subtotalCents, discountCents, settings.taxRatePct);
       const fulfillment = b.fulfillment === "delivery" || b.fulfillment === "shipping" ? b.fulfillment : "pickup";
+      const customerName = optStr(b.customerName, 120);
+      const customerPhone = optStr(b.customerPhone, 40);
+      let customerId = b.customerId == null ? null : reqInt(b.customerId, "customerId");
+      if (customerPhone) {
+        const existingCustomer = await store.findCustomerByPhone(customerPhone);
+        const customer = existingCustomer ?? await store.saveCustomer({ name: customerName ?? "Customer", phone: customerPhone });
+        customerId = customer.id;
+      }
       const order = await store.createOrder({
         clientRef,
-        customerId: b.customerId == null ? null : reqInt(b.customerId, "customerId"),
-        customerName: optStr(b.customerName, 120),
+        customerId,
+        customerName,
+        customerPhone,
         status: "new",
         fulfillment,
         method: "pay_in_store",
