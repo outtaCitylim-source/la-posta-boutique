@@ -2,7 +2,7 @@
 // staff tabs visible. Data from the API; approved seed catalog is the
 // labelled fallback only. Prices: null = "PRICE IN STORE", never invented.
 import React, { useMemo, useState } from 'react';
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Product, SHOP_THE_LOOK } from '../api';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
@@ -18,6 +18,8 @@ const REWARDS_TIERS = [
 
 export default function Catalog() {
   const { products, productsLoading, usingSeedFallback, navigate, business, settings, staff, refreshCatalog } = useApp();
+  const { width } = useWindowDimensions();
+  const columns = width >= 1100 ? 4 : width >= 700 ? 3 : 2;
   const [category, setCategory] = useState('All');
   const [looksOpen, setLooksOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
@@ -92,9 +94,9 @@ export default function Catalog() {
         <FlatList
           data={filtered}
           keyExtractor={(p) => String(p.id)}
-          numColumns={2}
+          numColumns={columns}
           scrollEnabled={false}
-          columnWrapperStyle={{ justifyContent: 'space-between' }}
+          columnWrapperStyle={{ justifyContent: 'flex-start' }}
           renderItem={({ item }) => <ProductCard product={item} />}
         />
       )}
