@@ -132,7 +132,12 @@ function StaffTabScreen({ tab }: { tab: StaffTab }) {
     case 'guide':
       return <Guide />;
     default:
-      retufunction StaffShell() {
+      return <Today />;
+    }
+  }
+}
+
+function StaffShell() {
   const { staffTab, setStaffTab, route, staff, signOut } = useApp();
   const { width } = useWindowDimensions();
   const wide = width >= 900;
