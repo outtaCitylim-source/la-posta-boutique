@@ -9,7 +9,7 @@ As of December 7, 2026:
 - Repository: [outtaCitylim-source/la-posta-boutique](https://github.com/outtaCitylim-source/la-posta-boutique)
 - Authoritative branch: `codex/staging-native-final`
 - Latest verified code head: `997955023aa1cb0d3d5a38e884515c6b9ed09405`
-- CI run [216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782399396) passed API tests, Expo configuration/typecheck, and native TypeScript validation.
+- CI run [222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782634392) passed API tests, Expo configuration/typecheck, and native TypeScript validation.
 - Native code now includes the Apple-first adaptive shell, iPad rotation/layout support, secure staff sessions, schema-aware staging status, and a device-local cash/check offline queue with idempotent retry.
 - Android EAS development APK [build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists, but it predates the latest offline-queue commits. A fresh build is required for current-device evidence.
 - No iOS development build or physical-device evidence exists yet. Apple Developer signing access is still required.
