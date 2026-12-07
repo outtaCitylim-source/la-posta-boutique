@@ -1,6 +1,6 @@
 name: La Posta CI
 
-on:
+'on':
   push:
   pull_request:
 
