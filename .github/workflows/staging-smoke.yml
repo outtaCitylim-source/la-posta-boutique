@@ -28,7 +28,7 @@ jobs:
       - name: Check health
         run: |
           test -s /tmp/health.json
-          node -e 'const x=require("/tmp/health.json"); if (!x.ok || x.contractVersion !== "0.1.0") process.exit(1); console.log(x)'
+          node -e 'const x=require("/tmp/health.json"); if (!x.ok || x.contractVersion !== "0.1.0" || x.configuredStoreMode !== "postgres" || x.storeStatus !== "ready" || x.durableStoreReady !== true) { console.error("staging store is not schema-ready", x); process.exit(1); } console.log(x)'
       - name: Check public storefront reads
         run: |
           for path in catalog business settings looks; do
@@ -57,4 +57,4 @@ jobs:
           echo "admin guards returned 401 as expected"
       - name: Report persistence gate
         run: |
-          node -e 'const x=require("/tmp/health.json"); console.log("configuredStoreMode:", x.configuredStoreMode); if (x.configuredStoreMode === "memory") console.log("DEMO-ONLY: add DATABASE_URL before pilot writes")'
+          node -e 'const x=require("/tmp/health.json"); console.log("configuredStoreMode:", x.configuredStoreMode, "storeStatus:", x.storeStatus, "durableStoreReady:", x.durableStoreReady)'
