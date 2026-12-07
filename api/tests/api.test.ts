@@ -123,7 +123,8 @@ describe("public reserve orders", () => {
     };
     const res = await call("POST", "/orders", payload);
     assert.equal(res.status, 201);
-    const order = (res.body as { order: { id: number; paymentStatus: string; totalCents: number } }).order;
+    const order = (res.body as { order: { id: number; customerPhone?: string | null; paymentStatus: string; totalCents: number } }).order;
+    assert.equal(order.customerPhone, "8065550100");
     assert.equal(order.paymentStatus, "pending");
     assert.equal(order.totalCents, 10706);
     const duplicate = await call("POST", "/orders", payload);
@@ -131,6 +132,9 @@ describe("public reserve orders", () => {
     const duplicateBody = duplicate.body as { duplicate: boolean; order: { id: number } };
     assert.equal(duplicateBody.duplicate, true);
     assert.equal(duplicateBody.order.id, order.id);
+    const customers = await call("GET", "/customers", undefined, ownerToken);
+    const customer = (customers.body as { customers: { phone?: string | null }[] }).customers.find((item) => item.phone === "8065550100");
+    assert.ok(customer);
     const products = await call("GET", "/products", undefined, ownerToken);
     const belt = (products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)!;
     assert.equal(belt.stock, 8);
