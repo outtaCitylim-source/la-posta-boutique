@@ -1,0 +1,97 @@
+# La Posta — Codex Brief (Dec 6, 2026)
+Copy-paste this whole brief to Codex. Do not start a public launch, live Stripe, or production writes from it.
+
+## 0. GitHub — LIVE Dec 6, 2026
+Repo: **outtaCitylim-source/la-posta-boutique** — https://github.com/outtaCitylim-source/la-posta-boutique — PRIVATE.
+Commit `c074dd1e907db6244d6d81cc8320d413aa0e36d5` — "La Posta P0: Vercel API + Expo app, approved seed 11/81" — 67 files. Pull this repo first; do not start from a fresh scaffold. Binary icons (icon.png/splash.png, la-posta-brand-icon.webp) were excluded from the text push — add via git clone / web upload after.
+
+## 0.1 UPDATE Dec 7, 2026 — debug + run, all green
+Latest commit `a17248d54ab3908b41650820d661a38b0668481a` — "Attach La Posta staging space to repo" (`docs/la-posta-space.md`). Staging space is now `la-posta-staging` v5 (not v1), fonts bundled locally (Pinyon Script + Great Vibes + Anton + Archivo, no Google Fonts dependency — the script wordmark now renders even offline).
+Tests re-run Dec 7, all pass, nothing fixed because nothing failed:
+- API: `npm test` **23 pass / 0 fail**; `npm run typecheck` clean.
+- Server logic: `bun test` (server uses bun:test) **8 pass / 0 fail**. Note: `node --test` on server tests fails with `bun:` import errors — that is the wrong runner, not a code failure. Use bun.
+- Expo app: `npx tsc --noEmit` clean; `npx expo export --platform ios` succeeded.
+- Android: `npx expo prebuild --platform android --clean` succeeded (no Expo token needed for prebuild). Real native project at `apps/mobile/android/` — namespace/applicationId `com.laposta.boutique`, MainActivity.kt + MainApplication.kt. Text files are in this repo; binaries (launcher icons, splash, debug.keystore, gradle-wrapper.jar) are excluded from the text push — regenerate with `npx expo prebuild --platform android` after cloning. See `docs/android-studio.md` for how to open it in Android Studio. The old `la-posta-android.zip` (Nov 20) is a WebView wrapper loading a URL — NOT the real POS, do not use or present it as the app.
+- Costs (Dec 6, Dillon's words): app fee **$1,000**, Apple Developer **$99/yr** + Google Play **$25** = $124, total **$1,124** to start. **Stores are in DILLON's name now** (changed Dec 6 — earlier drafts said Dana's name; superseded). Play Console: Dillon believes he already has a login (saved google.com login d***un@g***.com) — he signs in himself, builder never enters credentials. Bundle `com.laposta.boutique` is still a placeholder — confirm before submission.
+- Vercel: **STILL BLOCKED Dec 7.** `list_projects` returns 403, scope `outtacitylim-sources-projects`, team `team_3wSWO7I3ZstA8zLwCugDuo0E`. Dillon must approve team access in Muse Settings → Connectors → Vercel. Do not buy, upgrade, or create a project in the wrong team. Until then: no Vercel project, no Postgres, no DATABASE_URL, no migrate, no deploy. API runs on the seed-backed in-memory store only (staging/demo, never production).
+- Manus brief exists alongside this one: `la-posta-manus-brief-2026-12-06.md` (same folder). Manus = review/architecture + must-fix list. Codex = implement/deploy.
+
+## 0.2 Collaboration rules — Codex + Manus + Strider (Muse), together
+- **GitHub `main` is the source of truth.** All three work from the same repo, same branch. No side copies, no second catalog, no second seed.
+- **Vercel deploys from `main`** once team access is approved. No direct production writes anywhere.
+- **Roles:** Codex implements + deploys (API, Expo, EAS, Android Studio). Manus reviews architecture + keeps the must-fix list (Dec 1 review: build the core, launch La Posta narrow first, client-2 gate before selling to anyone else). Strider (Muse) owns the Muse app/staging spaces + Dana pilot + the briefs.
+- **Hard lines for everyone:** no live Stripe until Dana's pilot passes + Stripe test matrix passes; no PIN ever set/stored/seen by a builder; no secrets in code/chat/files; production `la-posta-app` untouched until pilot passes + recorded approval; verified facts only (11/81, belt $98.90 only priced, cards not_connected).
+- Each step ends with: files changed, tests run + pass/fail counts, remaining blockers, exact hands-on steps for Dillon/Dana.
+
+## 1. What this is
+One actual app for Dana Bird's La Posta Boutique, Post, TX — not 6 separate spaces.
+Consolidate into ONE system:
+- La Posta App (`la-posta-app`, v11) — THE source of truth, live P0 system
+- La Posta Staging (`la-posta-staging`, v5) — test clone, isolated DB, cards disabled. Shop now matches the uploaded HTML design section by section; brand fonts bundled locally.
+- La Posta Business Hub (`la-posta-business-hub`, v5) — older duplicate hub, fold in, then retire
+- La Posta Boutique (`la-posta-boutique`, v2) — static public storefront, fold its look in
+- La Posta (`la-posta`, v10) — earlier public site, fold its look in
+- La Posta Marketing Plan (`la-posta-marketing-plan`, v1) — fold in as a Marketing tab
+
+A consolidation edit is already running in Muse on `la-posta-staging` only. Production `la-posta-app` is untouched during Dana's pilot.
+
+## 2. What the app looks like now
+- Brand: pink / blush pink + hot pink, script wordmark, turquoise accents pulled from her real LA POSTA BOUTIQUE sign (turquoise letters on black marquee, cacti + dress forms). Sign is the hero brand mark, large and centered.
+- Shop: La Posta Boutique, women's clothing + accessories, 412 N Broadway St, Post, TX 79356, (806) 495-2648, dana.emiliano@yahoo.com, Mon–Sat 10–5. Motto: "In order to be irreplaceable one must be different." — Coco Chanel. Social proof: 8.2K followers, 92% recommend (49 reviews). Facebook LapostaBoutique, Instagram @boutiquelaposta, TikTok @LaPostaBoutique.
+- Two modes, one catalog / one database:
+  - Customer (no sign-in): browse by occasion/category (Jeans, Jackets, Boots, Accessories, rodeo / wedding guest / date night / game day / church / photoshoot), product photos, sizes, stock, "Almost gone" badges, cart, Reserve — Pay in Store, signup rewards.
+  - Owner/staff (PIN sign-in, 4–8 numbers, Dana sets her own, nobody else sees it): tabs Today, Shop, Register, Orders, Products, People, Money (Books), Faire, Payments, Guide.
+- Today: open orders, today's sales, low stock, unpriced products, open tasks, unclaimed rewards, launch checklist (11 tap-through blockers in v11).
+- Register (Clover-style): quick-tap product grid, ticket with qty steppers, subtotal, tax 8.25% (Post, TX: 6.25% state + 2.00% city), total, rewards lookup by phone, Cash (change due), Check (pending, not paid, with check number), Card (recorded only — never paid — until a provider is connected), receipt, voids/refunds, daily closeout.
+- People: customers, signups, staff invite/claim, Launch Answers (holiday hours, shipping, returns, holds, privacy/support URLs, loyalty wording, Facebook Live slot — all blank until Dana writes them, owner-gated, audited).
+- Money / Books: money in by payment way, tax collected, best sellers, cost, bills, what's left, shelf value, CSVs for Excel/QuickBooks. Zeros until first real sale.
+- Faire: wholesale orders, net-60 due dates, Receive Stock (adds to existing product, keeps photo/details — no re-photographing).
+- AI intake (draft only): photo → AI draft name/category/sizes/description/price range/Facebook post + labeled AI pictures. Nothing on sale until Dana approves and sets price/cost, with her real photo.
+- Loyalty: $5 per $100 standard, $10 per $100 VIP (Dana marks VIP). Signup incentives: phone 5% off, +email another 5%, share + tell us 20% off first order.
+- Marketing (to add from Hub/Plan): public shop link field, launch post copy for Facebook/Instagram/TikTok, Week 1 blitz, weekly Live, weekly drop Reels, 3 grid posts/week, owned email/SMS list + QR at register, Google Business Profile, Small Business Saturday Nov 28, Post Stampede Rodeo + IYKYK Cook-Off, La Posta Beauty Shop cross-promotion.
+
+## 3. The real data — approved only, never invent
+- Catalog: 11 products / 81 units. ONLY priced item: Turquoise Belt $98.90, S–XL.
+- 10 products have NO price until Dana names them: Embroidered Jeans, Fringed Jacket, Embroidered Jacket, Silver Heeled Boots, Turquoise Heels, Beige Booties, Sparkly Black Boot, Knit Sweater, Western Top, Leather Roses.
+- Live production counts (Dec 3, re-verified): 0 sales, 0 orders, 0 customers, 0 signups. Tax 8.25%. Delivery $8.95, free at $150. No live card payments. Stripe/Square/Clover: not_connected.
+- No invented prices, photos, policies, review quotes, or customers. Real photos only — built-in pictures are placeholders.
+
+## 4. Repo / source of truth for Codex
+Work in `workspace/la-posta-p0/` — this is the standalone foundation, so web + iOS + Android read ONE API:
+- `db/schema.sql` + `db/seed-approved.json` — canonical Postgres schema + approved seed (11/81, belt 9890c)
+- `server/src/` — pure money/tax/ledger/permission logic, tested (money.ts, ledger.ts, offline.ts, permissions.ts)
+- `apps/mobile/` — Expo 52, React Native + TypeScript scaffold, 10 screens, app.json/eas.json ready, bundle `com.laposta.boutique` (placeholder — confirm before submission)
+- `docs/api-spec.md` — every current Muse app action mapped to a REST endpoint, with auth, idempotency, payment-state, ledger, and consent rules. Implement the API to this spec, do not redesign it.
+- `docs/native-build-pack.md` — master plan, backend/hosting options, EAS runbook, Hatch→Postgres migration, device checklist, submission gates, open decisions D1/D2/D4/D9
+- `docs/store-listings-draft.md` — Play/App Store drafts from verified facts only; privacy/support URLs + final wording NEEDS DANA APPROVAL
+- `.env.example` (names only, no values): DATABASE_URL, API_BASE_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PUBLISHABLE_KEY, EXPO_PUBLIC_API_BASE_URL
+
+Live Muse system for reference: artifact `la-posta-app`, space_id d88762ad-a5c9-4929-b78c-db296d6e3187, goal goal_f2a35731d427. Its server actions are in `server/src/actions.ts` (4,590 lines, 80+ actions). Do not edit the Muse artifact's `app.db` directly — use its declared actions, or the scaffold in `workspace/la-posta-p0/`.
+
+## 5. Scope — P0 only
+IN P0: shared catalog, customer registration, staff registration (invite-only), product management, inventory movement ledger, cash/check register, payment-ready architecture, receipts, refunds, voids, daily closeout, customer signup persistence, role-based access.
+OUT of P0: AI platform, multi-client / reusable POS core for other clients, full accounting system, full offline sync. Offline cash/check queue + conflict display is in device testing only, not a full sync build.
+The reusable POS core is the long-term direction (La Posta is client #1, Stripe per client), but DO NOT build the multi-client layer now. Launch La Posta narrow and dependable first.
+
+## 6. What to do, in order
+1. **Backend/hosting pick — DECIDED Dec 6, 2026: Vercel.** Build the API there. This is open decision D1, now closed.
+   Entry split (also decided Dec 6): customers land DIRECTLY on Shop, no chooser tap; staff enter via a slim Staff sign-in link to Today behind the PIN. Icon: custom brand icon from her branding/marketing — pink script "La Posta," turquoise from her sign, belt/buckle + boot details, elegant western boutique — not a generic boot.
+2. **Build the API** from `docs/api-spec.md` against Postgres (`db/schema.sql`). Auth = staff PIN token (30 days), customer signup by phone. Idempotency on every sale. Payment states must be exact: cash = paid, check = pending, card = recorded (never paid) until Stripe is connected and succeeds.
+3. **Migrate** Hatch `app.db` → Postgres in staging only. Verify: 11 products / 81 units, ledger balanced, 0 sales/orders/customers/signups, Launch Answers blank. Backup + export/restore into a clean DB, verify counts.
+4. **Wire the Expo app** (`apps/mobile/`) to the staging API. Screens: Today, Shop, Register, Orders, Products, People, Money, Faire, Payments, Guide. Customer mode needs no sign-in; owner mode needs PIN.
+5. **EAS dev builds** — iOS + Android, staging API only. Needs: Expo account (drich710, already created Dec 3 — get the access token from Dillon via Secure Vault, do not ask for it in chat), Apple ($99/yr) + Google Play ($25) accounts in DILLON's name before store testing. Do not submit to stores yet. Android Studio path: `apps/mobile/android/` is prebuild-generated — open that folder in Android Studio, sync Gradle, run on a physical Android device; see `docs/android-studio.md`.
+6. **Device tests** (physical iPhone + physical Android, simulators don't count for camera/storage/payments): install/update, PIN persistence, secure storage, camera photo → product, offline cash/check queue, restart mid-sale, duplicate tap, receipt share/print, slow/no-network, big-button accessibility with Dana.
+7. **Stripe test matrix — only after Dana's pilot passes**: Dana opens Stripe in her name (her ID + bank, on Stripe's site — builder never sees them). Test mode first. $1 test sale → refund, decline card, duplicate submission, reader disconnect/restart mid-sale, offline attempt (must refuse card, offer cash/check), webhook delay, payout vs Books reconciliation, recorded-vs-succeeded wording on every screen. Reader decision pending: M2 ($59 class) vs S700/S710 ($299 class).
+8. **Dana pilot in staging first** (see pilot pack): Dana claims Test Owner PIN herself, loads only Dana-approved prices/stock/photos/policies, unaided cash sale ($98.90 + $8.16 tax = $107.06, tender $110 → $2.94 change), check sale, refund, void, signup + reward, stock adjustment, daily closeout + reconcile. Pass = every step unaided, closeout reconciles, she can explain "pending" (check) and "recorded" (card).
+
+## 7. Non-negotiables
+- Production untouched during pilot. Staging only until Dana passes the pilot and gives recorded approval.
+- No live charge before the Stripe test matrix passes + Dana's recorded go-live approval.
+- No test accounts, sales, or signups in production. Ever.
+- PINs: Dana/staff set their own. Builder never knows, writes down, or stores a PIN.
+- No secrets in code, chat, or files. Env names only.
+- At the end of each step return: files changed, DB changes, routes/screens, tests run + evidence (P0-01..P0-12), remaining blockers, exact steps Dana/Dillon must do by hand.
+
+## 8. What to tell Strider (Muse) instead
+"I already started the consolidation in La Posta Staging — finish it there, verify the customer shop + register + Books still work, then promote to La Posta App after Dana's pilot passes, and retire the Business Hub / Boutique / La Posta duplicates."
+Strider does the Muse-app side. Codex does the standalone Expo/API side in `workspace/la-posta-p0/`. They share the same P0 spec and the same approved seed — do not let them drift into two catalogs.
