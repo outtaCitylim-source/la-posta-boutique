@@ -11,7 +11,7 @@ info:
     refunded / voided. A manually recorded card tender is NEVER "succeeded".
 servers:
   - url: https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app/api/v1
-    description: Stable alias for the isolated Vercel staging deployment; memory-backed until DATABASE_URL is configured
+    description: Stable staging alias; the alias may lag the staging-native branch while deployment quota and Neon schema verification are pending
 security:
   - staffToken: []
 paths:
