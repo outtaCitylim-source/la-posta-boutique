@@ -56,8 +56,8 @@ import {
   type Hold,
   type Alert,
   type Expense,
-} from "./store.js";
-import { SEED_APPROVED } from "./seed.js";
+} from "./store.ts";
+import { SEED_APPROVED } from "./seed.ts";
 
 type PoolLike = {
   query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
