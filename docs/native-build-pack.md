@@ -11,8 +11,8 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Latest verified code head: `a543dc6f897b67b4d643e2a5a3287017a3eab191`
-- [CI run 216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782399396) passed API tests, Expo config/typecheck, and native TypeScript validation.
+- Latest verified code head: `997955023aa1cb0d3d5a38e884515c6b9ed09405`
+- [CI run 222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782634392) passed API tests, Expo config/typecheck, and native TypeScript validation.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
 - Cash/check offline failures now persist locally with the original `clientRef`, retry when the app becomes active, and show a pending count. Card and processor-backed tenders are never silently queued.
@@ -39,7 +39,7 @@ missingTableCount: 22
 
 Run the manual staging database workflow with a dedicated `STAGING_DATABASE_URL`, `STAGING_WRITE_CONFIRMATION=YES`, and a separate restore database for backup evidence. Approve the staging environment only after the health status is `ready`, the seed invariants are 11 products/81 units/one priced belt, and backup/restore passes.
 
-The latest Vercel branch preview is not the current branch head, and a new deployment is temporarily blocked by the account’s daily free deployment quota. Do not use either that preview or the stable older alias as final-branch evidence.
+The latest branch head is `997955023aa1cb0d3d5a38e884515c6b9ed09405`. The newest READY Vercel deployment record for this branch is still a stale commit (`3c69a8d482f71e65cfa93ed90ccc4df38198f0da`); a fresh deployment of the current branch was refused by Vercel's free daily deployment quota. The stable alias and that older preview are not current-branch evidence. Do not use either older deployment as final-branch evidence.
 
 ## Required build sequence
 
