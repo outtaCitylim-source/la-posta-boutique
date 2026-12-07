@@ -7,8 +7,8 @@
 // "succeeded". business_id is always 1, server-side — never from the body.
 
 import { randomBytes } from "node:crypto";
-import { taxCents, saleTotal, changeDue } from "../../server/src/money.ts";
-import { balance, assertCanSell } from "../../server/src/ledger.ts";
+import { taxCents, saleTotal, changeDue } from "../../server/src/money.js";
+import { balance, assertCanSell } from "../../server/src/ledger.js";
 import {
   BUSINESS_ID,
   CONSENT_TEXT_V1,
@@ -23,7 +23,7 @@ import {
   type PaymentStatus,
   type SaleItem,
   type OrderStatus,
-} from "./store.ts";
+} from "./store.js";
 
 export interface ApiRequest {
   method: string;
@@ -377,6 +377,92 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         optOutMethod: CONSENT_OPT_OUT,
       });
       return ok(201, { signup });
+    }
+
+    // -- public storefront reads / reserve order -----------------------------
+    // Customer-facing mobile screens intentionally do not carry a staff token.
+    // Keep admin catalog mutation, register, inventory, money, and settings
+    // behind auth; expose only read-only storefront data and reserve creation.
+    if (method === "GET" && segments.length === 1 && segments[0] === "catalog") {
+      const products = await store.listProducts();
+      const withStock = [];
+      for (const p of products) {
+        withStock.push({ ...p, stock: await store.stockOf(p.id) });
+      }
+      return ok(200, { products: withStock.filter((p) => !p.hidden) });
+    }
+
+    if (method === "GET" && segments.length === 1 && segments[0] === "business") {
+      return ok(200, { business: await store.getBusiness() });
+    }
+
+    if (method === "GET" && segments.length === 1 && segments[0] === "settings") {
+      return ok(200, { settings: await store.getSettings(), launchAnswers: await store.getLaunchAnswers() });
+    }
+
+    if (method === "GET" && segments.length === 1 && segments[0] === "looks") {
+      const looks = await store.listLooks();
+      const products = await store.listProducts();
+      const byId = new Map(products.map((p) => [p.id, p]));
+      return ok(200, {
+        looks: looks.map((l) => ({
+          ...l,
+          products: l.productIds.map((id) => byId.get(id)).filter(Boolean),
+        })),
+      });
+    }
+
+    if (method === "POST" && segments.length === 1 && segments[0] === "orders") {
+      const b = bodyObj(req);
+      const clientRef = optStr(b.clientRef, 200);
+      if (clientRef) {
+        const existing = await store.findOrderByClientRef(clientRef);
+        if (existing) return ok(200, { order: existing, duplicate: true });
+      }
+      const { items, subtotalCents } = await validateItems(store, b.items);
+      const settings = await store.getSettings();
+      const discountPct = b.discountPct == null ? 0 : reqNum(b.discountPct, "discountPct");
+      if (discountPct < 0 || discountPct > 100) throw err(400, "BAD_DISCOUNT", "discountPct must be 0–100.");
+      const discountCents = Math.min(Math.round((subtotalCents * discountPct) / 100), subtotalCents);
+      const { taxCents: tax, totalCents } = saleTotal(subtotalCents, discountCents, settings.taxRatePct);
+      const fulfillment = b.fulfillment === "delivery" || b.fulfillment === "shipping" ? b.fulfillment : "pickup";
+      const customerName = optStr(b.customerName, 120);
+      const customerPhone = optStr(b.customerPhone, 40);
+      let customerId = b.customerId == null ? null : reqInt(b.customerId, "customerId");
+      if (customerPhone) {
+        const existingCustomer = await store.findCustomerByPhone(customerPhone);
+        const customer = existingCustomer ?? await store.saveCustomer({ name: customerName ?? "Customer", phone: customerPhone });
+        customerId = customer.id;
+      }
+      const order = await store.createOrder({
+        clientRef,
+        customerId,
+        customerName,
+        customerPhone,
+        status: "new",
+        fulfillment,
+        method: "pay_in_store",
+        paymentStatus: "pending",
+        subtotalCents,
+        discountCents,
+        taxCents: tax,
+        totalCents,
+        items,
+      });
+      for (const it of items) {
+        if (it.productId == null) continue;
+        await store.addMovement({
+          productId: it.productId,
+          kind: "hold",
+          qtyDelta: -it.qty,
+          reason: `Order #${order.id} reserve`,
+          refSaleId: null,
+          refOrderId: order.id,
+          createdBy: null,
+        });
+      }
+      await audit(store, null, "order.place", { orderId: order.id, totalCents });
+      return ok(201, { order, duplicate: false });
     }
 
     // -- everything below requires a staff session ----------------------------
