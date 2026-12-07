@@ -1,15 +1,21 @@
 // Vercel-only packaging step.
 // Vercel's Node function runtime executes emitted JavaScript. The repository
-// stays TypeScript-first for local tests; this script emits a small, explicit
-// runtime graph into api/ before Vercel collects the functions.
+// stays TypeScript-first for local tests; this script emits the internal
+// runtime graph before Vercel collects the TypeScript route entrypoints.
+// Route sources remain intact so Vercel can typecheck them.
 import fs from "node:fs";
 import path from "node:path";
 import * as ts from "typescript";
 
 const root = process.cwd();
+
+// Older staging attempts generated JavaScript route duplicates. Remove only
+// those ephemeral route artifacts so Vercel selects the typechecked TypeScript
+// entrypoints; never remove the tracked .ts sources.
+for (const staleRoute of ["api/v1/[...route].js", "api/v1/health.js"]) {
+  fs.rmSync(path.join(root, staleRoute), { force: true });
+}
 const files = [
-  { source: "api/v1/[...route].ts", output: "api/v1/[...route].ts" },
-  { source: "api/v1/health.ts", output: "api/v1/health.ts" },
   { source: "api/_lib/router.ts", output: "api/_lib/router.js" },
   { source: "api/_lib/db.ts", output: "api/_lib/db.js" },
   { source: "api/_lib/store.ts", output: "api/_lib/store.js" },
@@ -38,5 +44,4 @@ for (const { source: sourceRelative, output: outputRelative } of files) {
   fs.writeFileSync(outputPath, output);
 }
 
-console.log(`Vercel API packaging complete: ${files.length} modules prepared.`);
-
+console.log(`Vercel API packaging complete: ${files.length} internal modules prepared.`);
