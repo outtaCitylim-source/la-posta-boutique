@@ -29,7 +29,13 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      ["expo-camera", {\n        "cameraPermission": "Allow $(PRODUCT_NAME) to access the camera to add product photos.",\n        "recordAudioAndroid": false\n      }]
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access the camera to add product photos.",
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "extra": {
       "router": {
