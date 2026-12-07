@@ -6,7 +6,7 @@ This document is the operator handoff for producing the first real Android and i
 
 - Repository: [outtaCitylim-source/la-posta-boutique](https://github.com/outtaCitylim-source/la-posta-boutique)
 - Authoritative staging-native branch: `codex/staging-native-final`
-- Exact branch head: `1c5f7dcc2e59340f5a02c6608bf890939159f264`
+- Native validation commit: `1c5f7dcc2e59340f5a02c6608bf890939159f264` (documentation-only commits may follow this commit).
 - CI: [La Posta CI run 180](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47777490099) — passed API tests/typecheck and Expo config/typecheck for the adaptive Apple-first shell.
 - Native status: Android EAS development build [`af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) is available with [APK artifact](https://expo.dev/artifacts/eas/y4wtFrXimozDACDRa7Wl-mArXrTOqfdBw50HnvfoyTM.apk). No physical-device evidence exists yet. iOS development build remains pending Apple Developer signing access.
 - Platform direction: iPhone/iPad are the primary business surfaces; Mac uses the responsive browser/business surface; Android keeps the same catalog, staff, register, orders, inventory, people, money, payments, and guide workflows.
