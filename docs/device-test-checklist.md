@@ -7,9 +7,11 @@
 - [ ] [La Posta CI run 117](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47770433915) remains green for the exact branch head
 - [ ] EAS development build is created from `codex/staging-native-build-prep`; record the EAS build ID and artifact URL
 - [ ] Android and iOS builds show `STAGING · Development build`
+- [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval
 - [ ] `GET /api/v1/health` returns `200` with `ok: true`; `configuredStoreMode: postgres` is required before a durable pilot (memory mode is demo-only)
 - [ ] App is configured to use the stable staging host, not a local host or production host
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed
+- [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build
 - [ ] Current API deployment evidence is attached: [READY staging deployment](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_HZT7qakYMsKnovdutZx73jW1iKL9)
 
 ## 1. Install & update (each device: Dana's iPhone + one Android)
