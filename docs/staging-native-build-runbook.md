@@ -15,7 +15,7 @@ As of December 7, 2026:
 - No iOS development build or physical-device evidence exists yet. Apple Developer signing access is still required.
 - iPhone and iPad are the primary native business surfaces. Mac uses the responsive browser/business surface. Android keeps the same business workflows.
 - Neon is connected to the Vercel staging project, but the current live probe reports `configuredStoreMode: postgres`, `storeStatus: schema_missing`, `schemaReady: false`, `durableStoreReady: false`, and `missingTableCount: 22`. Postgres mode alone is not durable readiness.
-- The last verified code head is `997955023aa1cb0d3d5a38e884515c6b9ed09405`; later commits on this branch are documentation-only reconciliation commits. The newest READY Vercel deployment record is still a stale code commit (`3c69a8d482f71e65cfa93ed90ccc4df38198f0da`); a fresh deployment of the verified code was refused by Vercel's free daily deployment quota. The stable alias and that older preview are not current-code evidence.
+- A current staging deployment is READY at [`dpl_Se1xm49a6mTqiXHyawNY1ZajxyKc`](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/Se1xm49a6mTqiXHyawNY1ZajxyKc), built from commit `3b24c10c44f1ca2ac986e56d8b5d758a0c31a65d`. The stable staging alias now points to it. Its health response is `configuredStoreMode: postgres`, `storeStatus: schema_missing`, `schemaReady: false`, `durableStoreReady: false`, `missingTableCount: 22`; it is current-code evidence but not pilot-ready until migration passes.
 - Production, live payments, Apple App Store, and Google Play remain untouched.
 
 ## One-time GitHub secrets
