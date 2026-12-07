@@ -69,7 +69,7 @@ jobs:
         run: node scripts/verify-staging-db.mjs
 
       - name: Backup and restore to isolated restore database
-        if: ${{ secrets.STAGING_BACKUP_RESTORE == 'YES' }}
+        if: ${{ env.BACKUP_RESTORE == 'YES' }}
         env:
           STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
           STAGING_RESTORE_DATABASE_URL: ${{ secrets.STAGING_RESTORE_DATABASE_URL }}
