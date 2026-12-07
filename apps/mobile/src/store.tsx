@@ -11,6 +11,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { APP_ENVIRONMENT } from './environment';
 import {
   api,
   API_BASE_URL,
@@ -45,6 +46,8 @@ export type Route =
   | { name: 'account' }
   | { name: 'login' };
 
+export type ApiConnectionState = 'checking' | 'live' | 'seed-fallback' | 'unavailable';
+
 interface AppState {
   staff: StaffSession | null;
   signIn: (session: StaffSession) => Promise<void>;
@@ -59,6 +62,8 @@ interface AppState {
   /** True when the catalog shown is the approved seed list, not live API data. */
   usingSeedFallback: boolean;
   apiConfigured: boolean;
+  apiConnection: ApiConnectionState;
+  apiError: string | null;
   business: Business;
   settings: Settings;
   refreshCatalog: () => Promise<void>;
@@ -79,6 +84,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
   const [productsLoading, setProductsLoading] = useState(true);
   const [usingSeedFallback, setUsingSeedFallback] = useState(true);
+  const [apiConnection, setApiConnection] = useState<ApiConnectionState>('checking');
+  const [apiError, setApiError] = useState<string | null>(null);
   const [business, setBusiness] = useState<Business>(SEED_BUSINESS);
   const [settings, setSettings] = useState<Settings>(SEED_SETTINGS);
   const booted = useRef(false);
@@ -87,10 +94,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refreshCatalog = useCallback(async () => {
     setProductsLoading(true);
+    setApiError(null);
     try {
+      if (!API_BASE_URL) {
+        throw new ApiError(0, 'No staging API configured.');
+      }
+      const health = await api.getHealth();
+      if (!health.ok) {
+        throw new ApiError(503, 'The staging API health check failed.');
+      }
       const live = await api.getProducts();
       setProducts(live);
       setUsingSeedFallback(false);
+      setApiConnection('live');
       // Business + settings are public reads; best effort, keep seed on failure.
       try {
         const [b, s] = await Promise.all([api.getBusiness(), api.getSettings()]);
@@ -100,11 +116,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // Keep seed business/settings; catalog is what matters here.
       }
     } catch (e) {
-      // API unreachable or unconfigured: show the approved seed catalog,
-      // clearly labelled by the screens. Never invent prices.
-      if (e instanceof ApiError) {
+      const message = e instanceof ApiError ? e.message : 'The API is unavailable.';
+      setApiError(message);
+      if (APP_ENVIRONMENT === 'production') {
+        // A production build must never silently present seed/demo data.
+        setProducts([]);
+        setUsingSeedFallback(false);
+        setApiConnection('unavailable');
+      } else {
+        // Staging can show the approved catalog for visual/device work,
+        // but the banner makes clear that it is not live API data.
         setProducts(SEED_PRODUCTS);
         setUsingSeedFallback(true);
+        setApiConnection('seed-fallback');
       }
     } finally {
       setProductsLoading(false);
@@ -164,6 +188,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       productsLoading,
       usingSeedFallback,
       apiConfigured,
+      apiConnection,
+      apiError,
       business,
       settings,
       refreshCatalog,
@@ -180,6 +206,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       productsLoading,
       usingSeedFallback,
       apiConfigured,
+      apiConnection,
+      apiError,
       business,
       settings,
       refreshCatalog,
