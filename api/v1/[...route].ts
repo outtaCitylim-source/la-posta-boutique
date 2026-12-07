@@ -9,7 +9,7 @@ let storePromise: Promise<Store> | null = null;
 
 function getSharedStore(): Promise<Store> {
   if (!storePromise) {
-    storePromise = import("../_lib/db.ts").then(({ getStore }) => getStore());
+    storePromise = import("../_lib/db.js").then(({ getStore }) => getStore());
   }
   return storePromise;
 }
@@ -37,7 +37,7 @@ function readBody(req: VercelRequest): Promise<unknown> {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
-    const { handleRequest } = await import("../_lib/router.ts");
+    const { handleRequest } = await import("../_lib/router.js");
     const route = req.query.route;
     const segments = Array.isArray(route) ? route : route ? [route] : [];
     const path = "/" + segments.join("/");
