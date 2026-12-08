@@ -10,10 +10,10 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PASS | [CI run 274](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47986148057) passed API tests, Expo config/typecheck, and native TypeScript validation. |
+| API contract and backend typecheck | PASS | [CI run 289](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47989224177) passed API tests, Expo config/typecheck, and native TypeScript validation. |
 | Native schema-aware status | PASS | The client distinguishes live, seed fallback, schema missing, and unavailable states. |
 | Offline cash/check queue | IMPLEMENTED — DEVICE EVIDENCE PENDING | SecureStore queue preserves the sale idempotency key, retries on app foreground, and shows pending count. Card/processor tenders are never queued. |
-| Public staging catalog | PASS | [Smoke run 119](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47986148108) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
+| Public staging catalog | PASS | [Smoke run 143](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47989224135) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
 | Staff authorization boundary | CI PASS | Guest protected reads remain unauthorized in the API tests. |
 | Reserve-order logic | CI PASS / LIVE RECEIPT PENDING | Duplicate-tap and unpriced-item rejection are covered; a live staging receipt is still required. |
 | Durable staging database | PASS — FINAL LIVE HEALTH | Canonical final-branch health reports Postgres schema ready, durable store ready, zero missing tables. |
