@@ -1,0 +1,96 @@
+name: La Posta one-time staging database verification
+
+'on':
+  push:
+    branches:
+      - codex/staging-native-final
+    paths:
+      - .staging-db-verify-trigger
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify isolated staging database (one-time)
+    runs-on: ubuntu-latest
+    env:
+      STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      STAGING_RESTORE_DATABASE_URL: ${{ secrets.STAGING_RESTORE_DATABASE_URL }}
+      CONFIRM_STAGING_WRITE: ${{ secrets.STAGING_WRITE_CONFIRMATION }}
+      BACKUP_RESTORE: ${{ secrets.STAGING_BACKUP_RESTORE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require explicit staging-only inputs
+        run: |
+          if [ "$CONFIRM_STAGING_WRITE" != "YES" ]; then
+            echo "Refusing to run: STAGING_WRITE_CONFIRMATION must be YES."
+            exit 1
+          fi
+          if [ -z "$STAGING_DATABASE_URL" ]; then
+            echo "STAGING_DATABASE_URL is required."
+            exit 1
+          fi
+          case "$STAGING_DATABASE_URL" in
+            *production*|*prod*|*live*)
+              echo "Refusing a URL that appears to be production/live."
+              exit 1
+              ;;
+          esac
+          if [ "$BACKUP_RESTORE" = "YES" ] && [ -z "$STAGING_RESTORE_DATABASE_URL" ]; then
+            echo "STAGING_RESTORE_DATABASE_URL is required when backup/restore is enabled."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install PostgreSQL client if needed
+        run: |
+          if ! command -v pg_dump >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply canonical schema to staging
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: npm run migrate | tee /tmp/la-posta-migrate.log
+
+      - name: Seed approved staging manifest (fresh database only)
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: node scripts/seed-staging.mjs | tee /tmp/la-posta-seed.json
+
+      - name: Verify approved staging invariants
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: node scripts/verify-staging-db.mjs | tee /tmp/la-posta-verify.json
+
+      - name: Backup and restore to isolated restore database
+        if: ${{ env.BACKUP_RESTORE == 'YES' }}
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_RESTORE_DATABASE_URL: ${{ secrets.STAGING_RESTORE_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          trap 'rm -f /tmp/la-posta-staging.dump' EXIT
+          pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$STAGING_DATABASE_URL"
+          pg_restore --clean --if-exists --no-owner --dbname="$STAGING_RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
+          DATABASE_URL="$STAGING_RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs | tee /tmp/la-posta-restore-verify.json
+
+      - name: Upload database verification evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-posta-staging-database-one-time-${{ github.run_id }}
+          path: /tmp/la-posta-*.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+# One-time staging-only verification. It never reads or writes production.
