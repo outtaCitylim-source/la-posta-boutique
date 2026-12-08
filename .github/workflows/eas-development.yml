@@ -1,11 +1,6 @@
 name: La Posta EAS development build
 
 'on':
-  push:
-    branches:
-      - codex/staging-native-final
-    paths:
-      - .github/workflows/eas-development.yml
   workflow_dispatch:
     inputs:
       platform:
@@ -21,7 +16,6 @@ name: La Posta EAS development build
 jobs:
   development-build:
     name: EAS development build (staging only)
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Run La Posta EAS development build')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:
