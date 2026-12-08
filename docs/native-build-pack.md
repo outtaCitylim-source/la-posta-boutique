@@ -11,8 +11,9 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Runtime code baseline: `627adb59958b4d6f4a6d87646e472acaa94a48d6`; latest verified runtime/workflow head: `6ab0bed8fe4ed9ec194e3aa899967ea4f84d42b6`; [CI run 274](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47986148057) passes API tests, Expo config/typecheck, and native TypeScript validation.
-- [Staging smoke run 128](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47986148108) passes canonical health, catalog invariants, business/settings/looks reads, and protected-route checks.
+- Current branch tip: `9f06e496d5dc536e52c76b560f5efe33e0a09028` (`Align README with latest runtime`).
+- Runtime code baseline: `627adb59958b4d6f4a6d87646e472acaa94a48d6`; latest verified runtime/workflow head: `6ab0bed8fe4ed9ec194e3aa899967ea4f84d42b6`; [CI run 289](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47989224177) passes API tests, Expo config/typecheck, and native TypeScript validation.
+- [Staging smoke run 143](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47989224135) passes canonical health, catalog invariants, business/settings/looks reads, and protected-route checks.
 - The EAS workflow now refuses any API base URL other than `https://la-posta-boutique-staging.vercel.app`.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
