@@ -1,6 +1,6 @@
 # La Posta Internal Pilot Readiness
 
-**As of:** December 7, 2026  
+**As of:** December 8, 2026  
 **Environment:** staging only  
 **Release posture:** internal pilot is not yet approved; public launch and store submission remain out of scope.
 
@@ -10,10 +10,10 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PASS | [CI run 243](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771111) passed API tests, Expo config/typecheck, and native TypeScript validation. |
+| API contract and backend typecheck | PASS | [CI run 245](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981397994) passed API tests, Expo config/typecheck, and native TypeScript validation. |
 | Native schema-aware status | PASS | The client distinguishes live, seed fallback, schema missing, and unavailable states. |
 | Offline cash/check queue | IMPLEMENTED — DEVICE EVIDENCE PENDING | SecureStore queue preserves the sale idempotency key, retries on app foreground, and shows pending count. Card/processor tenders are never queued. |
-| Public staging catalog | PASS | [Smoke run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771081) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
+| Public staging catalog | PASS | [Smoke run 99](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981398202) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
 | Staff authorization boundary | CI PASS | Guest protected reads remain unauthorized in the API tests. |
 | Reserve-order logic | CI PASS / LIVE RECEIPT PENDING | Duplicate-tap and unpriced-item rejection are covered; a live staging receipt is still required. |
 | Durable staging database | PASS — FINAL LIVE HEALTH | Canonical final-branch health reports Postgres schema ready, durable store ready, zero missing tables. |
@@ -45,8 +45,8 @@ The pilot is limited to:
 4. For restore evidence, add a separate disposable `STAGING_RESTORE_DATABASE_URL` and `STAGING_BACKUP_RESTORE=YES`, then rerun the workflow.
 5. Require 11 products, 81 inventory units, one priced belt, required tables, and a passing restore report.
 6. Require live health to report `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
-7. Obtain a fresh current-branch Vercel deployment once the daily deployment quota permits it, then run staging smoke.
-8. Add `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL` to Actions secrets and run Android and iOS from **La Posta EAS development build**. This workflow is manual and contains no submit step.
+7. The current final-branch Vercel deployment and smoke are green; keep the canonical staging alias on the verified final branch after any runtime change.
+8. Add `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app` to Actions secrets and run Android and iOS from **La Posta EAS development build**. This workflow is manual and contains no submit step.
 9. Install current builds on physical Android, iPhone, and iPad; test Mac browser separately. Attach screenshots, receipt IDs, build IDs, and timestamps.
 10. Complete the product-photo storage path and record a real upload/reload/delete evidence trail.
 11. Dana reviews the evidence and approves the pilot scope. Only then is the environment ready for internal pilot use.
