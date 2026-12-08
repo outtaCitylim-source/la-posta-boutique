@@ -11,8 +11,8 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Runtime code baseline: `627adb59958b4d6f4a6d87646e472acaa94a48d6`; latest verified runtime/workflow head: `73f29e794d50c375f306b9e2d8046ddeb9489d8f`; [CI run 269](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47985586578) passes API tests, Expo config/typecheck, and native TypeScript validation.
-- [Staging smoke run 123](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47985586523) passes canonical health, catalog invariants, business/settings/looks reads, and protected-route checks.
+- Runtime code baseline: `627adb59958b4d6f4a6d87646e472acaa94a48d6`; latest verified runtime/workflow head: `73f29e794d50c375f306b9e2d8046ddeb9489d8f`; [CI run 274](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47986148057) passes API tests, Expo config/typecheck, and native TypeScript validation.
+- [Staging smoke run 128](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47986148108) passes canonical health, catalog invariants, business/settings/looks reads, and protected-route checks.
 - The EAS workflow now refuses any API base URL other than `https://la-posta-boutique-staging.vercel.app`.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
@@ -42,7 +42,7 @@ beltPriceCents: 9890
 
 The final-branch staging migration, seed, and invariant checks are complete. To close restore evidence, add a separate disposable `STAGING_RESTORE_DATABASE_URL` and `STAGING_BACKUP_RESTORE=YES`, rerun the manual staging database workflow, and retain the resulting restore artifact. Approve the staging environment only after backup/restore passes.
 
-The current final-branch Vercel deployment is READY at [deployment Fj288UEuPXoKV5HSveLK2Drekuqn](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/Fj288UEuPXoKV5HSveLK2Drekuqn), and the canonical staging domain is bound to it. Its smoke run is green; no pilot is approved until native device evidence and Dana's pilot sign-off are complete.
+The current final-branch Vercel deployment is READY at [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging), and the canonical staging domain is bound to it. Its smoke run is green; no pilot is approved until native device evidence and Dana's pilot sign-off are complete.
 
 ## Required build sequence
 
