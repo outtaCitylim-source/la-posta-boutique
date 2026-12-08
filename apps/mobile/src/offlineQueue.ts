@@ -52,9 +52,13 @@ export async function queueSale(body: CreateSaleInput): Promise<QueuedSale> {
   const queue = await getQueuedSales();
   const existing = queue.find((item) => item.clientRef === body.clientRef);
   if (existing) return existing;
+  const clientRef =
+    body.clientRef ?? `queued-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const entry: QueuedSale = {
-    clientRef: body.clientRef ?? `queued-${Date.now().toString(36)}`,
-    body: { ...body, clientRef: body.clientRef ?? undefined },
+    clientRef,
+    // Keep the generated key in the retried payload as well as the queue
+    // envelope. The API must see the same key on every retry.
+    body: { ...body, clientRef },
     queuedAt: new Date().toISOString(),
     attempts: 0,
   };
