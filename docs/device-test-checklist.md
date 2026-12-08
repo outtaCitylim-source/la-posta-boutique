@@ -1,11 +1,11 @@
 # La Posta Device-Test Checklist (Dec 8, 2026)
 
-**Status:** Final-branch CI, Vercel deployment, canonical health, catalog, protected-route smoke checks, and the staging-only EAS API guard are green. An earlier Android EAS development build predates the current code and must be rebuilt; iOS still needs Apple signing. No physical-device pass is claimed.
+**Status:** Final-branch CI, Vercel deployment, canonical health, catalog, protected-route smoke checks, staging database invariants, and the staging-only EAS API guard are green. The current Android build attempt stopped before EAS because `EXPO_TOKEN` is missing; iOS still needs Apple signing. Backup/restore and all physical-device evidence remain open.
 
 ## 0. Build and environment gates
 
 - [x] [La Posta CI run 245](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981397994) passed API tests, Expo config/typecheck, and native TypeScript validation.
-- [ ] Current-branch Android EAS development build is available. Earlier artifact [build `af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists but predates the current offline-queue code.
+- [ ] Current-branch Android EAS development build is available. [EAS run 1](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982740400) stopped at the prerequisite check because the GitHub Actions `EXPO_TOKEN` secret was empty; earlier artifact [build `af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) predates current code.
 - [ ] Android and iOS builds show `STAGING · Development build` (Android artifact exists; iOS build remains pending signing)
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval
 - [x] Canonical `GET /api/v1/health` returns 200 with `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
@@ -14,6 +14,7 @@
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build
 - [x] Final-branch READY deployment [`627adb5`](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/BXoufucPRHbd79NC3UsaTdZhJtMV) is bound to the canonical staging domain and passed [smoke run 99](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981398202).
 - [x] EAS workflow refuses a non-canonical or production API URL before starting a native build.
+- [x] Final-branch schema/seed/invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864); [ ] backup/restore remains pending because no disposable restore secret was enabled.
 
 ## 1. Install & update (Apple-first: Dana's iPhone + iPad + Mac browser, then Android)
 

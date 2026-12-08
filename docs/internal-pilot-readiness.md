@@ -17,8 +17,8 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 | Staff authorization boundary | CI PASS | Guest protected reads remain unauthorized in the API tests. |
 | Reserve-order logic | CI PASS / LIVE RECEIPT PENDING | Duplicate-tap and unpriced-item rejection are covered; a live staging receipt is still required. |
 | Durable staging database | PASS — FINAL LIVE HEALTH | Canonical final-branch health reports Postgres schema ready, durable store ready, zero missing tables. |
-| Database migration/seed/restore | MAIN PASS / FINAL WORKFLOW ARTIFACT PENDING | Main verification passed source counts and disposable restore; attach the manual-only final-branch workflow artifact before pilot approval. |
-| Android development build | ARTIFACT EXISTS — REBUILD REQUIRED | Existing EAS APK predates the current endpoint/offline-queue changes. |
+| Database migration/seed/restore | FINAL MIGRATION/SEED PASS — BACKUP/RESTORE PENDING | [Run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864) passed schema migration, insert-only seed safety, 11 products/81 units/one priced belt, and 7 required tables; [artifact 16131879458](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864/artifacts/16131879458). Restore was skipped because `STAGING_BACKUP_RESTORE` was not enabled. |
+| Android development build | BLOCKED — EXPO_TOKEN MISSING | [EAS run 1](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982740400) stopped before EAS because the GitHub Actions `EXPO_TOKEN` secret was empty; the prior APK is stale. |
 | iOS development build | BLOCKED — APPLE SIGNING | No IPA/development client exists yet. |
 | Physical-device evidence | NOT RUN | Android, iPhone, iPad, and Mac browser evidence is not recorded. |
 | Product photo storage | IMPLEMENTED — DEVICE/LIVE EVIDENCE PENDING | Camera capture, bounded upload, Postgres `media_assets` persistence, catalog reload, and removal are implemented and covered by API tests. |
@@ -39,14 +39,14 @@ The pilot is limited to:
 
 ## Required sequence
 
-1. Add GitHub Actions secret `STAGING_DATABASE_URL` containing only the dedicated staging Neon URL.
-2. Add `STAGING_WRITE_CONFIRMATION=YES`.
+1. The final-branch run [47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864) already passed migration, seed safety, and invariants; retain [artifact 16131879458](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864/artifacts/16131879458).
+2. Add a separate disposable `STAGING_RESTORE_DATABASE_URL` and `STAGING_BACKUP_RESTORE=YES`.
 3. Run **Actions → La Posta staging database verification → Run workflow** on `codex/staging-native-final`.
-4. For restore evidence, add a separate disposable `STAGING_RESTORE_DATABASE_URL` and `STAGING_BACKUP_RESTORE=YES`, then rerun the workflow.
-5. Require 11 products, 81 inventory units, one priced belt, required tables, and a passing restore report.
+4. Require the restore report to match 11 products, 81 inventory units, one priced belt, and the required tables.
+5. Keep the pilot closed until the restore artifact is retained.
 6. Require live health to report `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
 7. The current final-branch Vercel deployment and smoke are green; keep the canonical staging alias on the verified final branch after any runtime change.
-8. Add `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app` to Actions secrets and run Android and iOS from **La Posta EAS development build**. This workflow is manual and contains no submit step.
+8. Add the missing `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app` to Actions secrets, then run Android and iOS from **La Posta EAS development build**. This workflow is manual and contains no submit step.
 9. Install current builds on physical Android, iPhone, and iPad; test Mac browser separately. Attach screenshots, receipt IDs, build IDs, and timestamps.
 10. Complete the product-photo storage path and record a real upload/reload/delete evidence trail.
 11. Dana reviews the evidence and approves the pilot scope. Only then is the environment ready for internal pilot use.

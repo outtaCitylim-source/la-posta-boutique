@@ -21,14 +21,14 @@ No store submission or production write is part of this build.
 
 ## Artifact state
 
-- Android development artifact exists: [EAS build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253). It must be rebuilt after the current offline-queue commits before device evidence is accepted.
+- Earlier Android development artifact exists: [EAS build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253); the current-branch attempt [EAS run 1](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982740400) stopped before EAS because the GitHub Actions `EXPO_TOKEN` secret was empty. It must be rebuilt after the token is added.
 - iOS development artifact: not yet built; Apple Developer signing access is required.
 - Physical evidence: not run for Android, iPhone, iPad, or Mac.
 - App Store Connect and Google Play: no submissions.
 
 ## Backend and storage gates
 
-Neon is linked to Vercel staging. The canonical final-branch live deployment reports Postgres schema ready with 11 products, 81 units, and the approved belt price. Main-branch backup/restore evidence passed; the final-branch manual database workflow artifact remains open.
+Neon is linked to Vercel staging. The canonical final-branch live deployment reports Postgres schema ready with 11 products, 81 units, and the approved belt price. Final-branch staging migration, seed safety, and invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864), with retained [artifact 16131879458](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864/artifacts/16131879458); backup/restore remains open because `STAGING_BACKUP_RESTORE` was not enabled.
 
 ```
 configuredStoreMode: postgres
@@ -40,13 +40,13 @@ units: 81
 beltPriceCents: 9890
 ```
 
-Run the manual staging database workflow with a dedicated `STAGING_DATABASE_URL`, `STAGING_WRITE_CONFIRMATION=YES`, and a separate restore database for backup evidence. Approve the staging environment only after the health status is `ready`, the seed invariants are 11 products/81 units/one priced belt, and backup/restore passes.
+The final-branch staging migration, seed, and invariant checks are complete. To close restore evidence, add a separate disposable `STAGING_RESTORE_DATABASE_URL` and `STAGING_BACKUP_RESTORE=YES`, rerun the manual staging database workflow, and retain the resulting restore artifact. Approve the staging environment only after backup/restore passes.
 
 The current final-branch Vercel deployment is READY at [deployment BXoufuc](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/BXoufucPRHbd79NC3UsaTdZhJtMV), and the canonical staging domain is bound to it. Its smoke run is green; no pilot is approved until native device evidence and Dana's pilot sign-off are complete.
 
 ## Required build sequence
 
-1. Run the manual staging verification workflow on `codex/staging-native-final` and retain its backup/restore artifact.
+1. Add a separate disposable restore database and rerun the manual staging verification workflow on `codex/staging-native-final` with `STAGING_BACKUP_RESTORE=YES`.
 2. Add the Expo Actions secrets and run the manual Android and iOS development builds. The workflow is staging-guarded and never submits to a store.
 3. Install the current builds on physical devices and complete the checklist.
 4. Complete the photo storage path, then record photo evidence.
