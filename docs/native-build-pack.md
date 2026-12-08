@@ -11,8 +11,9 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Current final-branch head: `53d611ed149ac91dc588c5e57842219690b1d930`; [CI run 243](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771111) passes API tests, Expo config/typecheck, and native TypeScript validation.
-- [Staging smoke run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771081) passes canonical health, catalog invariants, business/settings/looks reads, and protected-route checks.
+- Current final-branch head: `627adb59958b4d6f4a6d87646e472acaa94a48d6`; [CI run 245](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981397994) passes API tests, Expo config/typecheck, and native TypeScript validation.
+- [Staging smoke run 99](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981398202) passes canonical health, catalog invariants, business/settings/looks reads, and protected-route checks.
+- The EAS workflow now refuses any API base URL other than `https://la-posta-boutique-staging.vercel.app`.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
 - Cash/check offline failures now persist locally with the original `clientRef`, retry when the app becomes active, and show a pending count. Card and processor-backed tenders are never silently queued.
@@ -27,7 +28,7 @@ No store submission or production write is part of this build.
 
 ## Backend and storage gates
 
-Neon is linked to Vercel staging. The final-branch live deployment reports Postgres schema ready with 11 products, 81 units, and the approved belt price. Main-branch backup/restore evidence passed; the final-branch manual database workflow artifact remains open.
+Neon is linked to Vercel staging. The canonical final-branch live deployment reports Postgres schema ready with 11 products, 81 units, and the approved belt price. Main-branch backup/restore evidence passed; the final-branch manual database workflow artifact remains open.
 
 ```
 configuredStoreMode: postgres
@@ -41,15 +42,14 @@ beltPriceCents: 9890
 
 Run the manual staging database workflow with a dedicated `STAGING_DATABASE_URL`, `STAGING_WRITE_CONFIRMATION=YES`, and a separate restore database for backup evidence. Approve the staging environment only after the health status is `ready`, the seed invariants are 11 products/81 units/one priced belt, and backup/restore passes.
 
-The final-branch staging deployment is READY at [https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/9ZVwgeoNCrXaEguCujboP8j2s2vk](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/9ZVwgeoNCrXaEguCujboP8j2s2vk), with the canonical domain bound to it. Its smoke run is green; no pilot is approved until native device evidence and Dana's pilot sign-off are complete.
+The current final-branch Vercel deployment is READY at [deployment BXoufuc](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/BXoufucPRHbd79NC3UsaTdZhJtMV), and the canonical staging domain is bound to it. Its smoke run is green; no pilot is approved until native device evidence and Dana's pilot sign-off are complete.
 
 ## Required build sequence
 
-1. Re-run the manual staging verification workflow on `codex/staging-native-final` and retain its backup/restore artifact.
-2. Obtain a fresh deployment of the current branch once Vercel permits it; verify health and protected routes.
-3. Add the Expo Actions secrets and run the manual Android and iOS development builds.
-4. Install on physical devices and complete the checklist.
-5. Complete the photo storage path, then record photo evidence.
-6. Dana runs the isolated cash/check pilot and reviews policies, prices, photos, and launch answers.
-7. Only after those gates pass may a separate store-release decision be considered. This pack does not authorize submission.
+1. Run the manual staging verification workflow on `codex/staging-native-final` and retain its backup/restore artifact.
+2. Add the Expo Actions secrets and run the manual Android and iOS development builds. The workflow is staging-guarded and never submits to a store.
+3. Install the current builds on physical devices and complete the checklist.
+4. Complete the photo storage path, then record photo evidence.
+5. Dana runs the isolated cash/check pilot and reviews policies, prices, photos, and launch answers.
+6. Only after those gates pass may a separate store-release decision be considered. This pack does not authorize submission.
 
