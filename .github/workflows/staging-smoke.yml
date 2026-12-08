@@ -12,7 +12,7 @@ jobs:
     name: Verify isolated staging API
     runs-on: ubuntu-latest
     env:
-      STAGING_API_BASE_URL: https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app
+      STAGING_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
     steps:
       - name: Wait for staging alias
         run: |

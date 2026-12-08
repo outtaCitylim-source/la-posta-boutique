@@ -1,6 +1,6 @@
 # La Posta Native Build Pack
 
-Updated December 7, 2026. This is the active staging handoff for the La Posta ecosystem.
+Updated December 8, 2026. This is the active staging handoff for the La Posta ecosystem.
 
 ## Product direction
 
@@ -11,8 +11,8 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Latest verified code head: `997955023aa1cb0d3d5a38e884515c6b9ed09405`
-- [CI run 222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782634392) passed API tests, Expo config/typecheck, and native TypeScript validation.
+- Current final-branch head: `4aefb33d4642f0fb9913c7457dc29c30770f885f` (canonical staging URL correction); a fresh CI run and Vercel deployment are required before this head is marked verified.
+- Previous native CI run 222 passed API tests, Expo config/typecheck, and native TypeScript validation; the current URL-only commit requires a new CI run.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
 - Cash/check offline failures now persist locally with the original `clientRef`, retry when the app becomes active, and show a pending count. Card and processor-backed tenders are never silently queued.
@@ -27,23 +27,25 @@ No store submission or production write is part of this build.
 
 ## Backend and storage gates
 
-Neon is linked to Vercel staging, but the canonical schema is not migrated. The current live health evidence is:
+Neon is linked to Vercel staging. The canonical deployment reports Postgres schema ready with 11 products, 81 units, and the approved belt price. Final-branch deployment and smoke evidence are still open.
 
 ```
 configuredStoreMode: postgres
-storeStatus: schema_missing
-schemaReady: false
-durableStoreReady: false
-missingTableCount: 22
+storeStatus: ready
+schemaReady: true
+durableStoreReady: true
+products: 11
+units: 81
+beltPriceCents: 9890
 ```
 
 Run the manual staging database workflow with a dedicated `STAGING_DATABASE_URL`, `STAGING_WRITE_CONFIRMATION=YES`, and a separate restore database for backup evidence. Approve the staging environment only after the health status is `ready`, the seed invariants are 11 products/81 units/one priced belt, and backup/restore passes.
 
-A current staging deployment is READY at [`dpl_Se1xm49a6mTqiXHyawNY1ZajxyKc`](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/Se1xm49a6mTqiXHyawNY1ZajxyKc), built from commit `3b24c10c44f1ca2ac986e56d8b5d758a0c31a65d`. The stable staging alias now points to it. Its health response is `configuredStoreMode: postgres`, `storeStatus: schema_missing`, `schemaReady: false`, `durableStoreReady: false`, `missingTableCount: 22`; it is current-code evidence but not pilot-ready until migration passes. Do not treat schema-missing health as final-branch pilot evidence.
+The canonical staging deployment is READY at [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The final native branch must deploy and pass its own health/smoke checks before pilot approval.
 
 ## Required build sequence
 
-1. Migrate and verify isolated Neon staging.
+1. Re-run the manual staging verification workflow on `codex/staging-native-final` and retain its backup/restore artifact.
 2. Obtain a fresh deployment of the current branch once Vercel permits it; verify health and protected routes.
 3. Add the Expo Actions secrets and run the manual Android and iOS development builds.
 4. Install on physical devices and complete the checklist.

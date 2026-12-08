@@ -14,8 +14,8 @@ As of December 7, 2026:
 - Android EAS development APK [build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists, but it predates the latest offline-queue commits. A fresh build is required for current-device evidence.
 - No iOS development build or physical-device evidence exists yet. Apple Developer signing access is still required.
 - iPhone and iPad are the primary native business surfaces. Mac uses the responsive browser/business surface. Android keeps the same business workflows.
-- Neon is connected to the Vercel staging project, but the current live probe reports `configuredStoreMode: postgres`, `storeStatus: schema_missing`, `schemaReady: false`, `durableStoreReady: false`, and `missingTableCount: 22`. Postgres mode alone is not durable readiness.
-- A current staging deployment is READY at [`dpl_Se1xm49a6mTqiXHyawNY1ZajxyKc`](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/Se1xm49a6mTqiXHyawNY1ZajxyKc), built from commit `3b24c10c44f1ca2ac986e56d8b5d758a0c31a65d`. The stable staging alias now points to it. Its health response is `configuredStoreMode: postgres`, `storeStatus: schema_missing`, `schemaReady: false`, `durableStoreReady: false`, `missingTableCount: 22`; it is current-code evidence but not pilot-ready until migration passes.
+- Neon is connected to the Vercel staging project. The canonical deployment now reports `configuredStoreMode: postgres`, `schemaReady: true`, 11 products, 81 units, and the approved belt price. The final native branch must receive a fresh deployment and pass its own smoke check; its manual-only schema workflow remains the safety gate.
+- The canonical staging deployment is READY at [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). Do not use the stale team-scope alias. Final-branch readiness is not claimed until the deployment built from `codex/staging-native-final` passes health and smoke verification.
 - Production, live payments, Apple App Store, and Google Play remain untouched.
 
 ## One-time GitHub secrets
@@ -23,7 +23,7 @@ As of December 7, 2026:
 In **GitHub → Settings → Secrets and variables → Actions**, add these without putting values in chat or source control:
 
 1. `EXPO_TOKEN`: the Expo access token for the `@drich710/la-posta-boutique` project.
-2. `EXPO_PUBLIC_API_BASE_URL`: `https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app`
+2. `EXPO_PUBLIC_API_BASE_URL`: `https://la-posta-boutique-staging.vercel.app`
 3. `STAGING_DATABASE_URL`: the pooled connection string for the dedicated `la-posta-neon` staging database.
 4. `STAGING_WRITE_CONFIRMATION`: exactly `YES`.
 
@@ -39,7 +39,7 @@ The database workflow rejects missing confirmation, apparently production URLs, 
 1. Run **Actions → La Posta staging database verification → Run workflow** on `codex/staging-native-final`.
 2. The workflow runs `npm run migrate`, seeds only an empty database, checks the approved invariants, and optionally performs `pg_dump`/restore verification.
 3. Require the verification report to show 11 visible products, 81 inventory units, one priced variant, belt inventory retail value 89,010 cents ($890.10), and all required tables.
-4. After migration, require the live health response to show `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
+4. After the final-branch deployment is live, require the health response to show `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
 5. Do not run Dana’s write tests until the health and backup/restore gates pass.
 
 The workflow is manual and staging-only. It does not read or write production.

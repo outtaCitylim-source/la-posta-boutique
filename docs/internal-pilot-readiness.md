@@ -10,15 +10,15 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PASS | [CI run 222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782634392) passed API tests, Expo config/typecheck, and native TypeScript validation. |
+| API contract and backend typecheck | PREVIOUS PASS / CURRENT RERUN PENDING | Previous native CI run 222 passed API tests, Expo config/typecheck, and native TypeScript validation; current endpoint correction needs a fresh run. |
 | Native schema-aware status | PASS | The client distinguishes live, seed fallback, schema missing, and unavailable states. |
 | Offline cash/check queue | IMPLEMENTED — DEVICE EVIDENCE PENDING | SecureStore queue preserves the sale idempotency key, retries on app foreground, and shows pending count. Card/processor tenders are never queued. |
-| Public staging catalog | CI PASS / LIVE PROOF PENDING | The approved seed invariants are covered by code/tests, but the current Vercel branch deployment is older than the current branch head. |
+| Public staging catalog | MAIN PASS / FINAL DEPLOYMENT PENDING | Canonical staging reports the approved 11 products/81 units, but the final native deployment must be verified separately. |
 | Staff authorization boundary | CI PASS | Guest protected reads remain unauthorized in the API tests. |
 | Reserve-order logic | CI PASS / LIVE RECEIPT PENDING | Duplicate-tap and unpriced-item rejection are covered; a live staging receipt is still required. |
-| Durable staging database | BLOCKED — MIGRATION REQUIRED | Health reports `configuredStoreMode: postgres`, but `storeStatus: schema_missing`, `schemaReady: false`, `durableStoreReady: false`, and `missingTableCount: 22`. |
-| Database migration/seed/restore | READY TO RUN | The manual workflow requires `STAGING_DATABASE_URL` and `STAGING_WRITE_CONFIRMATION=YES`; it has not run. |
-| Android development build | ARTIFACT EXISTS — REBUILD REQUIRED | Earlier EAS APK exists; the current branch adds the offline queue. |
+| Durable staging database | MAIN PASS / FINAL HEALTH PENDING | Canonical staging health reports Postgres schema ready; final-branch health and smoke evidence remain open. |
+| Database migration/seed/restore | MAIN PASS / FINAL RERUN PENDING | Main-branch verification passed source counts and disposable restore; rerun the manual-only final-branch workflow for final evidence. |
+| Android development build | ARTIFACT EXISTS — REBUILD REQUIRED | Existing EAS APK predates the current endpoint/offline-queue changes. |
 | iOS development build | BLOCKED — APPLE SIGNING | No IPA/development client exists yet. |
 | Physical-device evidence | NOT RUN | Android, iPhone, iPad, and Mac browser evidence is not recorded. |
 | Product photo storage | IMPLEMENTED — DEVICE/LIVE EVIDENCE PENDING | Camera capture, bounded upload, Postgres `media_assets` persistence, catalog reload, and removal are implemented and covered by API tests. |

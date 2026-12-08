@@ -9,9 +9,9 @@
 - [ ] Fresh Android build from the current branch.
 - [ ] iOS development build and Apple signing.
 - [ ] Physical iPhone, iPad, Android, and Mac browser evidence.
-- [ ] Dedicated Neon schema migration and seed verification.
-- [ ] Backup/restore and reset/reseed evidence.
-- [ ] Current-branch Vercel deployment and staging smoke pass.
+- [ ] Final-branch dedicated Neon schema/seed verification (main-branch verification passed; final-branch rerun remains open).
+- [x] Backup/restore evidence exists from the main-branch staging verification; final-branch rerun remains open.
+- [ ] Current final-branch Vercel deployment and staging smoke pass.
 - [x] Product photo capture plus bounded database-backed upload/storage path implemented; device/live staging evidence remains.
 - [ ] Dana’s prices, photo approvals, policies, launch answers, and pilot approval.
 - [ ] Cash/check sale, receipt, refund, void, closeout, consent, and duplicate-tap evidence.

@@ -2,13 +2,13 @@
 
 The Dec 3 public-launch **NO-GO** remains in force.
 
-## Current evidence update — December 7, 2026
+## Current evidence update — December 8, 2026
 
-The last verified code head is `997955023aa1cb0d3d5a38e884515c6b9ed09405` and [CI run 222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782634392) passes the code checks. A current READY staging deployment at `3b24c10` is now serving the stable staging alias. The implementation includes schema-aware status plus a secure native cash/check offline queue. The Android APK artifact exists, but it predates the latest native commits. Neon remains schema-missing with 22 missing tables, iOS signing is open, and no physical-device evidence has been recorded.
+The canonical staging deployment at `https://la-posta-boutique-staging.vercel.app` returns HTTP 200 with Postgres schema ready, 11 products, 81 units, and the approved belt price. Final branch `4aefb33d4642f0fb9913c7457dc29c30770f885f` now points Expo profiles and staging smoke at that canonical domain, but its fresh CI/Vercel deployment and smoke evidence are still pending. The earlier Android APK predates the current endpoint/offline-queue code, iOS signing is open, and no physical-device evidence has been recorded.
 
 The remaining gates are:
 
-- isolated Neon migration, seed, backup/restore, and health readiness;
+- final-branch staging verification against the dedicated Neon database, with retained backup/restore evidence;
 - current-branch staging deployment and smoke;
 - fresh Android and iOS development builds;
 - iPhone, iPad, Android, and Mac browser evidence;
