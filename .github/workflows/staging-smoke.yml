@@ -40,7 +40,7 @@ jobs:
           const units = catalog.products.reduce((sum, p) => sum + p.stock, 0);
           if (units !== 81) throw new Error('catalog stock mismatch');
           const priced = catalog.products.filter((p) => p.priceCents !== null);
-          if (priced.length !== 1 || priced[0].id !== 8 || priced[0].priceCents !== 9890) {
+          if (priced.length !== 1 || String(priced[0].id) !== "8" || priced[0].priceCents !== 9890) {
             throw new Error('catalog pricing mismatch');
           }
           if (!require('/tmp/business.json').business) throw new Error('business read missing');
