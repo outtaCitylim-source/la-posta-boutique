@@ -9,9 +9,9 @@
 - [ ] Fresh Android build from the current branch.
 - [ ] iOS development build and Apple signing.
 - [ ] Physical iPhone, iPad, Android, and Mac browser evidence.
-- [ ] Final-branch dedicated Neon schema/seed verification (main-branch verification passed; final-branch rerun remains open).
+- [ ] Final-branch manual Neon schema/seed workflow artifact (live health is ready; main backup/restore evidence passed; final-branch workflow artifact remains open).
 - [x] Backup/restore evidence exists from the main-branch staging verification; final-branch rerun remains open.
-- [ ] Current final-branch Vercel deployment and staging smoke pass.
+- [x] Final-branch Vercel deployment and staging smoke pass ([deployment](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/9ZVwgeoNCrXaEguCujboP8j2s2vk), [smoke 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771081)).
 - [x] Product photo capture plus bounded database-backed upload/storage path implemented; device/live staging evidence remains.
 - [ ] Dana’s prices, photo approvals, policies, launch answers, and pilot approval.
 - [ ] Cash/check sale, receipt, refund, void, closeout, consent, and duplicate-tap evidence.

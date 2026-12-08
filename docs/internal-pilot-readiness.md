@@ -10,14 +10,14 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PREVIOUS PASS / CURRENT RERUN PENDING | Previous native CI run 222 passed API tests, Expo config/typecheck, and native TypeScript validation; current endpoint correction needs a fresh run. |
+| API contract and backend typecheck | PASS | [CI run 243](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771111) passed API tests, Expo config/typecheck, and native TypeScript validation. |
 | Native schema-aware status | PASS | The client distinguishes live, seed fallback, schema missing, and unavailable states. |
 | Offline cash/check queue | IMPLEMENTED — DEVICE EVIDENCE PENDING | SecureStore queue preserves the sale idempotency key, retries on app foreground, and shows pending count. Card/processor tenders are never queued. |
-| Public staging catalog | MAIN PASS / FINAL DEPLOYMENT PENDING | Canonical staging reports the approved 11 products/81 units, but the final native deployment must be verified separately. |
+| Public staging catalog | PASS | [Smoke run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771081) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
 | Staff authorization boundary | CI PASS | Guest protected reads remain unauthorized in the API tests. |
 | Reserve-order logic | CI PASS / LIVE RECEIPT PENDING | Duplicate-tap and unpriced-item rejection are covered; a live staging receipt is still required. |
-| Durable staging database | MAIN PASS / FINAL HEALTH PENDING | Canonical staging health reports Postgres schema ready; final-branch health and smoke evidence remain open. |
-| Database migration/seed/restore | MAIN PASS / FINAL RERUN PENDING | Main-branch verification passed source counts and disposable restore; rerun the manual-only final-branch workflow for final evidence. |
+| Durable staging database | PASS — FINAL LIVE HEALTH | Canonical final-branch health reports Postgres schema ready, durable store ready, zero missing tables. |
+| Database migration/seed/restore | MAIN PASS / FINAL WORKFLOW ARTIFACT PENDING | Main verification passed source counts and disposable restore; attach the manual-only final-branch workflow artifact before pilot approval. |
 | Android development build | ARTIFACT EXISTS — REBUILD REQUIRED | Existing EAS APK predates the current endpoint/offline-queue changes. |
 | iOS development build | BLOCKED — APPLE SIGNING | No IPA/development client exists yet. |
 | Physical-device evidence | NOT RUN | Android, iPhone, iPad, and Mac browser evidence is not recorded. |

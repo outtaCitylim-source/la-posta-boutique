@@ -27,7 +27,7 @@ scaffold + shared money/ledger logic) so web, iOS, and Android read one API.
 
 ## Current staging handoff
 
-The authoritative branch is `codex/staging-native-final`. The canonical staging API is [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The canonical `main` deployment currently reports Postgres schema ready with 11 products, 81 units, and the approved $98.90 belt; the final native branch still requires a fresh deployment and final-branch smoke verification before the pilot.
+The authoritative branch is `codex/staging-native-final`. Final-branch commit `53d611ed149ac91dc588c5e57842219690b1d930` is deployed at the [canonical staging API](https://la-posta-boutique-staging.vercel.app); CI 243 and staging smoke 97 are green. Live health reports Postgres ready with 11 products, 81 units, and the approved $98.90 belt.
 
 Run the [staging database verification workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-db-verify.yml) after adding GitHub Actions secrets `STAGING_DATABASE_URL` and `STAGING_WRITE_CONFIRMATION=YES`. Then run the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) after adding `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL`. The EAS workflow builds development clients only, waits for completion, and uploads JSON evidence; it never submits to Apple or Google.
 

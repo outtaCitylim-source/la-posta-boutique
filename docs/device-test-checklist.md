@@ -1,18 +1,18 @@
 # La Posta Device-Test Checklist (Dec 7, 2026)
 
-**Status (Dec 8, 2026):** The canonical staging domain is schema-ready, but the final branch needs a fresh Vercel deployment and smoke run after the staging URL correction. An earlier Android EAS development build exists but predates the current offline-queue and endpoint changes; iOS still needs Apple signing. No physical-device pass is claimed.
+**Status (Dec 8, 2026):** Final-branch CI, Vercel deployment, canonical health, catalog, and protected-route smoke checks are green. An earlier Android EAS development build predates the current code and must be rebuilt; iOS still needs Apple signing. No physical-device pass is claimed.
 
 ## 0. Build and environment gates
 
-- [x] Previous native CI run 222 passed; the current final-branch endpoint correction requires a new CI run.
+- [x] [La Posta CI run 243](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771111) passed API tests, Expo config/typecheck, and native TypeScript validation.
 - [ ] Current-branch Android EAS development build is available. Earlier artifact [build `af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists but predates the current offline-queue code.
 - [ ] Android and iOS builds show `STAGING · Development build` (Android artifact exists; iOS build remains pending signing)
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval
-- [ ] `GET /api/v1/health` returns `200` with `ok: true`, `configuredStoreMode: postgres`, `storeStatus: ready`, and `durableStoreReady: true`; postgres mode alone is not enough (memory mode and schema_missing are demo/not-ready states)
-- [ ] App is configured to use the canonical staging host `la-posta-boutique-staging.vercel.app`, not a local host or production host
+- [x] Canonical `GET /api/v1/health` returns 200 with `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
+- [x] App and smoke workflow are configured to use the canonical staging host `la-posta-boutique-staging.vercel.app`, not a local or production host.
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build
-- [ ] A current READY deployment built from `codex/staging-native-final` is available at the canonical staging domain; the current canonical `main` deployment is healthy, but final-branch health and smoke evidence remain open.
+- [x] Final-branch READY deployment [53d611ed149ac91dc588c5e57842219690b1d930](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/9ZVwgeoNCrXaEguCujboP8j2s2vk) is bound to the canonical staging domain and passed [smoke run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771081).
 
 ## 1. Install & update (Apple-first: Dana's iPhone + iPad + Mac browser, then Android)
 

@@ -14,8 +14,8 @@ As of December 7, 2026:
 - Android EAS development APK [build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists, but it predates the latest offline-queue commits. A fresh build is required for current-device evidence.
 - No iOS development build or physical-device evidence exists yet. Apple Developer signing access is still required.
 - iPhone and iPad are the primary native business surfaces. Mac uses the responsive browser/business surface. Android keeps the same business workflows.
-- Neon is connected to the Vercel staging project. The canonical deployment now reports `configuredStoreMode: postgres`, `schemaReady: true`, 11 products, 81 units, and the approved belt price. The final native branch must receive a fresh deployment and pass its own smoke check; its manual-only schema workflow remains the safety gate.
-- The canonical staging deployment is READY at [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). Do not use the stale team-scope alias. Final-branch readiness is not claimed until the deployment built from `codex/staging-native-final` passes health and smoke verification.
+- Neon is connected to Vercel staging. Final-branch live health, catalog invariants, and protected-route smoke are verified. The main-branch backup/restore artifact passed; attach the final-branch manual database workflow artifact before pilot approval.
+- The final-branch staging deployment is READY at [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app) from commit `53d611ed149ac91dc588c5e57842219690b1d930`; [smoke run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771081) passed.
 - Production, live payments, Apple App Store, and Google Play remain untouched.
 
 ## One-time GitHub secrets

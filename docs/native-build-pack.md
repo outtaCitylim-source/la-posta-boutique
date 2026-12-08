@@ -11,8 +11,8 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Current final-branch head: `4aefb33d4642f0fb9913c7457dc29c30770f885f` (canonical staging URL correction); a fresh CI run and Vercel deployment are required before this head is marked verified.
-- Previous native CI run 222 passed API tests, Expo config/typecheck, and native TypeScript validation; the current URL-only commit requires a new CI run.
+- Current final-branch head: `53d611ed149ac91dc588c5e57842219690b1d930`; [CI run 243](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771111) passes API tests, Expo config/typecheck, and native TypeScript validation.
+- [Staging smoke run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771081) passes canonical health, catalog invariants, business/settings/looks reads, and protected-route checks.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
 - Cash/check offline failures now persist locally with the original `clientRef`, retry when the app becomes active, and show a pending count. Card and processor-backed tenders are never silently queued.
@@ -27,7 +27,7 @@ No store submission or production write is part of this build.
 
 ## Backend and storage gates
 
-Neon is linked to Vercel staging. The canonical deployment reports Postgres schema ready with 11 products, 81 units, and the approved belt price. Final-branch deployment and smoke evidence are still open.
+Neon is linked to Vercel staging. The final-branch live deployment reports Postgres schema ready with 11 products, 81 units, and the approved belt price. Main-branch backup/restore evidence passed; the final-branch manual database workflow artifact remains open.
 
 ```
 configuredStoreMode: postgres
@@ -41,7 +41,7 @@ beltPriceCents: 9890
 
 Run the manual staging database workflow with a dedicated `STAGING_DATABASE_URL`, `STAGING_WRITE_CONFIRMATION=YES`, and a separate restore database for backup evidence. Approve the staging environment only after the health status is `ready`, the seed invariants are 11 products/81 units/one priced belt, and backup/restore passes.
 
-The canonical staging deployment is READY at [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The final native branch must deploy and pass its own health/smoke checks before pilot approval.
+The final-branch staging deployment is READY at [https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/9ZVwgeoNCrXaEguCujboP8j2s2vk](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/9ZVwgeoNCrXaEguCujboP8j2s2vk), with the canonical domain bound to it. Its smoke run is green; no pilot is approved until native device evidence and Dana's pilot sign-off are complete.
 
 ## Required build sequence
 

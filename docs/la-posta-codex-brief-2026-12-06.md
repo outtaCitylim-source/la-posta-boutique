@@ -31,7 +31,7 @@ Tests re-run Dec 7, all pass, nothing fixed because nothing failed:
 - **LIVE — deployment `dpl_FAFMPqDDKjKsGCWktZMf9hhhb7Mv`, READY, commit `f639eea`:**
   - Canonical staging domain: https://la-posta-boutique-staging.vercel.app (the previous team-scope alias is stale and must not be used).
   - Deployment URL: https://la-posta-boutique-staging-8yy5g9xrd.vercel.app
-  - `GET /api/v1/health` → 200 on the canonical staging domain with Postgres schema ready (11 products, 81 units, Turquoise Belt 9890 cents). Re-run this probe on the final native deployment before pilot approval.
+  - Final-branch live probe is verified on the canonical domain: 200, Postgres ready, 11 products, 81 units, Turquoise Belt 9890 cents.
   - Products/dashboard without a staff session → 401 `UNAUTHENTICATED` ("Sign in with a staff PIN first.") — auth guard is live. No live sale was run; sale math verified by the test suite on the deployed commit (23/23): $98.90 + 8.25% = $107.06, $110 tender → $2.94 change.
 - **Vercel Authentication (SSO protection) was ON and blocked all public access; it is now OFF on this staging project** (`ssoProtection: null`) so the Expo app, Codex, and Manus can reach the API. The API's own auth still guards everything except `/health` — do not re-enable SSO protection without telling Strider, or the app goes dark.
 - **Expo: set `EXPO_PUBLIC_API_BASE_URL` to the production alias above** (https://la-posta-boutique-staging.vercel.app).
