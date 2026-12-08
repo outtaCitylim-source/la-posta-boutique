@@ -4,15 +4,15 @@
 
 ## 0. Build and environment gates
 
-- [x] [La Posta CI run 265](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47984350705) passed API tests, Expo config/typecheck, and native TypeScript validation.
+- [x] [La Posta CI run 269](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47985586578) passed API tests, Expo config/typecheck, and native TypeScript validation.
 - [ ] Current-branch Android EAS development build is available. [Android EAS probe](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47983825271) stopped at the prerequisite check because the GitHub Actions `EXPO_TOKEN` secret was empty; earlier artifact [build `af6391ed`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) predates current code.
-- [ ] Android and iOS builds show `STAGING · Development build` (Android artifact exists; iOS build remains pending signing)
+- [ ] Android and iOS builds show `STAGING · Development build` (no current-branch artifact yet; iOS remains pending signing)
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval
 - [x] Canonical `GET /api/v1/health` returns 200 with `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
 - [x] App and smoke workflow are configured to use the canonical staging host `la-posta-boutique-staging.vercel.app`, not a local or production host.
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build
-- [x] Final-branch READY deployment [`698f176`](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/GjfHpNag7tDtGXWPpA893DUT7fxT) is bound to the canonical staging domain and passed [smoke run 119](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47984350754).
+- [x] Final-branch READY deployment [`698f176`](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/Fj288UEuPXoKV5HSveLK2Drekuqn) is bound to the canonical staging domain and passed [smoke run 123](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47985586523).
 - [x] EAS workflow refuses a non-canonical or production API URL before starting a native build.
 - [x] Final-branch schema/seed/invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864); [ ] backup/restore remains pending because no disposable restore secret was enabled.
 
