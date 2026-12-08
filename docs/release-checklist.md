@@ -2,7 +2,7 @@
 
 ## Current state
 
-- [x] CI and Expo configuration pass on the staging-native branch ([CI 245](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981397994)).
+- [x] CI and Expo configuration pass on the staging-native branch ([CI 245](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47983947578)).
 - [x] Schema-aware mobile staging status is implemented.
 - [x] Device-local cash/check queue with idempotent retry is implemented.
 - [x] Android development APK exists as an earlier staging artifact.
@@ -11,7 +11,7 @@
 - [ ] Physical iPhone, iPad, Android, and Mac browser evidence.
 - [x] Final-branch Neon schema/seed/invariant artifact ([run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864), [artifact 16131879458](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864/artifacts/16131879458)).
 - [ ] Backup/restore evidence: final-branch run skipped it because `STAGING_BACKUP_RESTORE` was not enabled; a separate restore database and rerun are still required.
-- [x] Final-branch Vercel deployment and staging smoke pass ([deployment BXoufuc](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/BXoufucPRHbd79NC3UsaTdZhJtMV), [smoke 99](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981398202)).
+- [x] Final-branch Vercel deployment and staging smoke pass ([deployment kJK5549zH4y5YUG9PtUocVTUJw5b](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/kJK5549zH4y5YUG9PtUocVTUJw5b), [smoke 99](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47983947584)).
 - [x] EAS workflow refuses a non-canonical or production API URL.
 - [x] Product photo capture plus bounded database-backed upload/storage path implemented; device/live staging evidence remains.
 - [ ] Dana’s prices, photo approvals, policies, launch answers, and pilot approval.
