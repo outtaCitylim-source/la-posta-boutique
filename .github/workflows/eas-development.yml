@@ -53,6 +53,7 @@ jobs:
             --profile development \
             --platform ${{ inputs.platform || 'all' }} \
             --wait \
+            --non-interactive \
             --json > eas-build-result.json
       - name: Upload EAS build evidence
         if: ${{ always() }}
