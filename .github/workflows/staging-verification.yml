@@ -1,0 +1,132 @@
+name: La Posta staging database verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "api/**"
+      - "db/**"
+      - "scripts/verify-staging.mjs"
+      - ".github/workflows/staging-verification.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-staging-database:
+    name: Verify canonical staging and disposable restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: restored_staging
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d restored_staging"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      CANONICAL_STAGING_DOMAIN: https://la-posta-boutique-staging.vercel.app
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Validate required staging secret
+        run: |
+          if [ -z "$STAGING_DATABASE_URL" ]; then
+            echo "STAGING_DATABASE_URL is not configured for this repository/environment."
+            exit 1
+          fi
+
+      - name: Verify canonical staging health probe
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 \
+            "$CANONICAL_STAGING_DOMAIN/api/v1/health" > health.json
+          node -e '
+            const fs = require("fs");
+            const body = JSON.parse(fs.readFileSync("health.json", "utf8"));
+            if (!body.ok || !body.db?.schemaReady || body.db.products !== 11 || body.db.units !== 81 || body.db.beltPriceCents !== 9890) {
+              console.error(JSON.stringify(body, null, 2));
+              process.exit(1);
+            }
+            console.log(JSON.stringify({ ok: true, domain: process.env.CANONICAL_STAGING_DOMAIN, db: body.db }, null, 2));
+          '
+
+      - name: Install PostgreSQL client tools
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends postgresql-client
+
+      - name: Create staging backup artifact and checksum
+        env:
+          PGSSLMODE: require
+        run: |
+          mkdir -p artifacts
+          pg_dump "$STAGING_DATABASE_URL" --format=custom --no-owner --no-privileges --file=artifacts/la-posta-staging.dump
+          sha256sum artifacts/la-posta-staging.dump | tee artifacts/la-posta-staging.dump.sha256
+          cat > artifacts/verification-manifest.json <<EOF
+          {
+            "workflowRunId": "${GITHUB_RUN_ID}",
+            "workflowAttempt": "${GITHUB_RUN_ATTEMPT}",
+            "commitSha": "${GITHUB_SHA}",
+            "canonicalStagingDomain": "${CANONICAL_STAGING_DOMAIN}",
+            "createdAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "backupFile": "la-posta-staging.dump",
+            "restoreTarget": "disposable postgres:16 service container"
+          }
+          EOF
+
+      - name: Verify source staging counts
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: node scripts/verify-staging.mjs | tee artifacts/source-counts.json
+
+      - name: Restore backup into disposable database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          pg_restore --clean --if-exists --exit-on-error --no-owner --no-privileges \
+            --dbname=postgresql://postgres:postgres@127.0.0.1:5432/restored_staging \
+            artifacts/la-posta-staging.dump
+
+      - name: Verify restored counts and compare evidence
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/restored_staging
+        run: |
+          node scripts/verify-staging.mjs | tee artifacts/restored-counts.json
+          node - <<'NODE'
+          const fs = require('fs');
+          const source = JSON.parse(fs.readFileSync('artifacts/source-counts.json', 'utf8'));
+          const restored = JSON.parse(fs.readFileSync('artifacts/restored-counts.json', 'utf8'));
+          const keys = Object.keys(source.counts);
+          const mismatches = keys.filter((key) => source.counts[key] !== restored.counts[key]);
+          if (mismatches.length) {
+            console.error(JSON.stringify({ mismatches, source: source.counts, restored: restored.counts }, null, 2));
+            process.exit(1);
+          }
+          console.log(JSON.stringify({ ok: true, comparedTables: keys, source: source.counts, restored: restored.counts }, null, 2));
+          NODE
+
+      - name: Upload backup and verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-posta-staging-backup-verification-${{ github.run_id }}
+          path: artifacts/
+          retention-days: 30
+          if-no-files-found: error

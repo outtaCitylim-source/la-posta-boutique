@@ -24,6 +24,7 @@ import {
   type SaleItem,
   type OrderStatus,
 } from "./store.ts";
+import { idString } from "./db.ts";
 
 export interface ApiRequest {
   method: string;
@@ -89,7 +90,7 @@ function reqNum(v: unknown, field: string): number {
 
 function asId(seg: string | undefined): number {
   const n = Number(seg);
-  if (!seg || !Number.isInteger(n) || n < 1) throw err(400, "BAD_ID", "Invalid id in path.");
+  if (!seg || !Number.isSafeInteger(n) || n < 1) throw err(400, "BAD_ID", "Invalid or unsafe id in path.");
   return n;
 }
 
@@ -524,7 +525,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
       }
       if (method === "GET" && segments[1] === "movements") {
         const productId = queryStr(req, "productId");
-        const movements = await store.listMovements(productId ? Number(productId) : null);
+        const movements = await store.listMovements(productId ? asId(productId) : null);
         return ok(200, { movements });
       }
     }
@@ -1096,11 +1097,11 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
     if (method === "GET" && segments.join("/") === "looks") {
       const looks = await store.listLooks();
       const products = await store.listProducts();
-      const byId = new Map(products.map((p) => [p.id, p]));
+      const byId = new Map(products.map((p) => [idString(p.id), p]));
       return ok(200, {
         looks: looks.map((l) => ({
           ...l,
-          products: l.productIds.map((id) => byId.get(id)).filter(Boolean),
+          products: l.productIds.map((id) => byId.get(idString(id))).filter(Boolean),
         })),
       });
     }

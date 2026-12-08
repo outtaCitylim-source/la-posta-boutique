@@ -70,6 +70,20 @@ import {
 import { SEED_APPROVED } from "./seed.ts";
 import { CORE_SCHEMA_SQL } from "./schema.ts";
 
+/** PostgreSQL BIGINT values may arrive from node-postgres as strings. */
+export type DbId = string | number | bigint;
+
+export function idString(value: DbId | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  return String(value);
+}
+
+export function sameId(left: DbId | null | undefined, right: DbId | null | undefined): boolean {
+  const leftId = idString(left);
+  const rightId = idString(right);
+  return leftId !== null && rightId !== null && leftId === rightId;
+}
+
 type PoolLike = {
   query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
   end: () => Promise<void>;
@@ -866,7 +880,7 @@ export class PostgresStore implements Store {
   }
   async getCustomer(id: number): Promise<Customer | null> {
     const list = await this.listCustomers();
-    return list.find((c) => c.id === id) ?? null;
+    return list.find((c) => sameId(c.id, id)) ?? null;
   }
   async findCustomerByPhone(phone: string): Promise<Customer | null> {
     const norm = phone.replace(/\D/g, "");
@@ -946,7 +960,7 @@ export class PostgresStore implements Store {
     return { id: rows[0].id as number, businessId: BUSINESS_ID, title, done: false, createdAt: new Date(rows[0].created_at as string).toISOString(), updatedAt: new Date(rows[0].updated_at as string).toISOString() };
   }
   async updateTask(id: number, patch: Partial<TaskItem>): Promise<TaskItem | null> {
-    const cur = (await this.listTasks()).find((t) => t.id === id);
+    const cur = (await this.listTasks()).find((t) => sameId(t.id, id));
     if (!cur) return null;
     await this.q("UPDATE tasks SET title=$1, done=$2, updated_at=now() WHERE business_id=$3 AND id=$4", [
       patch.title ?? cur.title,
@@ -954,7 +968,7 @@ export class PostgresStore implements Store {
       BUSINESS_ID,
       id,
     ]);
-    return (await this.listTasks()).find((t) => t.id === id) ?? null;
+    return (await this.listTasks()).find((t) => sameId(t.id, id)) ?? null;
   }
   async deleteTask(id: number): Promise<boolean> {
     const rows = await this.q("DELETE FROM tasks WHERE business_id=$1 AND id=$2 RETURNING id", [BUSINESS_ID, id]);
@@ -985,10 +999,10 @@ export class PostgresStore implements Store {
     for (const it of items) {
       await this.q("INSERT INTO faire_order_items (business_id, faire_order_id, product_id, name, qty) VALUES ($1,$2,$3,$4,$5)", [BUSINESS_ID, id, it.productId, it.name, it.qty]);
     }
-    return (await this.listFaireOrders()).find((f) => f.id === id)!;
+    return (await this.listFaireOrders()).find((f) => sameId(f.id, id))!;
   }
   async receiveFaireOrder(id: number, actorStaffId: number | null): Promise<FaireOrder | null> {
-    const order = (await this.listFaireOrders()).find((f) => f.id === id);
+    const order = (await this.listFaireOrders()).find((f) => sameId(f.id, id));
     if (!order) return null;
     if (order.status === "received") return order;
     await this.q("UPDATE faire_orders SET status='received' WHERE business_id=$1 AND id=$2", [BUSINESS_ID, id]);
@@ -1005,7 +1019,7 @@ export class PostgresStore implements Store {
         });
       }
     }
-    return (await this.listFaireOrders()).find((f) => f.id === id)!;
+    return (await this.listFaireOrders()).find((f) => sameId(f.id, id))!;
   }
   async listHolds(): Promise<Hold[]> {
     const rows = await this.q("SELECT id, customer_name, product_id, qty, status, created_at FROM holds WHERE business_id=$1 ORDER BY id", [BUSINESS_ID]);
@@ -1031,7 +1045,7 @@ export class PostgresStore implements Store {
   }
   async setHoldStatus(id: number, status: Hold["status"]): Promise<Hold | null> {
     await this.q("UPDATE holds SET status=$1 WHERE business_id=$2 AND id=$3", [status, BUSINESS_ID, id]);
-    return (await this.listHolds()).find((h) => h.id === id) ?? null;
+    return (await this.listHolds()).find((h) => sameId(h.id, id)) ?? null;
   }
   async listAlerts(): Promise<Alert[]> {
     const rows = await this.q("SELECT id, message, level, created_at FROM alerts WHERE business_id=$1 ORDER BY id", [BUSINESS_ID]);
@@ -1106,4 +1120,3 @@ export async function getStore(): Promise<Store> {
   const pool = new PoolCtor({ connectionString: url });
   return new PostgresStore(pool);
 }
-
