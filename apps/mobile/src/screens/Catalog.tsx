@@ -2,7 +2,7 @@
 // staff tabs visible. Data from the API; approved seed catalog is the
 // labelled fallback only. Prices: null = "PRICE IN STORE", never invented.
 import React, { useMemo, useState } from 'react';
-import { FlatList, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { FlatList, Image, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Product, SHOP_THE_LOOK } from '../api';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
@@ -199,18 +199,25 @@ function ProductCard({ product }: { product: Product }) {
         overflow: 'hidden',
       }}
     >
-      {/* Photo placeholder — real photos are a Dana blocker, never invented. */}
-      <View
-        style={{
-          height: 150,
-          backgroundColor: colors.blush,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Text style={{ fontSize: 40 }}>👗</Text>
-        <Text style={[type.caption, { marginTop: 6 }]}>Photo coming soon</Text>
-      </View>
+      {product.imageUrl ? (
+        <Image
+          source={{ uri: product.imageUrl }}
+          style={{ width: '100%', height: 150, backgroundColor: colors.blush }}
+          resizeMode="cover"
+        />
+      ) : (
+        <View
+          style={{
+            height: 150,
+            backgroundColor: colors.blush,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text style={{ fontSize: 40 }}>👗</Text>
+          <Text style={[type.caption, { marginTop: 6 }]}>Photo coming soon</Text>
+        </View>
+      )}
       <View style={{ padding: 12 }}>
         <Text style={{ fontSize: 16, fontWeight: '700', color: colors.ink }} numberOfLines={2}>
           {product.name}
