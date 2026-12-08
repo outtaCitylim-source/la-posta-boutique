@@ -10,8 +10,8 @@ info:
     truthful and distinct: recorded / pending / succeeded / failed /
     refunded / voided. A manually recorded card tender is NEVER "succeeded".
 servers:
-  - url: https://la-posta-boutique-staging-outtacitylim-sources-projects.vercel.app/api/v1
-    description: Isolated Vercel staging deployment (production alias); memory-backed until DATABASE_URL is configured
+  - url: https://la-posta-boutique-staging.vercel.app/api/v1
+    description: Isolated Vercel staging deployment (canonical project domain); Postgres-backed via Neon la-posta-neon since Dec 7, 2026
 security:
   - staffToken: []
 paths:
