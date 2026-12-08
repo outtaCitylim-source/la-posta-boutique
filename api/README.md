@@ -68,7 +68,7 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 | `POST /staff/:id/active` | Owner only; last active owner protected |
 | `GET /products`, `POST /products` | Catalog incl. hidden; `priceCents: null` = unpriced |
 | `DELETE /products/:id` | Owner/consultant only |
-| `POST /products/:id/photo`, `DELETE /products/:id/photo` | `imageKey` only — no binary upload |
+| `POST /products/:id/photo`, `DELETE /products/:id/photo` | `imageKey` accepts an HTTPS URL or a bounded `data:image/jpeg|png;base64,...` value; writes `media_assets` |
 | `POST /inventory/adjust` | Signed delta + reason (`receiving`/`damage`/`correction`/`recount`) |
 | `POST /inventory/receive` | Stock receiving |
 | `GET /inventory/movements?productId=` | Ledger, newest first; balances to stock |
