@@ -60,7 +60,7 @@ export default function Register() {
     try {
       for (const queued of queue) {
         try {
-          await api.createSale(queued.body);
+          await api.createSale({ ...queued.body, clientRef: queued.clientRef });
           await removeQueuedSale(queued.clientRef);
           sent += 1;
         } catch (e) {
