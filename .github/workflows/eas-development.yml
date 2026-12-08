@@ -39,6 +39,10 @@ jobs:
             echo "EXPO_PUBLIC_API_BASE_URL is required; refusing to build an unusable native client."
             exit 1
           fi
+          if [ "$EXPO_PUBLIC_API_BASE_URL" != "https://la-posta-boutique-staging.vercel.app" ]; then
+            echo "Refusing to build: EXPO_PUBLIC_API_BASE_URL must be the verified staging domain."
+            exit 1
+          fi
       - run: npm install --no-audit --no-fund
       - name: Initialize or link the Expo project
         run: npx eas-cli@latest init --account drich710 --force --non-interactive
