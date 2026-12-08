@@ -14,6 +14,7 @@ const files = [
   { source: "api/_lib/db.ts", output: "api/_lib/db.js" },
   { source: "api/_lib/store.ts", output: "api/_lib/store.js" },
   { source: "api/_lib/seed.ts", output: "api/_lib/seed.js" },
+  { source: "api/_lib/schema.ts", output: "api/_lib/schema.js" },
   { source: "server/src/money.ts", output: "server/src/money.js" },
   { source: "server/src/ledger.ts", output: "server/src/ledger.js" },
 ];
