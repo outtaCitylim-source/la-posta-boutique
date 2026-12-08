@@ -27,9 +27,9 @@ scaffold + shared money/ledger logic) so web, iOS, and Android read one API.
 
 ## Current staging handoff
 
-The authoritative branch is `codex/staging-native-final`. Final-branch commit `53d611ed149ac91dc588c5e57842219690b1d930` is deployed at the [canonical staging API](https://la-posta-boutique-staging.vercel.app); CI 243 and staging smoke 97 are green. Live health reports Postgres ready with 11 products, 81 units, and the approved $98.90 belt.
+The authoritative branch is `codex/staging-native-final`. Runtime code baseline `627adb59958b4d6f4a6d87646e472acaa94a48d6` plus the current release-documentation commits is deployed at the [canonical staging API](https://la-posta-boutique-staging.vercel.app); [CI 245](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981397994) and [staging smoke 99](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981398202) are green. Live health reports Postgres ready with 11 products, 81 units, and the approved $98.90 belt.
 
-Run the [staging database verification workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-db-verify.yml) after adding GitHub Actions secrets `STAGING_DATABASE_URL` and `STAGING_WRITE_CONFIRMATION=YES`. Then run the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) after adding `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL`. The EAS workflow builds development clients only, waits for completion, and uploads JSON evidence; it never submits to Apple or Google.
+Run the [staging database verification workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-db-verify.yml) after adding GitHub Actions secrets `STAGING_DATABASE_URL` and `STAGING_WRITE_CONFIRMATION=YES`. Then run the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) after adding `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app`. The EAS workflow builds development clients only, waits for completion, and uploads JSON evidence; it never submits to Apple or Google.
 
 No production writes, live payment activation, App Store submission, or Google Play submission is part of this handoff.
 
