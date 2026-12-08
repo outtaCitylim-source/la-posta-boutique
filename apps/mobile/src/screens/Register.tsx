@@ -197,16 +197,26 @@ export default function Register() {
       Alert.alert('Sale complete', `Receipt ${sale.receiptNumber}`);
     } catch (e) {
       if (e instanceof ApiError && e.status === 0 && (method === 'cash' || method === 'check')) {
-        await queueSale(saleBody);
-        await refreshQueuedSales();
-        pendingSale.current = null;
-        setLastReceipt(`Waiting to send — ${money(total)} · ${method.toUpperCase()}`);
-        setTicket([]);
-        setTendered('');
-        setCheckNumber('');
-        setDiscountPct('0');
-        setUseReward(false);
-        setError('No connection. This cash/check sale is stored securely on this device and will sync when the app reconnects.');
+        try {
+          await queueSale(saleBody);
+          await refreshQueuedSales();
+          pendingSale.current = null;
+          setLastReceipt(`Waiting to send — ${money(total)} · ${method.toUpperCase()}`);
+          setTicket([]);
+          setTendered('');
+          setCheckNumber('');
+          setDiscountPct('0');
+          setUseReward(false);
+          setError('No connection. This cash/check sale is stored securely on this device and will sync when the app reconnects.');
+        } catch (queueError) {
+          // Keep the ticket and idempotency key when local storage refuses the
+          // sale, so reconnecting cannot accidentally create a second ticket.
+          setError(
+            queueError instanceof Error && queueError.message === 'OFFLINE_QUEUE_FULL'
+              ? 'This device has 25 waiting sales. Reconnect before ringing another offline sale.'
+              : 'No connection and this sale could not be stored securely. Keep the ticket open and reconnect before retrying.',
+          );
+        }
       } else if (e instanceof ApiError && e.status === 0) {
         setError('This payment method needs a connection. No payment was recorded.');
       } else {
