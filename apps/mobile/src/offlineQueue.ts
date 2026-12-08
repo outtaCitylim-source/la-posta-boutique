@@ -42,7 +42,9 @@ export async function getQueuedSales(): Promise<QueuedSale[]> {
 }
 
 async function writeQueue(queue: QueuedSale[]): Promise<void> {
-  await SecureStore.setItemAsync(QUEUE_KEY, JSON.stringify(queue.slice(-MAX_QUEUE_SIZE)));
+  // Never evict an older sale silently. queueSale rejects before this point
+  // when the bounded device queue is full.
+  await SecureStore.setItemAsync(QUEUE_KEY, JSON.stringify(queue));
 }
 
 export async function queueSale(body: CreateSaleInput): Promise<QueuedSale> {
@@ -52,6 +54,9 @@ export async function queueSale(body: CreateSaleInput): Promise<QueuedSale> {
   const queue = await getQueuedSales();
   const existing = queue.find((item) => item.clientRef === body.clientRef);
   if (existing) return existing;
+  if (queue.length >= MAX_QUEUE_SIZE) {
+    throw new Error('OFFLINE_QUEUE_FULL');
+  }
   const clientRef =
     body.clientRef ?? `queued-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const entry: QueuedSale = {
