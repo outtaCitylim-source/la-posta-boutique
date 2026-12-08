@@ -36,7 +36,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const products = await store.listProducts();
     let units = 0;
     for (const p of products) units += await store.stockOf(p.id);
-    const belt = products.find((p) => p.id === 8);
+    // Match by name, not by id: node-postgres returns BIGINT ids as
+    // strings, so a numeric id comparison would miss. (See Manus
+    // must-fix: the adapter casts those ids `as number` without converting.)
+    const belt = products.find((p) => p.name === "Turquoise Belt");
     db = {
       schemaReady: true,
       products: products.length,
