@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: restored_staging
@@ -87,7 +87,7 @@ jobs:
             "canonicalStagingDomain": "${CANONICAL_STAGING_DOMAIN}",
             "createdAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
             "backupFile": "la-posta-staging.dump",
-            "restoreTarget": "disposable postgres:16 service container"
+            "restoreTarget": "disposable postgres:18 service container"
           }
           EOF
 
