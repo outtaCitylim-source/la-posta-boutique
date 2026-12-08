@@ -1,4 +1,4 @@
-# La Posta P0 Launch System (scaffold — Dec 3, 2026)
+# La Posta P0 Launch System (staging handoff — Dec 8, 2026)
 
 P0 only: shared catalog, customer registration, staff registration (invite-only),
 product management, inventory movement ledger, cash/check register,
@@ -27,7 +27,7 @@ scaffold + shared money/ledger logic) so web, iOS, and Android read one API.
 
 ## Current staging handoff
 
-The authoritative branch is `codex/staging-native-final`. Runtime code baseline `627adb59958b4d6f4a6d87646e472acaa94a48d6` plus the current release-documentation commits is deployed at the [canonical staging API](https://la-posta-boutique-staging.vercel.app); [CI 245](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981397994) and [staging smoke 99](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47981398202) are green. Live health reports Postgres ready with 11 products, 81 units, and the approved $98.90 belt.
+The authoritative branch is `codex/staging-native-final`. Runtime code baseline `627adb59958b4d6f4a6d87646e472acaa94a48d6` plus the current release-documentation commits is deployed at the [canonical staging API](https://la-posta-boutique-staging.vercel.app); [CI 279](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47986432395) and [staging smoke 133](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47986431918) are green. Live health reports Postgres ready with 11 products, 81 units, and the approved $98.90 belt.
 
 Run the [staging database verification workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-db-verify.yml) after adding GitHub Actions secrets `STAGING_DATABASE_URL` and `STAGING_WRITE_CONFIRMATION=YES`. Then run the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) after adding `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app`. The EAS workflow builds development clients only, waits for completion, and uploads JSON evidence; it never submits to Apple or Google.
 
