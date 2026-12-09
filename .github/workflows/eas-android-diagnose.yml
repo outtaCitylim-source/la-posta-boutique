@@ -37,6 +37,7 @@ jobs:
       - name: Fetch EAS logs inside runner
         if: ${{ always() }}
         run: |
+          set +e
           node - <<'NODE'
           const fs = require('fs');
           let view = null;
