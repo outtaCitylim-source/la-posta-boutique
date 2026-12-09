@@ -13,6 +13,7 @@
 - [x] Backup/restore evidence verified in [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) with retained [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
 - [x] Final-branch Vercel deployment and staging smoke pass ([canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging), [smoke 149](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990524418)).
 - [x] EAS workflow refuses a non-canonical or production API URL.
+- [x] EAS workflow generates an ephemeral Android debug signing keystore for the remote staging build; it contains no production/store credential.
 - [x] Product photo capture plus bounded database-backed upload/storage path implemented; device/live staging evidence remains.
 - [ ] Dana’s prices, photo approvals, policies, launch answers, and pilot approval.
 - [ ] Cash/check sale, receipt, refund, void, closeout, consent, and duplicate-tap evidence.
