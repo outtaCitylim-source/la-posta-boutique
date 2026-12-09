@@ -11,9 +11,10 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Current branch tip: `e4692aa46d69438ed8109ffc339eff16945b8473` (iOS simulator profile prepared).
+- Current branch tip: `99cc36c0505ec251137be0f54d88bcc89a9276bd` (manual EAS workflow now supports the iOS simulator profile).
 - The Expo Actions token is configured and accepted. The current Android retry passed dependency installation, isolated Gradle-wrapper generation, and Expo project initialization/linking.
-- CI and staging smoke for the current branch pass: [CI run 48374512384](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48374512384) and [staging smoke run 48374512405](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48374512405).
+- CI and staging smoke for the current branch pass: [CI run 48380556503](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48380556503) and [staging smoke run 48380556472](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48380556472).
+- The manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports `development` and `development-simulator` profiles, uses a 120-minute timeout, and has passed CI.
 - The EAS workflow refuses any API base URL other than `https://la-posta-boutique-staging.vercel.app`.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
@@ -49,7 +50,7 @@ The current final-branch Vercel deployment is READY at [canonical staging projec
 ## Required build sequence
 
 1. Add a separate disposable restore database and rerun the manual staging verification workflow on `codex/staging-native-final` with `STAGING_BACKUP_RESTORE=YES`.
-2. Verify the current-branch Android EAS artifact, then run the prepared iOS simulator profile. The workflow is staging-guarded and never submits to a store.
+2. Verify the current-branch Android EAS artifact, then dispatch the manual EAS workflow with platform `ios` and profile `development-simulator`. The workflow is staging-guarded and never submits to a store.
 3. Install the current builds on physical devices and complete the checklist.
 4. Complete the photo storage path, then record photo evidence.
 5. Dana runs the isolated cash/check pilot and reviews policies, prices, photos, and launch answers.
