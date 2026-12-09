@@ -60,9 +60,12 @@ jobs:
           fs.writeFileSync('eas-log-urls.tmp', [...new Set(urls)].join('\n'));
           NODE
           : > eas-android-log-buffer.tmp
+          : > eas-log-http-status.tmp
           while IFS= read -r url; do
             [ -n "$url" ] || continue
-            curl --compressed --fail --silent --show-error --location --max-time 60 "$url" >> eas-android-log-buffer.tmp 2>> eas-android-log-fetch.stderr || true
+            curl --compressed --fail --silent --show-error --location --max-time 60               -H "Authorization: Bearer $EXPO_TOKEN"               --write-out '%{http_code} %{size_download}\n'               "$url" >> eas-android-log-buffer.tmp 2>> eas-android-log-fetch.stderr
+            status=$?
+            [ "$status" -eq 0 ] || printf 'curl_exit_%s\n' "$status" >> eas-log-http-status.tmp
           done < eas-log-urls.tmp
       - name: Create sanitized EAS diagnostic
         if: ${{ always() }}
@@ -91,6 +94,7 @@ jobs:
           const listExit = Number(readText('eas-android-list-exit.txt').trim() || -1);
           const viewErrorText = redactUrls(readText('eas-android-build-view.stderr'));
           const listErrorText = redactUrls(readText('eas-android-build-list.stderr'));
+          const logFetchError = redactUrls(readText('eas-android-log-fetch.stderr'));
           const err = view?.error || view?.buildError || view?.status?.error || null;
           const safeError = err && typeof err === 'object' ? {
             code: err.code || err.errorCode || null,
@@ -124,6 +128,8 @@ jobs:
             viewCommandError: viewErrorText || null,
             listCommandError: listErrorText || null,
             logUrlCount: readText('eas-log-urls.tmp').split('\n').filter(Boolean).length,
+            logHttpStatus: clean(readText('eas-log-http-status.tmp')) || null,
+            logFetchError: logFetchError || null,
             fetchedLogBytes: Buffer.byteLength(rawLog, 'utf8'),
             gradleErrorLines: logLines,
             view: safeView,
