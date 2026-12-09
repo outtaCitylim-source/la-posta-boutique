@@ -13,15 +13,14 @@
     "ios": {
       "bundleIdentifier": "com.laposta.boutique",
       "supportsTablet": true,
-      "_note": "PLACEHOLDER — owner must confirm; Apple Developer account in Dillon's name",
       "requireFullScreen": false,
       "infoPlist": {
-        "NSCameraUsageDescription": "La Posta uses the camera to add and manage product photos."
+        "NSCameraUsageDescription": "La Posta uses the camera to add and manage product photos.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.laposta.boutique",
-      "_note": "PLACEHOLDER — owner must confirm; Google Play Console in Dillon's name",
       "permissions": [
         "android.permission.CAMERA"
       ]
