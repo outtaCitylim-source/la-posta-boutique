@@ -24,6 +24,14 @@ jobs:
         run: |
           npx eas-cli@latest build:view f387845e-a5ab-4d2b-8fba-b46ebaff0759 --json --non-interactive > eas-build-view.json || true
           npx eas-cli@latest build:list --account drich710 --limit 10 --json --non-interactive > eas-build-list.json || true
+      - name: Print EAS status evidence
+        if: ${{ always() }}
+        working-directory: apps/mobile
+        run: |
+          echo "--- exact build ---"
+          cat eas-build-view.json || true
+          echo "--- recent builds ---"
+          cat eas-build-list.json || true
       - name: Upload EAS status evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
