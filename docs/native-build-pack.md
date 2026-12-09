@@ -43,13 +43,13 @@ units: 81
 beltPriceCents: 9890
 ```
 
-The final-branch staging migration, seed, and invariant checks are complete. To close restore evidence, add a separate disposable `STAGING_RESTORE_DATABASE_URL` and `STAGING_BACKUP_RESTORE=YES`, rerun the manual staging database workflow, and retain the resulting restore artifact. Approve the staging environment only after backup/restore passes.
+The final-branch staging migration, seed, and invariant checks are complete. To close restore evidence without creating another Neon database, run the manual-only [staging backup/restore evidence workflow](../.github/workflows/staging-backup-restore.yml) with the existing `STAGING_DATABASE_URL` and `STAGING_WRITE_CONFIRMATION=YES`. It restores into an ephemeral PostgreSQL service, uploads JSON verification evidence only, and never retains the database dump or writes production. The older two-database workflow remains available when a separate disposable `STAGING_RESTORE_DATABASE_URL` is explicitly supplied. Approve the staging environment only after backup/restore passes.
 
 The current final-branch Vercel deployment is READY at [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging), and the canonical staging domain is bound to it. Live health currently reports Postgres ready, schema ready, durable storage ready, and zero missing tables. Its staging smoke rerun is green; no pilot is approved until native device evidence and Dana's pilot sign-off are complete.
 
 ## Required build sequence
 
-1. Add a separate disposable restore database and rerun the manual staging verification workflow on `codex/staging-native-final` with `STAGING_BACKUP_RESTORE=YES`.
+1. Run the manual-only [staging backup/restore evidence workflow](../.github/workflows/staging-backup-restore.yml) with the existing staging secret and explicit `STAGING_WRITE_CONFIRMATION=YES`.
 2. Verify the current-branch Android EAS artifact, then dispatch the manual EAS workflow with platform `ios` and profile `development-simulator`. The workflow is staging-guarded and never submits to a store.
 3. Install the current builds on physical devices and complete the checklist.
 4. Complete the photo storage path, then record photo evidence.
