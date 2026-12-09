@@ -1,6 +1,11 @@
 name: La Posta staging backup and restore evidence
 
 'on':
+  push:
+    branches:
+      - codex/staging-native-final
+    paths:
+      - .github/workflows/staging-backup-restore.yml
   workflow_dispatch:
 
 permissions:
