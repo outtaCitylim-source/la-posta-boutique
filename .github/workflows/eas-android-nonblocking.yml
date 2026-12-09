@@ -37,8 +37,8 @@ jobs:
 
       - name: Install mobile dependencies without a lockfile side effect
         run: |
-          npm install --no-audit --no-fund --package-lock=false
-          rm -f package-lock.json
+          npm install --no-audit --no-fund
+          test -s package-lock.json
 
       - name: Initialize or link the Expo project
         run: npx eas-cli@latest init --account drich710 --force --non-interactive
