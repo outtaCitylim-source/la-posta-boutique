@@ -30,8 +30,8 @@ jobs:
           view_exit=$?
           npx eas-cli@latest build:list --platform android --limit 10 --json > eas-android-build-list.json 2> eas-android-build-list.stderr
           list_exit=$?
-          printf '%s\\n' "$view_exit" > eas-android-view-exit.txt
-          printf '%s\\n' "$list_exit" > eas-android-list-exit.txt
+          printf '%s\n' "$view_exit" > eas-android-view-exit.txt
+          printf '%s\n' "$list_exit" > eas-android-list-exit.txt
       - name: Create sanitized EAS diagnostic
         if: ${{ always() }}
         run: |
@@ -46,24 +46,26 @@ jobs:
             catch { return ''; }
           };
           const clean = (value) => String(value || '')
-            .replace(/\\x1b\\[[0-9;]*m/g, '')
-            .replace(/https?:\\/\\/\\S+/g, '[url omitted]')
-            .replace(/\\s+/g, ' ')
+            .split('\u001b').join('')
+            .split(/\s+/).join(' ')
             .trim()
             .slice(0, 500);
+          const redactUrls = (value) => clean(value).split(' ').map(token =>
+            token.startsWith('http://') || token.startsWith('https://') ? '[url omitted]' : token
+          ).join(' ');
           const view = readJson('eas-android-build-view.json');
           const list = readJson('eas-android-build-list.json');
           const viewExit = Number(readText('eas-android-view-exit.txt').trim() || -1);
           const listExit = Number(readText('eas-android-list-exit.txt').trim() || -1);
-          const viewErrorText = clean(readText('eas-android-build-view.stderr'));
-          const listErrorText = clean(readText('eas-android-build-list.stderr'));
+          const viewErrorText = redactUrls(readText('eas-android-build-view.stderr'));
+          const listErrorText = redactUrls(readText('eas-android-build-list.stderr'));
           const err = view?.error || view?.buildError || view?.status?.error || null;
           const safeError = err && typeof err === 'object' ? {
             code: err.code || err.errorCode || null,
-            message: typeof err.message === 'string' ? clean(err.message) : null,
+            message: typeof err.message === 'string' ? redactUrls(err.message) : null,
             type: err.type || err.errorType || null,
-            reason: typeof err.reason === 'string' ? clean(err.reason) : null
-          } : (typeof err === 'string' ? clean(err) : null);
+            reason: typeof err.reason === 'string' ? redactUrls(err.reason) : null
+          } : (typeof err === 'string' ? redactUrls(err) : null);
           const safeView = view ? {
             id: view.id || view.buildId || null,
             status: view.status || view.state || null,
