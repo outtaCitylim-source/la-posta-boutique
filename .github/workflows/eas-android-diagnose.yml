@@ -63,7 +63,7 @@ jobs:
           : > eas-android-log-buffer.tmp
           : > eas-log-http-status.tmp
           printf 'loop_started\n' >> eas-log-http-status.tmp
-          while IFS= read -r url; do
+          while IFS= read -r url || [ -n "$url" ]; do
             [ -n "$url" ] || continue
             printf 'url_seen\n' >> eas-log-http-status.tmp
             part_file=$(mktemp)
