@@ -24,3 +24,8 @@
 
 ## Evidence level
 Contract + config + prebuild: verified in sandbox. Compiled dev builds: **not produced** (blocked above). Device tests: **not run**. Store submission: **none, by instruction**.
+
+
+## Corrected Expo Android retry
+
+A fresh Expo-managed Android retry is being launched after the earlier EAS build used a revision missing the Android splash vector resource. This entry is staging-only and does not authorize store submission.
