@@ -24,7 +24,7 @@ jobs:
         run: |
           test -n "$EXPO_TOKEN"
           test "$EXPO_PUBLIC_API_BASE_URL" = "https://la-posta-boutique-staging.vercel.app"
-      - name: Install mobile dependencies without a lockfile side effect
+      - name: Install mobile dependencies and create EAS lockfile
         run: |
           npm install --no-audit --no-fund
           test -s package-lock.json
