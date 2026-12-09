@@ -2,7 +2,6 @@ name: La Posta Android EAS non-blocking development build
 
 'on':
   workflow_dispatch:
-  push:
 
 permissions:
   contents: read
