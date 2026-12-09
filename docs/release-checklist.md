@@ -5,8 +5,8 @@
 - [x] CI and Expo configuration pass on the staging-native branch ([CI 295](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48404692483)).
 - [x] Schema-aware mobile staging status is implemented.
 - [x] Device-local cash/check queue with idempotent retry is implemented.
-- [x] Android development APK exists as an earlier staging artifact.
-- [ ] Fresh Android build: first EAS run [48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) failed remotely after local preparation passed; corrected fallback [48406025951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48406025951) is currently polling EAS build 62b7ca59-308c-4b43-a2fd-9cf53cb86345.
+- [x] Current staging branch Android development APK produced by [workflow 48413069985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48413069985) and retained as [artifact 16339368425](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16339368425) (57.6 MB, non-expired, CI-only debug signing).
+- [ ] Expo-managed Android EAS build: corrected fallback [48406025951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48406025951) is still polling https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/62b7ca59-308c-4b43-a2fd-9cf53cb86345.
 - [x] iOS Simulator development build completed in [EAS build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). [ ] Physical iPhone/iPad signed build and device evidence.
 - [ ] Physical iPhone, iPad, Android, and Mac browser evidence.
 - [x] Final-branch Neon schema/seed/invariant artifact ([run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864), [artifact 16131879458](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864/artifacts/16131879458)).
