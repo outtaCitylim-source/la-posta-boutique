@@ -6,8 +6,8 @@ Updated December 9, 2026. This index covers the staging-only build and internal-
 
 | Gate | Evidence | Status |
 |---|---|---|
-| Staging API contract and backend workflows | [CI run 48404692483](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48404692483) | PASS |
-| Canonical staging smoke | [Smoke run 48404692696](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48404692696) | PASS |
+| Staging API contract and backend workflows | [latest CI run 48427394374](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48427394374) | PASS |
+| Canonical staging smoke | [latest smoke run 48427394430](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48427394430) | PASS |
 | Live durable storage | [Staging health endpoint](https://la-posta-boutique-staging.vercel.app/api/v1/health) | PASS: Postgres ready, schema ready, durable storage ready, zero missing tables |
 | Staging catalog invariants | [Database verification run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864) | PASS: 11 products, 81 units, one priced belt |
 | Backup and restore | [Backup/restore run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) and [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223) | PASS: source verified, Neon dump restored to ephemeral PostgreSQL 17, restored rows verified |
