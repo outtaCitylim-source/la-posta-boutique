@@ -1,0 +1,41 @@
+name: Temporary La Posta Android EAS diagnosis
+
+'on':
+  push:
+    branches:
+      - codex/staging-native-final
+    paths:
+      - .github/workflows/eas-android-diagnose.yml
+
+jobs:
+  diagnose:
+    if: ${{ github.event.head_commit.message != 'Remove temporary Android EAS diagnosis workflow' }}
+    name: Inspect failed Android EAS build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inspect failed EAS build
+        run: |
+          npx eas-cli@latest build:view 87c15aba-ac6b-4164-86c4-6c54472a9bdb --json > eas-android-build-view.json || true
+          npx eas-cli@latest build:list --platform android --limit 10 --json > eas-android-build-list.json || true
+      - name: Upload EAS diagnostic evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-posta-eas-android-diagnosis
+          path: |
+            apps/mobile/eas-android-build-view.json
+            apps/mobile/eas-android-build-list.json
+          if-no-files-found: warn
+          retention-days: 30
+
+# Read-only diagnostic workflow. It never submits to App Store Connect or Google Play.
