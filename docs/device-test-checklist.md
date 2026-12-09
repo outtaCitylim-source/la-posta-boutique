@@ -15,7 +15,7 @@
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build.
 - [x] Final-branch READY deployment [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging) is bound to the canonical staging domain and passed [smoke run 48394736801](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48394736801) after a successful rerun of the transiently failed job.
 - [x] Manual EAS workflow refuses a non-canonical or production API URL before starting a native build.
-- [x] Final-branch schema/seed/invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864); [ ] backup/restore remains pending because no disposable restore secret was enabled.
+- [x] Final-branch schema/seed/invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864); [ ] backup/restore remains pending and should be closed with the manual-only [ephemeral restore workflow](../.github/workflows/staging-backup-restore.yml).
 
 ## 1. Install & update (Apple-first: Dana's iPhone + iPad + Mac browser, then Android)
 
