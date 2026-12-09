@@ -22,8 +22,8 @@ jobs:
       - name: Query exact EAS build
         working-directory: apps/mobile
         run: |
-          npx eas-cli@latest build:view f387845e-a5ab-4d2b-8fba-b46ebaff0759 --json --non-interactive > eas-build-view.json || true
-          npx eas-cli@latest build:list --account drich710 --limit 10 --json --non-interactive > eas-build-list.json || true
+          npx eas-cli@latest build:view f387845e-a5ab-4d2b-8fba-b46ebaff0759 --json > eas-build-view.json || true
+          npx eas-cli@latest build:list --limit 10 --json > eas-build-list.json || true
       - name: Print EAS status evidence
         if: ${{ always() }}
         working-directory: apps/mobile
