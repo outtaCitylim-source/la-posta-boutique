@@ -1,0 +1,40 @@
+# La Posta Release Evidence Index
+
+Updated December 9, 2026. This index covers the staging-only build and internal-pilot path. It does not authorize production writes or store submission.
+
+## Verified gates
+
+| Gate | Evidence | Status |
+|---|---|---|
+| Staging API contract and backend workflows | [CI run 48399343605](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48399343605) | PASS |
+| Canonical staging smoke | [Smoke run 48399343542](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48399343542) | PASS |
+| Live durable storage | [Staging health endpoint](https://la-posta-boutique-staging.vercel.app/api/v1/health) | PASS: Postgres ready, schema ready, durable storage ready, zero missing tables |
+| Staging catalog invariants | [Database verification run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864) | PASS: 11 products, 81 units, one priced belt |
+| Backup and restore | [Backup/restore run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) and [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223) | PASS: source verified, Neon dump restored to ephemeral PostgreSQL 17, restored rows verified |
+| iOS simulator development build | [EAS build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) | PASS |
+| Production isolation | GitHub/Vercel/EAS workflows and staging URL guards | PASS: no production writes or store submission |
+
+## In progress
+
+| Gate | Evidence | Status |
+|---|---|---|
+| Android development build | [Android EAS workflow 48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) | RUNNING: launcher-resource fix is included; APK is not recorded until the job finishes and its artifact is checked |
+
+## Still required before internal pilot approval
+
+| Gate | Required proof |
+|---|---|
+| Android device | Install current APK on a real Android device; record model, OS, build number, screenshots, camera/photo flow, SecureStore login, offline cash/check queue, receipt, and restart behavior |
+| iPhone | Install current signed development build; record the same evidence on Dana's primary iPhone |
+| iPad | Verify wide business layout, rotation, keyboard-safe register, camera/photo flow, and staff permissions |
+| Mac business surface | Run the responsive web/business workflow against staging and retain screenshots/receipt IDs |
+| Dana pilot | Dana claims her PIN, enters prices/photos/launch answers, and personally completes cash sale, check sale, refund, void, and closeout |
+| Card matrix | Keep cards disabled until a separate authorized Stripe test-mode account passes terminal, decline, refund, webhook-delay, and reader-restart cases |
+
+## Rules
+
+- Staging only. Do not put Dana's production credentials, real card data, or production database URL into this work.
+- Cash/check pilot evidence is not card-payment launch evidence.
+- A green CI run is not physical-device proof.
+- No Apple App Store or Google Play submission is part of this packet.
+- The release gate is closed only when every open row above has a named tester, device/build details, timestamp, result, and retained evidence.
