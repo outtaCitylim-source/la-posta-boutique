@@ -1,11 +1,6 @@
 name: Temporary La Posta Android EAS retry after launcher resource fix
 
 'on':
-  push:
-    branches:
-      - codex/staging-native-final
-    paths:
-      - .github/workflows/eas-android-retry.yml
   workflow_dispatch:
 
 jobs:
