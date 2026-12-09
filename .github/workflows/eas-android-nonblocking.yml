@@ -43,6 +43,18 @@ jobs:
       - name: Initialize or link the Expo project
         run: npx eas-cli@latest init --account drich710 --force --non-interactive
 
+      - name: Generate ephemeral Android debug signing keystore for staging EAS
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v -storetype JKS \\
+            -keystore android/app/debug.keystore \\
+            -storepass android \\
+            -keyalg RSA -keysize 2048 -validity 10000 \\
+            -alias androiddebugkey -keypass android \\
+            -dname "CN=Android Debug,O=Android,C=US"
+          test -s android/app/debug.keystore
+
       - name: Submit Android build without holding the runner
         id: submit
         run: |
