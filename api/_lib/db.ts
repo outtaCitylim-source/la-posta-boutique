@@ -22,8 +22,9 @@
 //   schema tender card_external; payment status stays truthful (recorded).
 // - A register sale is stored as an orders row + a payments row + a
 //   receipts row (receipt_text holds tendered/change/clientRef as JSON).
-// - Staff sessions (Bearer tokens) stay in memory even in Postgres mode:
-//   a restart signs everyone out. PINs are scrypt hashes in users.password_hash.
+// - Staff sessions (Bearer tokens) are stored as SHA-256 token hashes in
+//   Postgres, so a Vercel instance restart does not silently sign staff out.
+//   Raw tokens are returned only at login and never stored or logged.
 // - One product_variant per product (sku LP-<product id>); stock is the
 //   inventory_movements ledger balance, exactly like the memory store.
 
@@ -58,6 +59,8 @@ import {
   type Expense,
 } from "./store.js";
 import { SEED_APPROVED } from "./seed.js";
+import { CORE_SCHEMA_SQL } from "./schema.js";
+import { createHash } from "node:crypto";
 
 type PoolLike = {
   query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
@@ -65,6 +68,13 @@ type PoolLike = {
 };
 
 const AUX_SCHEMA = `
+CREATE TABLE IF NOT EXISTS staff_sessions (
+  business_id BIGINT NOT NULL REFERENCES businesses(id),
+  token_hash TEXT PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id),
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS staff_sessions_expiry_idx ON staff_sessions(business_id, expires_at);
 CREATE TABLE IF NOT EXISTS tasks (
   id BIGSERIAL PRIMARY KEY, business_id BIGINT NOT NULL REFERENCES businesses(id),
   title TEXT NOT NULL, done BOOLEAN NOT NULL DEFAULT false,
@@ -158,10 +168,13 @@ function saleMethodFromDb(tender: string, orderMethod: string | null): Sale["met
   return tender as Sale["method"];
 }
 
+function sessionTokenHash(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
 export class PostgresStore implements Store {
   readonly mode = "postgres" as const;
   private pool: PoolLike;
-  private sessions = new Map<string, Session>();
   private ready: Promise<void>;
 
   constructor(pool: PoolLike) {
@@ -175,8 +188,21 @@ export class PostgresStore implements Store {
     return res.rows;
   }
 
-  /** Create aux tables and seed business 1 from db/seed-approved.json if empty. */
+  /** Bootstrap the core schema if missing, create aux tables, and seed business 1. */
   private async init(): Promise<void> {
+    // Fresh Neon databases may be empty and integration-managed credentials
+    // are not readable outside the runtime. Apply the embedded canonical
+    // schema exactly once when the core table is absent.
+    const probe = await this.pool.query("SELECT to_regclass('public.businesses') AS t");
+    if (probe.rows[0]?.t == null) {
+      try {
+        await this.pool.query(CORE_SCHEMA_SQL);
+      } catch (error) {
+        // Two cold starts can race. Only duplicate-table is safe to ignore.
+        const code = (error as { code?: string })?.code;
+        if (code !== "42P07") throw error;
+      }
+    }
     await this.pool.query(AUX_SCHEMA);
     const existing = await this.pool.query("SELECT id FROM businesses WHERE id = $1", [BUSINESS_ID]);
     if (existing.rows.length > 0) return;
@@ -542,20 +568,35 @@ export class PostgresStore implements Store {
       staffId,
       expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
     };
-    this.sessions.set(session.token, session);
+    await this.q(
+      "INSERT INTO staff_sessions (business_id, token_hash, user_id, expires_at) VALUES ($1,$2,$3,$4)",
+      [BUSINESS_ID, sessionTokenHash(session.token), staffId, session.expiresAt],
+    );
     return { ...session };
   }
   async getSession(token: string): Promise<Session | null> {
-    const s = this.sessions.get(token);
-    if (!s) return null;
-    if (new Date(s.expiresAt).getTime() < Date.now()) {
-      this.sessions.delete(token);
+    const rows = await this.q(
+      "SELECT user_id, expires_at FROM staff_sessions WHERE business_id=$1 AND token_hash=$2 AND expires_at > now() LIMIT 1",
+      [BUSINESS_ID, sessionTokenHash(token)],
+    );
+    if (!rows.length) {
+      await this.q(
+        "DELETE FROM staff_sessions WHERE business_id=$1 AND token_hash=$2",
+        [BUSINESS_ID, sessionTokenHash(token)],
+      );
       return null;
     }
-    return { ...s };
+    return {
+      token,
+      staffId: Number(rows[0].user_id),
+      expiresAt: new Date(rows[0].expires_at as string).toISOString(),
+    };
   }
   async revokeSession(token: string): Promise<void> {
-    this.sessions.delete(token);
+    await this.q(
+      "DELETE FROM staff_sessions WHERE business_id=$1 AND token_hash=$2",
+      [BUSINESS_ID, sessionTokenHash(token)],
+    );
   }
   async listDevices(): Promise<Device[]> {
     const rows = await this.q("SELECT id, user_id, label, platform, app_version, last_activity_at, is_active FROM device_registrations WHERE business_id=$1 ORDER BY id DESC", [BUSINESS_ID]);
