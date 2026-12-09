@@ -57,7 +57,7 @@ jobs:
         run: |
           npx eas-cli@latest build \
             --profile development \
-            --platform ${{ inputs.platform || 'all' }} \
+            --platform ${{ inputs.platform || 'android' }} \
             --wait \
             --non-interactive \
             --json > eas-build-result.json
