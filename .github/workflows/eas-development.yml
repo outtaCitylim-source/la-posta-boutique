@@ -12,12 +12,20 @@ name: La Posta EAS development build
           - all
           - android
           - ios
+      profile:
+        description: EAS development profile
+        required: true
+        default: development
+        type: choice
+        options:
+          - development
+          - development-simulator
 
 jobs:
   development-build:
     name: EAS development build (staging only)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: apps/mobile
@@ -44,14 +52,17 @@ jobs:
             echo "Refusing to build: EXPO_PUBLIC_API_BASE_URL must be the verified staging domain."
             exit 1
           fi
-      - run: npm install --no-audit --no-fund
+      - name: Install mobile dependencies without a lockfile side effect
+        run: |
+          npm install --no-audit --no-fund --package-lock=false
+          rm -f package-lock.json
       - name: Initialize or link the Expo project
         run: npx eas-cli@latest init --account drich710 --force --non-interactive
       - name: Build development client and wait for completion
         run: |
           npx eas-cli@latest build \
-            --profile development \
-            --platform ${{ inputs.platform || 'all' }} \
+            --profile "${{ inputs.profile || 'development' }}" \
+            --platform "${{ inputs.platform || 'all' }}" \
             --wait \
             --non-interactive \
             --json > eas-build-result.json
@@ -59,7 +70,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: la-posta-eas-build-result-${{ inputs.platform || 'all' }}
+          name: la-posta-eas-build-result-${{ inputs.profile || 'development' }}-${{ inputs.platform || 'all' }}
           path: apps/mobile/eas-build-result.json
           if-no-files-found: warn
           retention-days: 30
