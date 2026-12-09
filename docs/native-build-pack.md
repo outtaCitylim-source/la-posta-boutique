@@ -11,7 +11,7 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Current branch tip: `813681ac40d6d22b1b438ec90141644016e35305` (Android launcher fix retained; temporary diagnosis workflow removed).
+- Current branch: [codex/staging-native-final](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/staging-native-final). The branch contains the Android launcher fix, the staging-only backup/restore evidence workflow, and the current release documentation; verification run links below are authoritative for each gate.
 - The Expo Actions token is configured and accepted. The current Android retry passed dependency installation, isolated Gradle-wrapper generation, and Expo project initialization/linking.
 - CI and staging smoke for the current branch pass: [CI run 48394736641](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48394736641) and [staging smoke run 48394736801](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48394736801); the smoke job was rerun successfully after a transient Vercel alias race.
 - The manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports `development` and `development-simulator` profiles, uses a 120-minute timeout, and has passed CI.
