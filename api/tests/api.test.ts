@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { randomInt } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { MemoryStore, type Store } from "../_lib/store.ts";
-import { PostgresStore } from "../_lib/db.ts";
+import { PostgresStore, idString, sameId } from "../_lib/db.ts";
 import { CORE_SCHEMA_SQL } from "../_lib/schema.ts";
 import { handleRequest, type ApiRequest, type ApiResponse } from "../_lib/router.ts";
 
@@ -75,6 +75,16 @@ function saleBody(over: Record<string, unknown> = {}) {
 }
 
 describe("catalog (seed truth)", () => {
+  test("BIGINT IDs normalize without numeric precision loss", () => {
+    assert.equal(idString(8), "8");
+    assert.equal(idString("8"), "8");
+    assert.equal(sameId(8, "8"), true);
+    const large = "9223372036854775807";
+    assert.equal(idString(large), large);
+    assert.equal(sameId(large, BigInt(large)), true);
+    assert.equal(sameId(large, Number(large)), false);
+  });
+
   test("GET /products: 11 products, 81 units, only the belt priced", async () => {
     const { call, ownerToken } = await setup();
     const res = await call("GET", "/products", undefined, ownerToken);
