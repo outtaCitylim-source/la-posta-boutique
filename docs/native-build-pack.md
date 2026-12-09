@@ -1,6 +1,6 @@
 # La Posta Native Build Pack
 
-Updated December 8, 2026. This is the active staging handoff for the La Posta ecosystem.
+Updated December 9, 2026. This is the active staging handoff for the La Posta ecosystem.
 
 ## Product direction
 
@@ -11,20 +11,21 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Current branch tip: `f4b56e09475d1ee66c5115a1e2c82433f5f72953` (`Remove temporary EAS push trigger`).
-- Runtime code baseline: `627adb59958b4d6f4a6d87646e472acaa94a48d6`; latest verified runtime/workflow head: `6ab0bed8fe4ed9ec194e3aa899967ea4f84d42b6`; [CI run 295](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990524500) passes API tests, Expo config/typecheck, and native TypeScript validation.
-- [Staging smoke run 149](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990524418) passes canonical health, catalog invariants, business/settings/looks reads, and protected-route checks.
-- The EAS workflow now refuses any API base URL other than `https://la-posta-boutique-staging.vercel.app`.
+- Current branch tip: `e4692aa46d69438ed8109ffc339eff16945b8473` (iOS simulator profile prepared).
+- The Expo Actions token is configured and accepted. The current Android retry passed dependency installation, isolated Gradle-wrapper generation, and Expo project initialization/linking.
+- CI and staging smoke for the current branch pass: [CI run 48374512384](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48374512384) and [staging smoke run 48374512405](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48374512405).
+- The EAS workflow refuses any API base URL other than `https://la-posta-boutique-staging.vercel.app`.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
 - Cash/check offline failures now persist locally with the original `clientRef`, retry when the app becomes active, and show a pending count. Card and processor-backed tenders are never silently queued.
-- The native product-photo feature now uses CameraView, validates compressed image data, uploads through the authenticated API, persists in `media_assets`, reloads in the catalog, and supports removal. Physical-device/live Neon evidence remains open; external object storage can replace the bounded Postgres media adapter later if scale requires it.
+- The native product-photo feature uses CameraView, validates compressed image data, uploads through the authenticated API, persists in `media_assets`, reloads in the catalog, and supports removal. Physical-device/live Neon evidence remains open; external object storage can replace the bounded Postgres media adapter later if scale requires it.
 
 ## Artifact state
 
-- Earlier Android development artifact exists: [EAS build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253); the current-branch attempt [current-branch EAS attempt](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990443044) stopped before EAS because the GitHub Actions `EXPO_TOKEN` secret was empty. It must be rebuilt after the token is added.
-- iOS development artifact: not yet built; Apple Developer signing access is required.
-- Physical evidence: not run for Android, iPhone, iPad, or Mac.
+- Current-branch Android development build: [EAS retry workflow run 48372793233](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48372793233) is still running in the remote EAS build step. The APK URL is not recorded until that run finishes and its evidence is verified.
+- Earlier Android development artifact [EAS build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists but predates the current native code and is not current-branch evidence.
+- iOS simulator profile `development-simulator` is prepared in `apps/mobile/eas.json`; the simulator build has not started. A physical iPhone/iPad build requires Apple signing access.
+- Physical evidence has not yet been run for Android, iPhone, iPad, or Mac.
 - App Store Connect and Google Play: no submissions.
 
 ## Backend and storage gates
@@ -48,7 +49,7 @@ The current final-branch Vercel deployment is READY at [canonical staging projec
 ## Required build sequence
 
 1. Add a separate disposable restore database and rerun the manual staging verification workflow on `codex/staging-native-final` with `STAGING_BACKUP_RESTORE=YES`.
-2. Add the Expo Actions secrets and run the manual Android and iOS development builds. The workflow is staging-guarded and never submits to a store.
+2. Verify the current-branch Android EAS artifact, then run the prepared iOS simulator profile. The workflow is staging-guarded and never submits to a store.
 3. Install the current builds on physical devices and complete the checklist.
 4. Complete the photo storage path, then record photo evidence.
 5. Dana runs the isolated cash/check pilot and reviews policies, prices, photos, and launch answers.
