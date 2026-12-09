@@ -44,7 +44,8 @@ jobs:
           const urls = [];
           const visit = (value, key = '') => {
             if (typeof value === 'string') {
-              if (/^https?:\\/\\//.test(value) && /log/i.test(key)) urls.push(value);
+              const isUrl = value.startsWith('https://') || value.startsWith('http://');
+              if (isUrl && key.toLowerCase().includes('log')) urls.push(value);
               return;
             }
             if (Array.isArray(value)) {
