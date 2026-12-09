@@ -6,6 +6,10 @@ name: La Posta Android EAS non-blocking development build
 permissions:
   contents: read
 
+concurrency:
+  group: la-posta-android-eas-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Android EAS development build with explicit polling
