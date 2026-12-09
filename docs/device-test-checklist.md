@@ -1,11 +1,11 @@
 # La Posta Device-Test Checklist (Dec 9, 2026)
 
-**Status:** Final-branch CI, Vercel deployment, canonical health, catalog, protected-route smoke checks, staging database invariants, and the staging-only EAS API guard are green. The Expo Actions token is configured and accepted. The current-branch Android EAS retry is still running in the remote build step; iOS simulator build is verified successful. Backup/restore and all physical-device evidence remain open.
+**Status:** Final-branch CI, Vercel deployment, canonical health, catalog, protected-route smoke checks, staging database invariants, and the staging-only EAS API guard are green. The Expo Actions token is configured and accepted. The current-branch Android EAS retry is still running in the remote build step after the launcher-resource fix; iOS simulator build is verified successful. Backup/restore and all physical-device evidence remain open.
 
 ## 0. Build and environment gates
 
-- [x] [La Posta CI run 48380556503](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48380556503) passed API tests, Expo config/typecheck, and native TypeScript validation.
-- [ ] Current-branch Android EAS development build is available. [EAS retry workflow run 48372793233](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48372793233) passed all local preparation steps and remains in the remote EAS build step; no APK is recorded until the run finishes and the artifact is verified.
+- [x] [La Posta CI run 48394736641](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48394736641) passed API tests, Expo config/typecheck, and native TypeScript validation.
+- [ ] Current-branch Android EAS development build is available. [EAS retry workflow run 48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) passed all local preparation steps and remains in the remote EAS build step after the launcher-resource fix; no APK is recorded until the run finishes and the artifact is verified.
 - [x] Manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports the prepared `development-simulator` profile and passed CI; [x] [iOS simulator EAS build `bc0f1b10`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) completed successfully.
 - [ ] Android and iOS builds show `STAGING · Development build` after installation.
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval.
@@ -13,7 +13,7 @@
 - [x] App and smoke workflow are configured to use the canonical staging host `la-posta-boutique-staging.vercel.app`, not a local or production host.
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed.
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build.
-- [x] Final-branch READY deployment [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging) is bound to the canonical staging domain and passed [smoke run 48374512405](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48374512405).
+- [x] Final-branch READY deployment [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging) is bound to the canonical staging domain and passed [smoke run 48394736801](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48394736801) after a successful rerun of the transiently failed job.
 - [x] Manual EAS workflow refuses a non-canonical or production API URL before starting a native build.
 - [x] Final-branch schema/seed/invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864); [ ] backup/restore remains pending because no disposable restore secret was enabled.
 
