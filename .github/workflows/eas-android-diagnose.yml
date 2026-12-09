@@ -12,7 +12,7 @@ jobs:
     if: ${{ github.event.head_commit.message != 'Remove temporary Android EAS diagnosis workflow' }}
     name: Inspect failed Android EAS build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: apps/mobile
@@ -34,6 +34,35 @@ jobs:
           list_exit=$?
           printf '%s\n' "$view_exit" > eas-android-view-exit.txt
           printf '%s\n' "$list_exit" > eas-android-list-exit.txt
+      - name: Fetch EAS logs inside runner
+        if: ${{ always() }}
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          let view = null;
+          try { view = JSON.parse(fs.readFileSync('eas-android-build-view.json', 'utf8')); } catch {}
+          const urls = [];
+          const visit = (value, key = '') => {
+            if (typeof value === 'string') {
+              if (/^https?:\\/\\//.test(value) && /log/i.test(key)) urls.push(value);
+              return;
+            }
+            if (Array.isArray(value)) {
+              value.forEach(item => visit(item, key));
+              return;
+            }
+            if (value && typeof value === 'object') {
+              Object.entries(value).forEach(([childKey, childValue]) => visit(childValue, childKey));
+            }
+          };
+          visit(view);
+          fs.writeFileSync('eas-log-urls.tmp', [...new Set(urls)].join('\n'));
+          NODE
+          : > eas-android-log-buffer.tmp
+          while IFS= read -r url; do
+            [ -n "$url" ] || continue
+            curl --fail --silent --show-error --location --max-time 60 "$url" >> eas-android-log-buffer.tmp 2>> eas-android-log-fetch.stderr || true
+          done < eas-log-urls.tmp
       - name: Create sanitized EAS diagnostic
         if: ${{ always() }}
         run: |
@@ -82,11 +111,18 @@ jobs:
             platform: b.platform || null,
             profile: b.profile || null
           })) : [];
+          const logLines = readText('eas-android-log-buffer.tmp').split('\n')
+            .filter(line => /gradle|gradlew|error|failed|exception|could not|cannot|duplicate|manifest|compile|resource/i.test(line))
+            .map(redactUrls)
+            .filter(Boolean)
+            .slice(-60);
           const report = {
             viewCommandExit: viewExit,
             listCommandExit: listExit,
             viewCommandError: viewErrorText || null,
             listCommandError: listErrorText || null,
+            logUrlCount: readText('eas-log-urls.tmp').split('\n').filter(Boolean).length,
+            gradleErrorLines: logLines,
             view: safeView,
             recentAndroidBuilds: safeList
           };
