@@ -11,9 +11,9 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Current branch tip: `a0c3d7840d8af31376cc1a28081e8305045d7724` (iOS simulator build verified; temporary trigger removed).
+- Current branch tip: `813681ac40d6d22b1b438ec90141644016e35305` (Android launcher fix retained; temporary diagnosis workflow removed).
 - The Expo Actions token is configured and accepted. The current Android retry passed dependency installation, isolated Gradle-wrapper generation, and Expo project initialization/linking.
-- CI and staging smoke for the current branch pass: [CI run 48381840653](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48381840653) and [staging smoke run 48381840652](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48381840652).
+- CI and staging smoke for the current branch pass: [CI run 48394736641](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48394736641) and [staging smoke run 48394736801](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48394736801); the smoke job was rerun successfully after a transient Vercel alias race.
 - The manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports `development` and `development-simulator` profiles, uses a 120-minute timeout, and has passed CI.
 - The EAS workflow refuses any API base URL other than `https://la-posta-boutique-staging.vercel.app`.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
@@ -23,7 +23,7 @@ No store submission or production write is part of this build.
 
 ## Artifact state
 
-- Current-branch Android development build: [EAS retry workflow run 48372793233](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48372793233) is still running in the remote EAS build step. The APK URL is not recorded until that run finishes and its evidence is verified.
+- Current-branch Android development build: [EAS retry workflow run 48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) is running in the remote EAS build step after the missing launcher-resource fix. The APK URL is not recorded until that run finishes and its evidence is verified.
 - Earlier Android development artifact [EAS build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists but predates the current native code and is not current-branch evidence.
 - iOS simulator development build is verified successful: [EAS build `bc0f1b10`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). The temporary trigger workflow was removed. A physical iPhone/iPad build requires Apple signing access.
 - Physical evidence has not yet been run for Android, iPhone, iPad, or Mac.
@@ -45,7 +45,7 @@ beltPriceCents: 9890
 
 The final-branch staging migration, seed, and invariant checks are complete. To close restore evidence, add a separate disposable `STAGING_RESTORE_DATABASE_URL` and `STAGING_BACKUP_RESTORE=YES`, rerun the manual staging database workflow, and retain the resulting restore artifact. Approve the staging environment only after backup/restore passes.
 
-The current final-branch Vercel deployment is READY at [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging), and the canonical staging domain is bound to it. Its smoke run is green; no pilot is approved until native device evidence and Dana's pilot sign-off are complete.
+The current final-branch Vercel deployment is READY at [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging), and the canonical staging domain is bound to it. Live health currently reports Postgres ready, schema ready, durable storage ready, and zero missing tables. Its staging smoke rerun is green; no pilot is approved until native device evidence and Dana's pilot sign-off are complete.
 
 ## Required build sequence
 
