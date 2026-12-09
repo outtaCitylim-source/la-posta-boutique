@@ -5,7 +5,7 @@
 ## 0. Build and environment gates
 
 - [x] [La Posta CI run 48404692483](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48404692483) passed API tests, Expo config/typecheck, and native TypeScript validation.
-- [ ] Current-branch Android EAS development build is available. [EAS retry workflow run 48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) passed all local preparation steps and remains in the remote EAS build step after the launcher-resource fix; no APK is recorded until the run finishes and the artifact is verified.
+- [ ] Current-branch Android EAS development build is available. [EAS retry workflow run 48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) passed all local preparation steps but failed in remote EAS build  de27014a-f3ce-494d-96df-13776599416c. Corrected fallback [run 48406025951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48406025951) is currently polling EAS build 62b7ca59-308c-4b43-a2fd-9cf53cb86345; no APK is recorded until it finishes and the artifact is verified.
 - [x] Manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports the prepared `development-simulator` profile and passed CI; [x] [iOS simulator EAS build `bc0f1b10`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) completed successfully.
 - [ ] Android and iOS builds show `STAGING · Development build` after installation.
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval.
