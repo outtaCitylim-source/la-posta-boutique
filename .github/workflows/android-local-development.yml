@@ -2,6 +2,9 @@ name: La Posta Android local development build
 
 'on':
   workflow_dispatch:
+  push:
+    branches:
+      - codex/staging-native-final
 
 permissions:
   contents: read
@@ -39,6 +42,17 @@ jobs:
         run: |
           npm install --no-audit --no-fund --package-lock=false
           rm -f package-lock.json
+
+      - name: Generate Gradle wrapper from isolated project
+        working-directory: apps/mobile/android
+        run: |
+          set -euo pipefail
+          wrapper_dir=$(mktemp -d)
+          printf "rootProject.name='wrapper-probe'\\n" > "$wrapper_dir/settings.gradle"
+          gradle -p "$wrapper_dir" wrapper --gradle-version 8.10.2 --distribution-type all
+          cp "$wrapper_dir/gradle/wrapper/gradle-wrapper.jar" gradle/wrapper/gradle-wrapper.jar
+          test -s gradle/wrapper/gradle-wrapper.jar
+          sha256sum gradle/wrapper/gradle-wrapper.jar
 
       - name: Build debug development APK
         run: |
