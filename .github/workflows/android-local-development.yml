@@ -1,0 +1,72 @@
+name: La Posta Android local development build
+
+'on':
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/staging-native-final
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Android local Gradle development APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+      EXPO_PUBLIC_ENVIRONMENT: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Check canonical staging target
+        run: |
+          set -euo pipefail
+          test "${EXPO_PUBLIC_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
+          test "${EXPO_PUBLIC_ENVIRONMENT}" = "staging"
+
+      - name: Install mobile dependencies
+        run: |
+          npm install --no-audit --no-fund --package-lock=false
+          rm -f package-lock.json
+
+      - name: Build debug development APK
+        run: |
+          set -euo pipefail
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify staging APK and write evidence
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          cp "$APK" la-posta-android-development-local.apk
+          sha256sum la-posta-android-development-local.apk | tee la-posta-android-development-local.sha256
+          node -e 'const fs=require("fs"); fs.writeFileSync("la-posta-android-development-local.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,buildType:"debug-development",commit:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,package:"com.laposta.boutique"}, null, 2)+"\n")'
+
+      - name: Upload Android local build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-posta-android-local-development-${{ github.run_id }}
+          path: |
+            apps/mobile/la-posta-android-development-local.apk
+            apps/mobile/la-posta-android-development-local.sha256
+            apps/mobile/la-posta-android-development-local.json
+          retention-days: 30
+
+# One-shot staging build only. No Google Play submission.
