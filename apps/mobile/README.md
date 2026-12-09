@@ -14,7 +14,7 @@ Run locally: `npm install`, then `npx expo start`. Development, preview, and pro
 
 ## Device testing
 
-Physical iPhone, iPad, and Android testing is required for camera, secure storage, offline cash/check queue, receipts, and the post-P0 payment surface. Use [the device-test checklist](../../docs/device-test-checklist.md) and record device model, OS version, build number, date, screenshots, and receipt IDs.
+Physical iPhone, iPad, and Android testing is required for camera, secure storage, offline cash/check queue, receipts, and the post-P0 payment surface. Use [the device-test checklist](../../docs/device-test-checklist.md) and record device model, OS version, build number, date, screenshots, and receipt IDs. Before the internal pilot, run the manual-only [staging backup/restore evidence workflow](../../.github/workflows/staging-backup-restore.yml) and retain its JSON evidence artifact.
 
 The native app uses the staging API only for this work. It supports the shared catalog, register, inventory, orders, people, money, payment-state, and guide workflows. Card and processor-backed tenders remain disabled until the separate Stripe test matrix passes.
 
