@@ -62,8 +62,10 @@ jobs:
           NODE
           : > eas-android-log-buffer.tmp
           : > eas-log-http-status.tmp
+          printf 'loop_started\n' >> eas-log-http-status.tmp
           while IFS= read -r url; do
             [ -n "$url" ] || continue
+            printf 'url_seen\n' >> eas-log-http-status.tmp
             part_file=$(mktemp)
             status_line=$(curl --compressed --fail --silent --show-error --location --max-time 60               -H "Authorization: Bearer $EXPO_TOKEN"               --output "$part_file"               --write-out '%{http_code} %{size_download}'               "$url" 2>> eas-android-log-fetch.stderr)
             status=$?
@@ -71,6 +73,7 @@ jobs:
             cat "$part_file" >> eas-android-log-buffer.tmp
             rm -f "$part_file"
           done < eas-log-urls.tmp
+          printf 'loop_finished\n' >> eas-log-http-status.tmp
       - name: Create sanitized EAS diagnostic
         if: ${{ always() }}
         run: |
