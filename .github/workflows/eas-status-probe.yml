@@ -25,7 +25,10 @@ jobs:
       - name: Generate and verify Gradle wrapper
         working-directory: apps/mobile/android
         run: |
-          gradle wrapper --gradle-version 8.10.2 --distribution-type all
+          wrapper_dir=$(mktemp -d)
+          printf "rootProject.name='wrapper-probe'\\n" > "$wrapper_dir/settings.gradle"
+          gradle -p "$wrapper_dir" wrapper --gradle-version 8.10.2 --distribution-type all
+          cp "$wrapper_dir/gradle/wrapper/gradle-wrapper.jar" gradle/wrapper/gradle-wrapper.jar
           test -s gradle/wrapper/gradle-wrapper.jar
           sha256sum gradle/wrapper/gradle-wrapper.jar
       - name: Query exact EAS build
