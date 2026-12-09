@@ -11,7 +11,7 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Current branch tip: `4c95f5271db6c94c8449c9df7d48d5932a295256` (temporary iOS simulator EAS build started).
+- Current branch tip: `a0c3d7840d8af31376cc1a28081e8305045d7724` (iOS simulator build verified; temporary trigger removed).
 - The Expo Actions token is configured and accepted. The current Android retry passed dependency installation, isolated Gradle-wrapper generation, and Expo project initialization/linking.
 - CI and staging smoke for the current branch pass: [CI run 48381840653](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48381840653) and [staging smoke run 48381840652](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48381840652).
 - The manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports `development` and `development-simulator` profiles, uses a 120-minute timeout, and has passed CI.
@@ -25,7 +25,7 @@ No store submission or production write is part of this build.
 
 - Current-branch Android development build: [EAS retry workflow run 48372793233](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48372793233) is still running in the remote EAS build step. The APK URL is not recorded until that run finishes and its evidence is verified.
 - Earlier Android development artifact [EAS build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists but predates the current native code and is not current-branch evidence.
-- iOS simulator profile `development-simulator` is prepared in `apps/mobile/eas.json`; [temporary simulator retry run 48381840914](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48381840914) is in the remote EAS build step. A physical iPhone/iPad build requires Apple signing access.
+- iOS simulator development build is verified successful: [EAS build `bc0f1b10`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). The temporary trigger workflow was removed. A physical iPhone/iPad build requires Apple signing access.
 - Physical evidence has not yet been run for Android, iPhone, iPad, or Mac.
 - App Store Connect and Google Play: no submissions.
 
