@@ -9,7 +9,7 @@ Run locally: `npm install`, then `npx expo start`. Development, preview, and pro
 - The Expo Actions token is configured and accepted: the current workflow passed dependency installation, Gradle-wrapper preparation, and Expo project initialization/linking.
 - Current-branch Android development build: [EAS retry workflow run 48372793233](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48372793233) is still running in the remote EAS build step. The APK URL is not recorded until that run finishes and its evidence is verified.
 - Earlier Android artifact [build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) predates the current native code and is not current-branch evidence.
-- iOS simulator profile is prepared; the simulator build is still pending. A physical iPhone/iPad build will require Apple signing access.
+- iOS simulator development build is verified: [EAS build `bc0f1b10`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). A physical iPhone/iPad build will require Apple signing access.
 - No App Store Connect or Google Play submission has been made. Production remains untouched.
 
 ## Device testing
