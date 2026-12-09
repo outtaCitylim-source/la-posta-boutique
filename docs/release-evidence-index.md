@@ -12,14 +12,15 @@ Updated December 9, 2026. This index covers the staging-only build and internal-
 | Staging catalog invariants | [Database verification run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864) | PASS: 11 products, 81 units, one priced belt |
 | Backup and restore | [Backup/restore run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) and [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223) | PASS: source verified, Neon dump restored to ephemeral PostgreSQL 17, restored rows verified |
 | iOS simulator development build | [EAS build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) | PASS |
+| Android local development APK | [Android workflow run 48413069985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48413069985) and [artifact 16339368425](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16339368425) | PASS: current staging branch produced a non-expired 57.6 MB debug APK; CI-only signing; no store submission |
 | Production isolation | GitHub/Vercel/EAS workflows and staging URL guards | PASS: no production writes or store submission |
 
 ## In progress
 
 | Gate | Evidence | Status |
 |---|---|---|
-| Android development build | [Android EAS workflow 48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) | FIRST RETRY FAILED remotely after EAS build `de27014a-f3ce-494d-96df-13776599416c`; corrected fallback [run 48406025951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48406025951) is polling EAS build `62b7ca59-308c-4b43-a2fd-9cf53cb86345`; APK is not recorded until it finishes and the artifact is verified |
-| Android fallback path | [Non-blocking EAS workflow](../.github/workflows/eas-android-nonblocking.yml) | ACTIVE for the corrected one-shot run 48406025951; it submits once, polls the exact build, records terminal JSON, and downloads the APK only after completion |
+| Android development build | [Android local APK run 48413069985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48413069985) and [artifact 16339368425](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16339368425) | PASS for the current staging APK; Expo-managed fallback remains in progress |
+| Android EAS fallback path | [Non-blocking EAS workflow](../.github/workflows/eas-android-nonblocking.yml) and [run 48406025951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48406025951) | IN PROGRESS: polling EAS build `62b7ca59-308c-4b43-a2fd-9cf53cb86345` (https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/62b7ca59-308c-4b43-a2fd-9cf53cb86345); no EAS artifact until terminal verification |
 
 ## Still required before internal pilot approval
 
