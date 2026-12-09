@@ -2,6 +2,9 @@ name: La Posta Android EAS non-blocking development build
 
 'on':
   workflow_dispatch:
+  push:
+    branches:
+      - codex/staging-native-final
 
 permissions:
   contents: read
@@ -85,13 +88,11 @@ jobs:
           set -euo pipefail
           for attempt in $(seq 1 120); do
             npx eas-cli@latest build:view "$BUILD_ID" --json > eas-build-view.json
-            STATUS="$(node - <<'NODE'
-            const fs = require("fs");
-            const value = JSON.parse(fs.readFileSync("eas-build-view.json", "utf8"));
-            const status = value.status || value.build?.status || "";
-            process.stdout.write(String(status).toUpperCase());
-            NODE
-            )"
+            STATUS="$(node -e 'const fs = require("fs"); const value = JSON.parse(fs.readFileSync("eas-build-view.json", "utf8")); const status = value.status || value.build?.status || ""; process.stdout.write(String(status).toUpperCase());')"
+            echo "EAS build status: $STATUS (poll $attempt/120)"
+            if [[ "$STATUS" == "ERRORED" || "$STATUS" == "CANCELED" || "$STATUS" == "CANCELLED" ]]; then
+              node -e 'const fs = require("fs"); const value = JSON.parse(fs.readFileSync("eas-build-view.json", "utf8")); process.stderr.write(JSON.stringify(value, null, 2));'
+            fi
             echo "EAS build status: $STATUS (poll $attempt/120)"
             case "$STATUS" in
               FINISHED)
