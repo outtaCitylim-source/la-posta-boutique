@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_USER: restore
           POSTGRES_PASSWORD: restore
@@ -73,6 +73,11 @@ jobs:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: node scripts/verify-staging-db.mjs | tee /tmp/la-posta-source-verify.json
 
+      - name: Prepare provider-compatible ephemeral restore target
+        run: |
+          set -euo pipefail
+          psql "$RESTORE_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'neon_superuser') THEN CREATE ROLE neon_superuser; END IF; END \$\$;"
+
       - name: Dump staging database without retaining the dump
         run: |
           set -euo pipefail
@@ -80,7 +85,7 @@ jobs:
           trap 'rm -f /tmp/la-posta-staging.dump' EXIT
           pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$STAGING_DATABASE_URL"
           test -s /tmp/la-posta-staging.dump
-          pg_restore --clean --if-exists --no-owner --dbname="$RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
+          pg_restore --clean --if-exists --no-owner --no-acl --dbname="$RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
           DATABASE_URL="$RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs | tee /tmp/la-posta-restore-verify.json
 
       - name: Upload verification evidence only
@@ -92,5 +97,5 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-# Manual-only. It reads staging, restores to an ephemeral local PostgreSQL service,
+# Manual-only. It reads staging, restores to an ephemeral PostgreSQL 17 service,
 # uploads JSON verification evidence only, and never writes production.
