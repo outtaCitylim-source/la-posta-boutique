@@ -62,7 +62,7 @@ jobs:
           : > eas-android-log-buffer.tmp
           while IFS= read -r url; do
             [ -n "$url" ] || continue
-            curl --fail --silent --show-error --location --max-time 60 "$url" >> eas-android-log-buffer.tmp 2>> eas-android-log-fetch.stderr || true
+            curl --compressed --fail --silent --show-error --location --max-time 60 "$url" >> eas-android-log-buffer.tmp 2>> eas-android-log-fetch.stderr || true
           done < eas-log-urls.tmp
       - name: Create sanitized EAS diagnostic
         if: ${{ always() }}
@@ -112,7 +112,8 @@ jobs:
             platform: b.platform || null,
             profile: b.profile || null
           })) : [];
-          const logLines = readText('eas-android-log-buffer.tmp').split('\n')
+          const rawLog = readText('eas-android-log-buffer.tmp');
+          const logLines = rawLog.split('\n')
             .filter(line => /gradle|gradlew|error|failed|exception|could not|cannot|duplicate|manifest|compile|resource/i.test(line))
             .map(redactUrls)
             .filter(Boolean)
@@ -123,6 +124,7 @@ jobs:
             viewCommandError: viewErrorText || null,
             listCommandError: listErrorText || null,
             logUrlCount: readText('eas-log-urls.tmp').split('\n').filter(Boolean).length,
+            fetchedLogBytes: Buffer.byteLength(rawLog, 'utf8'),
             gradleErrorLines: logLines,
             view: safeView,
             recentAndroidBuilds: safeList
