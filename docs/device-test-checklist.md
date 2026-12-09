@@ -4,9 +4,9 @@
 
 ## 0. Build and environment gates
 
-- [x] [La Posta CI run 48374512384](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48374512384) passed API tests, Expo config/typecheck, and native TypeScript validation.
+- [x] [La Posta CI run 48380556503](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48380556503) passed API tests, Expo config/typecheck, and native TypeScript validation.
 - [ ] Current-branch Android EAS development build is available. [EAS retry workflow run 48372793233](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48372793233) passed all local preparation steps and remains in the remote EAS build step; no APK is recorded until the run finishes and the artifact is verified.
-- [ ] iOS simulator development build is available. The `development-simulator` profile is prepared; the build has not started.
+- [x] Manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports the prepared `development-simulator` profile and passed CI; [ ] the simulator build itself has not started.
 - [ ] Android and iOS builds show `STAGING · Development build` after installation.
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval.
 - [x] Canonical `GET /api/v1/health` returns 200 with `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
@@ -14,7 +14,7 @@
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed.
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build.
 - [x] Final-branch READY deployment [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging) is bound to the canonical staging domain and passed [smoke run 48374512405](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48374512405).
-- [x] EAS workflow refuses a non-canonical or production API URL before starting a native build.
+- [x] Manual EAS workflow refuses a non-canonical or production API URL before starting a native build.
 - [x] Final-branch schema/seed/invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864); [ ] backup/restore remains pending because no disposable restore secret was enabled.
 
 ## 1. Install & update (Apple-first: Dana's iPhone + iPad + Mac browser, then Android)
