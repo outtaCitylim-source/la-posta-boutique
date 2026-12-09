@@ -2,15 +2,14 @@
 
 The Dec 3 public-launch **NO-GO** remains in force.
 
-## Current evidence update — December 8, 2026
+## Current evidence update — December 9, 2026
 
-The final-branch deployment at `https://la-posta-boutique-staging.vercel.app` is READY from the verified staging code baseline. [CI 274](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47986148057) and [staging smoke 128](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47986148108) are green. Live health reports Postgres ready, the catalog reports 11 products/81 units/one priced belt, and protected routes return 401 without staff auth. Final-branch database migration/seed/invariants passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864), while backup/restore was skipped because no disposable restore secret was enabled. The EAS workflow is guarded to the canonical staging API URL; the last Android probe stopped before EAS because the Actions `EXPO_TOKEN` was empty, iOS signing is open, and no physical-device evidence has been recorded.
+The canonical staging deployment at `https://la-posta-boutique-staging.vercel.app` is READY. [CI run 48432613761](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48432613761) and [staging smoke run 48432613778](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48432613778) are green. Live health reports Postgres ready, schema ready, durable storage ready, zero missing tables, and the catalog reports 11 products / 81 units / one priced belt. Migration, seed, invariants, and backup/restore are verified in [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) with [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223). The Android EAS internal development build is complete in [run 48424434446](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48424434446). iOS Simulator build `bc0f1b10` is complete. The physical iOS attempt [run 48432092023](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48432092023) stopped at Expo credential setup because no iOS distribution certificate/profile was available; no `.ipa` was produced. Physical-device evidence and Dana's pilot are still open.
 
 The remaining gates are:
 
-- backup/restore against a separate disposable Neon database, with retained restore evidence;
-- fresh Android and iOS development builds (no current-branch EAS run exists; the last Android probe stopped before EAS because `EXPO_TOKEN` was empty);
-- iPhone, iPad, Android, and Mac browser evidence;
+- Apple signing credentials and a signed iOS internal development build;
+- physical Android, iPhone, iPad, and Mac-browser evidence;
 - device-verified product photo capture, reload, and removal;
 - Dana’s pilot and approval of her operating data;
 - separate payment test authorization and matrix.
