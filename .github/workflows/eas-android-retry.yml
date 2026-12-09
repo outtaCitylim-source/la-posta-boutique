@@ -1,4 +1,4 @@
-name: Temporary La Posta Android EAS retry
+name: Temporary La Posta Android EAS retry after launcher resource fix
 
 'on':
   push:
@@ -57,7 +57,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: la-posta-eas-android-retry
+          name: la-posta-eas-android-launcher-fix
           path: apps/mobile/eas-build-result.json
           if-no-files-found: warn
           retention-days: 30
