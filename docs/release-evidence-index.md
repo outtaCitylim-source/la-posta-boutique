@@ -13,6 +13,7 @@ Updated December 9, 2026. This index covers the staging-only build and internal-
 | Backup and restore | [Backup/restore run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) and [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223) | PASS: source verified, Neon dump restored to ephemeral PostgreSQL 17, restored rows verified |
 | iOS simulator development build | [EAS build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) | PASS |
 | Android local development APK | [Android workflow run 48413069985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48413069985) and [artifact 16339368425](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16339368425) | PASS: current staging branch produced a non-expired 57.6 MB debug APK; CI-only signing; no store submission |
+| Corrected EAS retries | [run 48415827301](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48415827301), [run 48415956368](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48415956368), and [run 48415971987](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48415971987) | IN PROGRESS from the fixed native revision; staging-only, no store submission |
 | Production isolation | GitHub/Vercel/EAS workflows and staging URL guards | PASS: no production writes or store submission |
 
 ## In progress
@@ -20,7 +21,7 @@ Updated December 9, 2026. This index covers the staging-only build and internal-
 | Gate | Evidence | Status |
 |---|---|---|
 | Android development build | [Android local APK run 48413069985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48413069985) and [artifact 16339368425](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16339368425) | PASS for the current staging APK; Expo-managed fallback remains in progress |
-| Android EAS fallback path | [Non-blocking EAS workflow](../.github/workflows/eas-android-nonblocking.yml) and [run 48406025951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48406025951) | IN PROGRESS: polling EAS build `62b7ca59-308c-4b43-a2fd-9cf53cb86345` (https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/62b7ca59-308c-4b43-a2fd-9cf53cb86345); no EAS artifact until terminal verification |
+| Android EAS fallback path | [Non-blocking EAS workflow](../.github/workflows/eas-android-nonblocking.yml) and [run 48406025951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48406025951) | FAIL: remote build ended `ERRORED` with `EAS_BUILD_UNKNOWN_GRADLE_ERROR` on an older revision missing the splash vector; no APK artifact. Corrected retries [run 48415827301](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48415827301), [run 48415956368](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48415956368), and [run 48415971987](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48415971987) are now running from the fixed branch; workflow has been returned to manual-only. |
 
 ## Still required before internal pilot approval
 
