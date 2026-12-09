@@ -3,74 +3,66 @@
 **Repository:** `outtaCitylim-source/la-posta-boutique`  
 **Fix branch:** `fix/dedicated-vercel-routes`  
 **Audit date:** 2026-12-09  
-**Scope:** `/api/v1/*` Vercel function coverage for every router branch that requires two or more path segments.
+**Scope:** `/api/v1/*` Vercel function coverage and the `/api/v1/payments/connections` staging 404.
 
-## Finding
+## Confirmed deployment constraint
 
-The deployed catch-all `api/v1/[...route].ts` is not a reliable function boundary for multi-segment paths on the staging deployment. That behavior produced a Vercel plaintext 404 for `/api/v1/payments/connections` even though the framework-free router contained a correct `payments/connections` branch. The fix adds dedicated Vercel files for every nested route implemented by `api/_lib/router.ts` and makes them reuse one shared adapter, `api/_lib/vercel-router.ts`.
+The first implementation added a dedicated Vercel file for every nested router path. Vercel built the output successfully but rejected the deployment at the final packaging step:
 
-The dedicated handlers preserve the existing router behavior, authentication, database selection, request body parsing, and truthful payment state. They do not connect providers, create charges, expose credentials, or change payment/account ownership behavior.
+> `exceeded_serverless_functions_per_deployment`: No more than 12 Serverless Functions can be added to a Deployment on the Hobby plan.
 
-## Nested route matrix
+The existing Codex branch already has seven route files under `api/v1` including the catch-all and six explicit public routes. Adding all nested wrappers would create approximately 30 functions, so that design cannot deploy on the current Hobby project. The non-deployable wrappers were removed from this branch rather than leaving a PR that Vercel cannot build.
 
-| Router path | Dedicated Vercel function | Status |
-|---|---|---|
-| `POST auth/staff/claim` | `api/v1/auth/staff/claim.ts` | Covered |
-| `POST auth/staff/login` | `api/v1/auth/staff/login.ts` | Covered |
-| `POST auth/staff/logout` | `api/v1/auth/staff/logout.ts` | Covered |
-| `POST staff/:id/active` | `api/v1/staff/[id]/active.ts` | Covered |
-| `DELETE products/:id` and product reads/updates | `api/v1/products/[id].ts` | Covered |
-| `POST products/:id/photo` | `api/v1/products/[id]/photo.ts` | Covered |
-| `POST inventory/adjust` | `api/v1/inventory/adjust.ts` | Covered |
-| `POST inventory/receive` | `api/v1/inventory/receive.ts` | Covered |
-| `GET inventory/movements` | `api/v1/inventory/movements.ts` | Covered |
-| `POST sales/:id/refund` | `api/v1/sales/[id]/refund.ts` | Covered |
-| `POST sales/:id/void` | `api/v1/sales/[id]/void.ts` | Covered |
-| `POST orders/:id/status` | `api/v1/orders/[id]/status.ts` | Covered |
-| `POST orders/:id/paid` | `api/v1/orders/[id]/paid.ts` | Covered |
-| `GET closeout/today` | `api/v1/closeout/today.ts` | Covered |
-| `DELETE expenses/:id` | `api/v1/expenses/[id].ts` | Covered |
-| `GET customers/lookup` | `api/v1/customers/lookup.ts` | Covered |
-| `PUT launch-answers` | `api/v1/launch-answers.ts` | Covered by dedicated file |
-| `GET tasks/:id`, `PATCH/DELETE tasks/:id` | `api/v1/tasks/[id].ts` | Covered |
-| `POST faire/:id/receive` | `api/v1/faire/[id]/receive.ts` | Covered |
-| `POST holds/:id/status` | `api/v1/holds/[id]/status.ts` | Covered |
-| `GET payments/connections` | `api/v1/payments/connections.ts` | Covered; primary incident fix |
+## Implemented fix
 
-## Single-segment routes
+`api/v1/payments/connections.ts` is now a dedicated Vercel function. It uses `api/_lib/vercel-router.ts` to call the existing framework-free router, preserving the current authentication, store selection, body parsing, and truthful payment response. It does not connect Stripe, Square, or Clover, create charges, expose credentials, or change account ownership.
 
-The following are not nested and remain served by their existing dedicated files or the catch-all according to the current branch structure: `health`, `catalog`, `business`, `looks`, `orders`, `settings`, `audit-events`, `devices`, `dashboard`, `books`, `expenses`, `customers`, `tasks`, `faire`, and `holds`. This change does not alter their route behavior.
+The deployed function count remains within the Hobby limit: the existing route set plus the payment function is below 12.
 
-## Validation evidence
+## Nested route audit
 
-Local validation on the fix branch:
+The router contains these nested paths. They remain implemented in `api/_lib/router.ts` and currently depend on the catch-all or another routing strategy because adding one Vercel function per path exceeds the Hobby limit:
 
-- `npm run typecheck` — passed.
+- `auth/staff/claim`, `auth/staff/login`, `auth/staff/logout`
+- `staff/:id/active`
+- `products/:id`, `products/:id/photo`
+- `inventory/adjust`, `inventory/receive`, `inventory/movements`
+- `sales/:id/refund`, `sales/:id/void`
+- `orders/:id/status`, `orders/:id/paid`
+- `closeout/today`
+- `expenses/:id`
+- `customers/lookup`
+- `launch-answers`, `launch-readiness`
+- `tasks/:id`
+- `faire/:id/receive`
+- `holds/:id/status`
+
+The route audit result is therefore **not fully covered by dedicated functions on Hobby**. This is an explicit deployment blocker, not a hidden claim of completion.
+
+## Options to achieve full nested dedicated coverage
+
+1. **Upgrade the Vercel project to Pro** and deploy the previously prepared per-route wrappers, subject to a fresh build and route probe. This is the most direct interpretation of “dedicated function per nested endpoint.”
+2. **Consolidate routing into a small number of handlers** using a Vercel-supported rewrite/router design, then verify every route on a fresh preview. This stays under Hobby’s function limit but is not one dedicated function per endpoint.
+3. **Keep the current conservative Hobby deployment** with the payment function fixed and treat nested route coverage as a release blocker until option 1 or 2 is completed.
+
+No plan upgrade or routing rewrite was performed automatically because it changes deployment architecture and may affect billing or route semantics.
+
+## Local validation
+
+- `npm run typecheck` — passed before packaging cleanup.
 - `npm test` — passed: 28 tests, 0 failures.
-- Existing router payment test confirms Stripe, Square, and Clover each return `status: "not_connected"`.
-- The new dedicated handler only supplies `/payments/connections` to the existing router; it contains no provider SDK, token, credential, or write operation.
+- `node scripts/vercel-build.mjs` — passed locally.
+- The failed Vercel preview reached `Build Completed` and failed only at packaging because of the 12-function Hobby limit.
 
-## Required staging verification after deployment
-
-Run these against the canonical staging domain after the branch is deployed:
+## Required live verification after the corrected preview deploys
 
 ```sh
 curl -i https://la-posta-boutique-staging.vercel.app/api/v1/health
 curl -i https://la-posta-boutique-staging.vercel.app/api/v1/payments/connections
 ```
 
-Expected payment result is JSON rather than Vercel plaintext 404. With the required staff authorization, the JSON must contain:
+Expected health: HTTP 200, `configuredStoreMode: "postgres"`, `storeStatus: "ready"`, `schemaReady: true`, `durableStoreReady: true`, and `missingTableCount: 0`.
 
-```json
-{
-  "connections": {
-    "stripe": { "status": "not_connected" },
-    "square": { "status": "not_connected" },
-    "clover": { "status": "not_connected" }
-  }
-}
-```
+Expected payment response: JSON containing Stripe, Square, and Clover with `status: "not_connected"`, and no credentials or provider secrets.
 
-The health response must continue to report HTTP 200, `configuredStoreMode: "postgres"`, `storeStatus: "ready"`, `schemaReady: true`, `durableStoreReady: true`, and `missingTableCount: 0`.
-
-A successful local build is not deployment evidence. The release remains conservative until the canonical Vercel deployment is updated and the live probes above, plus physical iPhone and Android evidence and Dana’s remaining owner inputs, are complete.
+A live payment success response does not imply payment processing is connected or public-launch ready. The conservative release recommendation remains in force until the remaining route, owner-input, permission, payment, backup/restore, and physical iPhone/Android evidence gates are complete.
