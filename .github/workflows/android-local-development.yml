@@ -2,9 +2,6 @@ name: La Posta Android local development build
 
 'on':
   workflow_dispatch:
-  push:
-    branches:
-      - codex/staging-native-final
 
 permissions:
   contents: read
