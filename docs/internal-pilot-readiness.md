@@ -10,15 +10,15 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PASS | [CI run 289](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47989224177) passed API tests, Expo config/typecheck, and native TypeScript validation. |
+| API contract and backend typecheck | PASS | [CI run 295](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990524500) passed API tests, Expo config/typecheck, and native TypeScript validation. |
 | Native schema-aware status | PASS | The client distinguishes live, seed fallback, schema missing, and unavailable states. |
 | Offline cash/check queue | IMPLEMENTED — DEVICE EVIDENCE PENDING | SecureStore queue preserves the sale idempotency key, retries on app foreground, and shows pending count. Card/processor tenders are never queued. |
-| Public staging catalog | PASS | [Smoke run 143](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47989224135) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
+| Public staging catalog | PASS | [Smoke run 149](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990524418) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
 | Staff authorization boundary | CI PASS | Guest protected reads remain unauthorized in the API tests. |
 | Reserve-order logic | CI PASS / LIVE RECEIPT PENDING | Duplicate-tap and unpriced-item rejection are covered; a live staging receipt is still required. |
 | Durable staging database | PASS — FINAL LIVE HEALTH | Canonical final-branch health reports Postgres schema ready, durable store ready, zero missing tables. |
 | Database migration/seed/restore | FINAL MIGRATION/SEED PASS — BACKUP/RESTORE PENDING | [Run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864) passed schema migration, insert-only seed safety, 11 products/81 units/one priced belt, and 7 required tables; [artifact 16131879458](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864/artifacts/16131879458). Restore was skipped because `STAGING_BACKUP_RESTORE` was not enabled. |
-| Android development build | PENDING — current-branch EAS run not started | [Last Android EAS probe](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47983825271) stopped before EAS because the Actions `EXPO_TOKEN` was empty; the prior APK is stale. |
+| Android development build | PENDING — current-branch EAS run not started | [Last current-branch EAS attempt](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990443044) stopped before EAS because the Actions `EXPO_TOKEN` was empty; the prior APK is stale. |
 | iOS development build | BLOCKED — APPLE SIGNING | No IPA/development client exists yet. |
 | Physical-device evidence | NOT RUN | Android, iPhone, iPad, and Mac browser evidence is not recorded. |
 | Product photo storage | IMPLEMENTED — DEVICE/LIVE EVIDENCE PENDING | Camera capture, bounded upload, Postgres `media_assets` persistence, catalog reload, and removal are implemented and covered by API tests. |

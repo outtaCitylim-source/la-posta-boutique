@@ -11,9 +11,9 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Current branch tip: `9f06e496d5dc536e52c76b560f5efe33e0a09028` (`Align README with latest runtime`).
-- Runtime code baseline: `627adb59958b4d6f4a6d87646e472acaa94a48d6`; latest verified runtime/workflow head: `6ab0bed8fe4ed9ec194e3aa899967ea4f84d42b6`; [CI run 289](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47989224177) passes API tests, Expo config/typecheck, and native TypeScript validation.
-- [Staging smoke run 143](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47989224135) passes canonical health, catalog invariants, business/settings/looks reads, and protected-route checks.
+- Current branch tip: `f4b56e09475d1ee66c5115a1e2c82433f5f72953` (`Remove temporary EAS push trigger`).
+- Runtime code baseline: `627adb59958b4d6f4a6d87646e472acaa94a48d6`; latest verified runtime/workflow head: `6ab0bed8fe4ed9ec194e3aa899967ea4f84d42b6`; [CI run 295](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990524500) passes API tests, Expo config/typecheck, and native TypeScript validation.
+- [Staging smoke run 149](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990524418) passes canonical health, catalog invariants, business/settings/looks reads, and protected-route checks.
 - The EAS workflow now refuses any API base URL other than `https://la-posta-boutique-staging.vercel.app`.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
@@ -22,7 +22,7 @@ No store submission or production write is part of this build.
 
 ## Artifact state
 
-- Earlier Android development artifact exists: [EAS build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253); the current-branch attempt [Android EAS probe](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47983825271) stopped before EAS because the GitHub Actions `EXPO_TOKEN` secret was empty. It must be rebuilt after the token is added.
+- Earlier Android development artifact exists: [EAS build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253); the current-branch attempt [current-branch EAS attempt](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990443044) stopped before EAS because the GitHub Actions `EXPO_TOKEN` secret was empty. It must be rebuilt after the token is added.
 - iOS development artifact: not yet built; Apple Developer signing access is required.
 - Physical evidence: not run for Android, iPhone, iPad, or Mac.
 - App Store Connect and Google Play: no submissions.
