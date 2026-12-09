@@ -2,9 +2,6 @@ name: La Posta Android EAS non-blocking development build
 
 'on':
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/eas-android-nonblocking.yml"
 
 permissions:
   contents: read
