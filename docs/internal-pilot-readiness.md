@@ -10,7 +10,7 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PASS | [CI run 295](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990524500) passed API tests, Expo config/typecheck, and native TypeScript validation. |
+| API contract and backend typecheck | PASS | [CI run 295](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48404692483) passed API tests, Expo config/typecheck, and native TypeScript validation. |
 | Native schema-aware status | PASS | The client distinguishes live, seed fallback, schema missing, and unavailable states. |
 | Offline cash/check queue | IMPLEMENTED — DEVICE EVIDENCE PENDING | SecureStore queue preserves the sale idempotency key, retries on app foreground, and shows pending count. Card/processor tenders are never queued. |
 | Public staging catalog | PASS | [Smoke run 149](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990524418) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
