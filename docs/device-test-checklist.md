@@ -1,6 +1,6 @@
 # La Posta Device-Test Checklist (Dec 9, 2026)
 
-**Status:** Final-branch CI, Vercel deployment, canonical health, catalog, protected-route smoke checks, staging database invariants, and the staging-only EAS API guard are green. The Expo Actions token is configured and accepted. The current-branch Android EAS retry is still running in the remote build step after the launcher-resource fix; iOS simulator build is verified successful. Backup/restore and all physical-device evidence remain open.
+**Status:** Final-branch CI, Vercel deployment, canonical health, catalog, protected-route smoke checks, staging database invariants, and the staging-only EAS API guard are green. The Expo Actions token is configured and accepted. The current-branch Android EAS retry is still running in the remote build step after the launcher-resource fix; iOS simulator build is verified successful. Backup/restore is verified in [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) with [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223); all physical-device evidence remains open.
 
 ## 0. Build and environment gates
 
@@ -15,7 +15,7 @@
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build.
 - [x] Final-branch READY deployment [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging) is bound to the canonical staging domain and passed [smoke run 48394736801](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48394736801) after a successful rerun of the transiently failed job.
 - [x] Manual EAS workflow refuses a non-canonical or production API URL before starting a native build.
-- [x] Final-branch schema/seed/invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864); [ ] backup/restore remains pending and should be closed with the manual-only [ephemeral restore workflow](../.github/workflows/staging-backup-restore.yml).
+- [x] Final-branch schema/seed/invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864); [x] backup/restore passed in [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) with retained [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
 
 ## 1. Install & update (Apple-first: Dana's iPhone + iPad + Mac browser, then Android)
 
