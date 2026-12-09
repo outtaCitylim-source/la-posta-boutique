@@ -22,6 +22,12 @@ jobs:
       - name: Install mobile dependencies
         working-directory: apps/mobile
         run: npm install --no-audit --no-fund
+      - name: Generate and verify Gradle wrapper
+        working-directory: apps/mobile/android
+        run: |
+          gradle wrapper --gradle-version 8.10.2 --distribution-type all
+          test -s gradle/wrapper/gradle-wrapper.jar
+          sha256sum gradle/wrapper/gradle-wrapper.jar
       - name: Query exact EAS build
         working-directory: apps/mobile
         run: |
