@@ -63,3 +63,4 @@ jobs:
           retention-days: 30
 
 # This temporary workflow never submits to Google Play.
+# Wrapper generation is also enforced by apps/mobile/scripts/eas-build-pre-install.mjs.
