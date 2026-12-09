@@ -2,6 +2,9 @@ name: La Posta Android local development build
 
 'on':
   workflow_dispatch:
+  push:
+    branches:
+      - codex/staging-native-final
 
 permissions:
   contents: read
@@ -50,6 +53,18 @@ jobs:
           cp "$wrapper_dir/gradle/wrapper/gradle-wrapper.jar" gradle/wrapper/gradle-wrapper.jar
           test -s gradle/wrapper/gradle-wrapper.jar
           sha256sum gradle/wrapper/gradle-wrapper.jar
+
+      - name: Generate ephemeral debug signing keystore
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v -storetype JKS \
+            -keystore android/app/debug.keystore \
+            -storepass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias androiddebugkey -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US"
+          test -s android/app/debug.keystore
 
       - name: Build debug development APK
         run: |
