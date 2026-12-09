@@ -4,18 +4,18 @@ This is the operator handoff for the internal staging build. It does not submit 
 
 ## Current evidence
 
-As of December 7, 2026:
+As of December 9, 2026:
 
 - Repository: [outtaCitylim-source/la-posta-boutique](https://github.com/outtaCitylim-source/la-posta-boutique)
 - Authoritative branch: `codex/staging-native-final`
-- Latest verified code head: `997955023aa1cb0d3d5a38e884515c6b9ed09405`
-- CI run [222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47782634392) passed API tests, Expo configuration/typecheck, and native TypeScript validation.
+- Latest verified code head: `5b8930e8b894507787ab3dd903059adb2574b1c2` on `codex/staging-native-final`.
+- CI run [48399343605](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48399343605) passed API tests, Expo configuration/typecheck, and native TypeScript validation.
 - Native code now includes the Apple-first adaptive shell, iPad rotation/layout support, secure staff sessions, schema-aware staging status, and a device-local cash/check offline queue with idempotent retry.
-- Android EAS development APK [build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) exists, but it predates the latest offline-queue commits. A fresh build is required for current-device evidence.
-- No iOS development build or physical-device evidence exists yet. Apple Developer signing access is still required.
+- Current-branch Android EAS run [48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) passed local preparation and is still waiting on the remote Expo build; no current-branch APK is recorded yet. Earlier Android artifact [build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) predates the current native code.
+- iOS Simulator development build [bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) is verified. Physical iPhone/iPad development-device evidence still requires Apple signing access and installation.
 - iPhone and iPad are the primary native business surfaces. Mac uses the responsive browser/business surface. Android keeps the same business workflows.
-- Neon is connected to Vercel staging. Final-branch live health, catalog invariants, and protected-route smoke are verified. The main-branch backup/restore artifact passed; attach the final-branch manual database workflow artifact before pilot approval.
-- The final-branch staging deployment is READY at [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app) from commit `53d611ed149ac91dc588c5e57842219690b1d930`; [smoke run 97](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47980771081) passed.
+- Neon is connected to Vercel staging. Final-branch live health, catalog invariants, protected-route smoke, and backup/restore are verified; retain [backup/restore artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223) before pilot approval.
+- The final-branch staging deployment is READY at [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app); latest canonical smoke [run 48399343542](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48399343542) passed.
 - Production, live payments, Apple App Store, and Google Play remain untouched.
 
 ## One-time GitHub secrets
