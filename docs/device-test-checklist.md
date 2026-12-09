@@ -4,7 +4,7 @@
 
 ## 0. Build and environment gates
 
-- [x] [La Posta CI run 48404692483](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48404692483) passed API tests, Expo config/typecheck, and native TypeScript validation.
+- [x] [La Posta CI run 48431528692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48431528692) passed API tests, Expo config/typecheck, and native TypeScript validation.
 - [ ] Android emulator smoke failed on [workflow 48419003387](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48419003387) and API 34 retry [workflow 48422693239](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48422693239): hosted AVD never exposed `emulator-5554`; API 30 alternate [workflow 48426589685](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48426589685) hit Maven HTTP 429 before emulator launch. Emulator evidence is not physical-device approval.
 - [x] Current-branch Android staging APK is available from [workflow 48413069985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48413069985) with [artifact 16339368425](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16339368425). ZIP contents were independently verified: APK (149,919,137 bytes), SHA file, and manifest with staging API/package `com.laposta.boutique`; SHA-256 `f8c73d948e6baabd5b4a6fe2b913ff5492b9956cc814c1c7ef36f28597a7f467`. It is a CI-only debug build with an ephemeral signing keystore and no store submission.
 - [x] Expo-managed Android EAS development build [run 48424434446](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48424434446) finished successfully. Retained [artifact 16345497872](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16345497872) contains the FINISHED result for Expo build [901749be-f5f0-4856-a973-365394249c55](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/901749be-f5f0-4856-a973-365394249c55) and its [APK](https://expo.dev/artifacts/eas/vCs2mNez7GmnOE7ab_DcoKO9t7Tp4_ylbagoMW3Z7Sg.apk); package `com.laposta.boutique`, staging development profile, 149,919,137 bytes, SHA-256 `e8a1924e9f2c2a07f535ec8c662a4426edb3bd9ac7ca09f187c1b31604adeb42`. No store submission.
@@ -15,9 +15,22 @@
 - [x] App and smoke workflow are configured to use the canonical staging host `la-posta-boutique-staging.vercel.app`, not a local or production host.
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed.
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build.
-- [x] Final-branch READY deployment [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging) is bound to the canonical staging domain and passed [smoke run 48404692696](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48404692696) after a successful rerun of the transiently failed job.
+- [x] Final-branch READY deployment [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging) is bound to the canonical staging domain and passed [smoke run 48431528739](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48431528739) after a successful rerun of the transiently failed job.
 - [x] Manual EAS workflow refuses a non-canonical or production API URL before starting a native build.
 - [x] Final-branch schema/seed/invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864); [x] backup/restore passed in [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) with retained [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
+
+## 0.1 Exact Android handoff
+
+Use the verified staging APK [here](https://expo.dev/artifacts/eas/vCs2mNez7GmnOE7ab_DcoKO9t7Tp4_ylbagoMW3Z7Sg.apk) while it is available through December 23, 2026. It is package `com.laposta.boutique`, development/staging only, and its SHA-256 is `e8a1924e9f2c2a07f535ec8c662a4426edb3bd9ac7ca09f187c1b31604adeb42`.
+
+1. Download the APK on the Android test device.
+2. Open the downloaded file and allow installation from that browser/files app if Android asks.
+3. Install and open La Posta.
+4. Confirm the screen says `STAGING · Development build` and the API host is the canonical staging host.
+5. Record the device model, Android version, app build, date/time, and screenshots.
+6. Continue with sections 1–7 below; do not enter Dana production credentials or real card data.
+
+The iOS artifact currently proves the simulator build only. A physical iPhone/iPad build and Apple signing evidence remain open.
 
 ## 1. Install & update (Apple-first: Dana's iPhone + iPad + Mac browser, then Android)
 
