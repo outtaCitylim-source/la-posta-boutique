@@ -63,9 +63,12 @@ jobs:
           : > eas-log-http-status.tmp
           while IFS= read -r url; do
             [ -n "$url" ] || continue
-            curl --compressed --fail --silent --show-error --location --max-time 60               -H "Authorization: Bearer $EXPO_TOKEN"               --write-out '%{http_code} %{size_download}\n'               "$url" >> eas-android-log-buffer.tmp 2>> eas-android-log-fetch.stderr
+            part_file=$(mktemp)
+            status_line=$(curl --compressed --fail --silent --show-error --location --max-time 60               -H "Authorization: Bearer $EXPO_TOKEN"               --output "$part_file"               --write-out '%{http_code} %{size_download}'               "$url" 2>> eas-android-log-fetch.stderr)
             status=$?
-            [ "$status" -eq 0 ] || printf 'curl_exit_%s\n' "$status" >> eas-log-http-status.tmp
+            printf '%s exit_%s\n' "$status_line" "$status" >> eas-log-http-status.tmp
+            cat "$part_file" >> eas-android-log-buffer.tmp
+            rm -f "$part_file"
           done < eas-log-urls.tmp
       - name: Create sanitized EAS diagnostic
         if: ${{ always() }}
