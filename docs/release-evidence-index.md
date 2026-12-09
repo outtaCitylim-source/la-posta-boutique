@@ -18,8 +18,8 @@ Updated December 9, 2026. This index covers the staging-only build and internal-
 
 | Gate | Evidence | Status |
 |---|---|---|
-| Android development build | [Android EAS workflow 48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) | RUNNING: launcher-resource fix is included; APK is not recorded until the job finishes and its artifact is checked |
-| Android fallback path | [Non-blocking EAS workflow](../.github/workflows/eas-android-nonblocking.yml) | READY but intentionally dormant while the original run remains live; it will submit once, poll the exact build, and download the APK only after completion |
+| Android development build | [Android EAS workflow 48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) | FIRST RETRY FAILED remotely after EAS build `de27014a-f3ce-494d-96df-13776599416c`; corrected fallback [run 48406025951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48406025951) is polling EAS build `62b7ca59-308c-4b43-a2fd-9cf53cb86345`; APK is not recorded until it finishes and the artifact is verified |
+| Android fallback path | [Non-blocking EAS workflow](../.github/workflows/eas-android-nonblocking.yml) | ACTIVE for the corrected one-shot run 48406025951; it submits once, polls the exact build, records terminal JSON, and downloads the APK only after completion |
 
 ## Still required before internal pilot approval
 
