@@ -52,7 +52,7 @@ jobs:
             echo "Refusing to build: EXPO_PUBLIC_API_BASE_URL must be the verified staging domain."
             exit 1
           fi
-      - name: Install mobile dependencies without a lockfile side effect
+      - name: Install mobile dependencies and create EAS lockfile
         run: |
           npm install --no-audit --no-fund
           test -s package-lock.json
