@@ -32,7 +32,6 @@ jobs:
       - name: Install mobile dependencies without a lockfile side effect
         run: |
           npm install --no-audit --no-fund --package-lock=false
-          npx expo install expo-constants expo-linking react-native-safe-area-context react-native-screens
           rm -f package-lock.json
           cat package.json
       - name: Generate Gradle wrapper from isolated project
