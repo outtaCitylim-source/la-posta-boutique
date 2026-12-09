@@ -1,6 +1,6 @@
 # La Posta Internal Pilot Readiness
 
-**As of:** December 8, 2026  
+**As of:** December 9, 2026  
 **Environment:** staging only  
 **Release posture:** internal pilot is not yet approved; public launch and store submission remain out of scope.
 
@@ -17,9 +17,9 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 | Staff authorization boundary | CI PASS | Guest protected reads remain unauthorized in the API tests. |
 | Reserve-order logic | CI PASS / LIVE RECEIPT PENDING | Duplicate-tap and unpriced-item rejection are covered; a live staging receipt is still required. |
 | Durable staging database | PASS — FINAL LIVE HEALTH | Canonical final-branch health reports Postgres schema ready, durable store ready, zero missing tables. |
-| Database migration/seed/restore | FINAL MIGRATION/SEED PASS — BACKUP/RESTORE PENDING | [Run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864) passed schema migration, insert-only seed safety, 11 products/81 units/one priced belt, and 7 required tables; [artifact 16131879458](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864/artifacts/16131879458). Restore was skipped because `STAGING_BACKUP_RESTORE` was not enabled. |
-| Android development build | PENDING — current-branch EAS run not started | [Last current-branch EAS attempt](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990443044) stopped before EAS because the Actions `EXPO_TOKEN` was empty; the prior APK is stale. |
-| iOS development build | BLOCKED — APPLE SIGNING | No IPA/development client exists yet. |
+| Database migration/seed/restore | PASS — MIGRATION, SEED, INVARIANTS, BACKUP/RESTORE | [Run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864) passed schema/seed/invariants; [backup/restore run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) restored the Neon dump to ephemeral PostgreSQL 17 and retained [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
+| Android development build | IN PROGRESS — CURRENT-BRANCH EAS RUN | [Run 48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) passed local preparation, Expo linking, and staging guards; its remote EAS build/wait step is still live and no APK artifact is recorded yet.
+| iOS development build | PASS — SIMULATOR; PHYSICAL DEVICE PENDING | [EAS build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) completed successfully for iOS Simulator; physical iPhone/iPad signing and evidence remain open.
 | Physical-device evidence | NOT RUN | Android, iPhone, iPad, and Mac browser evidence is not recorded. |
 | Product photo storage | IMPLEMENTED — DEVICE/LIVE EVIDENCE PENDING | Camera capture, bounded upload, Postgres `media_assets` persistence, catalog reload, and removal are implemented and covered by API tests. |
 | Dana’s operating data | BLOCKED | Ten products remain unpriced; photos, policy wording, privacy/support URLs, and holiday hours require Dana. |
@@ -42,11 +42,11 @@ The pilot is limited to:
 1. The final-branch run [47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864) already passed migration, seed safety, and invariants; retain [artifact 16131879458](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864/artifacts/16131879458).
 2. Add a separate disposable `STAGING_RESTORE_DATABASE_URL` and `STAGING_BACKUP_RESTORE=YES`.
 3. Run **Actions → La Posta staging database verification → Run workflow** on `codex/staging-native-final`.
-4. Require the restore report to match 11 products, 81 inventory units, one priced belt, and the required tables.
-5. Keep the pilot closed until the restore artifact is retained.
+4. Retain the verified restore report showing 11 products, 81 inventory units, one priced belt, and the required tables.
+5. Keep the pilot closed until current native artifacts and physical-device evidence are recorded.
 6. Require live health to report `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
 7. The current final-branch Vercel deployment and smoke are green; keep the canonical staging alias on the verified final branch after any runtime change.
-8. Ensure `EXPO_TOKEN` is present and `EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app` to Actions secrets, then run Android and iOS from **La Posta EAS development build**. This workflow is manual and contains no submit step.
+8. `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app` are present and accepted by Actions. Android run [48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) is still in progress; iOS Simulator build [bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) is complete. This workflow is manual and contains no submit step.
 9. Install current builds on physical Android, iPhone, and iPad; test Mac browser separately. Attach screenshots, receipt IDs, build IDs, and timestamps.
 10. Complete the product-photo storage path and record a real upload/reload/delete evidence trail.
 11. Dana reviews the evidence and approves the pilot scope. Only then is the environment ready for internal pilot use.
