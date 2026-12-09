@@ -41,14 +41,16 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('fs');
-          const data = JSON.parse(fs.readFileSync('eas-build-view.json', 'utf8'));
-          for (const url of (data.logFileUrls || [])) {
-            const response = await fetch(url);
-            const body = await response.text();
-            const lines = body.split('\\n');
-            const matches = lines.filter(line => /FAILURE:|What went wrong|A problem occurred|Could not |error:|Execution failed|Run gradlew/i.test(line));
-            console.log(matches.slice(-160).join('\\n'));
-          }
+          (async () => {
+            const data = JSON.parse(fs.readFileSync('eas-build-view.json', 'utf8'));
+            for (const url of (data.logFileUrls || [])) {
+              const response = await fetch(url);
+              const body = await response.text();
+              const lines = body.split('\\n');
+              const matches = lines.filter(line => /FAILURE:|What went wrong|A problem occurred|Could not |error:|Execution failed|Run gradlew/i.test(line));
+              console.log(matches.slice(-160).join('\\n'));
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
           NODE
       - name: Upload EAS status evidence
         if: ${{ always() }}
