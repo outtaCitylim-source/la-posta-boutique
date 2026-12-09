@@ -8,7 +8,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomInt } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { MemoryStore, type Store } from "../_lib/store.ts";
+import { PostgresStore } from "../_lib/db.ts";
+import { CORE_SCHEMA_SQL } from "../_lib/schema.ts";
 import { handleRequest, type ApiRequest, type ApiResponse } from "../_lib/router.ts";
 
 // Test PINs are generated per run — no PIN value is written in any file.
@@ -432,5 +435,164 @@ describe("launch + payments truth", () => {
     const csv = (books.body as { csv: { sales: string } }).csv;
     assert.ok(csv.sales.includes("LP-0001"));
     assert.ok(csv.sales.includes("receipt_number"));
+  });
+});
+
+describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
+  // Fake pg pool: answers the exact queries PostgresStore.init() makes.
+  // schemaApplied flips to true once the core schema is applied, so a
+  // second store on the same pool sees a migrated database.
+  class FakePool {
+    queries: string[] = [];
+    private schemaApplied = false;
+    private businessSeeded = false;
+    private productSeq = 0;
+    private variantSeq = 0;
+    private migrated: boolean;
+    private schemaError?: { code: string };
+    constructor(migrated: boolean, schemaError?: { code: string }) {
+      this.migrated = migrated;
+      this.schemaError = schemaError;
+    }
+    async query(text: string, _params: unknown[] = []): Promise<{ rows: Record<string, unknown>[] }> {
+      this.queries.push(text);
+      if (text.includes("to_regclass")) {
+        return { rows: [{ t: this.migrated || this.schemaApplied ? "businesses" : null }] };
+      }
+      if (text.includes("CREATE TABLE businesses")) {
+        if (this.schemaError) throw this.schemaError;
+        this.schemaApplied = true;
+        return { rows: [] };
+      }
+      if (text.startsWith("SELECT id FROM businesses")) {
+        // Schema existing does NOT mean the business row exists: the seed
+        // inserts the row only after the bootstrap applies the schema.
+        return { rows: this.migrated || this.businessSeeded ? [{ id: 1 }] : [] };
+      }
+      if (text.startsWith("INSERT INTO businesses ")) {
+        this.businessSeeded = true;
+        return { rows: [] };
+      }
+      if (text.startsWith("SELECT id, name FROM roles")) {
+        return {
+          rows: [
+            { id: 1, name: "owner" },
+            { id: 2, name: "staff" },
+            { id: 3, name: "consultant_admin" },
+          ],
+        };
+      }
+      if (text.startsWith("SELECT id FROM users")) {
+        return { rows: [{ id: 1 }, { id: 2 }] };
+      }
+      if (text.includes("INSERT INTO products") && text.includes("RETURNING id")) {
+        this.productSeq += 1;
+        return { rows: [{ id: this.productSeq }] };
+      }
+      if (text.includes("INSERT INTO product_variants") && text.includes("RETURNING id")) {
+        this.variantSeq += 1;
+        return { rows: [{ id: this.variantSeq }] };
+      }
+      if (text.startsWith("SELECT id FROM products WHERE business_id")) {
+        return { rows: [] };
+      }
+      return { rows: [] };
+    }
+    async end(): Promise<void> {}
+  }
+
+  test("embedded schema matches db/schema.sql", () => {
+    const sql = readFileSync(new URL("../../db/schema.sql", import.meta.url), "utf8").trim();
+    assert.equal(CORE_SCHEMA_SQL.trim(), sql);
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE businesses"));
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE products"));
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE inventory_movements"));
+  });
+
+  test("empty database: core schema is applied once, then the seed runs", async () => {
+    const pool = new FakePool(false);
+    const store = new PostgresStore(pool as never);
+    const products = await store.listProducts();
+    assert.deepEqual(products, []);
+    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length;
+    assert.equal(schemaApplies, 1);
+    // Seed ran after the bootstrap: 11 products inserted, belt priced 9890.
+    const inserts = pool.queries.filter((q) => q.includes("INSERT INTO products"));
+    assert.equal(inserts.length, 11);
+    const beltInsert = pool.queries.find((q) => q.includes("INSERT INTO product_variants"));
+    assert.ok(beltInsert);
+  });
+
+  test("second store on the same database does not re-apply the schema", async () => {
+    const pool = new FakePool(false);
+    const first = new PostgresStore(pool as never);
+    await first.listProducts();
+    const second = new PostgresStore(pool as never);
+    await second.listProducts();
+    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length;
+    assert.equal(schemaApplies, 1);
+    // And the second init skipped the seed (businesses row already present).
+    const businessInserts = pool.queries.filter((q) => q.startsWith("INSERT INTO businesses ")).length;
+    assert.equal(businessInserts, 1);
+  });
+
+  test("migrated database: bootstrap is skipped entirely", async () => {
+    const pool = new FakePool(true);
+    const store = new PostgresStore(pool as never);
+    await store.listProducts();
+    assert.equal(pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length, 0);
+    assert.equal(pool.queries.filter((q) => q.includes("INSERT INTO products")).length, 0);
+  });
+
+  test("a concurrent apply racing this one (42P07) is tolerated", async () => {
+    const pool = new FakePool(false, { code: "42P07" });
+    const store = new PostgresStore(pool as never);
+    const products = await store.listProducts();
+    assert.deepEqual(products, []);
+  });
+
+  test("any other schema error still fails init", async () => {
+    const pool = new FakePool(false, { code: "28P01" });
+    const store = new PostgresStore(pool as never);
+    await assert.rejects(
+      () => store.listProducts(),
+      (e: unknown) => (e as { code?: string }).code === "28P01",
+    );
+  });
+});
+
+
+describe("postgres session durability", () => {
+  test("a session survives a new PostgresStore instance and revokes by token hash", async () => {
+    class SessionPool {
+      session: { user_id: number; expires_at: string } | null = null;
+      async query(text: string, params: unknown[] = []): Promise<{ rows: Record<string, unknown>[] }> {
+        if (text.includes("to_regclass")) return { rows: [{ t: "businesses" }] };
+        if (text.startsWith("SELECT id FROM businesses")) return { rows: [{ id: 1 }] };
+        if (text.startsWith("INSERT INTO staff_sessions")) {
+          this.session = { user_id: Number(params[2]), expires_at: String(params[3]) };
+          assert.notEqual(params[1], params[2]);
+          assert.equal(String(params[1]).length, 64);
+          return { rows: [] };
+        }
+        if (text.startsWith("SELECT user_id, expires_at FROM staff_sessions")) {
+          return { rows: this.session ? [this.session] : [] };
+        }
+        if (text.startsWith("DELETE FROM staff_sessions")) {
+          this.session = null;
+          return { rows: [] };
+        }
+        return { rows: [] };
+      }
+      async end(): Promise<void> {}
+    }
+
+    const pool = new SessionPool();
+    const first = new PostgresStore(pool as never);
+    const created = await first.createSession(1);
+    const second = new PostgresStore(pool as never);
+    assert.deepEqual(await second.getSession(created.token), created);
+    await second.revokeSession(created.token);
+    assert.equal(await first.getSession(created.token), null);
   });
 });
