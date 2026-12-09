@@ -2,7 +2,7 @@
 
 ## Current state
 
-- [x] CI and Expo configuration pass on the staging-native branch ([CI 295](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47990524500)).
+- [x] CI and Expo configuration pass on the staging-native branch ([CI 295](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48404692483)).
 - [x] Schema-aware mobile staging status is implemented.
 - [x] Device-local cash/check queue with idempotent retry is implemented.
 - [x] Android development APK exists as an earlier staging artifact.
