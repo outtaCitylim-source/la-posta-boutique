@@ -1,12 +1,12 @@
 # La Posta Device-Test Checklist (Dec 9, 2026)
 
-**Status:** Final-branch CI, Vercel deployment, canonical health, catalog, protected-route smoke checks, staging database invariants, and the staging-only EAS API guard are green. The Expo Actions token is configured and accepted. The current-branch Android EAS retry is still running in the remote build step; iOS simulator profile is prepared but not yet built. Backup/restore and all physical-device evidence remain open.
+**Status:** Final-branch CI, Vercel deployment, canonical health, catalog, protected-route smoke checks, staging database invariants, and the staging-only EAS API guard are green. The Expo Actions token is configured and accepted. The current-branch Android EAS retry is still running in the remote build step; iOS simulator retry run 48381840914 is also in its remote EAS build step. Backup/restore and all physical-device evidence remain open.
 
 ## 0. Build and environment gates
 
 - [x] [La Posta CI run 48380556503](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48380556503) passed API tests, Expo config/typecheck, and native TypeScript validation.
 - [ ] Current-branch Android EAS development build is available. [EAS retry workflow run 48372793233](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48372793233) passed all local preparation steps and remains in the remote EAS build step; no APK is recorded until the run finishes and the artifact is verified.
-- [x] Manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports the prepared `development-simulator` profile and passed CI; [ ] the simulator build itself has not started.
+- [x] Manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports the prepared `development-simulator` profile and passed CI; [ ] [iOS simulator retry run 48381840914](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48381840914) has not yet produced its artifact.
 - [ ] Android and iOS builds show `STAGING · Development build` after installation.
 - [ ] Development build may use the Expo platform-default icon/splash; do not treat that as release branding approval.
 - [x] Canonical `GET /api/v1/health` returns 200 with `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, and `durableStoreReady: true`.
