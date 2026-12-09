@@ -1,11 +1,6 @@
 name: Temporary La Posta iOS EAS device build
 
 'on':
-  push:
-    branches:
-      - codex/staging-native-final
-    paths:
-      - .github/workflows/eas-ios-device.yml
   workflow_dispatch:
 
 permissions:
