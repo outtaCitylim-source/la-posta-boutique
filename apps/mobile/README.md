@@ -7,7 +7,7 @@ Run locally: `npm install`, then `npx expo start`. Development, preview, and pro
 - Branch: `codex/staging-native-final`
 - API: `https://la-posta-boutique-staging.vercel.app`
 - The Expo Actions token is configured and accepted: the current workflow passed dependency installation, Gradle-wrapper preparation, and Expo project initialization/linking.
-- Current-branch Android development build: [EAS retry workflow run 48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) is still running in the remote EAS build step after the missing launcher-resource fix. The APK URL is not recorded until that run finishes and its evidence is verified.
+- Current-branch Android development build: first EAS retry [48393257414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48393257414) failed remotely after local preparation passed. Corrected fallback [48406025951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48406025951) is polling EAS build 62b7ca59-308c-4b43-a2fd-9cf53cb86345. The APK URL is not recorded until that run finishes and its evidence is verified.
 - Earlier Android artifact [build af6391ed](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253) predates the current native code and is not current-branch evidence.
 - iOS simulator development build is verified: [EAS build `bc0f1b10`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). A physical iPhone/iPad build will require Apple signing access.
 - No App Store Connect or Google Play submission has been made. Production remains untouched.
