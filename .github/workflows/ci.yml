@@ -17,6 +17,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run typecheck
+      - run: node --check scripts/verify-staging-writes.mjs
 
   mobile:
     name: Expo config and TypeScript
