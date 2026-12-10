@@ -30,8 +30,8 @@ for (const marker of requiredMarkers) {
   }
 }
 
-const openCount = (html.match(/<script/gi) || []).length;
-const closeCount = (html.match(/<\\/script>/gi) || []).length;
+const openCount = html.split("<script").length - 1;
+const closeCount = html.split("</script>").length - 1;
 if (openCount !== 1 || closeCount !== 1) {
   fail("expected exactly one inline script, found " + openCount + " open and " + closeCount + " close tags");
 }
