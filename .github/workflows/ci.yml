@@ -23,6 +23,8 @@ jobs:
       - run: node scripts/verify-staging-isolation.mjs
       - run: node --check scripts/verify-health-route.mjs
       - run: node scripts/verify-health-route.mjs
+      - run: node --check scripts/verify-payment-route.mjs
+      - run: node scripts/verify-payment-route.mjs
       - run: node --check scripts/verify-public-storefront.mjs
       - run: node scripts/verify-public-storefront.mjs
 
