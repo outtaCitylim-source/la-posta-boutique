@@ -35,4 +35,5 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npx expo config --json
+      - run: npx expo export --platform web
       - run: npm run typecheck
