@@ -2,6 +2,8 @@
 
 Updated December 10, 2026. This is the active staging handoff for the La Posta ecosystem.
 
+Current status and the authoritative test count live in [docs/launch-readiness.md](launch-readiness.md). This pack is supporting evidence and an operator handoff.
+
 ## Product direction
 
 La Posta uses one Expo/React Native codebase for iPhone, iPad, and Android. iPhone and iPad are the primary business surfaces. Mac uses the responsive web/business surface against the same API. Android preserves the same catalog, register, inventory, orders, people, money, payments, and guide workflows.
@@ -11,20 +13,22 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Native app source is verified at `be62296f392b06c0440dbf5c03b4f4e1e91f3b11`; staging build/evidence commit: `a4db547ef79de14e5fee174ba2f19c2054fcb9fc` on `codex/staging-native-final`.
+- Current branch head is `4c973a7d`; the implementation/mobile validation change is `7a3b05d`. Documentation-only commits may advance the branch head.
 - The Expo Actions token is configured and accepted. The current Android retry passed dependency installation, isolated Gradle-wrapper generation, and Expo project initialization/linking.
-- CI and staging smoke for the current branch pass: [CI run 48459410456](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48459410456) and [staging smoke run 48459410403](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48459410403).
+- CI and staging smoke for the current branch pass: [CI run 48488230494](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48488230494) and [staging smoke run 48488230593](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48488230593).
 - The manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports `development` and `development-simulator` profiles, uses a 120-minute timeout, and has passed CI.
 - The EAS workflow refuses any API base URL other than `https://la-posta-boutique-staging.vercel.app`.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
 - Cash/check offline failures now persist locally with the original `clientRef`, retry when the app becomes active, and show a pending count. Card and processor-backed tenders are never silently queued.
-- The backend durability gate is green in CI 48459410456: the generated runtime schema matches `db/schema.sql`, empty staging bootstraps safely, concurrent duplicate-table races are the only tolerated bootstrap failure, and `staff_sessions` stores SHA-256 bearer-token hashes.
+- The backend durability gate is green in CI 48488230494: the generated runtime schema matches `db/schema.sql`, empty staging bootstraps safely, concurrent duplicate-table races are the only tolerated bootstrap failure, and `staff_sessions` stores SHA-256 bearer-token hashes.
 - The native product-photo feature uses CameraView, validates compressed image data, uploads through the authenticated API, persists in `media_assets`, reloads in the catalog, and supports removal. Physical-device/live Neon evidence remains open; external object storage can replace the bounded Postgres media adapter later if scale requires it.
 
 ## Artifact state
 
-- Current Android EAS development build is verified: [run 48457681921](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48457681921), [artifact 16359178566](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16359178566), and Expo build [72dcde15-9918-4d7d-a278-33f2e2f55d5b](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/72dcde15-9918-4d7d-a278-33f2e2f55d5b); the retained artifact contains the staging APK, package `com.laposta.boutique`, and no store submission.
+The verified Android artifact remains usable. A later Android rebuild was refused only because the Expo Free-plan monthly Android quota was exhausted; a new build requires the Jan. 1, 2027 reset or approved Expo plan/credits.
+
+- Current Android EAS development build is verified: [run 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065), [artifact 16366139314](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16366139314), and Expo build [72dcde15-9918-4d7d-a278-33f2e2f55d5b](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/72dcde15-9918-4d7d-a278-33f2e2f55d5b); the retained artifact contains the staging APK, package `com.laposta.boutique`, and no store submission.
 - iOS Simulator development build is verified successful: [EAS build `bc0f1b10`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). The physical-device attempt [run 48432092023](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48432092023) reached Expo but could not find an iOS distribution certificate/profile, so no `.ipa` was produced. Physical iPhone/iPad evidence remains open.
 - Physical evidence has not yet been run for Android, iPhone, iPad, or Mac.
 - App Store Connect and Google Play: no submissions.
