@@ -101,8 +101,8 @@ The P0 product-photo path now captures on-device, persists a bounded compressed 
 
 The first live receipt evidence is intentionally manual because it performs reversible writes in isolated staging. In GitHub repository settings, add these Actions secrets without putting their values in chat or files:
 
-- `STAGING_OWNER_ID`: the numeric staging owner staff-place ID.
-- `STAGING_OWNER_PIN`: the staging owner PIN that was claimed for testing.
+- `STAGING_OWNER_ID`: `1` for the approved seed's Dana Bird owner staff place.
+- `STAGING_OWNER_PIN`: the staging-only owner PIN that was claimed for testing; never paste it into chat.
 
 Then open **Actions → Staging write evidence → Run workflow**, select `codex/staging-native-final`, type `YES` in the confirmation field, and run it. The workflow is hard-locked to `https://la-posta-boutique-staging.vercel.app`; it creates synthetic cash and check sales, checks the exact receipt math and duplicate-tap behavior, voids both sales, verifies inventory returned to its starting count, captures closeout, and uploads only sanitized JSON evidence. It does not touch production, submit a store build, or print the PIN/token.
 
