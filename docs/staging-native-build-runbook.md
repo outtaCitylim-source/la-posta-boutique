@@ -108,6 +108,12 @@ Then open **Actions → Staging write evidence → Run workflow**, select `codex
 
 Do not mark the receipt gate passed from a green CI run alone. Link the successful workflow run and its retained artifact in `docs/release-evidence-index.md` after the run completes.
 
+## Live photo persistence workflow
+
+After the owner secrets exist, open **Actions → Staging photo evidence → Run workflow** on `codex/staging-native-final`, type `YES`, and run it. The verifier targets only the canonical staging URL, captures the existing Turquoise Belt photo state, writes a synthetic JPEG data URI, reloads the catalog to prove persistence, restores the original photo or null value exactly, and uploads sanitized JSON. It is reversible and does not submit builds or touch production.
+
+This workflow proves live database persistence. It does not replace the physical-device camera test in `device-test-checklist.md`.
+
 ## Stop conditions
 
 Stop the pilot if health is memory mode or schema-missing, a native build is not visibly staging-labeled, a payment is shown as succeeded without provider confirmation, a write reaches production, a duplicate sale is created, or a workflow proposes an App Store/Google Play submission.
