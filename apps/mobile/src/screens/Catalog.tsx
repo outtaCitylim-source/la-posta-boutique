@@ -111,7 +111,7 @@ export default function Catalog() {
       <View style={[s.card, { marginTop: 12 }]}>
         <Text style={type.h2}>Shop the Look</Text>
         <Text style={[type.small, { marginTop: 4 }]}>
-          Outfits put together from the shop floor. Photos coming soon from Dana.
+          Outfits put together from the shop floor. Dana can add look photos from the staff Products screen.
         </Text>
         <SecondaryButton
           label={looksOpen ? 'Hide looks' : 'See 4 looks'}
@@ -215,7 +215,7 @@ function ProductCard({ product }: { product: Product }) {
           }}
         >
           <Text style={{ fontSize: 40 }}>👗</Text>
-          <Text style={[type.caption, { marginTop: 6 }]}>Photo coming soon</Text>
+          <Text style={[type.caption, { marginTop: 6 }]}>No photo yet</Text>
         </View>
       )}
       <View style={{ padding: 12 }}>
