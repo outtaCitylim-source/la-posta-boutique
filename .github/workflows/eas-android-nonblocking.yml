@@ -1,6 +1,12 @@
 name: La Posta Android EAS non-blocking development build
 
 'on':
+  push:
+    branches:
+      - codex/staging-native-final
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/eas-android-nonblocking.yml"
   workflow_dispatch:
 
 permissions:
