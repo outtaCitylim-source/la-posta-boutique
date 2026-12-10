@@ -21,6 +21,8 @@ jobs:
       - run: node --check scripts/verify-staging-photo.mjs
       - run: node --check scripts/verify-staging-isolation.mjs
       - run: node scripts/verify-staging-isolation.mjs
+      - run: node --check scripts/verify-public-storefront.mjs
+      - run: node scripts/verify-public-storefront.mjs
 
   mobile:
     name: Expo config and TypeScript
