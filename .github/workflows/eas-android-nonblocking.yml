@@ -53,11 +53,11 @@ jobs:
         working-directory: apps/mobile
         run: |
           set -euo pipefail
-          keytool -genkeypair -v -storetype JKS \\
-            -keystore android/app/debug.keystore \\
-            -storepass android \\
-            -keyalg RSA -keysize 2048 -validity 10000 \\
-            -alias androiddebugkey -keypass android \\
+          keytool -genkeypair -v -storetype JKS \
+            -keystore android/app/debug.keystore \
+            -storepass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias androiddebugkey -keypass android \
             -dname "CN=Android Debug,O=Android,C=US"
           test -s android/app/debug.keystore
 
