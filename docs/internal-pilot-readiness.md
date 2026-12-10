@@ -62,6 +62,10 @@ The repository now contains a manual-only workflow at [`.github/workflows/stagin
 
 Run **Actions → Staging write evidence → Run workflow** on `codex/staging-native-final`, enter `YES`, and retain the sanitized artifact. The workflow logs into staging, creates one synthetic cash sale and one synthetic check sale, verifies the cash total/change, duplicate `clientRef`, pending check state, void responses, stock restoration, and closeout, then logs out. It is hard-guarded to `https://la-posta-boutique-staging.vercel.app` and never targets production. This gate remains open until that workflow has completed successfully and the artifact is linked here.
 
+## Live photo persistence evidence
+
+The repository now also contains a manual-only workflow at [`.github/workflows/staging-photo-evidence.yml`](../.github/workflows/staging-photo-evidence.yml) and [`scripts/verify-staging-photo.mjs`](../scripts/verify-staging-photo.mjs). With the same staging owner secrets and an explicit `YES`, it saves the current Turquoise Belt photo state, writes a synthetic bounded JPEG data URI, verifies catalog reload, restores the original value exactly, and uploads sanitized evidence. This proves the live Postgres path without leaving synthetic media behind. The gate remains open until a successful run is retained; physical camera capture and device reload evidence are still separate requirements.
+
 ## No-go conditions
 
 Keep the pilot closed if health reports memory or schema missing, a write can reach production, an unpriced item can be sold, stock bypasses the signed ledger, a duplicate tap creates two records, a check or manually recorded card is shown as paid, a refund/void/closeout is not reproducible, a build is not staging-labeled, or Dana has not approved the final policies and scope.
