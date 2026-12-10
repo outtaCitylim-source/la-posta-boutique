@@ -4,8 +4,8 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 ## Current gate state
 
-- [x] **API and source CI:** [CI run 48488842689](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48488842689) passed **37/37 API tests**, 0 failures, API typecheck, route guards, staging-isolation guard, and the mobile validation job.
-- [x] **Canonical staging smoke:** [smoke run 48488842749](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48488842749) passed against the canonical Vercel staging host.
+- [x] **API and source CI:** [CI run 48490170198](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490170198) passed **37/37 API tests**, 0 failures, API typecheck, route guards, staging-isolation guard, and the mobile validation job.
+- [x] **Canonical staging smoke:** [smoke run 48490170433](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490170433) passed against the canonical Vercel staging host.
 - [x] **Durable staging storage:** health reports Postgres/schema/durable-store ready with zero missing tables; catalog remains 11 products / 81 units.
 - [x] **Schema, seed, invariants, backup/restore:** [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) and [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
 - [x] **Android EAS development build:** [workflow 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065), [artifact 16366139314](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16366139314), and [Expo build 23096336-2396-408a-9127-a573d36a7f0c](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/23096336-2396-408a-9127-a573d36a7f0c). Staging-only; no store submission.
