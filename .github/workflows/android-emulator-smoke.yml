@@ -12,7 +12,8 @@ permissions:
 jobs:
   smoke:
     name: Android staging emulator launch and evidence
-    runs-on: ubuntu-latest
+    # Pin the hosted image: the latest image failed before ADB exposed the AVD.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
       run:
@@ -94,7 +95,6 @@ jobs:
           heap-size: 512M
           disk-size: 4G
           emulator-boot-timeout: 900
-          disable-linux-hw-accel: true
           script: |
             set -euo pipefail
             adb install -r apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
