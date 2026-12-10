@@ -1,6 +1,6 @@
 # La Posta Internal Pilot Readiness
 
-**As of:** December 9, 2026  
+**As of:** December 10, 2026  
 **Environment:** staging only  
 **Release posture:** internal pilot is not yet approved; public launch and store submission remain out of scope.
 
@@ -10,10 +10,10 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PASS | [CI run 48431134935](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48431134935) passed API tests, Expo config/typecheck, and native TypeScript validation. |
+| API contract and backend typecheck | PASS | [CI run 48436016612](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016612) passed API tests, Expo config/typecheck, and native TypeScript validation. |
 | Native schema-aware status | PASS | The client distinguishes live, seed fallback, schema missing, and unavailable states. |
 | Offline cash/check queue | IMPLEMENTED — DEVICE EVIDENCE PENDING | SecureStore queue preserves the sale idempotency key, retries on app foreground, and shows pending count. Card/processor tenders are never queued. |
-| Public staging catalog | PASS | [Smoke run 48431134925](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48431134925) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
+| Public staging catalog | PASS | [Smoke run 48436016647](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016647) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
 | Staff authorization boundary | CI PASS | Guest protected reads remain unauthorized in the API tests. |
 | Reserve-order logic | CI PASS / LIVE RECEIPT PENDING | Duplicate-tap and unpriced-item rejection are covered; a live staging receipt is still required. |
 | Durable staging database | PASS — FINAL LIVE HEALTH | Canonical final-branch health reports Postgres schema ready, durable store ready, zero missing tables. |
@@ -26,7 +26,7 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 | Dana’s operating data | BLOCKED | Ten products remain unpriced; photos, policy wording, privacy/support URLs, and holiday hours require Dana. |
 | Live payments | INTENTIONALLY OFF | Stripe/Square/Clover remain `not_connected`; cards stay disabled until a separate test-mode matrix is authorized. |
 
-## Pilot scope
+## Runtime schema bootstrap and durable sessions\n\n**PASS — CI 48436016612.** The canonical branch schema is embedded and packaged for the Vercel runtime; an empty staging database bootstraps once, a concurrent duplicate-table race is the only tolerated bootstrap error, and staff bearer sessions persist as SHA-256 hashes in Postgres. The 36-test API gate and staging smoke are green.\n\n## Pilot scope
 
 The pilot is limited to:
 
