@@ -14,8 +14,8 @@ This is the current status snapshot for the La Posta staging-native branch. Olde
 ## Source and automated verification
 
 - Branch: `codex/staging-native-final`
-- Latest source commit: [`e29064a`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e29064a2cbb25b9aa7e08f753dbe4743cf00073b2)
-- CI: [run 48468705864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48468705864) — passed
+- Latest source commit: [`dded633a`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/dded633a968cd0e606062a227bb5bb6e0d1896b6)
+- CI: [run 48473153147](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153147) — passed
   - API tests
   - API typecheck
   - staging isolation guard
@@ -25,7 +25,7 @@ This is the current status snapshot for the La Posta staging-native branch. Olde
   - Expo config
   - Expo web export
   - mobile TypeScript
-- Staging smoke: [run 48468705893](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48468705893) — passed
+- Staging smoke: [run 48473153075](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153075) — passed
   - health
   - public storefront reads
   - protected admin guards
@@ -33,7 +33,7 @@ This is the current status snapshot for the La Posta staging-native branch. Olde
 
 ## Live staging verification
 
-The current canonical staging host is now assigned to the verified READY deployment. The newest CI-only documentation commit has not been rebuilt, but it does not change runtime behavior.
+The current canonical staging host is assigned to the verified READY deployment. The latest mobile-only source commit is being verified by CI and EAS; it does not change the deployed Vercel backend runtime.
 
 The current deployment is:
 
@@ -78,6 +78,7 @@ The payment status route is intentionally truthful. It does not connect Stripe, 
 - Staff sessions are persisted as hashed tokens in the shared `staff_sessions` table, so a session created by one serverless function can be checked by another.
 - A route guard runs in CI to prevent the dedicated function and shared-session contract from drifting.
 - Database failure returns a truthful 503 from the dedicated route; it does not report a false payment state.
+- The staff business rail uses an iPad-friendly portrait breakpoint while retaining the Android phone/tablet layout behavior.
 
 ## Native build evidence
 
