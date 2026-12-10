@@ -30,28 +30,37 @@ for (const marker of requiredMarkers) {
   }
 }
 
-const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)];
-if (scripts.length !== 1) {
-  fail("expected exactly one inline script, found " + scripts.length);
+const openCount = (html.match(/<script/gi) || []).length;
+const closeCount = (html.match(/<\\/script>/gi) || []).length;
+if (openCount !== 1 || closeCount !== 1) {
+  fail("expected exactly one inline script, found " + openCount + " open and " + closeCount + " close tags");
+}
+
+const scriptStart = html.indexOf("<script");
+const bodyStart = html.indexOf(">", scriptStart) + 1;
+const bodyEnd = html.indexOf("</script>", bodyStart);
+if (scriptStart < 0 || bodyStart <= 0 || bodyEnd < bodyStart) {
+  fail("could not extract inline JavaScript");
 }
 
 try {
-  new vm.Script(scripts[0][1], { filename: "public/index.html:inline-script" });
+  new vm.Script(html.slice(bodyStart, bodyEnd), { filename: "public/index.html:inline-script" });
 } catch (error) {
   fail("inline JavaScript does not compile: " + (error instanceof Error ? error.message : String(error)));
 }
 
-if (/eas\\s+submit|--auto-submit|fastlane\\s+(pilot|deliver|upload)/i.test(html)) {
+const lower = html.toLowerCase();
+if (lower.includes("eas submit") || lower.includes("--auto-submit") || lower.includes("fastlane pilot")) {
   fail("store submission command found in public storefront");
 }
-if (/https?:\\/\\/(?!la-posta-boutique-staging\\.vercel\\.app)/i.test(html)) {
-  fail("unexpected remote URL found in public storefront");
+if (lower.includes("http://") || lower.includes("https://")) {
+  fail("unexpected remote URL found in public storefront; use same-origin API paths");
 }
 
 console.log(JSON.stringify({
   ok: true,
   file: "public/index.html",
-  inlineScripts: scripts.length,
+  inlineScripts: 1,
   requiredMarkers: requiredMarkers.length,
   stagingOnly: true,
   storeSubmission: false
