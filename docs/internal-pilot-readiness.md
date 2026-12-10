@@ -26,7 +26,11 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 | Dana’s operating data | BLOCKED | Ten products remain unpriced; photos, policy wording, privacy/support URLs, and holiday hours require Dana. |
 | Live payments | INTENTIONALLY OFF | Stripe/Square/Clover remain `not_connected`; cards stay disabled until a separate test-mode matrix is authorized. |
 
-## Runtime schema bootstrap and durable sessions\n\n**PASS — CI 48436016612.** The canonical branch schema is embedded and packaged for the Vercel runtime; an empty staging database bootstraps once, a concurrent duplicate-table race is the only tolerated bootstrap error, and staff bearer sessions persist as SHA-256 hashes in Postgres. The 36-test API gate and staging smoke are green.\n\n## Pilot scope
+## Runtime schema bootstrap and durable sessions
+
+**PASS — CI 48436016612.** The canonical branch schema is embedded and packaged for the Vercel runtime; an empty staging database bootstraps once, a concurrent duplicate-table race is the only tolerated bootstrap error, and staff bearer sessions persist as SHA-256 hashes in Postgres. The 36-test API gate and staging smoke are green.
+
+## Pilot scope
 
 The pilot is limited to:
 
