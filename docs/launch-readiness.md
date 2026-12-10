@@ -8,7 +8,7 @@ This document is the single current source of truth for launch status and the AP
 
 ### Authoritative automated count
 
-- **37 API tests passed, 0 failed** in [CI run 48487945400](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48487945400), from the `npm test` command.
+- **37 API tests passed, 0 failed** in [CI run 48488842689](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48488842689), from the `npm test` command.
 - The same run passed API typecheck, staging-isolation, health-route, payment-route, and public-storefront guards, plus the mobile validation job.
 - **Use 37/37 as the current count.** The 23 in older README text, 29/29 in the Dec. 7 changelog entry, and 36 in older API/device notes are historical or stale references and are not current totals.
 
@@ -16,7 +16,7 @@ This document is the single current source of truth for launch status and the AP
 
 - Branch: `codex/staging-native-final`
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)
-- [Staging smoke run 48487945260](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48487945260) passed.
+- [Staging smoke run 48488842749](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48488842749) passed.
 - Read-only runtime recheck: health and catalog returned 200; protected products and payment-connection routes returned 401 without staff authentication.
 - Live health reports `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, `durableStoreReady: true`, and `missingTableCount: 0`.
 - Approved staging catalog remains 11 products and 81 units. Only the Turquoise Belt is priced at $98.90; ten product prices are still intentionally blank.
