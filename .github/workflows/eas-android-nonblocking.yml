@@ -74,8 +74,8 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US"
           test -s android/app/debug.keystore
 
-      - name: Submit Android build without holding the runner
-        id: submit
+      - name: Start Android development build without holding the runner
+        id: start
         run: |
           npx eas-cli@latest build \
             --profile development \
@@ -115,7 +115,7 @@ jobs:
 
       - name: Poll the exact EAS build
         env:
-          BUILD_ID: ${{ steps.submit.outputs.build_id }}
+          BUILD_ID: ${{ steps.start.outputs.build_id }}
         run: |
           set -euo pipefail
           for attempt in $(seq 1 120); do
@@ -142,7 +142,7 @@ jobs:
 
       - name: Download finished Android APK
         env:
-          BUILD_ID: ${{ steps.submit.outputs.build_id }}
+          BUILD_ID: ${{ steps.start.outputs.build_id }}
         run: |
           set -euo pipefail
           rm -f ./*.apk eas-build-download.log
