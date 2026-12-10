@@ -132,7 +132,7 @@ Strider does the Muse-app side. Codex does the standalone Expo/API side in `work
 
 
 ## 0.6 UPDATE Dec 10, 2026 — current staging-native verification (supersedes older “current state” sections)
-- Branch head is `be62296f392b06c0440dbf5c03b4f4e1e91f3b11` on `codex/staging-native-final`.
+- Implementation code head is `be62296f392b06c0440dbf5c03b4f4e1e91f3b11`; current handoff/docs branch head is `a77fb714fa664e96c7db22e56e6f804292dcf8d6` on `codex/staging-native-final`.
 - CI [run 48436016612](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016612) is green: 36 API tests pass, API/typecheck pass, Expo config/typecheck pass, and native TypeScript validation pass.
 - Staging smoke [run 48436016647](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016647) is green against `https://la-posta-boutique-staging.vercel.app`.
 - The Postgres adapter now bootstraps an empty staging database from the branch’s canonical `db/schema.sql` through generated `api/_lib/schema.ts` / runtime `schema.js`, tolerates only the expected concurrent duplicate-table race, and seeds only an empty business. Staff bearer sessions are stored as SHA-256 token hashes in `staff_sessions`, so a Vercel restart does not silently sign staff out. Health reports schema/durability state and catalog counts.
