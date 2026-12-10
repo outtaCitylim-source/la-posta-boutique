@@ -19,8 +19,9 @@ white "BOOTS, DENIM & TURQUOISE — STRAIGHT FROM POST, TEXAS" headline,
 rewards band, visit/FAQ, and dark "You're shopping" + Staff sign-in
 bottom bar. Palette: black `#0a0a0c`, blush `#fdeef2`, pink `#e91e63`,
 deep `#c2185b`, hot `#ff2e7e`, teal `#0b7c6e`/`#095c51`, turquoise
-`#43e0cb`, ink `#141114`, radius 18. Hero uses the existing local brand
-asset until Dana supplies the real shop-table photo. Staff screens and data/API behavior are unchanged.
+`#43e0cb`, ink `#141114`, radius 18. Hero uses the real shop-table photo
+extracted Dec. 10, 2026 from `La_Posta_Boutique.html`
+(`assets/shop-table-hero.jpg`, 1672×941). Staff screens and data/API behavior are unchanged.
 Only the Turquoise Belt is priced ($98.90); other products say "Price in
 store" and show a labelled photo placeholder until Dana supplies prices
 and real photos.

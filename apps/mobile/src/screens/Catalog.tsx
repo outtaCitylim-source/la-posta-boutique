@@ -103,7 +103,7 @@ export default function Catalog() {
         </View>
         <SeedBanner />
         <View style={{ backgroundColor: colors.ink, borderRadius: 24, borderWidth: 3, borderColor: colors.tealBright, padding: 10, marginTop: 10, marginBottom: 24, shadowColor: colors.tealBright, shadowOpacity: 0.55, shadowRadius: 22, shadowOffset: { width: 0, height: 0 }, elevation: 12 }}>
-          <Image source={require('../../assets/icon.png')} accessibilityLabel="La Posta turquoise belt buckle sign" style={{ width: '100%', height: 280, borderRadius: 18 }} resizeMode="cover" />
+          <Image source={require('../../assets/shop-table-hero.jpg')} accessibilityLabel="Inside La Posta Boutique: a mannequin in a printed kimono and turquoise jewelry, with tooled-leather handbags and lace-up boots" style={{ width: '100%', height: 280, borderRadius: 18 }} resizeMode="cover" />
           <Text style={{ color: colors.white, fontSize: 18, lineHeight: 26, textAlign: 'center', paddingHorizontal: 12, paddingVertical: 16 }}>This week&apos;s table at the shop — kimonos, boots, bags &amp; turquoise. Come see it in person!</Text>
         </View>
         <Text style={[type.sectionScript, { textAlign: 'center', marginBottom: 6 }]}>welcome in, y&apos;all</Text>
