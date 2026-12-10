@@ -1,0 +1,121 @@
+# La Posta current release status — 2026-12-10
+
+This is the current status snapshot for the La Posta staging-native branch. Older dated evidence files remain historical records; use this file for the current decision.
+
+## Safety boundary
+
+- Environment: staging only.
+- Production: untouched.
+- Apple App Store submission: not performed.
+- Google Play submission: not performed.
+- Live card payments: not connected or run.
+- Test data: approved seed plus synthetic test data only.
+
+## Source and automated verification
+
+- Branch: `codex/staging-native-final`
+- Latest source commit: [`e29064a`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e29064a2cbb25b9aa7e08f753dbe4743cf00073b2)
+- CI: [run 48468705864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48468705864) — passed
+  - API tests
+  - API typecheck
+  - staging isolation guard
+  - health-route guard
+  - dedicated payment-route guard
+  - public storefront guard
+  - Expo config
+  - Expo web export
+  - mobile TypeScript
+- Staging smoke: [run 48468705893](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48468705893) — passed
+  - health
+  - public storefront reads
+  - protected admin guards
+  - staging persistence/invariant gate
+
+## Live staging verification
+
+The current latest READY preview is:
+
+- Deployment: `dpl_Fa7ovMtAciU4KNCac3rMpxyP4wmb`
+- Runtime commit: `ded98ffe8a66f84ad84c46256f7526ea9bef2d82`
+- URL: https://la-posta-boutique-staging-fzqyayl89.vercel.app
+- Vercel record: [open deployment](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/Fa7ovMtAciU4KNCac3rMpxyP4wmb)
+- State: READY
+- Target: staging preview, not production
+
+Live requests verified on 2026-12-10:
+
+| Request | Result | Evidence |
+|---|---:|---|
+| `GET /api/v1/health` | 200 | Postgres, schema ready, durable store ready, 0 missing tables |
+| `GET /api/v1/catalog` | 200 | 11 products, 81 units, Turquoise Belt $98.90 |
+| `GET /api/v1/payments/connections` without staff bearer | 401 | Staff authentication is enforced |
+| `GET /api/v1/products` without staff bearer | 401 | Admin reads remain protected |
+
+The health response reported:
+
+```json
+{
+  "configuredStoreMode": "postgres",
+  "storeStatus": "ready",
+  "schemaReady": true,
+  "durableStoreReady": true,
+  "missingTableCount": 0,
+  "products": 11,
+  "units": 81,
+  "beltPriceCents": 9890
+}
+```
+
+The payment status route is intentionally truthful. It does not connect Stripe, Square, or Clover and cannot report a provider as succeeded.
+
+## What changed in the current source
+
+- The payment-connection status route is an explicit Vercel function at `api/v1/payments/connections.ts`.
+- It delegates to the shared API router, so authentication and payment-state wording remain centralized.
+- Staff sessions are persisted as hashed tokens in the shared `staff_sessions` table, so a session created by one serverless function can be checked by another.
+- A route guard runs in CI to prevent the dedicated function and shared-session contract from drifting.
+- Database failure returns a truthful 503 from the dedicated route; it does not report a false payment state.
+
+## Native build evidence
+
+- Android EAS development build: [Expo build 72dcde15](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/72dcde15-9918-4d7d-a278-33f2e2f55d5b)
+  - package: `com.laposta.boutique`
+  - staging/development only
+  - no Google Play submission
+- iOS Simulator development build: [Expo build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190)
+  - simulator build verified
+  - no App Store submission
+- Physical Android, iPhone, and iPad evidence: still open.
+- Physical iOS build: still requires Apple distribution credentials.
+
+## Remaining gates
+
+| Gate | Owner | Status |
+|---|---|---|
+| Deploy the exact `e29064a` commit | Vercel account | Blocked by Vercel `api-deployments-free-per-day` Hobby quota; latest request returned 402 with a 24-hour retry window |
+| Install and test Android APK on a real phone | Dillon/tester | Open |
+| Install and test on a physical iPhone/iPad | Dillon/tester | Open; Apple signing required |
+| Test Mac browser storefront and staff workflow | Dillon/tester | Open |
+| Dana claims owner place/PIN | Dana | Open; never enter her PIN in repository or chat |
+| Dana supplies prices, photos, policies, and launch answers | Dana | Open |
+| Live synthetic cash/check/refund/void/closeout evidence | Approved staging owner/tester | Open |
+| Photo save/reload/remove evidence | Approved staging owner/tester | Open |
+| Card-provider test matrix | Dana + provider authorization | Intentionally not started |
+| Production deployment or store submission | Explicit approval required | Out of scope for this workstream |
+
+## Exact next order
+
+1. Do not change production and do not submit either store.
+2. Install the Android development APK and record device model, Android version, build ID, and screenshots.
+3. Run the Mac browser checklist against the verified staging URL.
+4. Obtain Apple Developer signing access if physical iPhone/iPad evidence is required.
+5. Run the iOS device build workflow; do not use a simulator result as physical-device evidence.
+6. Run the approved synthetic staging write-evidence workflow for cash, check, duplicate tap, refund, void, and closeout.
+7. Run the approved photo-evidence workflow.
+8. Have Dana complete the business-data and usability pilot.
+9. When the Vercel quota resets, deploy the exact latest branch commit and repeat the live health, catalog, and protected-route checks.
+10. Keep cards disabled until a separate provider test matrix is authorized and passes.
+
+## Decision
+
+The staging backend is operational and durable, and the source/CI gates are green. The La Posta ecosystem is not yet approved for a public launch or a Dana internal pilot because physical-device evidence, live staging write evidence, Dana's business-data approval, and the card/store gates remain incomplete.
