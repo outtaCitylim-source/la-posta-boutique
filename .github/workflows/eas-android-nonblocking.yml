@@ -46,6 +46,18 @@ jobs:
           npm install --no-audit --no-fund
           test -s package-lock.json
 
+      - name: Generate Gradle wrapper jar for the EAS upload
+        run: |
+          set -euo pipefail
+          wrapper_dir="$(mktemp -d)"
+          trap 'rm -rf "$wrapper_dir"' EXIT
+          printf "rootProject.name='wrapper-probe'\\n" > "$wrapper_dir/settings.gradle"
+          gradle -p "$wrapper_dir" wrapper --gradle-version 8.10.2 --distribution-type all
+          mkdir -p android/gradle/wrapper
+          cp "$wrapper_dir/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/gradle-wrapper.jar
+          test -s android/gradle/wrapper/gradle-wrapper.jar
+          sha256sum android/gradle/wrapper/gradle-wrapper.jar
+
       - name: Initialize or link the Expo project
         run: npx eas-cli@latest init --account drich710 --force --non-interactive
 
