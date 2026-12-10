@@ -47,7 +47,7 @@ One actual app for Dana Bird's La Posta Boutique, Post, TX. La Posta is client #
 
 
 ## 0.6 UPDATE Dec 10, 2026 — review this current staging-native state (supersedes older “current state” sections)
-- Current branch head: `be62296f392b06c0440dbf5c03b4f4e1e91f3b11` on `codex/staging-native-final`.
+- Implementation code head: `be62296f392b06c0440dbf5c03b4f4e1e91f3b11`; current handoff/docs branch head: `a77fb714fa664e96c7db22e56e6f804292dcf8d6` on `codex/staging-native-final`.
 - CI [run 48436016612](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016612) is green: 36 API tests pass, including canonical-schema equality, empty-database bootstrap/seed, concurrent bootstrap tolerance, durable Postgres session persistence/revocation, BIGINT ID handling, and the existing route matrix. Expo config/typecheck and native TypeScript validation also pass.
 - Staging smoke [run 48436016647](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016647) is green. The runtime packages the generated schema copy and the API health path reports durable-store/schema state truthfully.
 - Review focus is now live staging verification and device/pilot evidence, not the old “adapter never run” or “sessions are in-memory” findings: staging already has Postgres/invariants/backup-restore evidence, while physical device evidence and Dana’s operating-data/pilot sign-off remain open.
