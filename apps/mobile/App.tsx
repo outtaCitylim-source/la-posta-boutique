@@ -4,7 +4,7 @@
 // no chooser and no back-office tabs visible. A slim "I work here" link
 // opens staff sign-in; signed-in staff get the full tab bar.
 import React from 'react';
-import { SafeAreaView, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Platform, SafeAreaView, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { AppProvider, StaffTab, useApp } from './src/store';
 import { APP_ENVIRONMENT, APP_ENVIRONMENT_LABEL } from './src/environment';
 import { colors, s, type } from './src/theme';
@@ -144,7 +144,9 @@ function StaffTabScreen({ tab }: { tab: StaffTab }) {
 function StaffShell() {
   const { staffTab, setStaffTab, route, staff, signOut } = useApp();
   const { width } = useWindowDimensions();
-  const wide = width >= 900;
+  // Dana works primarily on Apple hardware: give iPad portrait the full business rail.
+  // Android keeps the wider breakpoint so phones do not become a cramped rail in landscape.
+  const wide = Platform.OS === 'ios' ? width >= 768 : width >= 900;
   const inCustomerStack = route.name !== 'catalog';
 
   const rail = wide ? (
