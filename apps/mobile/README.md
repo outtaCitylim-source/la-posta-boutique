@@ -41,6 +41,8 @@ npm run build:android:staging
 npm run build:ios:simulator
 ```
 
+The build scripts now refuse to run unless both variables are set to the canonical staging values above.
+
 The [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) is the repeatable CI path. It refuses a non-canonical API host, validates the source, waits for EAS completion, and uploads JSON evidence. It does not submit to Apple or Google.
 
 ## Device-testing milestone
