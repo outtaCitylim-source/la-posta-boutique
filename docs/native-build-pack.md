@@ -13,18 +13,18 @@ No store submission or production write is part of this build.
 - Branch: `codex/staging-native-final`
 - Native app source is verified at `be62296f392b06c0440dbf5c03b4f4e1e91f3b11`; staging build/evidence commit: `a4db547ef79de14e5fee174ba2f19c2054fcb9fc` on `codex/staging-native-final`.
 - The Expo Actions token is configured and accepted. The current Android retry passed dependency installation, isolated Gradle-wrapper generation, and Expo project initialization/linking.
-- CI and staging smoke for the current branch pass: [CI run 48440955995](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440955995) and [staging smoke run 48440956016](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440956016).
+- CI and staging smoke for the current branch pass: [CI run 48454189666](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48454189666) and [staging smoke run 48454189750](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48454189750).
 - The manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports `development` and `development-simulator` profiles, uses a 120-minute timeout, and has passed CI.
 - The EAS workflow refuses any API base URL other than `https://la-posta-boutique-staging.vercel.app`.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
 - Cash/check offline failures now persist locally with the original `clientRef`, retry when the app becomes active, and show a pending count. Card and processor-backed tenders are never silently queued.
-- The backend durability gate is green in CI 48440955995: the generated runtime schema matches `db/schema.sql`, empty staging bootstraps safely, concurrent duplicate-table races are the only tolerated bootstrap failure, and `staff_sessions` stores SHA-256 bearer-token hashes.
+- The backend durability gate is green in CI 48454189666: the generated runtime schema matches `db/schema.sql`, empty staging bootstraps safely, concurrent duplicate-table races are the only tolerated bootstrap failure, and `staff_sessions` stores SHA-256 bearer-token hashes.
 - The native product-photo feature uses CameraView, validates compressed image data, uploads through the authenticated API, persists in `media_assets`, reloads in the catalog, and supports removal. Physical-device/live Neon evidence remains open; external object storage can replace the bounded Postgres media adapter later if scale requires it.
 
 ## Artifact state
 
-- Current Android EAS development build is verified: [run 48440956157](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440956157), [artifact 16351879898](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16351879898), and Expo build [1cae17dd-6be5-47fd-984b-e59440af3b03](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/1cae17dd-6be5-47fd-984b-e59440af3b03); the retained artifact contains the staging APK, package `com.laposta.boutique`, and no store submission.
+- Current Android EAS development build is verified: [run 48449263474](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48449263474), [artifact 16356317416](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16356317416), and Expo build [a17145c1-09be-47d1-a6c6-ca5febcfaf32](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/a17145c1-09be-47d1-a6c6-ca5febcfaf32); the retained artifact contains the staging APK, package `com.laposta.boutique`, and no store submission.
 - iOS Simulator development build is verified successful: [EAS build `bc0f1b10`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). The physical-device attempt [run 48432092023](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48432092023) reached Expo but could not find an iOS distribution certificate/profile, so no `.ipa` was produced. Physical iPhone/iPad evidence remains open.
 - Physical evidence has not yet been run for Android, iPhone, iPad, or Mac.
 - App Store Connect and Google Play: no submissions.
