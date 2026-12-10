@@ -180,13 +180,13 @@ function CustomerBottomBar() {
         alignItems: 'center',
         justifyContent: 'space-between',
         borderTopWidth: 1,
-        borderTopColor: colors.border,
-        backgroundColor: colors.white,
+        borderTopColor: colors.teal,
+        backgroundColor: colors.dark,
         paddingHorizontal: 16,
         paddingVertical: 10,
       }}
     >
-      <Text style={{ fontSize: 17, fontWeight: '800', color: colors.ink }}>🛍 You&apos;re shopping</Text>
+      <Text style={{ fontSize: 17, fontWeight: '800', color: colors.white }}>🛍 You&apos;re shopping</Text>
       <TouchableOpacity
         onPress={() => navigate({ name: 'login' })}
         accessibilityRole="button"
@@ -195,7 +195,7 @@ function CustomerBottomBar() {
           justifyContent: 'center',
           paddingHorizontal: 22,
           borderRadius: 999,
-          backgroundColor: colors.ink,
+          backgroundColor: colors.hot,
         }}
       >
         <Text style={{ fontSize: 16, fontWeight: '800', color: colors.white }}>🔐 Staff sign-in</Text>

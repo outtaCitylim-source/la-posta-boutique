@@ -1,6 +1,6 @@
-// La Posta Boutique — brand tokens, matched to the staging webapp design
-// Dillon approved: #fffcfd ground, blush, pink/deep/hot, teal/turquoise,
-// near-black ink, radius 18. Presentation only — never invent data.
+// La Posta Boutique — brand tokens, matched to Dillon's dark webapp
+// screenshot: black ground, white script, pink/deep/hot, turquoise,
+// blush cards, radius 18. Presentation only — never invent data.
 import { Platform, StyleSheet } from 'react-native';
 
 export const colors = {
@@ -23,6 +23,11 @@ export const colors = {
   warning: '#8a6d00',
   chipBg: '#fdeef2',
   overlay: 'rgba(20,17,20,0.45)',
+  dark: '#0a0a0c',
+  darkPanel: '#171217',
+  darkCard: '#1d161d',
+  greyText: '#b8aeb4',
+  pinkSoft: '#ff7eb0',
 } as const;
 
 export const radius = {
@@ -50,12 +55,12 @@ export const fonts = {
 } as const;
 
 export const type = {
-  wordmark: { fontFamily: fonts.script, fontSize: 56, lineHeight: 64, color: colors.ink },
-  sectionScript: { fontFamily: fonts.script, fontSize: 32, lineHeight: 36, color: colors.hotPink },
+  wordmark: { fontFamily: fonts.script, fontSize: 68, lineHeight: 76, color: colors.white, textShadowColor: 'rgba(255,46,126,0.55)', textShadowRadius: 20, textShadowOffset: { width: 0, height: 0 } },
+  sectionScript: { fontFamily: fonts.script, fontSize: 40, lineHeight: 46, color: colors.hot, textShadowColor: 'rgba(255,46,126,0.4)', textShadowRadius: 14, textShadowOffset: { width: 0, height: 0 } },
   scriptName: { fontFamily: fonts.script },
   display: {
-    fontSize: 28,
-    lineHeight: 32,
+    fontSize: 34,
+    lineHeight: 38,
     fontWeight: '800' as const,
     letterSpacing: 0.5,
     color: colors.ink,

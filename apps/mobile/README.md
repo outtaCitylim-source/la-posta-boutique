@@ -8,14 +8,19 @@ store work.
 
 ## Customer design
 
-The customer face matches the La Posta staging webapp Dillon approved
-(Dec. 10, 2026): black announcement bar, script wordmark, pill quick links
-(Shop the Racks / Get the App / Shop the Look / Visit Us / Call the Store),
-hero card, "the racks" with search + category pills, blush product cards,
-black rewards band, visit/FAQ, and the "You're shopping" + Staff sign-in
-bottom bar. Palette: `#fffcfd`, blush `#fdeef2`, pink `#e91e63`, deep
-`#c2185b`, hot `#ff2e7e`, teal `#0b7c6e`/`#095c51`, turquoise `#43e0cb`,
-ink `#141114`, radius 18. Staff screens and data/API behavior are unchanged.
+The customer face matches Dillon's dark La Posta webapp screenshot
+(Dec. 10, 2026): black ground, spaced announcement with turquoise
+LA POSTA BOUTIQUE, huge white script "La Posta." with pink period, pink
+spaced BOUTIQUE · POST, TEXAS, grey address/hours with turquoise phone,
+solid hot-pink Shop the Racks pill + white-outline pills, turquoise-bordered
+hero card with shop-table caption, pink script "welcome in, y'all", huge
+white "BOOTS, DENIM & TURQUOISE — STRAIGHT FROM POST, TEXAS" headline,
+"the racks" with search + category pills, blush product cards, black
+rewards band, visit/FAQ, and dark "You're shopping" + Staff sign-in
+bottom bar. Palette: black `#0a0a0c`, blush `#fdeef2`, pink `#e91e63`,
+deep `#c2185b`, hot `#ff2e7e`, teal `#0b7c6e`/`#095c51`, turquoise
+`#43e0cb`, ink `#141114`, radius 18. Hero uses the existing local brand
+asset until Dana supplies the real shop-table photo. Staff screens and data/API behavior are unchanged.
 Only the Turquoise Belt is priced ($98.90); other products say "Price in
 store" and show a labelled photo placeholder until Dana supplies prices
 and real photos.
