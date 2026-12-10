@@ -9,7 +9,7 @@ no multi-client SaaS, no live Stripe, no public launch, no production writes.
 ```bash
 npm install
 npm run dev        # http://localhost:3000/api/v1/health
-npm test           # node:test suite (23 tests)
+npm test           # node:test suite (36 API tests)
 npm run typecheck  # tsc --noEmit
 ```
 
@@ -19,19 +19,14 @@ forgotten on restart. **Staging/demo only — never production.**
 
 ## Deploy to Vercel
 
-Project creation is a separate step (not done here). Once a Vercel project
-exists for this repo:
+The connected staging project is [la-posta-boutique-staging](https://la-posta-boutique-staging.vercel.app). It is the only deployment target for this handoff.
 
-1. `vercel link` / import the repo in the Vercel dashboard.
-2. Set env var `DATABASE_URL` to a Postgres connection string (Vercel
-   project settings → Environment Variables). No other env vars are needed.
-3. `DATABASE_URL=... npm run migrate` — applies `db/schema.sql` once.
-   (Auxiliary tables — tasks, signups, faire orders, holds, alerts,
-   expenses — are created by the API on first use.)
-4. Deploy. `vercel.json` pins Node 22 for `api/**`.
+1. Set the managed Neon `DATABASE_URL` in the staging project environment.
+2. The API can bootstrap the canonical core schema on an empty staging database and creates its auxiliary tables with `CREATE TABLE IF NOT EXISTS`.
+3. Use the manual staging database verification and backup/restore workflows for release evidence.
+4. Keep production credentials, production database URLs, live payments, and store submissions out of this repository and deployment.
 
-Without `DATABASE_URL` a deployment still boots (memory store) but is
-per-instance and loses writes — staging/demo only.
+Without `DATABASE_URL`, the API uses the seed-backed in-memory store and loses writes between instances. That mode is staging/demo only.
 
 ## Env vars
 
@@ -68,7 +63,7 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 | `POST /staff/:id/active` | Owner only; last active owner protected |
 | `GET /products`, `POST /products` | Catalog incl. hidden; `priceCents: null` = unpriced |
 | `DELETE /products/:id` | Owner/consultant only |
-| `POST /products/:id/photo`, `DELETE /products/:id/photo` | `imageKey` only — no binary upload |
+| `POST /products/:id/photo`, `DELETE /products/:id/photo` | `imageKey` accepts an HTTPS URL or a bounded `data:image/jpeg|png;base64,...` value; writes `media_assets` |
 | `POST /inventory/adjust` | Signed delta + reason (`receiving`/`damage`/`correction`/`recount`) |
 | `POST /inventory/receive` | Stock receiving |
 | `GET /inventory/movements?productId=` | Ledger, newest first; balances to stock |
@@ -119,6 +114,6 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 - `api/_lib/db.ts` — Postgres adapter (`pg` Pool, `db/schema.sql` tables + aux tables)
 - `api/_lib/router.ts` — framework-free router over the `Store` interface
 - `api/v1/[...route].ts` — Vercel catch-all adapter
-- `api/tests/api.test.ts` — 23 node:test tests
+- `api/tests/api.test.ts` — 36 node:test API tests
 - `scripts/migrate.mjs` — applies `db/schema.sql` via `DATABASE_URL`
 - `scripts/dev.mjs` — local dev server

@@ -12,11 +12,20 @@ name: La Posta EAS development build
           - all
           - android
           - ios
+      profile:
+        description: EAS development profile
+        required: true
+        default: development
+        type: choice
+        options:
+          - development
+          - development-simulator
 
 jobs:
   development-build:
     name: EAS development build (staging only)
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: apps/mobile
@@ -39,10 +48,31 @@ jobs:
             echo "EXPO_PUBLIC_API_BASE_URL is required; refusing to build an unusable native client."
             exit 1
           fi
-      - run: npm install --no-audit --no-fund
+          if [ "$EXPO_PUBLIC_API_BASE_URL" != "https://la-posta-boutique-staging.vercel.app" ]; then
+            echo "Refusing to build: EXPO_PUBLIC_API_BASE_URL must be the verified staging domain."
+            exit 1
+          fi
+      - name: Install mobile dependencies and create EAS lockfile
+        run: |
+          npm install --no-audit --no-fund
+          test -s package-lock.json
       - name: Initialize or link the Expo project
         run: npx eas-cli@latest init --account drich710 --force --non-interactive
-      - name: Build development client
-        run: npx eas-cli@latest build --profile development --platform ${{ inputs.platform || 'all' }} --non-interactive
+      - name: Build development client and wait for completion
+        run: |
+          npx eas-cli@latest build \
+            --profile "${{ inputs.profile || 'development' }}" \
+            --platform "${{ inputs.platform || 'all' }}" \
+            --wait \
+            --non-interactive \
+            --json > eas-build-result.json
+      - name: Upload EAS build evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-posta-eas-build-result-${{ inputs.profile || 'development' }}-${{ inputs.platform || 'all' }}
+          path: apps/mobile/eas-build-result.json
+          if-no-files-found: warn
+          retention-days: 30
 
 # This workflow never submits to App Store Connect or Google Play.

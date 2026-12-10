@@ -1,0 +1,190 @@
+const CANONICAL_BASE_URL = "https://la-posta-boutique-staging.vercel.app";
+const baseUrl = process.env.STAGING_API_BASE_URL;
+const confirmation = process.env.STAGING_WRITE_CONFIRMATION;
+const ownerId = Number(process.env.STAGING_OWNER_ID);
+const ownerPin = process.env.STAGING_OWNER_PIN;
+
+function fail(message) {
+  throw new Error(message);
+}
+
+if (baseUrl !== CANONICAL_BASE_URL) fail("Refusing writes: STAGING_API_BASE_URL must equal the canonical staging URL.");
+if (confirmation !== "YES") fail("Refusing writes: STAGING_WRITE_CONFIRMATION must be exactly YES.");
+if (!Number.isInteger(ownerId) || ownerId < 1) fail("Refusing writes: STAGING_OWNER_ID must be a positive integer Actions secret.");
+if (!ownerPin) fail("Refusing writes: STAGING_OWNER_PIN is required and is never printed.");
+
+function expect(condition, message) {
+  if (!condition) fail(message);
+}
+
+function unwrap(body, key) {
+  if (body && body[key] != null) return body[key];
+  if (body && body.data && body.data[key] != null) return body.data[key];
+  return body;
+}
+
+function safeServerMessage(body) {
+  if (!body || typeof body !== "object") return "request failed";
+  const error = body.error;
+  if (typeof error === "string") return error;
+  if (error && typeof error === "object") return error.message || error.code || "request failed";
+  return body.message || "request failed";
+}
+
+async function call(path, options = {}) {
+  const headers = { accept: "application/json" };
+  if (options.token) headers.authorization = "Bearer " + options.token;
+  if (options.body !== undefined) headers["content-type"] = "application/json";
+  const response = await fetch(new URL(path, baseUrl), {
+    method: options.method || "GET",
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  });
+  const text = await response.text();
+  let body = {};
+  if (text) {
+    try { body = JSON.parse(text); } catch { body = { raw: text.slice(0, 200) }; }
+  }
+  if (!response.ok) {
+    throw new Error(path + " returned " + response.status + ": " + safeServerMessage(body));
+  }
+  return { status: response.status, body };
+}
+
+function ref(prefix) {
+  return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+}
+
+const evidence = {
+  baseUrl: CANONICAL_BASE_URL,
+  timestamp: new Date().toISOString(),
+  staffId: ownerId,
+  product: {},
+  cashSale: {},
+  checkSale: {},
+  closeout: {},
+};
+
+let token = null;
+let cashSaleId = null;
+let cashVoided = false;
+let checkSaleId = null;
+let checkVoided = false;
+
+try {
+  const login = await call("/api/v1/auth/staff/login", {
+    method: "POST",
+    body: {
+      staffId: ownerId,
+      pin: ownerPin,
+      deviceLabel: "La Posta staging write evidence",
+      platform: "github-actions",
+      appVersion: "staging-evidence",
+    },
+  });
+  token = login.body.token;
+  const staff = login.body.staff || {};
+  expect(typeof token === "string" && token.length > 20, "Login did not return a usable session token.");
+  expect(staff.role === "owner" || staff.role === "consultant", "The supplied staff place cannot void evidence sales.");
+
+  const productsResponse = await call("/api/v1/products", { token });
+  const products = productsResponse.body.products || [];
+  const belt = products.find((product) => /turquoise belt/i.test(String(product.name)));
+  expect(belt, "Turquoise Belt was not found in the staging catalog.");
+  expect(Number(belt.priceCents) === 9890, "Turquoise Belt is not priced at 9890 cents in staging.");
+  const beforeStock = Number(belt.stock);
+  expect(Number.isFinite(beforeStock) && beforeStock > 0, "Turquoise Belt has no available staging stock.");
+  const item = {
+    productId: Number(belt.id),
+    productName: belt.name,
+    size: Array.isArray(belt.sizes) && belt.sizes.length ? belt.sizes[0] : null,
+    qty: 1,
+    priceCents: 9890,
+  };
+  evidence.product = { id: Number(belt.id), name: belt.name, priceCents: 9890, stockBefore: beforeStock };
+
+  const cashClientRef = ref("staging-cash");
+  const cashBody = {
+    method: "cash",
+    clientRef: cashClientRef,
+    discountPct: 0,
+    tenderedCents: 11000,
+    items: [item],
+  };
+  const cashResponse = await call("/api/v1/sales", { method: "POST", token, body: cashBody });
+  const cashSale = unwrap(cashResponse.body, "sale");
+  cashSaleId = Number(cashSale.id);
+  expect(cashResponse.status === 201 && Number.isInteger(cashSaleId), "Cash sale was not created with a numeric id.");
+  expect(Number(cashSale.totalCents) === 10706, "Cash sale total did not equal $107.06.");
+  expect(Number(cashSale.changeCents) === 294, "Cash sale change did not equal $2.94.");
+  expect(typeof cashSale.receiptNumber === "string" && /^LP-/.test(cashSale.receiptNumber), "Cash sale did not return an LP receipt number.");
+  const duplicateResponse = await call("/api/v1/sales", { method: "POST", token, body: cashBody });
+  const duplicateSale = unwrap(duplicateResponse.body, "sale");
+  expect(duplicateResponse.status === 200 && Number(duplicateSale.id) === cashSaleId, "Duplicate clientRef did not return the original cash sale.");
+  evidence.cashSale = {
+    id: cashSaleId,
+    receiptNumber: cashSale.receiptNumber,
+    totalCents: Number(cashSale.totalCents),
+    changeCents: Number(cashSale.changeCents),
+    duplicateReturnedSameId: true,
+  };
+
+  const cashVoid = await call("/api/v1/sales/" + cashSaleId + "/void", {
+    method: "POST",
+    token,
+    body: { reason: "Automated staging evidence; restore immediately." },
+  });
+  const voidedCashSale = unwrap(cashVoid.body, "sale");
+  expect(cashVoid.status === 200 && voidedCashSale.status === "voided", "Cash sale was not voided cleanly.");
+  cashVoided = true;
+
+  const checkBody = {
+    method: "check",
+    clientRef: ref("staging-check"),
+    checkNumber: ref("CHK"),
+    discountPct: 0,
+    items: [item],
+  };
+  const checkResponse = await call("/api/v1/sales", { method: "POST", token, body: checkBody });
+  const checkSale = unwrap(checkResponse.body, "sale");
+  checkSaleId = Number(checkSale.id);
+  expect(checkResponse.status === 201 && Number.isInteger(checkSaleId), "Check sale was not created with a numeric id.");
+  expect(checkSale.paymentStatus === "pending", "Check sale did not remain paymentStatus=pending.");
+  expect(Number(checkSale.totalCents) === 10706, "Check sale total did not equal $107.06.");
+  evidence.checkSale = {
+    id: checkSaleId,
+    receiptNumber: checkSale.receiptNumber,
+    totalCents: Number(checkSale.totalCents),
+    paymentStatus: checkSale.paymentStatus,
+  };
+
+  const checkVoid = await call("/api/v1/sales/" + checkSaleId + "/void", {
+    method: "POST",
+    token,
+    body: { reason: "Automated staging evidence; restore immediately." },
+  });
+  const voidedCheckSale = unwrap(checkVoid.body, "sale");
+  expect(checkVoid.status === 200 && voidedCheckSale.status === "voided", "Check sale was not voided cleanly.");
+  checkVoided = true;
+
+  const afterResponse = await call("/api/v1/products", { token });
+  const afterProducts = afterResponse.body.products || [];
+  const afterBelt = afterProducts.find((product) => Number(product.id) === Number(belt.id));
+  const stockAfter = Number(afterBelt && afterBelt.stock);
+  expect(stockAfter === beforeStock, "Voided synthetic sales did not restore the original stock.");
+  evidence.product.stockAfter = stockAfter;
+
+  const closeout = await call("/api/v1/closeout/today", { token });
+  evidence.closeout = closeout.body;
+  console.log(JSON.stringify(evidence, null, 2));
+} finally {
+  if (token && cashSaleId && !cashVoided) {
+    try { await call("/api/v1/sales/" + cashSaleId + "/void", { method: "POST", token, body: { reason: "Automated cleanup after failed staging evidence." } }); } catch {}
+  }
+  if (token && checkSaleId && !checkVoided) {
+    try { await call("/api/v1/sales/" + checkSaleId + "/void", { method: "POST", token, body: { reason: "Automated cleanup after failed staging evidence." } }); } catch {}
+  }
+  if (token) {
+    try { await call("/api/v1/auth/staff/logout", { method: "POST", token }); } catch {}
+  }
+}

@@ -3,7 +3,7 @@
     "name": "La Posta Boutique",
     "slug": "la-posta-boutique",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "scheme": "laposta",
     "icon": "./assets/icon.png",
     "splash": {
@@ -13,20 +13,28 @@
     "ios": {
       "bundleIdentifier": "com.laposta.boutique",
       "supportsTablet": true,
-      "_note": "PLACEHOLDER — owner must confirm; Apple Developer account in Dillon's name"
+      "requireFullScreen": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "La Posta uses the camera to add and manage product photos.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.laposta.boutique",
-      "_note": "PLACEHOLDER — owner must confirm; Google Play Console in Dillon's name",
       "permissions": [
-        "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.CAMERA"
       ]
     },
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-camera"
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access the camera to add product photos.",
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "extra": {
       "router": {

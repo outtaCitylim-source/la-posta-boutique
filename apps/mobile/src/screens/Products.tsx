@@ -1,8 +1,9 @@
 // Products — staff catalog management: price/stock edits, inventory
 // adjustments (signed, reason required), product delete (owner/consultant).
 // Prices are never invented — a blank price stays "PRICE IN STORE".
-import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { Alert, Image, Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { api, ApiError, InventoryMovement, Product } from '../api';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
@@ -17,7 +18,12 @@ export default function Products() {
   const [movements, setMovements] = useState<InventoryMovement[]>([]);
   const [movementsFor, setMovementsFor] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
   const [error, setError] = useState('');
+  const cameraRef = useRef<CameraView | null>(null);
+  const [permission, requestPermission] = useCameraPermissions();
 
   const canDelete = staff?.role === 'owner' || staff?.role === 'consultant';
 
@@ -27,6 +33,53 @@ export default function Products() {
     setAdjustQty('');
     setAdjustReason('');
     setError('');
+  };
+
+  const openCamera = async () => {
+    const nextPermission = permission?.granted ? permission : await requestPermission();
+    if (!nextPermission?.granted) {
+      setError('Camera permission is required to add a product photo.');
+      return;
+    }
+    setCameraReady(false);
+    setCameraOpen(true);
+  };
+
+  const capturePhoto = async () => {
+    if (!editing || !cameraRef.current || !cameraReady) return;
+    setPhotoBusy(true);
+    setError('');
+    try {
+      const picture = await cameraRef.current.takePictureAsync({ base64: true, quality: 0.5 });
+      if (!picture?.base64) throw new Error('The camera did not return image data.');
+      const imageKey = `data:image/jpeg;base64,${picture.base64}`;
+      if (imageKey.length > 2_000_000) {
+        throw new Error('Photo is too large. Move closer and retake it.');
+      }
+      await api.setProductPhoto(editing.id, imageKey);
+      setEditing({ ...editing, imageKey, imageUrl: imageKey });
+      setCameraOpen(false);
+      await refreshCatalog();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Could not save photo.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const removePhoto = async () => {
+    if (!editing) return;
+    setPhotoBusy(true);
+    setError('');
+    try {
+      await api.removeProductPhoto(editing.id);
+      setEditing({ ...editing, imageKey: null, imageUrl: null });
+      await refreshCatalog();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Could not remove photo.');
+    } finally {
+      setPhotoBusy(false);
+    }
   };
 
   const savePrice = async () => {
@@ -119,6 +172,25 @@ export default function Products() {
           <Text style={type.h2}>{editing.name}</Text>
           <Text style={[type.caption, { marginTop: 2 }]}>{editing.category} · {editing.stock} in stock</Text>
 
+          <Text style={[type.h3, { marginTop: 14 }]}>Product photo</Text>
+          {editing.imageUrl ? (
+            <Image
+              source={{ uri: editing.imageUrl }}
+              style={{ width: '100%', height: 180, borderRadius: 12, marginTop: 8, backgroundColor: colors.blush }}
+              resizeMode="cover"
+            />
+          ) : (
+            <Text style={[type.small, { marginTop: 6 }]}>No photo saved yet. Take one on this device and approve it in the catalog.</Text>
+          )}
+          <PrimaryButton
+            label={photoBusy ? 'Saving photo…' : 'Take product photo'}
+            onPress={() => void openCamera()}
+            disabled={photoBusy}
+          />
+          {editing.imageUrl ? (
+            <SecondaryButton label="Remove photo" onPress={() => void removePhoto()} disabled={photoBusy} />
+          ) : null}
+
           <Text style={[type.h3, { marginTop: 14 }]}>Price (leave blank = PRICE IN STORE)</Text>
           <TextInput
             style={[s.input, { marginTop: 8 }]}
@@ -170,8 +242,41 @@ export default function Products() {
         </View>
       ) : null}
 
+      <Modal
+        visible={cameraOpen}
+        animationType="slide"
+        onRequestClose={() => setCameraOpen(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: '#111' }}>
+          <CameraView
+            ref={cameraRef}
+            style={{ flex: 1 }}
+            facing="back"
+            onCameraReady={() => setCameraReady(true)}
+          />
+          <View style={{ padding: 16, backgroundColor: '#111' }}>
+            <Text style={{ color: colors.white, textAlign: 'center', marginBottom: 8 }}>
+              Frame the item, then capture. The compressed photo is saved to staging.
+            </Text>
+            <PrimaryButton
+              label={photoBusy ? 'Saving photo…' : cameraReady ? 'Capture and save' : 'Starting camera…'}
+              onPress={() => void capturePhoto()}
+              disabled={!cameraReady || photoBusy}
+            />
+            <SecondaryButton label="Cancel" onPress={() => setCameraOpen(false)} disabled={photoBusy} />
+          </View>
+        </View>
+      </Modal>
+
       {products.map((p) => (
         <View key={p.id} style={s.card}>
+          {p.imageUrl ? (
+            <Image
+              source={{ uri: p.imageUrl }}
+              style={{ width: '100%', height: 140, borderRadius: 12, marginBottom: 10, backgroundColor: colors.blush }}
+              resizeMode="cover"
+            />
+          ) : null}
           <View style={s.rowBetween}>
             <Text style={type.h3}>{p.name}</Text>
             <Text style={p.priceCents !== null ? type.price : type.priceMissing}>

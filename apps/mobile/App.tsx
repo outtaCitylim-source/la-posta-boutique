@@ -4,8 +4,9 @@
 // no chooser and no back-office tabs visible. A slim "I work here" link
 // opens staff sign-in; signed-in staff get the full tab bar.
 import React from 'react';
-import { SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, SafeAreaView, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { AppProvider, StaffTab, useApp } from './src/store';
+import { APP_ENVIRONMENT, APP_ENVIRONMENT_LABEL } from './src/environment';
 import { colors, s, type } from './src/theme';
 import Catalog from './src/screens/Catalog';
 import ProductDetail from './src/screens/ProductDetail';
@@ -36,6 +37,38 @@ const TABS: { id: StaffTab; label: string }[] = [
   { id: 'payments', label: 'Payments' },
   { id: 'guide', label: 'Guide' },
 ];
+
+function EnvironmentBanner() {
+  const { apiConnection } = useApp();
+  const isProduction = APP_ENVIRONMENT === 'production';
+  const apiLabel =
+    apiConnection === 'checking'
+      ? 'Checking API…'
+      : apiConnection === 'live'
+        ? 'API connected'
+        : apiConnection === 'seed-fallback'
+          ? 'Seed preview'
+          : apiConnection === 'schema-missing'
+            ? 'Database setup required'
+            : 'API unavailable';
+  return (
+    <View
+      accessibilityRole="text"
+      style={{
+        backgroundColor:
+          isProduction || apiConnection === 'unavailable' || apiConnection === 'schema-missing'
+            ? colors.danger
+            : colors.warning,
+        paddingVertical: 4,
+        alignItems: 'center',
+      }}
+    >
+      <Text style={{ color: colors.white, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>
+        {APP_ENVIRONMENT_LABEL} · {isProduction ? 'Store build' : 'Development build'} · {apiLabel}
+      </Text>
+    </View>
+  );
+}
 
 function OrderPlaced({ orderId }: { orderId: number }) {
   const { navigate, business } = useApp();
@@ -105,20 +138,91 @@ function StaffTabScreen({ tab }: { tab: StaffTab }) {
       return <Guide />;
     default:
       return <Today />;
+    }
   }
-}
 
 function StaffShell() {
   const { staffTab, setStaffTab, route, staff, signOut } = useApp();
-  // While staff browse a product/reserve/loyalty/account page, hide the tabs.
+  const { width } = useWindowDimensions();
+  // Dana works primarily on Apple hardware: give iPad portrait the full business rail.
+  // Android keeps the wider breakpoint so phones do not become a cramped rail in landscape.
+  const wide = Platform.OS === 'ios' ? width >= 768 : width >= 900;
   const inCustomerStack = route.name !== 'catalog';
+
+  const rail = wide ? (
+    <View
+      style={{
+        width: 220,
+        borderRightWidth: 1,
+        borderRightColor: colors.border,
+        backgroundColor: colors.white,
+        paddingHorizontal: 12,
+        paddingTop: 14,
+        paddingBottom: 12,
+      }}
+    >
+      <View style={{ paddingHorizontal: 8 }}>
+        <Text style={type.wordmark}>La Posta</Text>
+        <Text style={{ fontSize: 11, letterSpacing: 2, color: colors.hotPinkDark, fontWeight: '800' }}>
+          BUSINESS DESK
+        </Text>
+      </View>
+      <ScrollView
+        style={{ flex: 1, marginTop: 14 }}
+        contentContainerStyle={{ paddingBottom: 12 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {TABS.map((t) => (
+          <TouchableOpacity
+            key={t.id}
+            onPress={() => setStaffTab(t.id)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: staffTab === t.id }}
+            style={{
+              minHeight: 48,
+              justifyContent: 'center',
+              paddingHorizontal: 14,
+              borderRadius: 12,
+              marginBottom: 6,
+              backgroundColor: staffTab === t.id ? colors.hotPink : colors.blush,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 15,
+                fontWeight: '700',
+                color: staffTab === t.id ? colors.white : colors.hotPinkDark,
+              }}
+            >
+              {t.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+      <TouchableOpacity
+        onPress={() => void signOut()}
+        accessibilityRole="button"
+        style={{ paddingHorizontal: 8, paddingVertical: 10 }}
+      >
+        <Text style={{ fontSize: 13, color: colors.muted, textAlign: 'center' }}>
+          Signed in as {staff?.name}
+        </Text>
+        <Text style={{ fontSize: 13, color: colors.hotPinkDark, fontWeight: '700', textAlign: 'center', marginTop: 3 }}>
+          Sign out
+        </Text>
+      </TouchableOpacity>
+    </View>
+  ) : null;
 
   return (
     <View style={s.screen}>
-      <View style={{ flex: 1 }}>
-        {inCustomerStack ? <CustomerStack /> : <StaffTabScreen tab={staffTab} />}
+      <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column' }}>
+        {rail}
+        <View style={{ flex: 1 }}>
+          {inCustomerStack ? <CustomerStack /> : <StaffTabScreen tab={staffTab} />}
+        </View>
       </View>
-      {!inCustomerStack && (
+      {!wide && !inCustomerStack && (
         <View>
           <ScrollView
             horizontal
@@ -136,6 +240,8 @@ function StaffShell() {
               <TouchableOpacity
                 key={t.id}
                 onPress={() => setStaffTab(t.id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: staffTab === t.id }}
                 style={{
                   paddingHorizontal: 14,
                   paddingVertical: 10,
@@ -158,6 +264,7 @@ function StaffShell() {
           </ScrollView>
           <TouchableOpacity
             onPress={() => void signOut()}
+            accessibilityRole="button"
             style={{ alignSelf: 'center', paddingBottom: 10 }}
           >
             <Text style={{ fontSize: 13, color: colors.muted }}>
@@ -169,12 +276,14 @@ function StaffShell() {
     </View>
   );
 }
-
 function Root() {
   const { staff } = useApp();
   return (
     <SafeAreaView style={s.screen}>
-      {staff ? <StaffShell /> : <CustomerStack />}
+      <EnvironmentBanner />
+      <View style={{ flex: 1 }}>
+        {staff ? <StaffShell /> : <CustomerStack />}
+      </View>
     </SafeAreaView>
   );
 }

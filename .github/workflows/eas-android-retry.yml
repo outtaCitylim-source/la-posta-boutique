@@ -1,0 +1,61 @@
+name: Temporary La Posta Android EAS retry after launcher resource fix
+
+'on':
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Android EAS development build (staging retry)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+      EXPO_PUBLIC_ENVIRONMENT: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check staging build prerequisites
+        run: |
+          test -n "$EXPO_TOKEN"
+          test "$EXPO_PUBLIC_API_BASE_URL" = "https://la-posta-boutique-staging.vercel.app"
+      - name: Install mobile dependencies and create EAS lockfile
+        run: |
+          npm install --no-audit --no-fund
+          test -s package-lock.json
+          cat package.json
+      - name: Generate Gradle wrapper from isolated project
+        working-directory: apps/mobile/android
+        run: |
+          wrapper_dir=$(mktemp -d)
+          printf "rootProject.name='wrapper-probe'\\n" > "$wrapper_dir/settings.gradle"
+          gradle -p "$wrapper_dir" wrapper --gradle-version 8.10.2 --distribution-type all
+          cp "$wrapper_dir/gradle/wrapper/gradle-wrapper.jar" gradle/wrapper/gradle-wrapper.jar
+          test -s gradle/wrapper/gradle-wrapper.jar
+          sha256sum gradle/wrapper/gradle-wrapper.jar
+      - name: Initialize or link the Expo project
+        run: npx eas-cli@latest init --account drich710 --force --non-interactive
+      - name: Build Android development client and wait
+        run: |
+          npx eas-cli@latest build \
+            --profile development \
+            --platform android \
+            --wait \
+            --non-interactive \
+            --json > eas-build-result.json
+      - name: Upload Android EAS evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-posta-eas-android-launcher-fix
+          path: apps/mobile/eas-build-result.json
+          if-no-files-found: warn
+          retention-days: 30
+
+# This temporary workflow never submits to Google Play.
+# Wrapper generation is also enforced by apps/mobile/scripts/eas-build-pre-install.mjs.

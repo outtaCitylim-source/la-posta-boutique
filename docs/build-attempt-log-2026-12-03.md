@@ -24,3 +24,13 @@
 
 ## Evidence level
 Contract + config + prebuild: verified in sandbox. Compiled dev builds: **not produced** (blocked above). Device tests: **not run**. Store submission: **none, by instruction**.
+
+
+## Corrected Expo Android retry
+
+A fresh Expo-managed Android retry is being launched after the earlier EAS build used a revision missing the Android splash vector resource. This entry is staging-only and does not authorize store submission.
+
+
+## Corrected Expo Android EAS retries
+
+The first non-blocking fallback run ended with `EAS_BUILD_UNKNOWN_GRADLE_ERROR` on an older revision that referenced a missing Android splash vector. The current branch has the vector fix and a verified local Gradle APK. Corrected staging-only EAS retries are running under workflow runs 48415827301, 48415956368, and 48415971987. The workflow has been returned to manual-only; no store submission is present.
