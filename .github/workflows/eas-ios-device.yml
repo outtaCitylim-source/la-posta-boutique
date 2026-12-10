@@ -40,8 +40,8 @@ jobs:
       - name: Initialize or link the Expo project
         run: npx eas-cli@latest init --account drich710 --force --non-interactive
 
-      - name: Submit iOS development build without holding the runner
-        id: submit
+      - name: Start iOS development build without holding the runner
+        id: start
         run: |
           set -euo pipefail
           npx eas-cli@latest build             --profile development             --platform ios             --no-wait             --non-interactive             --json > eas-build-request.json
@@ -77,7 +77,7 @@ jobs:
 
       - name: Poll the exact Expo iOS build
         env:
-          BUILD_ID: ${{ steps.submit.outputs.build_id }}
+          BUILD_ID: ${{ steps.start.outputs.build_id }}
         run: |
           set -euo pipefail
           for attempt in $(seq 1 120); do
@@ -100,7 +100,7 @@ jobs:
 
       - name: Download finished iOS development artifact
         env:
-          BUILD_ID: ${{ steps.submit.outputs.build_id }}
+          BUILD_ID: ${{ steps.start.outputs.build_id }}
         run: |
           set -euo pipefail
           npx eas-cli@latest build:download             --build-id "$BUILD_ID"             --non-interactive
@@ -112,7 +112,7 @@ jobs:
       - name: Write iOS staging evidence manifest
         if: ${{ always() }}
         env:
-          BUILD_ID: ${{ steps.submit.outputs.build_id }}
+          BUILD_ID: ${{ steps.start.outputs.build_id }}
         run: |
           node -e 'const fs=require("fs"); fs.writeFileSync("eas-ios-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,platform:"ios",bundleIdentifier:"com.laposta.boutique",buildId:process.env.BUILD_ID || "",commit:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID}, null, 2)+"\n")'
 
