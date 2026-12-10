@@ -8,7 +8,7 @@ As of December 10, 2026:
 
 - Repository: [outtaCitylim-source/la-posta-boutique](https://github.com/outtaCitylim-source/la-posta-boutique)
 - Authoritative branch: `codex/staging-native-final`
-- Latest verified code head: `be62296f392b06c0440dbf5c03b4f4e1e91f3b11` on `codex/staging-native-final`.
+- Latest verified implementation code head: `be62296f392b06c0440dbf5c03b4f4e1e91f3b11`. Current handoff branch head: `a77fb714fa664e96c7db22e56e6f804292dcf8d6` on `codex/staging-native-final`.
 - CI run [48436016612](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016612) passed API tests, Expo configuration/typecheck, and native TypeScript validation.
 - CI 48436016612 passes 36 API tests, Expo config/typecheck, and native TypeScript validation; those tests cover canonical schema parity, empty-database bootstrap, durable hashed staff sessions, BIGINT IDs, and the existing API matrix.
 - Native code now includes the Apple-first adaptive shell, iPad rotation/layout support, secure staff sessions, schema-aware staging status, and a device-local cash/check offline queue with idempotent retry.
