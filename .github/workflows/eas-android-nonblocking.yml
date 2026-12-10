@@ -144,15 +144,15 @@ jobs:
           BUILD_ID: ${{ steps.submit.outputs.build_id }}
         run: |
           set -euo pipefail
-          rm -f ./*.apk
+          rm -f ./*.apk eas-build-download.log
           npx eas-cli@latest build:download \
             --build-id "$BUILD_ID" \
-            --non-interactive
-          APK_PATH="$(find . -maxdepth 2 -type f -name '*.apk' -print -quit)"
+            --non-interactive 2>&1 | tee eas-build-download.log
+          APK_PATH="$(sed -n 's/^Build downloaded to //p' eas-build-download.log | tail -n 1)"
           test -n "$APK_PATH"
+          test -s "$APK_PATH"
           cp "$APK_PATH" la-posta-android-development.apk
           test -s la-posta-android-development.apk
-
       - name: Upload Android EAS evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
