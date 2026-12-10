@@ -8,15 +8,15 @@ As of December 10, 2026:
 
 - Repository: [outtaCitylim-source/la-posta-boutique](https://github.com/outtaCitylim-source/la-posta-boutique)
 - Authoritative branch: `codex/staging-native-final`
-- Latest verified implementation code head: `be62296f392b06c0440dbf5c03b4f4e1e91f3b11`. Current handoff branch head: `a77fb714fa664e96c7db22e56e6f804292dcf8d6` on `codex/staging-native-final`.
-- CI run [48436016612](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016612) passed API tests, Expo configuration/typecheck, and native TypeScript validation.
-- CI 48436016612 passes 36 API tests, Expo config/typecheck, and native TypeScript validation; those tests cover canonical schema parity, empty-database bootstrap, durable hashed staff sessions, BIGINT IDs, and the existing API matrix.
+- Native app source is verified at `be62296f392b06c0440dbf5c03b4f4e1e91f3b11`; staging workflow/evidence commit: `a4db547ef79de14e5fee174ba2f19c2054fcb9fc` on `codex/staging-native-final`. Documentation-only commits may advance the branch head.
+- CI run [48440955995](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440955995) passed API tests, Expo configuration/typecheck, and native TypeScript validation.
+- CI 48440955995 passes 36 API tests, Expo config/typecheck, and native TypeScript validation; those tests cover canonical schema parity, empty-database bootstrap, durable hashed staff sessions, BIGINT IDs, and the existing API matrix.
 - Native code now includes the Apple-first adaptive shell, iPad rotation/layout support, secure staff sessions, schema-aware staging status, and a device-local cash/check offline queue with idempotent retry.
-- Current Android EAS internal development build [run 48424434446](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48424434446) completed successfully. Retained [artifact 16345497872](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16345497872) contains Expo build [901749be](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/901749be-f5f0-4856-a973-365394249c55), package `com.laposta.boutique`, 149,919,137-byte APK, and SHA-256 `e8a1924e9f2c2a07f535ec8c662a4426edb3bd9ac7ca09f187c1b31604adeb42`; no store submission.
+- Current Android EAS internal development build [run 48440956157](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440956157) completed successfully. Retained [artifact 16351879898](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16351879898) contains Expo build [1cae17dd-6be5-47fd-984b-e59440af3b03](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/1cae17dd-6be5-47fd-984b-e59440af3b03), package `com.laposta.boutique`, and the downloaded staging APK; no store submission.
 - iOS Simulator development build [bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) is verified. The first physical-device EAS attempt [run 48432092023](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48432092023) reached Expo but could not find an iOS distribution certificate/profile, so no `.ipa` was produced. Physical iPhone/iPad development-device evidence still requires Apple signing access and installation.
 - iPhone and iPad are the primary native business surfaces. Mac uses the responsive browser/business surface. Android keeps the same business workflows.
 - Neon is connected to Vercel staging. Final-branch live health, catalog invariants, protected-route smoke, and backup/restore are verified; retain [backup/restore artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223) before pilot approval.
-- The final-branch staging deployment is READY at [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app); latest canonical smoke [run 48436016647](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016647) passed.
+- The final-branch staging deployment is READY at [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app); latest canonical smoke [run 48440956016](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440956016) passed.
 - Production, live payments, Apple App Store, and Google Play remain untouched.
 
 ## One-time GitHub secrets
@@ -49,7 +49,7 @@ The workflow is manual and staging-only. It does not read or write production. B
 
 1. Confirm `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL` are saved as Actions secrets.
 2. The current Android staging APK is available from [workflow 48413069985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48413069985) and [artifact 16339368425](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16339368425); install it for device testing.
-3. The verified Expo-managed Android EAS build is [run 48424434446](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48424434446). The iOS Simulator build is [bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190).
+3. The verified Expo-managed Android EAS build is [run 48440956157](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440956157). The iOS Simulator build is [bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190).
 4. Choose `codex/staging-native-final` and use the `development` profile.
 5. For a physical iOS build, first configure Apple credentials interactively with `eas credentials --platform ios`; the manual staging-only workflow is [eas-ios-device.yml](../.github/workflows/eas-ios-device.yml). Record each EAS build ID and artifact URL when terminal.
 6. Install the development clients. Do not run `eas submit`.
