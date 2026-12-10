@@ -15,7 +15,7 @@ This is a dated evidence snapshot for the La Posta staging-native branch. The cu
 
 - Branch: `codex/staging-native-final`
 - Verification baseline: [5fa92fd8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5fa92fd80dd8343e6b7358c2b49720452ac75918)
-- CI: [run 48487945400](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48487945400) — passed, **37/37 API tests, 0 failures**
+- CI: [run 48488842689](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48488842689) — passed, **37/37 API tests, 0 failures**
   - API tests
   - API typecheck
   - staging isolation guard
@@ -25,7 +25,7 @@ This is a dated evidence snapshot for the La Posta staging-native branch. The cu
   - Expo config
   - Expo web export
   - mobile TypeScript
-- Staging smoke: [run 48487945260](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48487945260) — passed
+- Staging smoke: [run 48488842749](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48488842749) — passed
   - health
   - public storefront reads
   - protected admin guards
