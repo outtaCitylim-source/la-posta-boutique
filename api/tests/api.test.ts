@@ -469,7 +469,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
       if (text.includes("to_regclass")) {
         return { rows: [{ t: this.migrated || this.schemaApplied ? "businesses" : null }] };
       }
-      if (text.includes("CREATE TABLE businesses")) {
+      if (text.includes("CREATE TABLE IF NOT EXISTS businesses")) {
         if (this.schemaError) throw this.schemaError;
         this.schemaApplied = true;
         return { rows: [] };
@@ -514,7 +514,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
   test("embedded schema matches db/schema.sql", () => {
     const sql = readFileSync(new URL("../../db/schema.sql", import.meta.url), "utf8").trim();
     assert.equal(CORE_SCHEMA_SQL.trim(), sql);
-    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE businesses"));
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE IF NOT EXISTS businesses"));
     assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE products"));
     assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE inventory_movements"));
   });
@@ -524,7 +524,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     const store = new PostgresStore(pool as never);
     const products = await store.listProducts();
     assert.deepEqual(products, []);
-    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length;
+    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE IF NOT EXISTS businesses")).length;
     assert.equal(schemaApplies, 1);
     // Seed ran after the bootstrap: 11 products inserted, belt priced 9890.
     const inserts = pool.queries.filter((q) => q.includes("INSERT INTO products"));
@@ -539,7 +539,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     await first.listProducts();
     const second = new PostgresStore(pool as never);
     await second.listProducts();
-    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length;
+    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE IF NOT EXISTS businesses")).length;
     assert.equal(schemaApplies, 1);
     // And the second init skipped the seed (businesses row already present).
     const businessInserts = pool.queries.filter((q) => q.startsWith("INSERT INTO businesses ")).length;
@@ -550,7 +550,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     const pool = new FakePool(true);
     const store = new PostgresStore(pool as never);
     await store.listProducts();
-    assert.equal(pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length, 0);
+    assert.equal(pool.queries.filter((q) => q.includes("CREATE TABLE IF NOT EXISTS businesses")).length, 0);
     assert.equal(pool.queries.filter((q) => q.includes("INSERT INTO products")).length, 0);
   });
 
