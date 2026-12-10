@@ -6,8 +6,8 @@ Updated December 10, 2026. This index covers the staging-only build and internal
 
 | Gate | Evidence | Status |
 |---|---|---|
-| Staging API contract and backend workflows | [latest CI run 48440955995](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440955995) | PASS |
-| Canonical staging smoke | [latest smoke run 48440956016](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440956016) | PASS |
+| Staging API contract and backend workflows | [latest CI run 48444325172](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48444325172) | PASS |
+| Canonical staging smoke | [latest smoke run 48444325212](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48444325212) | PASS |
 | Live durable storage | [Staging health endpoint](https://la-posta-boutique-staging.vercel.app/api/v1/health) | PASS: Postgres ready, schema ready, durable storage ready, zero missing tables |
 | Staging catalog invariants | [Database verification run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864) | PASS: 11 products, 81 units, one priced belt |
 | Backup and restore | [Backup/restore run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) and [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223) | PASS: source verified, Neon dump restored to ephemeral PostgreSQL 17, restored rows verified |
@@ -18,7 +18,7 @@ Updated December 10, 2026. This index covers the staging-only build and internal
 | Android EAS development build | [EAS run 48440956157](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440956157), [artifact 16351879898](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16351879898), [Expo build 1cae17dd-6be5-47fd-984b-e59440af3b03](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/1cae17dd-6be5-47fd-984b-e59440af3b03) | PASS: FINISHED internal staging APK, package `com.laposta.boutique`, build commit `a4db547ef79de14e5fee174ba2f19c2054fcb9fc`; APK retained in the GitHub evidence artifact; no store submission |
 | Production isolation | GitHub/Vercel/EAS workflows and staging URL guards | PASS: no production writes or store submission |
 
-| Runtime schema bootstrap and durable staff sessions | [CI run 48440955995](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440955995) | PASS: 36 API tests cover canonical schema parity, empty-database bootstrap, concurrent-start tolerance, and hashed session persistence/revocation. |
+| Runtime schema bootstrap and durable staff sessions | [CI run 48440955995](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48444325172) | PASS: 36 API tests cover canonical schema parity, empty-database bootstrap, concurrent-start tolerance, and hashed session persistence/revocation. |
 
 ## Current build evidence
 
