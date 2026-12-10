@@ -10,11 +10,12 @@
 ## Current code
 
 - Branch: `codex/staging-native-final`
-- Latest branch commit: `da1fd82a96ab57679df40fb24c1bdb0ac81922e5`
+- Latest branch commit: `2ae1ce06968a516cf3429449ab0ce1feb61cfc48`
 - Health-fix commit: `4f8ff782def816e63ce8fb6cd6157ceddf4daae6`
 - Runtime-pin commit: `1121f12`
 - Health retry/import fix: `ab9a6b8`
 - Postgres idle-error handler: `da1fd82`
+- Health-route CI guard: `2ae1ce0`
 - `api/v1/health.ts` now uses the already-initialized shared store for the read-only health probe. It no longer opens a second `pg` pool inside the Vercel function.
 - `package.json` now pins the Vercel runtime to Node `22.x`; the previous `>=22` range allowed Vercel to select Node 26.
 - The health handler keeps the existing public contract:
@@ -29,18 +30,18 @@
 
 ## Automated evidence for the latest branch
 
-GitHub Actions completed successfully for the latest code commit `da1fd82`:
+GitHub Actions completed successfully for the latest code/evidence commit `2ae1ce0`:
 
-- [La Posta CI run 48466465383](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48466465383)
+- [La Posta CI run 48467172088](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48467172088)
   - API tests/typecheck and storefront guard: passed
   - Expo config, web export, and TypeScript: passed
-- [La Posta staging API smoke run 48466465438](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48466465438)
+- [La Posta staging API smoke run 48467172134](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48467172134)
   - Health check: passed against the current canonical staging deployment
   - Public storefront reads: passed
   - Admin guards: passed
   - Staging smoke evidence: uploaded
 
-These checks prove the source and existing canonical deployment remain healthy; the health retry fix also passed the same gates. They do not by themselves prove that the new health handler and Node 22 pin are live until Vercel accepts another deployment.
+These checks prove the source and existing canonical deployment remain healthy; the health retry fix and its CI regression guard also passed the same gates. They do not by themselves prove that the new health handler and Node 22 pin are live until Vercel accepts another deployment.
 
 ## Vercel deployment observations
 
