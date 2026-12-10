@@ -10,10 +10,10 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 
 | Gate | Status | Evidence or blocker |
 |---|---|---|
-| API contract and backend typecheck | PASS | [CI run 48453270502](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48453270502) passed API tests, Expo config/typecheck, and native TypeScript validation. |
+| API contract and backend typecheck | PASS | [CI run 48454189666](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48454189666) passed API tests, Expo config/typecheck, and native TypeScript validation. |
 | Native schema-aware status | PASS | The client distinguishes live, seed fallback, schema missing, and unavailable states. |
 | Offline cash/check queue | IMPLEMENTED — DEVICE EVIDENCE PENDING | SecureStore queue preserves the sale idempotency key, retries on app foreground, and shows pending count. Card/processor tenders are never queued. |
-| Public staging catalog | PASS | [Smoke run 48453270550](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48453270550) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
+| Public staging catalog | PASS | [Smoke run 48454189750](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48454189750) verified 11 products, 81 units, one priced belt, business/settings/looks, and protected-route behavior. |
 | Staff authorization boundary | CI PASS | Guest protected reads remain unauthorized in the API tests. |
 | Reserve-order logic | CI PASS / MANUAL LIVE RECEIPT WORKFLOW READY | Duplicate-tap and unpriced-item rejection are covered; the guarded staging workflow is ready, but its live receipt artifact is still required. |
 | Durable staging database | PASS — FINAL LIVE HEALTH | Canonical final-branch health reports Postgres schema ready, durable store ready, zero missing tables. |
@@ -28,7 +28,7 @@ A green code build is not the same thing as a safe pilot. The pilot requires dur
 
 ## Runtime schema bootstrap and durable sessions
 
-**PASS — CI 48453270502.** The canonical branch schema is embedded and packaged for the Vercel runtime; an empty staging database bootstraps once, a concurrent duplicate-table race is the only tolerated bootstrap error, and staff bearer sessions persist as SHA-256 hashes in Postgres. The 36-test API gate and staging smoke are green.
+**PASS — CI 48454189666.** The canonical branch schema is embedded and packaged for the Vercel runtime; an empty staging database bootstraps once, a concurrent duplicate-table race is the only tolerated bootstrap error, and staff bearer sessions persist as SHA-256 hashes in Postgres. The 36-test API gate and staging smoke are green.
 
 ## Pilot scope
 
