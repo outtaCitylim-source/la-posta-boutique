@@ -79,6 +79,7 @@ export function sameId(left: DbId | null | undefined, right: DbId | null | undef
 type PoolLike = {
   query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
   end: () => Promise<void>;
+  on?: (event: "error", listener: (error: Error) => void) => void;
 };
 
 const AUX_SCHEMA = `
@@ -1148,5 +1149,8 @@ export async function getStore(): Promise<Store> {
   };
   const PoolCtor = pg.default?.Pool ?? (pg as unknown as { Pool: new (opts: { connectionString: string }) => PoolLike }).Pool;
   const pool = new PoolCtor({ connectionString: url });
+  // A rejected idle-client error must not terminate a Vercel function
+  // without giving the route a chance to return a truthful 503/health result.
+  pool.on?.("error", () => undefined);
   return new PostgresStore(pool);
 }
