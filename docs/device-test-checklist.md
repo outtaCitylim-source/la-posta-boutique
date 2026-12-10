@@ -16,14 +16,14 @@
 - [x] App and smoke workflow are configured to use the canonical staging host `la-posta-boutique-staging.vercel.app`, not a local or production host.
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed.
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build.
-- [x] Final-branch READY deployment [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging) is bound to the canonical staging domain and passed [smoke run 48452985613](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48452985613) after a successful rerun of the transiently failed job.
+- [x] Final-branch READY deployment [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging) is bound to the canonical staging domain and passed [smoke run 48454189750](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48454189750) after a successful rerun of the transiently failed job.
 - [x] Manual EAS workflow refuses a non-canonical or production API URL before starting a native build.
 - [x] Final-branch schema/seed/invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864); [x] backup/restore passed in [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) with retained [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
 
 ## Latest backend gate
 
 - [x] [CI run 48452985599](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48452985599) passed 36 API tests, including schema-bootstrap, durable staff-session, BIGINT-ID, and route-matrix coverage; Expo config/typecheck and native TypeScript validation also passed.
-- [x] [Smoke run 48452985613](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48452985613) passed against the canonical staging host.
+- [x] [Smoke run 48454189750](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48454189750) passed against the canonical staging host.
 
 ## 0.1 Exact Android handoff
 
