@@ -57,7 +57,9 @@ jobs:
           npm install --no-audit --no-fund
           test -s package-lock.json
       - name: Validate mobile source before native build
-        run: npm run validate
+        run: |
+          node scripts/assert-staging-env.mjs
+          npm run validate
       - name: Initialize or link the Expo project
         run: npx eas-cli@latest init --account drich710 --force --non-interactive
       - name: Build development client and wait for completion
