@@ -2,11 +2,11 @@
 
 **Project:** La Posta staging API and POS  
 **Date:** 2026-12-09  
-**Current recommendation:** Do not approve public launch. The payment route fix is verified on a Vercel preview, but canonical promotion, authenticated payment verification, nested-route coverage, physical-device evidence, backup/restore evidence, owner approval, and payment setup remain incomplete.
+**Current recommendation:** `NO-GO` for public launch. The payment route is verified as an application-level 401 on a READY preview, but the staff-login implementation is not live-verified, canonical promotion, authenticated payment verification, nested-route coverage, physical-device evidence, backup/restore evidence, owner approval, and payment setup remain incomplete.
 
 ## Current route and Vercel decision
 
-The dedicated preview route is live at `https://la-posta-boutique-staging-he8seebsh.vercel.app/api/v1/payments/connections`. An unauthenticated request returns JSON HTTP 401 with `UNAUTHENTICATED`, which proves the request reaches application code instead of Vercel’s plaintext 404.
+The latest READY preview checked is `https://la-posta-boutique-staging-m2iu52trv.vercel.app`. Its payment endpoint returns JSON HTTP 401 with `UNAUTHENTICATED`, which proves that endpoint reaches application code instead of Vercel’s plaintext 404. The staff-login endpoint still returns Vercel plaintext HTTP 404 because the deployment for commit `99ed905` was not created; GitHub reports the Vercel check failed with a build-rate-limit status.
 
 The original all-nested-wrapper design exceeded Vercel Hobby’s 12-function deployment limit. Vercel completed the build and rejected packaging with `exceeded_serverless_functions_per_deployment`. The current branch keeps the payment endpoint deployable and records the remaining nested-route limitation.
 
@@ -40,6 +40,8 @@ Do not claim full dedicated nested-route coverage under the current Hobby deploy
 - [ ] Capture screenshots or screen recordings for each acceptance result without showing the PIN or tokens.
 - [ ] Dana completes the unaided two-tap and closeout sign-off.
 
+**Current status:** `not_run` — no physical iPhone evidence has been supplied.
+
 Record for every case: case ID, date/time, device, build, route/API response, result, screenshot filename, failure detail, owner, and next action.
 
 ## Gate P0-D2 — Physical Android evidence
@@ -57,6 +59,8 @@ Record for every case: case ID, date/time, device, build, route/API response, re
 - [ ] Capture the same evidence fields as the iPhone record.
 - [ ] Dana confirms the daily workflow remains understandable without coaching.
 
+**Current status:** `not_run` — no physical Android evidence has been supplied.
+
 Simulator results do not satisfy this gate for camera, secure storage, payments, offline behavior, or device-specific interaction.
 
 ## Gate P0-B1 — Staging backup
@@ -73,6 +77,8 @@ Simulator results do not satisfy this gate for camera, secure storage, payments,
 - [ ] Confirm the backup includes schema, seed catalog, inventory movements, staff places, audit events, and test data required by the pilot.
 - [ ] Confirm no production database or live customer/payment data was used.
 
+**Current status:** `not_run` — backup artifact, checksum, and command evidence have not been supplied.
+
 ## Gate P0-B2 — Disposable restore
 
 **Owner:** Dillon/Muse  
@@ -88,6 +94,8 @@ Simulator results do not satisfy this gate for camera, secure storage, payments,
 - [ ] Confirm product, movement, sale, order, customer, consent, staff, audit, and settings counts match the source snapshot or the documented expected delta.
 - [ ] Confirm every product’s derived stock equals the sum of its ledger movements.
 - [ ] Confirm no secrets, PINs, or provider credentials appear in exported data.
+
+**Current status:** `not_run` — no disposable restore evidence has been supplied.
 
 ## Gate P0-B3 — Integrity and recovery proof
 
@@ -108,6 +116,8 @@ Simulator results do not satisfy this gate for camera, secure storage, payments,
 - [ ] Confirm JSON contains Stripe, Square, and Clover with `status: "not_connected"`.
 - [ ] Confirm the response contains no secret, account ID, access token, or provider credential.
 - [ ] Re-probe representative nested routes and record which remain blocked by catch-all coverage.
+
+**Current status:** `blocked` — authenticated probe cannot safely proceed until the staff-login route is live and the owner enters the PIN privately. The builder must not receive or process Dana’s PIN. Rotate the PIN previously exposed in chat.
 
 ## Exit rule
 
