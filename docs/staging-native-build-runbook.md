@@ -57,6 +57,37 @@ The workflow is manual and staging-only. It does not read or write production. B
 
 The workflow sets `EXPO_PUBLIC_ENVIRONMENT=staging`, uses the staging API base URL, and contains no store-submit step.
 
+## iOS physical-device unblock (Dillon's Mac)
+
+The earlier physical-device attempt stopped before compilation because Expo had no iOS distribution certificate or provisioning profile. This is an Apple credential/device-registration gate, not an application-source failure.
+
+1. In `apps/mobile`, sign in to the Expo account that owns `@drich710/la-posta-boutique` and confirm the project is the La Posta staging project.
+2. Register each test device interactively so Expo has its UDID:
+
+   ```bash
+   npx eas-cli@latest device:create
+   ```
+
+   Register Dana's iPhone and iPad when prompted. Do not paste Apple passwords, Expo tokens, device PINs, or provisioning secrets into chat, GitHub files, or screenshots.
+3. Configure the iOS credentials interactively:
+
+   ```bash
+   npx eas-cli@latest credentials --platform ios
+   ```
+
+   Select the La Posta project and bundle identifier `com.laposta.boutique`. Generate or repair the Apple Distribution certificate and ad hoc provisioning profile when EAS asks.
+4. Run the first device build interactively so EAS can include the newly registered devices in the ad hoc profile:
+
+   ```bash
+   npx eas-cli@latest build --platform ios --profile development
+   ```
+
+   This produces an internal-development `.ipa`; it does not submit to App Store Connect.
+5. After the interactive build succeeds, the GitHub [iOS device workflow](../.github/workflows/eas-ios-device.yml) may be used for repeat builds. Its non-interactive path reuses the existing profile. If a newly registered device is missing, refresh the ad hoc profile interactively or add the required App Store Connect API-key secrets before adding a CI refresh flag.
+6. On iOS 16 and later, enable **Settings → Privacy & Security → Developer Mode** on each test device after installing the development build. Then complete the iPhone/iPad sections of `device-test-checklist.md`.
+
+Apple credentials remain Dillon's hands. No Apple App Store submission is part of this runbook.
+
 ## Apple-first device order
 
 1. iPhone: open Shop, sign in as test staff, run the cash/check pilot, and verify Keychain-backed session behavior.
