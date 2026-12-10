@@ -1,0 +1,75 @@
+# La Posta staging deployment evidence — 2026-12-10
+
+## Scope and safety
+
+- This work is staging-only.
+- No production deployment was created or modified.
+- Nothing was submitted to Apple App Store or Google Play.
+- No real card payment was connected or run.
+
+## Current code
+
+- Branch: `codex/staging-native-final`
+- Latest health-fix commit: `4f8ff782def816e63ce8fb6cd6157ceddf4daae6`
+- Change: `api/v1/health.ts` now uses the already-initialized shared store for the read-only health probe. It no longer opens a second `pg` pool inside the Vercel function.
+- The handler keeps the existing public contract:
+  - `configuredStoreMode`
+  - `storeStatus`
+  - `schemaReady`
+  - `durableStoreReady`
+  - `missingTableCount`
+  - `db.products`
+  - `db.units`
+  - `db.beltPriceCents`
+
+## Automated evidence for the latest commit
+
+GitHub Actions completed successfully for commit `4f8ff78`:
+
+- La Posta CI run `48464226244`
+  - API tests/typecheck and storefront guard: passed
+  - Expo config, web export, and TypeScript: passed
+- La Posta staging API smoke run `48464226189`
+  - Health check: passed against the current canonical staging deployment
+  - Public storefront reads: passed
+  - Admin guards: passed
+  - Staging smoke evidence: uploaded
+
+These checks prove the source and existing canonical deployment remain healthy. They do not by themselves prove that the new health handler is live until Vercel accepts another deployment.
+
+## Vercel deployment observations
+
+Canonical staging project:
+
+- Project: `la-posta-boutique-staging`
+- Project ID: `prj_a9oB6nbdXxkyz8JZrRkvqMbwJD4r`
+- Canonical host: https://la-posta-boutique-staging.vercel.app
+- Canonical `/api/v1/health`: HTTP 200, Postgres ready, schema ready, durable store ready, 0 missing tables.
+- Canonical root is still the older API status page. It has not been aliased to the new storefront.
+
+A non-production staging deployment was created and verified for the storefront source:
+
+- Deployment: `dpl_4Na7PkE5g1ac9KKmd1vuP4RwkjvU`
+- Commit: `779e896`
+- URL: https://la-posta-boutique-staging-3y53u1mzg.vercel.app
+- Root HTML: HTTP 200 and contains the full La Posta storefront.
+- `/api/v1/catalog`: HTTP 200 with the approved 11 products and 81 units; only the Turquoise Belt is priced at 9890 cents.
+- `/api/v1/health`: currently fails with `FUNCTION_INVOCATION_FAILED` because that deployment predates the shared-store health fix.
+
+## Current external blocker
+
+A new non-production Vercel deployment for commit `4f8ff78` was requested after CI passed. Vercel rejected it with:
+
+- HTTP 402 `payment_required`
+- resource: `api-deployments-free-per-day`
+- message: more than 100 deployments; retry after 86400 seconds
+
+This is a Vercel Hobby deployment quota, not an application-code failure. The safe next action is to retry the exact staging deployment after the quota window resets, then verify:
+
+1. Root storefront is HTTP 200.
+2. `/api/v1/health` is HTTP 200 and reports Postgres/schema/durable readiness.
+3. `/api/v1/catalog` is HTTP 200 with 11 products and 81 units.
+4. Unauthenticated protected routes remain HTTP 401.
+5. Only then consider assigning the canonical staging domain to the verified staging deployment.
+
+No alias change was made while the candidate health endpoint was failing.
