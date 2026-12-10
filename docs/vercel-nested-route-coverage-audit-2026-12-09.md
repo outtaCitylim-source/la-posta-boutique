@@ -17,13 +17,12 @@ The existing Codex branch already has seven route files under `api/v1` including
 
 `api/v1/payments/connections.ts` is now a dedicated Vercel function. It uses `api/_lib/vercel-router.ts` to call the existing framework-free router, preserving the current authentication, store selection, body parsing, and truthful payment response. It does not connect Stripe, Square, or Clover, create charges, expose credentials, or change account ownership.
 
-The deployed function count remains within the Hobby limit: the existing route set plus the payment function is below 12.
+The branch now adds three dedicated staff-auth functions—`auth/staff/claim`, `auth/staff/login`, and `auth/staff/logout`—alongside the payment function. The existing route set plus these four functions remains at 11 functions, below the Hobby limit of 12. This fixes the staff-login probe without requiring a plan upgrade.
 
 ## Nested route audit
 
-The router contains these nested paths. They remain implemented in `api/_lib/router.ts` and currently depend on the catch-all or another routing strategy because adding one Vercel function per path exceeds the Hobby limit:
+The router contains these nested paths. Staff authentication is now covered by dedicated functions. The remaining paths depend on the catch-all or another routing strategy because adding one Vercel function per path exceeds the Hobby limit:
 
-- `auth/staff/claim`, `auth/staff/login`, `auth/staff/logout`
 - `staff/:id/active`
 - `products/:id`, `products/:id/photo`
 - `inventory/adjust`, `inventory/receive`, `inventory/movements`
