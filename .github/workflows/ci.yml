@@ -41,3 +41,8 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run validate
+      - name: Verify staging build guard
+        run: node scripts/assert-staging-env.mjs
+        env:
+          EXPO_PUBLIC_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+          EXPO_PUBLIC_ENVIRONMENT: staging
