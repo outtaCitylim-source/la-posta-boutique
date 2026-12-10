@@ -11,7 +11,7 @@ The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dan
 - iOS Simulator development build: [Expo build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). This proves simulator packaging, not a physical iPhone/iPad install.
 - Physical iOS requires Apple distribution/signing access. Physical Android, iPhone, iPad, and Mac browser evidence remain open.
 - No App Store Connect or Google Play submission has been made. Production remains untouched.
-- Repeat-build capacity: [workflow 48487558796](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48487558796) passed prerequisites, signing, upload, and fingerprint, then Expo refused the new Android build because the Free-plan monthly Android quota was exhausted. The existing build above is still valid; a new Android EAS build needs the Jan. 1, 2027 quota reset or an approved Expo plan/credits.
+- Repeat-build capacity: [workflow 48490170415](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490170415) passed prerequisites, signing, upload, and fingerprint, then Expo refused the new Android build because the Free-plan monthly Android quota was exhausted. The existing build above is still valid; a new Android EAS build needs the Jan. 1, 2027 quota reset or an approved Expo plan/credits.
 
 ## Repeatable source validation
 
