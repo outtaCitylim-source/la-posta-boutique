@@ -54,7 +54,7 @@ export default function ProductDetail({ productId }: { productId: number }) {
           }}
         >
           <Text style={{ fontSize: 64 }}>👗</Text>
-          <Text style={[type.caption, { marginTop: 8 }]}>Photo coming soon — Dana is photographing the shop</Text>
+          <Text style={[type.caption, { marginTop: 8 }]}>No photo has been added yet. Dana can add one from the staff Products screen.</Text>
         </View>
       )}
 
