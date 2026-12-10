@@ -4,10 +4,10 @@ Use [current-release-status-2026-12-10.md](current-release-status-2026-12-10.md)
 
 - Latest branch: `e29064a` — [CI run 48468705864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48468705864) passed.
 - Latest staging smoke: [run 48468705893](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48468705893) passed.
-- Latest READY staging preview: [dpl_Fa7ovMtAciU4KNCac3rMpxyP4wmb](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/Fa7ovMtAciU4KNCac3rMpxyP4wmb), commit `ded98ffe`.
-- Live health: Postgres ready, schema ready, durable store ready, 11 products, 81 units, zero missing tables.
-- Live payment route: unauthenticated request returns 401; provider status remains intentionally `not_connected`.
-- Exact latest-branch deployment is still waiting on the Vercel Hobby `api-deployments-free-per-day` quota window.
+- Latest READY deployment: [dpl_Fa7ovMtAciU4KNCac3rMpxyP4wmb](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/Fa7ovMtAciU4KNCac3rMpxyP4wmb), commit `ded98ffe`, now assigned to the canonical staging alias https://la-posta-boutique-staging.vercel.app.
+- Live canonical health: Postgres ready, schema ready, durable store ready, 11 products, 81 units, zero missing tables.
+- Live canonical payment route: unauthenticated request returns 401; provider status remains intentionally `not_connected`.
+- The exact latest-branch deployment is still waiting on the Vercel Hobby `api-deployments-free-per-day` quota window; the verified runtime is already canonical and staging-only.
 - Production and both app stores remain untouched.
 
 ---
