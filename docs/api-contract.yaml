@@ -11,7 +11,7 @@ info:
     refunded / voided. A manually recorded card tender is NEVER "succeeded".
 servers:
   - url: https://la-posta-boutique-staging.vercel.app/api/v1
-    description: Canonical staging domain; final-native deployment must pass the health and smoke gates before pilot use.
+    description: Canonical Postgres-backed staging domain; final-native deployment must pass the health and smoke gates before pilot use.
 security:
   - staffToken: []
 paths:

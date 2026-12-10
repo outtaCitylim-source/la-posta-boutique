@@ -1192,11 +1192,11 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
     if (method === "GET" && segments.join("/") === "looks") {
       const looks = await store.listLooks();
       const products = await store.listProducts();
-      const byId = new Map(products.map((p) => [p.id, p]));
+      const byId = new Map(products.map((p) => [idString(p.id), p]));
       return ok(200, {
         looks: looks.map((l) => ({
           ...l,
-          products: l.productIds.map((id) => byId.get(id)).filter(Boolean),
+          products: l.productIds.map((id) => byId.get(idString(id))).filter(Boolean),
         })),
       });
     }

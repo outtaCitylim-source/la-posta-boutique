@@ -430,6 +430,21 @@ describe("launch + payments truth", () => {
     }
   });
 
+  test("looks match PostgreSQL string product IDs to numeric look IDs", async () => {
+    const { store, call } = await setup();
+    const listProducts = store.listProducts.bind(store);
+    store.listProducts = async () => (await listProducts()).map((product) => ({
+      ...product,
+      id: String(product.id) as unknown as number,
+    }));
+    const res = await call("GET", "/looks");
+    const looks = (res.body as { looks: { productIds: number[]; products: { id: string }[] }[] }).looks;
+    assert.equal(res.status, 200);
+    for (const look of looks) {
+      assert.deepEqual(look.products.map((product) => product.id), look.productIds.map(String));
+    }
+  });
+
   test("closeout excludes voided sales; books returns CSVs", async () => {
     const { call, ownerToken } = await setup();
     await call("POST", "/sales", saleBody({ clientRef: "co-1" }), ownerToken);
@@ -570,7 +585,6 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     );
   });
 });
-
 
 describe("postgres session durability", () => {
   test("a session survives a new PostgresStore instance and revokes by token hash", async () => {
