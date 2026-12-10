@@ -21,13 +21,17 @@ scaffold + shared money/ledger logic) so web, iOS, and Android read one API.
 ## Layout
 - `db/` canonical Postgres schema + approved seed (11 products, 81 units)
 - `server/src/` pure money/tax/ledger/permission logic (tested)
-- `apps/mobile/` Expo React Native + TypeScript source; current development builds are still pending
+- `apps/mobile/` Expo React Native + TypeScript source; Android EAS and iOS Simulator development builds are verified; physical-device evidence remains open
 - `docs/` content map, registration, architecture, payments, launch checklists
 - `api/` Vercel serverless API implementing `docs/api-contract.yaml` (see `api/README.md`)
 
 ## Current staging handoff
 
-The authoritative branch is `codex/staging-native-final`. Runtime code baseline `627adb59958b4d6f4a6d87646e472acaa94a48d6` plus verified native reliability fixes (offline idempotency, bounded queue safety, and persisted photo rendering) at `6ab0bed8fe4ed9ec194e3aa899967ea4f84d42b6` is deployed at the [canonical staging API](https://la-posta-boutique-staging.vercel.app). The [CI workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/ci.yml) and [staging smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-api-smoke.yml) pass on this branch. Live health reports Postgres ready with 11 products, 81 units, and the approved $98.90 belt.
+The authoritative branch is `codex/staging-native-final`. The canonical staging API is deployed at [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). Live health reports Postgres ready, schema ready, durable storage ready, and zero missing tables. The latest verified [CI run 48455260668](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48455260668) and [staging smoke run 48455260645](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48455260645) are green.
+
+The Android EAS development build is verified in [workflow 48449263474](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48449263474), with [artifact 16356317416](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16356317416) and Expo build [a17145c1-09be-47d1-a6c6-ca5febcfaf32](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/a17145c1-09be-47d1-a6c6-ca5febcfaf32). The iOS Simulator build [bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) is verified. Physical Android/iPhone/iPad testing remains open.
+
+No production writes, live payment activation, App Store submission, or Google Play submission is part of this handoff.
 
 Run the [staging database verification workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-db-verify.yml) after adding GitHub Actions secrets `STAGING_DATABASE_URL` and `STAGING_WRITE_CONFIRMATION=YES`. Then run the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) after adding `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app`. The EAS workflow builds development clients only, waits for completion, and uploads JSON evidence; it never submits to Apple or Google.
 
@@ -47,7 +51,7 @@ dashboard, tasks, looks (4 verified), Faire orders, holds, alerts.
 - Env vars (names only): `DATABASE_URL` (Postgres; without it the API runs
   on the seed-backed in-memory store — per-instance, staging/demo only,
   never production), `PORT` (local dev only).
-- Deploy: the staging Vercel project exists and has its managed Neon `DATABASE_URL`. Apply the canonical schema only through the manual staging database workflow; do not use runtime bootstrap and do not point this process at production.
+- Deploy: the staging Vercel project exists and has its managed Neon `DATABASE_URL`. The deployed runtime can bootstrap the canonical core schema on an empty staging database with concurrency-safe tolerance; the manual migration and backup/restore workflows remain the release evidence. Never point this process at production.
 - Money rules: integer cents, tax 8.25% snapshotted per order; only the
   Turquoise Belt is priced ($98.90 → $107.06 total, $2.94 change on $110);
   unpriced products can never be sold; check stays `pending`;
