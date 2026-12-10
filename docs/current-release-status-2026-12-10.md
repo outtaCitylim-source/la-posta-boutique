@@ -33,7 +33,7 @@ This is the current status snapshot for the La Posta staging-native branch. Olde
 
 ## Live staging verification
 
-The current canonical staging host is assigned to the verified READY deployment. The latest mobile-only source commit is being verified by CI and EAS; it does not change the deployed Vercel backend runtime.
+The current canonical staging host is assigned to the verified READY deployment. The latest mobile-only source commit passed CI and the Android EAS build; it does not change the deployed Vercel backend runtime.
 
 The current deployment is:
 
@@ -82,9 +82,10 @@ The payment status route is intentionally truthful. It does not connect Stripe, 
 
 ## Native build evidence
 
-- Android EAS development build: [Expo build 72dcde15](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/72dcde15-9918-4d7d-a278-33f2e2f55d5b)
+- Android EAS development build: [Expo build 23096336](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/23096336-2396-408a-9127-a573d36a7f0c)
   - package: `com.laposta.boutique`
   - staging/development only
+  - EAS workflow [48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065), evidence artifact [16366139314](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16366139314)
   - no Google Play submission
 - iOS Simulator development build: [Expo build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190)
   - simulator build verified
