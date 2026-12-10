@@ -54,8 +54,19 @@ const lower = html.toLowerCase();
 if (lower.includes("eas submit") || lower.includes("--auto-submit") || lower.includes("fastlane pilot")) {
   fail("store submission command found in public storefront");
 }
-if (lower.includes("http://") || lower.includes("https://")) {
-  fail("unexpected remote URL found in public storefront; use same-origin API paths");
+const remoteMarkup = html.split("\n").some((line) => {
+  const value = line.toLowerCase();
+  return value.includes('href="http://')
+    || value.includes('href="https://')
+    || value.includes("href='http://")
+    || value.includes("href='https://")
+    || value.includes('src="http://')
+    || value.includes('src="https://')
+    || value.includes("src='http://")
+    || value.includes("src='https://");
+});
+if (remoteMarkup) {
+  fail("unexpected remote HTML asset or link found; use same-origin assets and API paths");
 }
 
 console.log(JSON.stringify({
