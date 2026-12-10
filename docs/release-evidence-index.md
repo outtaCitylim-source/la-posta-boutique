@@ -26,6 +26,7 @@ Updated December 10, 2026. This index covers the staging-only build and internal
 |---|---|---|
 | Android EAS APK capture | [Expo build 1cae17dd-6be5-47fd-984b-e59440af3b03](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/1cae17dd-6be5-47fd-984b-e59440af3b03), [workflow 48440956157](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48440956157), [artifact 16351879898](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16351879898) | PASS: build finished and APK evidence was retained |
 | Physical-device validation | [Device-test checklist](device-test-checklist.md) | OPEN: Android, iPhone, iPad, and Mac evidence still require real-device/browser runs |
+| Synthetic cash/check receipt evidence | [manual staging workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml) and [verifier](../scripts/verify-staging-writes.mjs) | READY TO RUN: requires `STAGING_OWNER_ID`, `STAGING_OWNER_PIN`, and explicit `YES`; remains OPEN until a successful run and sanitized artifact are retained |
 
 ## Still required before internal pilot approval
 
