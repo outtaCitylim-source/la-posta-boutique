@@ -11,7 +11,7 @@ No store submission or production write is part of this build.
 ## Verified code state
 
 - Branch: `codex/staging-native-final`
-- Current branch head: `be62296f392b06c0440dbf5c03b4f4e1e91f3b11` ([branch](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/staging-native-final)). The branch contains the Android launcher fix, staging-only backup/restore evidence, the iOS credential-gated workflow, and reconciled release documentation.
+- Current implementation code head: `be62296f392b06c0440dbf5c03b4f4e1e91f3b11`; current handoff branch head: `a77fb714fa664e96c7db22e56e6f804292dcf8d6` ([branch](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/staging-native-final)). The branch contains the Android launcher fix, staging-only backup/restore evidence, the iOS credential-gated workflow, and reconciled release documentation.
 - The Expo Actions token is configured and accepted. The current Android retry passed dependency installation, isolated Gradle-wrapper generation, and Expo project initialization/linking.
 - CI and staging smoke for the current branch pass: [CI run 48436016612](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016612) and [staging smoke run 48436016647](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016647).
 - The manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports `development` and `development-simulator` profiles, uses a 120-minute timeout, and has passed CI.
