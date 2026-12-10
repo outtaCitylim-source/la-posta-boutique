@@ -97,6 +97,17 @@ Apple credentials remain Dillon's hands. No Apple App Store submission is part o
 
 The P0 product-photo path now captures on-device, persists a bounded compressed data URI through the authenticated API into `media_assets`, reloads from the catalog, and supports removal. Physical-device and live Neon evidence are still required; no placeholder is counted as a photo.
 
+## Synthetic receipt evidence workflow
+
+The first live receipt evidence is intentionally manual because it performs reversible writes in isolated staging. In GitHub repository settings, add these Actions secrets without putting their values in chat or files:
+
+- `STAGING_OWNER_ID`: the numeric staging owner staff-place ID.
+- `STAGING_OWNER_PIN`: the staging owner PIN that was claimed for testing.
+
+Then open **Actions → Staging write evidence → Run workflow**, select `codex/staging-native-final`, type `YES` in the confirmation field, and run it. The workflow is hard-locked to `https://la-posta-boutique-staging.vercel.app`; it creates synthetic cash and check sales, checks the exact receipt math and duplicate-tap behavior, voids both sales, verifies inventory returned to its starting count, captures closeout, and uploads only sanitized JSON evidence. It does not touch production, submit a store build, or print the PIN/token.
+
+Do not mark the receipt gate passed from a green CI run alone. Link the successful workflow run and its retained artifact in `docs/release-evidence-index.md` after the run completes.
+
 ## Stop conditions
 
 Stop the pilot if health is memory mode or schema-missing, a native build is not visibly staging-labeled, a payment is shown as succeeded without provider confirmation, a write reaches production, a duplicate sale is created, or a workflow proposes an App Store/Google Play submission.
