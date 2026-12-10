@@ -18,6 +18,8 @@ Updated December 10, 2026. This index covers the staging-only build and internal
 
 ## Verified gates
 
+- Read-only runtime recheck at 2026-12-10 06:14 CST: canonical health/catalog 200; protected products/payment routes 401; 11 products and 81 units remain durable in staging.
+
 | Gate | Evidence | Status |
 |---|---|---|
 | Staging API contract and backend workflows | [latest CI run 48474486529](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48474486529) | PASS |
