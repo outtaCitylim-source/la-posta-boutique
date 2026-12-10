@@ -8,7 +8,10 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",
-    "eas-build-pre-install": "node scripts/eas-build-pre-install.mjs"
+    "eas-build-pre-install": "node scripts/eas-build-pre-install.mjs",
+    "validate": "npm run typecheck && npx expo config --json >/dev/null && npx expo export --platform web",
+    "build:android:staging": "npx eas-cli@latest build --platform android --profile development --wait --non-interactive",
+    "build:ios:simulator": "npx eas-cli@latest build --platform ios --profile development-simulator --wait --non-interactive"
   },
   "dependencies": {
     "expo": "~52.0.0",

@@ -1,6 +1,6 @@
 # La Posta current release status — 2026-12-10
 
-This is the current status snapshot for the La Posta staging-native branch. Older dated evidence files remain historical records; use this file for the current decision.
+This is a dated evidence snapshot for the La Posta staging-native branch. The current decision and authoritative test count are maintained in [docs/launch-readiness.md](launch-readiness.md); this file is supporting evidence.
 
 ## Safety boundary
 
@@ -14,8 +14,8 @@ This is the current status snapshot for the La Posta staging-native branch. Olde
 ## Source and automated verification
 
 - Branch: `codex/staging-native-final`
-- Latest source commit: [`dded633a`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/dded633a968cd0e606062a227bb5bb6e0d1896b6)
-- CI: [run 48473153147](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153147) — passed
+- Verification baseline: [5fa92fd8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5fa92fd80dd8343e6b7358c2b49720452ac75918)
+- CI: [run 48485882053](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48485882053) — passed, **37/37 API tests, 0 failures**
   - API tests
   - API typecheck
   - staging isolation guard
@@ -25,7 +25,7 @@ This is the current status snapshot for the La Posta staging-native branch. Olde
   - Expo config
   - Expo web export
   - mobile TypeScript
-- Staging smoke: [run 48473153075](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153075) — passed
+- Staging smoke: [run 48485881960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48485881960) — passed
   - health
   - public storefront reads
   - protected admin guards

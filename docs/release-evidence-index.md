@@ -1,9 +1,9 @@
 # Current authoritative snapshot — 2026-12-10
 
-Use [current-release-status-2026-12-10.md](current-release-status-2026-12-10.md) as the source of truth for the latest branch and live staging state.
+Use [launch-readiness.md](launch-readiness.md) as the single source of truth for the current decision and test count. This index is supporting evidence.
 
-- Latest app source: `dded633a` — [CI run 48473153147](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153147) passed. Evidence-doc refreshes remain on the branch after that source commit.
-- Latest staging smoke: [run 48474486358](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48474486358) passed.
+- Verification baseline: `5fa92fd8` — [CI run 48485882053](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48485882053) passed **37/37 API tests**. The current authority is [launch-readiness.md](launch-readiness.md).
+- Latest staging smoke: [run 48485881960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48485881960) passed.
 - Latest READY deployment: [dpl_Fa7ovMtAciU4KNCac3rMpxyP4wmb](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/Fa7ovMtAciU4KNCac3rMpxyP4wmb), commit `ded98ffe`, now assigned to the canonical staging alias https://la-posta-boutique-staging.vercel.app.
 - Live canonical health: Postgres ready, schema ready, durable store ready, 11 products, 81 units, zero missing tables.
 - Live canonical payment route: unauthenticated request returns 401; provider status remains intentionally `not_connected`.
@@ -22,8 +22,8 @@ Updated December 10, 2026. This index covers the staging-only build and internal
 
 | Gate | Evidence | Status |
 |---|---|---|
-| Staging API contract and backend workflows | [latest CI run 48474486529](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48474486529) | PASS |
-| Canonical staging smoke | [latest smoke run 48474486358](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48474486358) | PASS |
+| Staging API contract and backend workflows | [latest CI run 48485882053](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48485882053) | PASS |
+| Canonical staging smoke | [latest smoke run 48485881960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48485881960) | PASS |
 | Live durable storage | [Staging health endpoint](https://la-posta-boutique-staging.vercel.app/api/v1/health) | PASS: Postgres ready, schema ready, durable storage ready, zero missing tables |
 | Staging catalog invariants | [Database verification run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864) | PASS: 11 products, 81 units, one priced belt |
 | Backup and restore | [Backup/restore run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) and [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223) | PASS: source verified, Neon dump restored to ephemeral PostgreSQL 17, restored rows verified |
@@ -32,9 +32,9 @@ Updated December 10, 2026. This index covers the staging-only build and internal
 | Android emulator smoke | [hardware-accelerated workflow 48481429698](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48481429698) and [artifact 16372305648](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16372305648) | BLOCKED AT EMULATOR BOOT: Ubuntu 22.04 with hardware acceleration compiled the debug APK, but ADB never saw `emulator-5554`; the run ended with `Timeout waiting for emulator to boot`. The same failure is now reproducible across three hosted-runner configurations. Physical-device verification remains required |
 | Android local development APK | [Android workflow run 48413069985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48413069985) and [artifact 16339368425](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16339368425) | PASS: current staging branch produced a non-expired 149,919,137-byte debug APK; CI-only signing; no store submission |
 | Android EAS development build | [EAS run 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065), [artifact 16366139314](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16366139314), [Expo build 23096336-2396-408a-9127-a573d36a7f0c](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/23096336-2396-408a-9127-a573d36a7f0c) | PASS: FINISHED internal staging APK, package `com.laposta.boutique`, iPad-layout build commit `dded633a968cd0e606062a227bb5bb6e0d1896b6`; APK retained in the GitHub evidence artifact; no store submission |
-| Production isolation | [CI run 48474486529](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48474486529) and [staging smoke 48474486358](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48474486358) | PASS: repository guard checked workflows and Expo config for non-staging Vercel URLs, production deploy commands, EAS submission commands, automatic submission flags, Fastlane uploads, and Gradle publishing; no production writes or store submission |
+| Production isolation | [CI run 48485882053](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48485882053) and [staging smoke 48485881960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48485881960) | PASS: repository guard checked workflows and Expo config for non-staging Vercel URLs, production deploy commands, EAS submission commands, automatic submission flags, Fastlane uploads, and Gradle publishing; no production writes or store submission |
 
-| Runtime schema bootstrap and durable staff sessions | [CI run 48474486529](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48474486529) | PASS: API tests cover canonical schema parity, empty-database bootstrap, concurrent-start tolerance, and hashed session persistence/revocation. |
+| Runtime schema bootstrap and durable staff sessions | [CI run 48485882053](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48485882053) | PASS: API tests cover canonical schema parity, empty-database bootstrap, concurrent-start tolerance, and hashed session persistence/revocation. |
 
 ## Secret and write-evidence status
 

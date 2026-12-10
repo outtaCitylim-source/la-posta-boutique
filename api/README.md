@@ -9,7 +9,7 @@ no multi-client SaaS, no live Stripe, no public launch, no production writes.
 ```bash
 npm install
 npm run dev        # http://localhost:3000/api/v1/health
-npm test           # node:test suite (36 API tests)
+npm test           # node:test suite (37 API tests)
 npm run typecheck  # tsc --noEmit
 ```
 
@@ -20,6 +20,10 @@ forgotten on restart. **Staging/demo only — never production.**
 ## Deploy to Vercel
 
 The connected staging project is [la-posta-boutique-staging](https://la-posta-boutique-staging.vercel.app). It is the only deployment target for this handoff.
+
+## Payment scope
+
+P0 is cash/check-first. The API deliberately keeps Stripe, Square, and Clover disconnected and returns `not_connected` from `GET /payments/connections`. A manually recorded card-terminal tender is never reported as a successful processor payment. Provider credentials and a Stripe test matrix require separate Dana/provider authorization after the P0 pilot; the presence of payment-ready routes does not mean card payments are implemented or approved.
 
 1. Set the managed Neon `DATABASE_URL` in the staging project environment.
 2. The API can bootstrap the canonical core schema on an empty staging database and creates its auxiliary tables with `CREATE TABLE IF NOT EXISTS`.
@@ -114,6 +118,6 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 - `api/_lib/db.ts` — Postgres adapter (`pg` Pool, `db/schema.sql` tables + aux tables)
 - `api/_lib/router.ts` — framework-free router over the `Store` interface
 - `api/v1/[...route].ts` — Vercel catch-all adapter
-- `api/tests/api.test.ts` — 36 node:test API tests
+- `api/tests/api.test.ts` — 37 node:test API tests
 - `scripts/migrate.mjs` — applies `db/schema.sql` via `DATABASE_URL`
 - `scripts/dev.mjs` — local dev server
