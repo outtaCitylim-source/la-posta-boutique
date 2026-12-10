@@ -21,7 +21,7 @@ The branch now adds three dedicated staff-auth functions—`auth/staff/claim`, `
 
 ## Nested route audit
 
-The router contains these nested paths. Staff authentication is now covered by dedicated functions. The remaining paths depend on the catch-all or another routing strategy because adding one Vercel function per path exceeds the Hobby limit:
+The router contains these nested paths. Staff authentication has dedicated function files in the branch, but those files are not live-covered until a successful deployment returns application JSON. The remaining paths depend on the catch-all or another routing strategy because adding one Vercel function per path exceeds the Hobby limit:
 
 - `staff/:id/active`
 - `products/:id`, `products/:id/photo`
