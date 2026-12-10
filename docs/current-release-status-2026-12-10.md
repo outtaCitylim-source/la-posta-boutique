@@ -90,8 +90,12 @@ The payment status route is intentionally truthful. It does not connect Stripe, 
 - iOS Simulator development build: [Expo build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190)
   - simulator build verified
   - no App Store submission
-- Physical Android, iPhone, and iPad evidence: still open. The latest pinned hosted-emulator run [48474215946](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48474215946) compiled the APK but timed out because the AVD never appeared as `emulator-5554`; [artifact 16369150369](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16369150369) records the infrastructure failure. This does not invalidate the APK build.
+- Physical Android, iPhone, and iPad evidence: still open. The latest hardware-accelerated hosted-emulator run [48481429698](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48481429698) compiled the APK but timed out because the AVD never appeared as `emulator-5554`; [artifact 16372305648](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16372305648) records the infrastructure failure. This is reproducible across three hosted-runner configurations and does not invalidate the APK build.
 - Physical iOS build: still requires Apple distribution credentials.
+
+## Secret and write-evidence status
+
+The user reports that the GitHub staging secrets have been updated. Secret values are not readable through the connector and were not displayed or committed. The cash/check and photo workflows still require their explicit `YES` confirmation input before synthetic staging writes occur.
 
 ## Remaining gates
 
