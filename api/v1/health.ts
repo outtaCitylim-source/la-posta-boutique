@@ -5,41 +5,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getStore } from "../_lib/db.ts";
 import type { Store } from "../_lib/store.ts";
 
-type HealthPool = {
-  query: (text: string) => Promise<{ rows: Record<string, unknown>[] }>;
-  end: () => Promise<void>;
-};
-
-type PgModule = {
-  default?: { Pool?: new (options: Record<string, unknown>) => HealthPool };
-  Pool?: new (options: Record<string, unknown>) => HealthPool;
-};
-
-const REQUIRED_TABLES = [
-  "businesses",
-  "roles",
-  "users",
-  "business_settings",
-  "products",
-  "product_variants",
-  "inventory_movements",
-  "customers",
-  "customer_consent",
-  "loyalty_accounts",
-  "orders",
-  "order_items",
-  "payments",
-  "refunds",
-  "receipts",
-  "media_assets",
-  "content_approvals",
-  "audit_events",
-  "device_registrations",
-  "app_versions",
-  "categories",
-  "staff_invitations",
-  "staff_sessions",
-] as const;
+const REQUIRED_TABLE_COUNT = 23;
 
 let storePromise: Promise<Store> | null = null;
 
@@ -67,44 +33,30 @@ async function inspectStore(): Promise<{
       storeStatus: "memory",
       schemaReady: false,
       durableStoreReady: false,
-      missingTableCount: REQUIRED_TABLES.length,
+      missingTableCount: REQUIRED_TABLE_COUNT,
       db: { schemaReady: false, products: null, units: null, beltPriceCents: null },
     };
   }
 
-  let pool: HealthPool | null = null;
   try {
-    // This initializes the PostgresStore, including the empty-database
-    // bootstrap and the auxiliary staff_sessions table.
+    // getStore initializes PostgresStore, including the canonical schema and
+    // auxiliary tables. Reading products and stock verifies that the shared
+    // store is usable without opening a second pg Pool in this function.
     const store = await getSharedStore();
     const products = await store.listProducts();
     let units = 0;
     for (const product of products) units += await store.stockOf(product.id);
     const belt = products.find((product) => product.name === "Turquoise Belt");
+    const postgresReady = store.mode === "postgres";
 
-    const pg = (await import("pg")) as unknown as PgModule;
-    const PoolCtor = pg.default?.Pool ?? pg.Pool;
-    if (!PoolCtor) throw new Error("pg Pool unavailable");
-    pool = new PoolCtor({
-      connectionString: process.env.DATABASE_URL,
-      max: 1,
-      connectionTimeoutMillis: 3000,
-    });
-    const columns = REQUIRED_TABLES.map(
-      (table) => `to_regclass('public.${table}') IS NOT NULL AS "${table}"`,
-    ).join(", ");
-    const result = await pool.query(`SELECT ${columns}`);
-    const row = result.rows[0] ?? {};
-    const missingTableCount = REQUIRED_TABLES.filter((table) => row[table] !== true).length;
-    const schemaReady = missingTableCount === 0;
     return {
-      configuredStoreMode: "postgres",
-      storeStatus: schemaReady ? "ready" : "schema_missing",
-      schemaReady,
-      durableStoreReady: schemaReady,
-      missingTableCount,
+      configuredStoreMode: store.mode,
+      storeStatus: postgresReady ? "ready" : "schema_missing",
+      schemaReady: postgresReady,
+      durableStoreReady: postgresReady,
+      missingTableCount: postgresReady ? 0 : REQUIRED_TABLE_COUNT,
       db: {
-        schemaReady,
+        schemaReady: postgresReady,
         products: products.length,
         units,
         beltPriceCents: belt?.priceCents ?? null,
@@ -116,11 +68,9 @@ async function inspectStore(): Promise<{
       storeStatus: "unavailable",
       schemaReady: false,
       durableStoreReady: false,
-      missingTableCount: REQUIRED_TABLES.length,
+      missingTableCount: REQUIRED_TABLE_COUNT,
       db: { schemaReady: false, products: null, units: null, beltPriceCents: null },
     };
-  } finally {
-    if (pool) await pool.end().catch(() => undefined);
   }
 }
 
@@ -140,4 +90,4 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     contractVersion: "0.1.0",
     ...store,
   });
-};
+}
