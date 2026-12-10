@@ -19,7 +19,8 @@ No store submission or production write is part of this build.
 - iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
 - Staff tokens are stored in Expo SecureStore.
 - Cash/check offline failures now persist locally with the original `clientRef`, retry when the app becomes active, and show a pending count. Card and processor-backed tenders are never silently queued.
-- The backend durability gate is green in CI 48436016612: the generated runtime schema matches `db/schema.sql`, empty staging bootstraps safely, concurrent duplicate-table races are the only tolerated bootstrap failure, and `staff_sessions` stores SHA-256 bearer-token hashes.\n- The native product-photo feature uses CameraView, validates compressed image data, uploads through the authenticated API, persists in `media_assets`, reloads in the catalog, and supports removal. Physical-device/live Neon evidence remains open; external object storage can replace the bounded Postgres media adapter later if scale requires it.
+- The backend durability gate is green in CI 48436016612: the generated runtime schema matches `db/schema.sql`, empty staging bootstraps safely, concurrent duplicate-table races are the only tolerated bootstrap failure, and `staff_sessions` stores SHA-256 bearer-token hashes.
+- The native product-photo feature uses CameraView, validates compressed image data, uploads through the authenticated API, persists in `media_assets`, reloads in the catalog, and supports removal. Physical-device/live Neon evidence remains open; external object storage can replace the bounded Postgres media adapter later if scale requires it.
 
 ## Artifact state
 
