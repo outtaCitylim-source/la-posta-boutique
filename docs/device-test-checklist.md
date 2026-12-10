@@ -4,7 +4,7 @@
 
 ## 0. Build and environment gates
 
-- [x] [La Posta CI run 48457682001](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48457682001) passed API tests, Expo config/typecheck, and native TypeScript validation.
+- [x] [La Posta CI run 48459410456](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48459410456) passed API tests, Expo config/typecheck, and native TypeScript validation.
 - [ ] Android emulator smoke failed on [workflow 48419003387](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48419003387) and API 34 retry [workflow 48422693239](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48422693239): hosted AVD never exposed `emulator-5554`; API 30 alternate [workflow 48426589685](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48426589685) hit Maven HTTP 429 before emulator launch. Emulator evidence is not physical-device approval.
 - [x] Current-branch Android staging APK is available from [workflow 48413069985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48413069985) with [artifact 16339368425](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16339368425). ZIP contents were independently verified: APK (149,919,137 bytes), SHA file, and manifest with staging API/package `com.laposta.boutique`; SHA-256 `f8c73d948e6baabd5b4a6fe2b913ff5492b9956cc814c1c7ef36f28597a7f467`. It is a CI-only debug build with an ephemeral signing keystore and no store submission.
 - [x] Expo-managed Android EAS development build [run 48457681921](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48457681921) finished successfully. Retained [artifact 16359178566](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16359178566) contains the FINISHED result for Expo build [72dcde15-9918-4d7d-a278-33f2e2f55d5b](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/72dcde15-9918-4d7d-a278-33f2e2f55d5b) and the downloaded staging APK; package `com.laposta.boutique`. No store submission.
@@ -16,14 +16,14 @@
 - [x] App and smoke workflow are configured to use the canonical staging host `la-posta-boutique-staging.vercel.app`, not a local or production host.
 - [ ] Bundle ID/package `com.laposta.boutique` is treated as a placeholder until Dana confirms the identity; no store upload is allowed.
 - [ ] Dana-approved PNG icon and splash are supplied before any preview/production/store build.
-- [x] Final-branch READY deployment [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging) is bound to the canonical staging domain and passed [smoke run 48457681931](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48457681931) after a successful rerun of the transiently failed job.
+- [x] Final-branch READY deployment [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging) is bound to the canonical staging domain and passed [smoke run 48459410403](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48459410403) after a successful rerun of the transiently failed job.
 - [x] Manual EAS workflow refuses a non-canonical or production API URL before starting a native build.
 - [x] Final-branch schema/seed/invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864); [x] backup/restore passed in [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) with retained [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
 
 ## Latest backend gate
 
-- [x] [CI run 48457682001](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48457682001) passed 36 API tests, including schema-bootstrap, durable staff-session, BIGINT-ID, and route-matrix coverage; Expo config/typecheck and native TypeScript validation also passed.
-- [x] [Smoke run 48457681931](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48457681931) passed against the canonical staging host.
+- [x] [CI run 48459410456](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48459410456) passed 36 API tests, including schema-bootstrap, durable staff-session, BIGINT-ID, and route-matrix coverage; Expo config/typecheck and native TypeScript validation also passed.
+- [x] [Smoke run 48459410403](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48459410403) passed against the canonical staging host.
 
 ## 0.1 Exact Android handoff
 
