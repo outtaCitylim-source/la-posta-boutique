@@ -56,6 +56,12 @@ The pilot is limited to:
 10. Complete the product-photo storage path and record a real upload/reload/delete evidence trail.
 11. Dana reviews the evidence and approves the pilot scope. Only then is the environment ready for internal pilot use.
 
+## Automated staging receipt evidence
+
+The repository now contains a manual-only workflow at [`.github/workflows/staging-write-evidence.yml`](../.github/workflows/staging-write-evidence.yml) and the verifier [`scripts/verify-staging-writes.mjs`](../scripts/verify-staging-writes.mjs). Before running it, add `STAGING_OWNER_ID` and `STAGING_OWNER_PIN` as GitHub Actions secrets for the approved staging owner place. The PIN is never written to the repository, logs, or evidence.
+
+Run **Actions → Staging write evidence → Run workflow** on `codex/staging-native-final`, enter `YES`, and retain the sanitized artifact. The workflow logs into staging, creates one synthetic cash sale and one synthetic check sale, verifies the cash total/change, duplicate `clientRef`, pending check state, void responses, stock restoration, and closeout, then logs out. It is hard-guarded to `https://la-posta-boutique-staging.vercel.app` and never targets production. This gate remains open until that workflow has completed successfully and the artifact is linked here.
+
 ## No-go conditions
 
 Keep the pilot closed if health reports memory or schema missing, a write can reach production, an unpriced item can be sold, stock bypasses the signed ledger, a duplicate tap creates two records, a check or manually recorded card is shown as paid, a refund/void/closeout is not reproducible, a build is not staging-labeled, or Dana has not approved the final policies and scope.
