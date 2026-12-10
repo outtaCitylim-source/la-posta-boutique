@@ -33,6 +33,8 @@ This is the current status snapshot for the La Posta staging-native branch. Olde
 
 ## Live staging verification
 
+- Read-only recheck at 2026-12-10 06:14 CST: health and catalog returned 200; Postgres/schema/durable-store gates remained ready; protected products and payment-connection routes returned 401 without staff authentication.
+
 The current canonical staging host is assigned to the verified READY deployment. The latest mobile-only source commit passed CI and the Android EAS build; it does not change the deployed Vercel backend runtime. A separate READY preview is available for visual review at https://la-posta-boutique-staging-gj718v6lj.vercel.app.
 
 The current deployment is:
