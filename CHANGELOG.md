@@ -3,7 +3,7 @@
 ## 0.1.3-launch-doc-reconciliation — 2026-12-10
 
 - Made `docs/launch-readiness.md` the single current authority for launch status and test count.
-- Recorded the current CI result as **37/37 API tests passed, 0 failed** in [CI run 48485882053](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48485882053); the canonical staging smoke is [run 48485881960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48485881960).
+- Recorded the current CI result as **37/37 API tests passed, 0 failed** in [CI run 48487945400](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48487945400); the canonical staging smoke is [run 48487945260](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48487945260).
 - Clarified that the Dec. 7 `29/29` number and older README/API/device counts are historical snapshots, not the current total.
 - Clarified the release gates: P0 is cash/check-first, provider connections remain `not_connected`, and Stripe testing requires separate Dana/provider test-mode authorization.
 - Added repeatable Expo `validate`, Android staging-build, and iOS simulator-build commands; CI now runs the same mobile validation command before release-readiness claims.
