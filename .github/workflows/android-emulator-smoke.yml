@@ -2,6 +2,9 @@ name: La Posta Android emulator smoke
 
 'on':
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/android-emulator-smoke.yml
 
 permissions:
   contents: read
@@ -90,6 +93,8 @@ jobs:
           ram-size: 2048M
           heap-size: 512M
           disk-size: 4G
+          emulator-boot-timeout: 900
+          disable-linux-hw-accel: true
           script: |
             set -euo pipefail
             adb install -r apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
