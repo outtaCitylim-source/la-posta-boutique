@@ -2,11 +2,21 @@
 
 **Project:** La Posta staging API and POS  
 **Date:** 2026-12-09  
-**Current recommendation:** `NO-GO` for public launch. The payment route is verified as an application-level 401 on a READY preview, but the staff-login implementation is not live-verified, canonical promotion, authenticated payment verification, nested-route coverage, physical-device evidence, backup/restore evidence, owner approval, and payment setup remain incomplete.
+**Current recommendation:** `NO-GO` for public launch. Staff auth and the payment route now return application JSON on a READY preview, but an unauthenticated claim vulnerability, nested-route coverage, authenticated payment verification, physical-device evidence, backup/restore evidence, owner approval, and payment setup remain incomplete.
 
 ## Current route and Vercel decision
 
-The latest READY preview checked is `https://la-posta-boutique-staging-m2iu52trv.vercel.app`. Its payment endpoint returns JSON HTTP 401 with `UNAUTHENTICATED`, which proves that endpoint reaches application code instead of Vercel’s plaintext 404. The staff-login endpoint still returns Vercel plaintext HTTP 404 because the deployment for commit `99ed905` was not created; GitHub reports the Vercel check failed with a build-rate-limit status.
+The latest READY preview checked is `https://la-posta-boutique-staging-of6co255w.vercel.app` from commit `2ff2e7c`. Health returns 200, payment connections returns 401 `UNAUTHENTICATED`, staff login returns 401 `BAD_LOGIN`, and staff logout returns 401 `UNAUTHENTICATED`, all as application JSON. `products/1` and `closeout/today` still return Vercel plaintext 404, so those routes remain uncovered. Details: `docs/ci-artifact-fix-and-grouped-routing-2026-12-10.md`.
+
+## Gate P0-S1 — Staff claim authorization
+
+**Owner:** Dillon/Muse  
+**Status:** `open` — blocking
+
+- [ ] `auth/staff/claim` accepts any known `staffId` with no invite code, so the owner place can be seized before Dana claims it.
+- [ ] Require a one-time claim code issued by the owner, or restrict claim to an authenticated owner session.
+- [ ] Reset the staging staff place claimed during probing: `UPDATE users SET password_hash = NULL WHERE id = 1;`
+- [ ] Dana claims her own place with her own PIN. Nobody else records it.
 
 The original all-nested-wrapper design exceeded Vercel Hobby’s 12-function deployment limit. Vercel completed the build and rejected packaging with `exceeded_serverless_functions_per_deployment`. The current branch keeps the payment endpoint deployable and records the remaining nested-route limitation.
 
