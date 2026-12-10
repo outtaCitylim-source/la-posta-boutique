@@ -19,6 +19,8 @@ jobs:
       - run: npm run typecheck
       - run: node --check scripts/verify-staging-writes.mjs
       - run: node --check scripts/verify-staging-photo.mjs
+      - run: node --check scripts/verify-staging-isolation.mjs
+      - run: node scripts/verify-staging-isolation.mjs
 
   mobile:
     name: Expo config and TypeScript
