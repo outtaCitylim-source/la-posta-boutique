@@ -2,16 +2,23 @@
 // The first store-backed read also bootstraps an empty staging schema when
 // DATABASE_URL points at a fresh Neon database. No production URL is used.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { getStore } from "../_lib/db.ts";
-import type { Store } from "../_lib/store.ts";
+import { getStore } from "../_lib/db.js";
+import type { Store } from "../_lib/store.js";
 
 const REQUIRED_TABLE_COUNT = 23;
 
 let storePromise: Promise<Store> | null = null;
 
-function getSharedStore(): Promise<Store> {
+async function getSharedStore(): Promise<Store> {
   if (!storePromise) storePromise = getStore();
-  return storePromise;
+  try {
+    return await storePromise;
+  } catch (error) {
+    // Do not retain a rejected warm-lambda promise; the next health request
+    // must be able to retry the staging connection cleanly.
+    storePromise = null;
+    throw error;
+  }
 }
 
 async function inspectStore(): Promise<{
