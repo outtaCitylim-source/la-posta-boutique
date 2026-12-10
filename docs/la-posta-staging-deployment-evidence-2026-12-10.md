@@ -10,9 +10,11 @@
 ## Current code
 
 - Branch: `codex/staging-native-final`
-- Latest branch commit: `319b80eaec2a6f0d0aa593e64e5937ce8a2470a3` (documentation-only evidence refresh)
+- Latest branch commit: `da1fd82a96ab57679df40fb24c1bdb0ac81922e5`
 - Health-fix commit: `4f8ff782def816e63ce8fb6cd6157ceddf4daae6`
 - Runtime-pin commit: `1121f12`
+- Health retry/import fix: `ab9a6b8`
+- Postgres idle-error handler: `da1fd82`
 - `api/v1/health.ts` now uses the already-initialized shared store for the read-only health probe. It no longer opens a second `pg` pool inside the Vercel function.
 - `package.json` now pins the Vercel runtime to Node `22.x`; the previous `>=22` range allowed Vercel to select Node 26.
 - The health handler keeps the existing public contract:
@@ -27,18 +29,18 @@
 
 ## Automated evidence for the latest branch
 
-GitHub Actions completed successfully for the latest branch commit `319b80e`:
+GitHub Actions completed successfully for the latest code commit `da1fd82`:
 
-- [La Posta CI run 48464992826](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48464992826)
+- [La Posta CI run 48466465383](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48466465383)
   - API tests/typecheck and storefront guard: passed
   - Expo config, web export, and TypeScript: passed
-- [La Posta staging API smoke run 48464992841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48464992841)
+- [La Posta staging API smoke run 48466465438](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48466465438)
   - Health check: passed against the current canonical staging deployment
   - Public storefront reads: passed
   - Admin guards: passed
   - Staging smoke evidence: uploaded
 
-These checks prove the source and existing canonical deployment remain healthy; the new documentation-only commit also passed the same gates. They do not by themselves prove that the new health handler and Node 22 pin are live until Vercel accepts another deployment.
+These checks prove the source and existing canonical deployment remain healthy; the health retry fix also passed the same gates. They do not by themselves prove that the new health handler and Node 22 pin are live until Vercel accepts another deployment.
 
 ## Vercel deployment observations
 
@@ -66,8 +68,11 @@ A new non-production Vercel deployment for the fixed branch was requested after 
 - HTTP 402 `payment_required`
 - resource: `api-deployments-free-per-day`
 - message: more than 100 deployments; retry after 86400 seconds
+- latest controlled staging request was rejected with the same response after the health fix passed CI
 
-The latest recheck still showed no deployment newer than `dpl_4Na7PkE5g1ac9KKmd1vuP4RwkjvU`; the fixed branch has not auto-deployed. This is a Vercel Hobby deployment quota, not an application-code failure. No billing or plan change was made.
+The health-fix code is now in the branch: the health handler imports the same `.js` module form as the other Vercel routes, clears a rejected warm-lambda store promise for retry, and the Postgres adapter attaches an idle-client error listener so a transient Neon error cannot terminate the function.
+
+The latest recheck found preview deployment `dpl_5WZavEhHHXTsc7XinrYTS4hCrUPY` from the earlier documentation commit, but no deployment for the health-fix commit. The fixed branch has not auto-deployed. This is a Vercel Hobby deployment quota, not an application-code failure. No billing or plan change was made.
 
 The safe next action is to retry the exact staging deployment after the quota window resets, then verify:
 
