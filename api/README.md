@@ -9,7 +9,8 @@ no multi-client SaaS, no live Stripe, no public launch, no production writes.
 ```bash
 npm install
 npm run dev        # http://localhost:3000/api/v1/health
-npm test           # node:test suite (23 tests)
+npm test           # node:test suite (29 API tests)
+# bun test         # 37 aggregate tests across 3 files (29 API + 8 server)
 npm run typecheck  # tsc --noEmit
 ```
 
@@ -19,16 +20,14 @@ forgotten on restart. **Staging/demo only — never production.**
 
 ## Deploy to Vercel
 
-Project creation is a separate step (not done here). Once a Vercel project
-exists for this repo:
+The canonical staging project already exists:
+https://la-posta-boutique-staging.vercel.app
 
-1. `vercel link` / import the repo in the Vercel dashboard.
-2. Set env var `DATABASE_URL` to a Postgres connection string (Vercel
-   project settings → Environment Variables). No other env vars are needed.
-3. `DATABASE_URL=... npm run migrate` — applies `db/schema.sql` once.
-   (Auxiliary tables — tasks, signups, faire orders, holds, alerts,
-   expenses — are created by the API on first use.)
-4. Deploy. `vercel.json` pins Node 22 for `api/**`.
+It is linked to Neon Postgres through the managed `DATABASE_URL`. The API can
+bootstrap the canonical core schema on an empty staging database and creates
+auxiliary tables on first use. Manual migration remains available with
+`npm run migrate` when `DATABASE_URL` is supplied through the environment.
+Never point this process at production.
 
 Without `DATABASE_URL` a deployment still boots (memory store) but is
 per-instance and loses writes — staging/demo only.
@@ -60,7 +59,7 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 
 | Route | Notes |
 | ----- | ----- |
-| `GET /health` | Public. `{ok, businessId: 1, mode}` |
+| `GET /health` | Public. Postgres/schema readiness plus catalog probe |
 | `POST /auth/staff/claim` | Claim an invited place with a PIN (409 if claimed) |
 | `POST /auth/staff/login` | PIN login + optional device registration |
 | `POST /auth/staff/logout` | Revokes the token |
@@ -119,6 +118,8 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 - `api/_lib/db.ts` — Postgres adapter (`pg` Pool, `db/schema.sql` tables + aux tables)
 - `api/_lib/router.ts` — framework-free router over the `Store` interface
 - `api/v1/[...route].ts` — Vercel catch-all adapter
-- `api/tests/api.test.ts` — 23 node:test tests
+- `api/tests/api.test.ts` — 29 node:test API tests
+- `api/_lib/schema.ts` — embedded canonical schema for first-start bootstrap
+- `scripts/gen-schema-ts.mjs` — regenerates the embedded schema
 - `scripts/migrate.mjs` — applies `db/schema.sql` via `DATABASE_URL`
 - `scripts/dev.mjs` — local dev server

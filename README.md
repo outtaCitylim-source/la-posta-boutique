@@ -1,4 +1,7 @@
-# La Posta P0 Launch System (scaffold — Dec 3, 2026)
+# La Posta P0 Launch System (staging — Dec. 10, 2026)
+
+Authoritative status: **CONDITIONAL-GO for the internal cash/check pilot;
+NO-GO for public launch.** See `docs/launch-readiness.md`.
 
 P0 only: shared catalog, customer registration, staff registration (invite-only),
 product management, inventory movement ledger, cash/check register,
@@ -9,19 +12,23 @@ Explicitly OUT of P0: AI platform, multi-client SaaS layer, full accounting
 system, full offline synchronization. AI intake drafts already in the Muse
 app stay held; Books exports stay operational reporting only.
 
-Approved data only. Missing prices (10 products), real photos, and payment
-credentials are BLOCKERS — never invented. Only verified price: Turquoise
-Belt $98.90 (9890c), S-XL. Business: La Posta Boutique, 412 N Broadway St,
-Post, TX 79356, (806) 495-2648, Mon-Sat 10-5 (holiday hours NEED DANA).
+Approved data only. Missing prices (10 products) and real photos are pilot
+blockers — never invented. Payment credentials are a future public-launch
+gate, not a blocker for the internal cash/check pilot; payment integrations
+remain disconnected in P0. Only verified price: Turquoise Belt $98.90
+(9890c), S-XL. Business: La Posta Boutique, 412 N Broadway St, Post, TX
+79356, (806) 495-2648, Mon-Sat 10-5 (holiday hours NEED DANA).
 
-Live system today: Muse artifact `la-posta-app` (P0 upgrade builder running
-Dec 3). This repo is the standalone foundation (backend schema + Expo mobile
-scaffold + shared money/ledger logic) so web, iOS, and Android read one API.
+Canonical staging API: https://la-posta-boutique-staging.vercel.app — live on
+Neon Postgres with schema ready. This repo is the standalone foundation
+(backend schema + Expo mobile app + shared money/ledger logic) so web, iOS,
+and Android read one API. Production remains untouched.
 
 ## Layout
 - `db/` canonical Postgres schema + approved seed (11 products, 81 units)
 - `server/src/` pure money/tax/ledger/permission logic (tested)
-- `apps/mobile/` Expo React Native + TypeScript scaffold (not yet built)
+- `apps/mobile/` Expo SDK 52 React Native + TypeScript app; Android EAS
+  development builds produced, signed physical iOS build still blocked
 - `docs/` content map, registration, architecture, payments, launch checklists
 - `api/` Vercel serverless API implementing `docs/api-contract.yaml` (see `api/README.md`)
 
@@ -35,13 +42,18 @@ Answers (https URLs validated), launch readiness, payments connections
 (stripe/square/clover always `not_connected`), audit events, devices,
 dashboard, tasks, looks (4 verified), Faire orders, holds, alerts.
 
-- Run: `npm install && npm run dev` (http://localhost:3000), `npm test` (23 tests), `npm run typecheck`.
+- Run: `npm install && npm run dev` (http://localhost:3000).
+- Authoritative `main` test counts: `npm test` = **29 API tests**;
+  `bun test` = **37 aggregate tests across 3 files** (29 API + 8 server).
+  `npm run typecheck` and the mobile typecheck pass.
+- CI: `.github/workflows/ci.yml` runs API tests/typecheck and secret-free
+  mobile typecheck/config/bundle-export validation. Native EAS builds remain
+  a separate manual workflow.
 - Env vars (names only): `DATABASE_URL` (Postgres; without it the API runs
   on the seed-backed in-memory store — per-instance, staging/demo only,
   never production), `PORT` (local dev only).
-- Deploy: create the Vercel project, set `DATABASE_URL`, run
-  `DATABASE_URL=... npm run migrate` once (applies `db/schema.sql`), deploy.
-  Project creation is a separate step — not done here.
+- Deploy: the canonical staging Vercel project already exists and is linked to
+  Neon Postgres. Do not point this repo at production.
 - Money rules: integer cents, tax 8.25% snapshotted per order; only the
   Turquoise Belt is priced ($98.90 → $107.06 total, $2.94 change on $110);
   unpriced products can never be sold; check stays `pending`;

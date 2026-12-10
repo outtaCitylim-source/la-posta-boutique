@@ -1,14 +1,23 @@
-# La Posta Device-Test Checklist (Dec 3, 2026)
+# La Posta Device-Test Checklist (updated Dec. 10, 2026)
 
-**Status: checklist produced; NO device test has been run yet.** Nothing is verified on a physical device or simulator. Builds are blocked (see §0) — this checklist runs the moment dev builds exist. Simulator results never count for camera, secure storage, push, or payments.
+**Status: Android development builds exist; NO physical-device test evidence
+has been recorded yet.** Bundle export, CI, and simulator results never count
+for camera, secure storage, push, payments, or physical-device readiness.
 
-## 0. Build blockers (checked Dec 3, 2026)
-- This machine: Linux, Node 24 / npm 10 / Bun present; **no Java, no Android SDK, no EAS login** → local Android build impossible until JDK + Android SDK are installed; EAS cloud build impossible until an Expo account login exists (Dillon/Dana hands).
-- **iOS build impossible on Linux** (needs macOS/Xcode or EAS cloud + Apple Developer account owned by Dana, $99/yr).
-- Android also needs Dana's Google Play Console ($25) for store track; internal dev builds can side-load without it.
-- Bundle ID `com.laposta.boutique` is a placeholder — Dana confirms before first store upload.
+## 0. Build state and blockers (checked Dec. 10, 2026)
+- Expo SDK 52. Android EAS development builds have been produced, including
+  `af6391ed-2f67-4a1f-8446-e76d6720a253` and canonical-API build
+  `d39668e0-2ec1-45fd-8345-fa8e0de98d91` for `com.laposta.boutique`.
+- A signed physical-device iOS development build remains blocked on the Apple
+  Developer account ($99/year), Apple ID sign-in, and provisioning.
+- Internal Android development builds can be installed without Google Play;
+  store submission remains unauthorized.
+- Bundle ID/package `com.laposta.boutique` still requires owner confirmation
+  before any future store upload.
+- Canonical staging health is Postgres/schema ready with 11 products / 81
+  units and only the Turquoise Belt priced.
 
-## 1. Install & update (each device: Dana's iPhone + one Android)
+## 1. Install & update (Apple first: iPhone + iPad + Mac browser, then Android)
 - [ ] Dev build installs clean; app name/icon correct; opens to Login
 - [ ] Update over previous build keeps login + local queue
 - [ ] Uninstall/reinstall: no stale session; PIN required again
@@ -36,7 +45,9 @@
 - [ ] Signup phone-only (5%) and phone+email (10%); consent yes/no stored; reward found by phone at register
 - [ ] Reserve order → appears in Orders → status flow → pickup
 
-## 6. Payments (only after Stripe test matrix)
+## 6. Payments (future gate only)
+Payment integrations are disconnected in P0. Do not run this section until
+Dana completes Stripe signup herself and explicitly approves test-mode work.
 - [ ] Terminal pairing, tap, chip, decline, refund, reader restart mid-sale, webhook delay
 - [ ] Recorded vs succeeded wording correct on every screen
 
@@ -46,4 +57,4 @@
 - [ ] She completes the 10-step pilot run sheet on the phone unaided
 
 ## 8. Record
-For each box: device model + OS version, build number, date, pass/fail, screenshot or receipt ID. File with goal files before any store submission. **No store submission until §§1–5 + 7 pass and Dana approves.**
+For each box: device model + OS version, build ID/number, date, tester, pass/fail, screenshot or receipt ID. File with goal files before any store submission. **The app is not release-ready until §§1–5 + 7 pass on physical devices and Dana approves. No store submission without separate explicit authorization.**
