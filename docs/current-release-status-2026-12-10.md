@@ -33,7 +33,7 @@ This is the current status snapshot for the La Posta staging-native branch. Olde
 
 ## Live staging verification
 
-The current canonical staging host is assigned to the verified READY deployment. The latest mobile-only source commit passed CI and the Android EAS build; it does not change the deployed Vercel backend runtime.
+The current canonical staging host is assigned to the verified READY deployment. The latest mobile-only source commit passed CI and the Android EAS build; it does not change the deployed Vercel backend runtime. A separate READY preview is available for visual review at https://la-posta-boutique-staging-gj718v6lj.vercel.app.
 
 The current deployment is:
 
@@ -90,14 +90,14 @@ The payment status route is intentionally truthful. It does not connect Stripe, 
 - iOS Simulator development build: [Expo build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190)
   - simulator build verified
   - no App Store submission
-- Physical Android, iPhone, and iPad evidence: still open. Hosted emulator run [48470508346](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48470508346) compiled the APK but timed out before AVD boot; [artifact 16366008602](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16366008602) records the infrastructure failure.
+- Physical Android, iPhone, and iPad evidence: still open. The latest pinned hosted-emulator run [48474215946](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48474215946) compiled the APK but timed out because the AVD never appeared as `emulator-5554`; [artifact 16369150369](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16369150369) records the infrastructure failure. This does not invalidate the APK build.
 - Physical iOS build: still requires Apple distribution credentials.
 
 ## Remaining gates
 
 | Gate | Owner | Status |
 |---|---|---|
-| Deploy the exact `e29064a` commit | Vercel account | Blocked by Vercel `api-deployments-free-per-day` Hobby quota; latest request returned 402 with a 24-hour retry window |
+| Exact iPad-layout preview deployment | Vercel account | READY at [la-posta-boutique-staging-gj718v6lj.vercel.app](https://la-posta-boutique-staging-gj718v6lj.vercel.app); not assigned to the canonical backend alias |
 | Install and test Android APK on a real phone | Dillon/tester | Open |
 | Install and test on a physical iPhone/iPad | Dillon/tester | Open; Apple signing required |
 | Test Mac browser storefront and staff workflow | Dillon/tester | Open |
@@ -118,7 +118,7 @@ The payment status route is intentionally truthful. It does not connect Stripe, 
 6. Run the approved synthetic staging write-evidence workflow for cash, check, duplicate tap, refund, void, and closeout.
 7. Run the approved photo-evidence workflow.
 8. Have Dana complete the business-data and usability pilot.
-9. When the Vercel quota resets, deploy the exact latest branch commit and repeat the live health, catalog, and protected-route checks.
+9. Keep the verified canonical backend alias unchanged; use the READY preview for visual review, and deploy a new backend only when backend source changes and the Vercel quota permits it.
 10. Keep cards disabled until a separate provider test matrix is authorized and passes.
 
 ## Decision
