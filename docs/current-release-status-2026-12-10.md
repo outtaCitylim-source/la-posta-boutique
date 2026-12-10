@@ -89,7 +89,7 @@ The payment status route is intentionally truthful. It does not connect Stripe, 
 - iOS Simulator development build: [Expo build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190)
   - simulator build verified
   - no App Store submission
-- Physical Android, iPhone, and iPad evidence: still open.
+- Physical Android, iPhone, and iPad evidence: still open. Hosted emulator run [48470508346](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48470508346) compiled the APK but timed out before AVD boot; [artifact 16366008602](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16366008602) records the infrastructure failure.
 - Physical iOS build: still requires Apple distribution credentials.
 
 ## Remaining gates
