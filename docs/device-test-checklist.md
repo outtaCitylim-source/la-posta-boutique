@@ -22,9 +22,9 @@
 
 ## Current verification snapshot
 
-- Latest source/evidence commit: `319b80eaec2a6f0d0aa593e64e5937ce8a2470a3`.
-- Latest CI: [run 48464992826](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48464992826), passed.
-- Latest staging smoke: [run 48464992841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48464992841), passed.
+- Latest source/evidence commit: `2ae1ce06968a516cf3429449ab0ce1feb61cfc48`.
+- Latest CI: [run 48467172088](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48467172088), passed.
+- Latest staging smoke: [run 48467172134](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48467172134), passed.
 - These automated checks cover the source and canonical staging host; they do not replace physical Android, iPhone, iPad, or Mac-browser evidence.
 
 ## Latest backend gate
