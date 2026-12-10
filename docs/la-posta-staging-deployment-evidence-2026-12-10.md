@@ -10,9 +10,12 @@
 ## Current code
 
 - Branch: `codex/staging-native-final`
-- Latest health-fix commit: `4f8ff782def816e63ce8fb6cd6157ceddf4daae6`
-- Change: `api/v1/health.ts` now uses the already-initialized shared store for the read-only health probe. It no longer opens a second `pg` pool inside the Vercel function.
-- The handler keeps the existing public contract:
+- Latest branch commit: `1121f129fb7f9ea9e59c762ac52cbe8152f22ff3`
+- Health-fix commit: `4f8ff782def816e63ce8fb6cd6157ceddf4daae6`
+- Runtime-pin commit: `1121f12`
+- `api/v1/health.ts` now uses the already-initialized shared store for the read-only health probe. It no longer opens a second `pg` pool inside the Vercel function.
+- `package.json` now pins the Vercel runtime to Node `22.x`; the previous `>=22` range allowed Vercel to select Node 26.
+- The health handler keeps the existing public contract:
   - `configuredStoreMode`
   - `storeStatus`
   - `schemaReady`
@@ -22,20 +25,20 @@
   - `db.units`
   - `db.beltPriceCents`
 
-## Automated evidence for the latest commit
+## Automated evidence for the latest branch
 
-GitHub Actions completed successfully for commit `4f8ff78`:
+GitHub Actions completed successfully for commit `1121f12`:
 
-- La Posta CI run `48464226244`
+- [La Posta CI run 48464800683](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48464800683)
   - API tests/typecheck and storefront guard: passed
   - Expo config, web export, and TypeScript: passed
-- La Posta staging API smoke run `48464226189`
+- [La Posta staging API smoke run 48464800610](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48464800610)
   - Health check: passed against the current canonical staging deployment
   - Public storefront reads: passed
   - Admin guards: passed
   - Staging smoke evidence: uploaded
 
-These checks prove the source and existing canonical deployment remain healthy. They do not by themselves prove that the new health handler is live until Vercel accepts another deployment.
+These checks prove the source and existing canonical deployment remain healthy. They do not by themselves prove that the new health handler and Node 22 pin are live until Vercel accepts another deployment.
 
 ## Vercel deployment observations
 
@@ -58,18 +61,21 @@ A non-production staging deployment was created and verified for the storefront 
 
 ## Current external blocker
 
-A new non-production Vercel deployment for commit `4f8ff78` was requested after CI passed. Vercel rejected it with:
+A new non-production Vercel deployment for the fixed branch was requested after CI passed. Vercel rejected it with:
 
 - HTTP 402 `payment_required`
 - resource: `api-deployments-free-per-day`
 - message: more than 100 deployments; retry after 86400 seconds
 
-This is a Vercel Hobby deployment quota, not an application-code failure. The safe next action is to retry the exact staging deployment after the quota window resets, then verify:
+The latest recheck still showed no deployment newer than `dpl_4Na7PkE5g1ac9KKmd1vuP4RwkjvU`. This is a Vercel Hobby deployment quota, not an application-code failure. No billing or plan change was made.
+
+The safe next action is to retry the exact staging deployment after the quota window resets, then verify:
 
 1. Root storefront is HTTP 200.
 2. `/api/v1/health` is HTTP 200 and reports Postgres/schema/durable readiness.
 3. `/api/v1/catalog` is HTTP 200 with 11 products and 81 units.
 4. Unauthenticated protected routes remain HTTP 401.
-5. Only then consider assigning the canonical staging domain to the verified staging deployment.
+5. Node 22.x is the runtime shown in the deployment.
+6. Only then consider assigning the canonical staging domain to the verified staging deployment.
 
 No alias change was made while the candidate health endpoint was failing.
