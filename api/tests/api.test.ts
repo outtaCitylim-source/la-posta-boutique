@@ -515,8 +515,8 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     const sql = readFileSync(new URL("../../db/schema.sql", import.meta.url), "utf8").trim();
     assert.equal(CORE_SCHEMA_SQL.trim(), sql);
     assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE IF NOT EXISTS businesses"));
-    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE products"));
-    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE inventory_movements"));
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE IF NOT EXISTS products"));
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE IF NOT EXISTS inventory_movements"));
   });
 
   test("empty database: core schema is applied once, then the seed runs", async () => {
