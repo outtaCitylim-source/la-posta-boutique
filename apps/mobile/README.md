@@ -6,6 +6,20 @@ development and preview profiles. Bundle ID/package are currently
 `com.laposta.boutique` and still require owner confirmation before any future
 store work.
 
+## Customer design
+
+The customer face matches the La Posta staging webapp Dillon approved
+(Dec. 10, 2026): black announcement bar, script wordmark, pill quick links
+(Shop the Racks / Get the App / Shop the Look / Visit Us / Call the Store),
+hero card, "the racks" with search + category pills, blush product cards,
+black rewards band, visit/FAQ, and the "You're shopping" + Staff sign-in
+bottom bar. Palette: `#fffcfd`, blush `#fdeef2`, pink `#e91e63`, deep
+`#c2185b`, hot `#ff2e7e`, teal `#0b7c6e`/`#095c51`, turquoise `#43e0cb`,
+ink `#141114`, radius 18. Staff screens and data/API behavior are unchanged.
+Only the Turquoise Belt is priced ($98.90); other products say "Price in
+store" and show a labelled photo placeholder until Dana supplies prices
+and real photos.
+
 ## Build evidence
 
 Android EAS development builds **have** been produced:

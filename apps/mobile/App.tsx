@@ -170,11 +170,54 @@ function StaffShell() {
   );
 }
 
+/** Webapp-style customer bottom bar: "You're shopping" + Staff sign-in. */
+function CustomerBottomBar() {
+  const { navigate } = useApp();
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        borderTopWidth: 1,
+        borderTopColor: colors.border,
+        backgroundColor: colors.white,
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+      }}
+    >
+      <Text style={{ fontSize: 17, fontWeight: '800', color: colors.ink }}>🛍 You&apos;re shopping</Text>
+      <TouchableOpacity
+        onPress={() => navigate({ name: 'login' })}
+        accessibilityRole="button"
+        style={{
+          minHeight: 48,
+          justifyContent: 'center',
+          paddingHorizontal: 22,
+          borderRadius: 999,
+          backgroundColor: colors.ink,
+        }}
+      >
+        <Text style={{ fontSize: 16, fontWeight: '800', color: colors.white }}>🔐 Staff sign-in</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
 function Root() {
-  const { staff } = useApp();
+  const { staff, route } = useApp();
   return (
     <SafeAreaView style={s.screen}>
-      {staff ? <StaffShell /> : <CustomerStack />}
+      {staff ? (
+        <StaffShell />
+      ) : (
+        <View style={s.screen}>
+          <View style={{ flex: 1 }}>
+            <CustomerStack />
+          </View>
+          {route.name === 'catalog' && <CustomerBottomBar />}
+        </View>
+      )}
     </SafeAreaView>
   );
 }

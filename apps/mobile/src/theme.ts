@@ -1,17 +1,19 @@
-// La Posta Boutique — brand tokens (P0).
-// Palette: blush pink + hot pink, turquoise/teal accent, near-black ink.
-// Never invent prices/photos/policies: these tokens are presentation only.
-import { StyleSheet } from 'react-native';
+// La Posta Boutique — brand tokens, matched to the staging webapp design
+// Dillon approved: #fffcfd ground, blush, pink/deep/hot, teal/turquoise,
+// near-black ink, radius 18. Presentation only — never invent data.
+import { Platform, StyleSheet } from 'react-native';
 
 export const colors = {
   hotPink: '#e91e63',
   hotPinkDark: '#c2185b',
+  hot: '#ff2e7e',
   blush: '#fdeef2',
   background: '#fffcfd',
   ink: '#141114',
   inkSoft: '#5c4f56',
   muted: '#8a7a82',
   teal: '#0b7c6e',
+  tealDark: '#095c51',
   tealBright: '#43e0cb',
   white: '#ffffff',
   card: '#ffffff',
@@ -37,16 +39,27 @@ export const spacing = {
   xl: 32,
 } as const;
 
-// Script-style wordmark stack: Expo has no bundled script font, so use the
-// platform script fallbacks first, then a serif fallback. Body is system.
+// Webapp uses Pinyon Script / Great Vibes / Anton / Archivo. No font files
+// are bundled in the mobile app yet, so use each platform's script face
+// (Apple-first polish, Android equally usable) and heavy system type for
+// the Anton-style display headings. Body is system.
 export const fonts = {
-  script: 'Snell Roundhand, Bradley Hand, cursive, Georgia, serif',
+  script: Platform.select({ ios: 'Snell Roundhand', android: 'cursive', default: 'Georgia' }) as string,
   body: 'System',
   bodyBold: 'System',
 } as const;
 
 export const type = {
-  wordmark: { fontFamily: fonts.script, fontSize: 44, color: colors.hotPinkDark },
+  wordmark: { fontFamily: fonts.script, fontSize: 56, lineHeight: 64, color: colors.ink },
+  sectionScript: { fontFamily: fonts.script, fontSize: 32, lineHeight: 36, color: colors.hotPink },
+  scriptName: { fontFamily: fonts.script },
+  display: {
+    fontSize: 28,
+    lineHeight: 32,
+    fontWeight: '800' as const,
+    letterSpacing: 0.5,
+    color: colors.ink,
+  },
   h1: { fontSize: 26, fontWeight: '700' as const, color: colors.ink },
   h2: { fontSize: 20, fontWeight: '700' as const, color: colors.ink },
   h3: { fontSize: 17, fontWeight: '700' as const, color: colors.ink },
