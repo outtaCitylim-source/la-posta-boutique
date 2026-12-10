@@ -33,14 +33,17 @@ This is the current status snapshot for the La Posta staging-native branch. Olde
 
 ## Live staging verification
 
-The current latest READY preview is:
+The current canonical staging host is now assigned to the verified READY deployment. The newest CI-only documentation commit has not been rebuilt, but it does not change runtime behavior.
+
+The current deployment is:
 
 - Deployment: `dpl_Fa7ovMtAciU4KNCac3rMpxyP4wmb`
 - Runtime commit: `ded98ffe8a66f84ad84c46256f7526ea9bef2d82`
 - URL: https://la-posta-boutique-staging-fzqyayl89.vercel.app
 - Vercel record: [open deployment](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/Fa7ovMtAciU4KNCac3rMpxyP4wmb)
 - State: READY
-- Target: staging preview, not production
+- Target: staging preview assigned to the canonical staging alias; not production
+- Canonical alias: https://la-posta-boutique-staging.vercel.app
 
 Live requests verified on 2026-12-10:
 
