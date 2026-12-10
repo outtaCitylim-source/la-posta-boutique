@@ -129,3 +129,13 @@ The reusable POS core is the long-term direction (La Posta is client #1, Stripe 
 ## 8. What to tell Strider (Muse) instead
 "I already started the consolidation in La Posta Staging — finish it there, verify the customer shop + register + Books still work, then promote to La Posta App after Dana's pilot passes, and retire the Business Hub / Boutique / La Posta duplicates."
 Strider does the Muse-app side. Codex does the standalone Expo/API side in `workspace/la-posta-p0/`. They share the same P0 spec and the same approved seed — do not let them drift into two catalogs.
+
+
+## 0.6 UPDATE Dec 10, 2026 — current staging-native verification (supersedes older “current state” sections)
+- Branch head is `be62296f392b06c0440dbf5c03b4f4e1e91f3b11` on `codex/staging-native-final`.
+- CI [run 48436016612](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016612) is green: 36 API tests pass, API/typecheck pass, Expo config/typecheck pass, and native TypeScript validation pass.
+- Staging smoke [run 48436016647](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016647) is green against `https://la-posta-boutique-staging.vercel.app`.
+- The Postgres adapter now bootstraps an empty staging database from the branch’s canonical `db/schema.sql` through generated `api/_lib/schema.ts` / runtime `schema.js`, tolerates only the expected concurrent duplicate-table race, and seeds only an empty business. Staff bearer sessions are stored as SHA-256 token hashes in `staff_sessions`, so a Vercel restart does not silently sign staff out. Health reports schema/durability state and catalog counts.
+- Existing live staging evidence remains: Postgres ready, schema ready, durable storage ready, zero missing tables, 11 products, 81 units, Turquoise Belt $98.90 only priced; backup/restore evidence remains [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) / [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
+- Android EAS development APK and iOS Simulator build remain available. Physical Android/iPhone/iPad/Mac evidence and Dana’s approval are still open. The physical iOS attempt remains blocked on Apple distribution credentials; no `.ipa` was produced.
+- No production writes, live cards, Apple App Store submission, or Google Play submission are authorized.
