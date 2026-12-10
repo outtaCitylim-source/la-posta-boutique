@@ -13,6 +13,7 @@ jobs:
   smoke:
     name: Android staging emulator launch and evidence
     # Ubuntu 24.04 never exposed emulator-5554; use Ubuntu 22.04 and let the hosted runner provide KVM acceleration.
+    runs-on: ubuntu-22.04
     timeout-minutes: 45
     defaults:
       run:
