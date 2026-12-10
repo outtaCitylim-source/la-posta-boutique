@@ -24,7 +24,7 @@ No store submission or production write is part of this build.
 
 ## Artifact state
 
-- Current Android EAS development build is verified: [run 48449263474](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48449263474), [artifact 16356317416](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16356317416), and Expo build [a17145c1-09be-47d1-a6c6-ca5febcfaf32](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/a17145c1-09be-47d1-a6c6-ca5febcfaf32); the retained artifact contains the staging APK, package `com.laposta.boutique`, and no store submission.
+- Current Android EAS development build is verified: [run 48456402837](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48456402837), [artifact 16359486718](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16359486718), and Expo build [d5ad921d-a5d0-4760-8ba8-c97db7b7e688](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/d5ad921d-a5d0-4760-8ba8-c97db7b7e688); the retained artifact contains the staging APK, package `com.laposta.boutique`, and no store submission.
 - iOS Simulator development build is verified successful: [EAS build `bc0f1b10`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). The physical-device attempt [run 48432092023](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48432092023) reached Expo but could not find an iOS distribution certificate/profile, so no `.ipa` was produced. Physical iPhone/iPad evidence remains open.
 - Physical evidence has not yet been run for Android, iPhone, iPad, or Mac.
 - App Store Connect and Google Play: no submissions.
