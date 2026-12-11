@@ -28,7 +28,7 @@ jobs:
       - name: Check health
         run: |
           test -s /tmp/health.json
-          node -e 'const x=require("/tmp/health.json"); if (!x.ok || x.contractVersion !== "0.1.0" || x.configuredStoreMode !== "postgres" || x.storeStatus !== "ready" || x.durableStoreReady !== true) { console.error("staging store is not schema-ready", x); process.exit(1); } console.log(x)'
+          node -e 'const x=require("/tmp/health.json"); const db=x.db||{}; if (!x.ok || x.contractVersion !== "0.1.0" || x.configuredStoreMode !== "postgres" || db.schemaReady !== true || db.products !== 11 || db.units !== 81 || db.beltPriceCents !== 9890) { console.error("staging store is not schema-ready", x); process.exit(1); } console.log(x)'
       - name: Check public storefront reads
         run: |
           for path in catalog business settings looks; do
@@ -57,7 +57,7 @@ jobs:
           echo "admin guards returned 401 as expected"
       - name: Report persistence gate
         run: |
-          node -e 'const x=require("/tmp/health.json"); console.log("configuredStoreMode:", x.configuredStoreMode, "storeStatus:", x.storeStatus, "durableStoreReady:", x.durableStoreReady)'
+          node -e 'const x=require("/tmp/health.json"); const db=x.db||{}; console.log("configuredStoreMode:", x.configuredStoreMode, "schemaReady:", db.schemaReady, "products:", db.products, "units:", db.units, "beltPriceCents:", db.beltPriceCents)'
 
       - name: Upload staging smoke evidence
         if: ${{ always() }}
