@@ -171,6 +171,52 @@ describe("public reserve orders", () => {
     assert.equal(belt.stock, 8);
   });
 
+  test("public reserve ignores customer-supplied discounts", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/orders", {
+      clientRef: "reserve-discount-ignored",
+      discountPct: 100,
+      items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }],
+    });
+    assert.equal(res.status, 201);
+    const order = (res.body as { order: { discountCents: number; totalCents: number } }).order;
+    assert.equal(order.discountCents, 0);
+    assert.equal(order.totalCents, 10706);
+  });
+
+  test("public reserve ignores an arbitrary internal customer id", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/orders", {
+      clientRef: "reserve-customer-id-ignored",
+      customerId: 1,
+      items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }],
+    });
+    assert.equal(res.status, 201);
+    const order = (res.body as {
+      order: { customerId: number | null; customerName: string | null; customerPhone?: string | null };
+    }).order;
+    assert.equal(order.customerId, null);
+    assert.equal(order.customerName, null);
+    assert.equal(order.customerPhone, null);
+  });
+
+  test("concurrent public duplicate taps create one reservation hold", async () => {
+    const { call, ownerToken } = await setup();
+    const payload = {
+      clientRef: "reserve-race-test",
+      items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }],
+    };
+    const [first, second] = await Promise.all([
+      call("POST", "/orders", payload),
+      call("POST", "/orders", payload),
+    ]);
+    assert.deepEqual([first.status, second.status].sort((a, b) => a - b), [200, 201]);
+    assert.equal([first, second].filter((res) => (res.body as { duplicate?: boolean }).duplicate === true).length, 1);
+    const products = await call("GET", "/products", undefined, ownerToken);
+    const belt = (products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)!;
+    assert.equal(belt.stock, 8);
+  });
+
   test("public reserve cannot invent a price for an unpriced item", async () => {
     const { call } = await setup();
     const res = await call("POST", "/orders", {
