@@ -80,8 +80,11 @@ jobs:
         if: ${{ always() }}
         run: |
           if [ -s eas-build-result.json ]; then
-            echo "EAS result JSON:"
-            sed -n '1,400p' eas-build-result.json
+            echo "EAS result summary:"
+            jq '((.[0] // .) | {
+              id, status, platform, profile, buildProfile, error, artifacts,
+              appIdentifier, sdkVersion, isForIosSimulator, metrics
+            })' eas-build-result.json || true
           else
             echo "EAS returned no JSON result."
           fi
@@ -99,8 +102,26 @@ jobs:
               set -e
               echo "eas_build_view_exit_code=$view_status"
               if [ -s eas-build-view.json ]; then
-                echo "EAS build:view JSON:"
-                sed -n '1,400p' eas-build-view.json
+                echo "EAS build summary:"
+                jq '{
+                  id, status, platform, profile, buildProfile, error, artifacts,
+                  appIdentifier, sdkVersion, isForIosSimulator, metrics
+                }' eas-build-view.json || true
+                log_url="$(jq -r '.logFileUrls[0] // empty' eas-build-view.json 2>/dev/null || true)"
+                if [ -n "$log_url" ]; then
+                  echo "Downloading EAS build phase log for diagnostics."
+                  set +e
+                  curl -fsSL "$log_url" -o eas-build.log
+                  log_status=$?
+                  set -e
+                  echo "eas_build_log_download_exit_code=$log_status"
+                  if [ -s eas-build.log ]; then
+                    echo "EAS pre-install hook diagnostics:"
+                    grep -n -A25 -B10 -Ei \
+                      "pre-install|error|fail|exception|xcode|pod|npm|yarn|node|command" \
+                      eas-build.log | tail -n 260 || true
+                  fi
+                fi
               fi
               if [ -s eas-build-view-error.log ]; then
                 echo "EAS build:view diagnostics:"
@@ -119,12 +140,15 @@ jobs:
             apps/mobile/eas-build-cli-error.log
             apps/mobile/eas-build-view.json
             apps/mobile/eas-build-view-error.log
+            apps/mobile/eas-build.log
           if-no-files-found: warn
           retention-days: 30
 
       - name: Fail workflow when EAS build failed
-        if: steps.eas-build.outcome == 'failure'
-        run: exit 1
+        if: steps.eas-build.outputs.exit_code != '0'
+        run: |
+          echo "EAS build command exited with code ${{ steps.eas-build.outputs.exit_code }}"
+          exit 1
 
 
 # This workflow never submits to App Store Connect or Google Play.
