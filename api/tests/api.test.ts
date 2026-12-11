@@ -308,6 +308,20 @@ describe("idempotency + ledger", () => {
     assert.equal(belt.stock, 8); // 9 - 1, not 9 - 2
   });
 
+  test("concurrent duplicate sale retries create one sale and one stock decrement", async () => {
+    const { call, ownerToken } = await setup();
+    const body = saleBody({ clientRef: "sale-race-test" });
+    const [first, second] = await Promise.all([
+      call("POST", "/sales", body, ownerToken),
+      call("POST", "/sales", body, ownerToken),
+    ]);
+    assert.deepEqual([first.status, second.status].sort((a, b) => a - b), [200, 201]);
+    assert.equal([first, second].filter((res) => (res.body as { duplicate?: boolean }).duplicate === true).length, 1);
+    const products = await call("GET", "/products", undefined, ownerToken);
+    const belt = (products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)!;
+    assert.equal(belt.stock, 8);
+  });
+
   test("ledger balances to stock after sale, refund, and void", async () => {
     const { call, ownerToken } = await setup();
     const saleRes = await call("POST", "/sales", saleBody({ clientRef: "led-1" }), ownerToken);
