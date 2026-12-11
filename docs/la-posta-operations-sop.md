@@ -1,4 +1,5 @@
-# La Posta operations SOP
+# La Posta team guide
+## Caring for the shop, the customer, and each other
 
 **Document owner:** Dana / project lead  
 **Applies to:** La Posta owner, staff, consultants, testers, and anyone operating the staging pilot  
@@ -7,30 +8,30 @@
 **Current decision:** conditional-go for a restricted internal cash/check pilot after the required gates are closed  
 **Public launch:** not approved
 
-This is the working manual for opening the app, serving a customer, maintaining catalog data, ringing a cash or check sale, handling reservations, capturing product photos, correcting mistakes, closing the day, and escalating problems. It is written for a person who has never used the program before.
+Welcome to La Posta. This guide is here to help you feel comfortable caring for the shop and the people who visit it. It walks you through opening the app, welcoming a customer, maintaining the collection, ringing a cash or check sale, handling reservations, taking beautiful product photos, correcting a mistake kindly, closing the day, and asking for help when you need it. No one is expected to know everything on the first day.
 
 ---
 
-## Start here: choose your work tab
+## Start here: your La Posta workroom
 
-Use this page as the front desk for the SOP. Open the tab that matches the job in front of you. Each tab takes you to the detailed procedure and the recovery path for that task.
+Think of this page as the front desk of the guide. Choose the card that matches what you are doing right now. Each card takes you to the simple steps, the matching app tab, and the kindest next move if something does not look right.
 
 | I need to… | Open this SOP tab | Then use this app area |
 |---|---|---|
-| Open the shop for the day | [Open the shop](#4-opening-procedure) | Banner, Shop, Today |
-| Help a customer browse or reserve | [Serve a customer](#5-customer-facing-operation) | Shop, product detail, Orders |
-| Ring cash | [Ring cash](#6-register-procedure-for-a-cash-sale) | Register |
-| Ring a check | [Ring a check](#7-register-procedure-for-a-check-sale) | Register |
-| Fix a duplicate tap or frozen sale | [Recover a sale](#9-duplicate-taps-retries-and-slow-screens) | Register, Money |
-| Add a price or correct stock | [Maintain products](#11-product-price-stock-and-photo-maintenance) | Products |
-| Take a product photo | [Take a photo](#113-take-a-product-photo) | Products → Edit price / stock |
-| Refund or void a sale | [Refund or void](#12-money-refunds-voids-and-closeout) | Money |
+| Open the shop for the day | [Open the shop](#4-open-the-shop-with-confidence) | Banner, Shop, Today |
+| Help a customer browse or reserve | [Welcome a customer](#5-welcome-every-customer) | Shop, product detail, Orders |
+| Ring cash | [Ring cash](#6-a-calm-confident-cash-sale) | Register |
+| Ring a check | [Ring a check](#7-a-thoughtful-check-sale) | Register |
+| Fix a duplicate tap or frozen sale | [Recover a sale](#9-when-the-app-needs-a-moment) | Register, Money |
+| Add a price or correct stock | [Care for the collection](#11-care-for-the-collection) | Products |
+| Take a product photo | [Take a photo](#114-take-a-beautiful-truthful-product-photo) | Products → Edit price / stock |
+| Refund or void a sale | [Refund or void](#12-money-care-refunds-voids-and-closeout) | Money |
 | Close the drawer | [Close the day](#124-daily-closeout) | Money → Daily closeout |
-| Handle no internet | [Work offline](#13-offline-and-reconnect-procedure) | Register |
-| I do not know what to do | [Use the rescue guide](#14-troubleshooting-when-you-do-not-know-what-to-do) | Stop, document, escalate |
-| Collect pilot evidence | [Run evidence](#17-staging-evidence-workflow-for-the-pilot-team) | GitHub Actions and device forms |
+| Handle no internet | [Work offline](#13-when-the-connection-takes-a-little-break) | Register |
+| I do not know what to do | [Use the rescue guide](#14-when-something-feels-off) | Stop, document, escalate |
+| Collect pilot evidence | [Run evidence](#17-pilot-evidence-together) | GitHub Actions and device forms |
 
-### The 30-second rescue card
+### The 30-second “I need a hand” card
 
 > **STOP → READ → CHECK → RECORD → ASK**
 >
@@ -40,20 +41,20 @@ Use this page as the front desk for the SOP. Open the tab that matches the job i
 > 4. **Record** the time, screen, exact error, and safe evidence filename.
 > 5. **Ask** the owner or project lead before retrying a write.
 
-### The three shift cards
+### Three gentle shift cards
 
-**OPEN:** confirm the device, staging banner, network, catalog, role, and Today dashboard.
-**SELL:** confirm product, price, tender, total, and one deliberate tap. Keep the receipt.
-**CLOSE:** review waiting sales, pending checks, refunds, voids, tax, drawer count, and discrepancies.
+**OPEN WITH CARE:** check the device, staging banner, network, catalog, role, and Today dashboard.
+**WELCOME AND SELL:** confirm the item, price, tender, total, and one deliberate tap. Keep the receipt and thank the guest.
+**CLOSE TOGETHER:** review waiting sales, pending checks, refunds, voids, tax, drawer count, and anything that needs a teammate.
 
-### What the colored decisions mean
+### What the decision cards mean
 
 | Label | Meaning | Your action |
 |---|---|---|
 | **GO** | The step is approved and the expected result is present. | Continue and record the required ID. |
 | **WAIT** | The app is pending, queued, syncing, or waiting for a check/provider. | Do not repeat the action. Record the state. |
-| **STOP** | A production label, unknown write, duplicate, secret exposure, or data mismatch is possible. | Stop work and escalate. |
-| **ASK** | The business decision belongs to Dana or an authorized owner. | Do not guess. Get approval before saving. |
+| **STOP** | A production label, unknown write, duplicate, secret exposure, or data mismatch is possible. | Pause calmly, keep the guest and records safe, then bring in a teammate. |
+| **ASK** | The business decision belongs to Dana or an authorized owner. | It is always okay to ask before saving. |
 
 ### Reference shelf
 
@@ -71,14 +72,14 @@ Use the short cards in this SOP during a shift. Use these linked documents when 
 <details>
 <summary><strong>New employee: your first 15 minutes</strong></summary>
 
-1. Read [the four rules](#the-four-rules-that-prevent-most-serious-mistakes).
+1. Read [the La Posta way](#the-la-posta-way).
 2. Identify whether you are Owner, Staff, Consultant/Admin, Tester, or Project Lead.
-3. Complete [the opening procedure](#4-opening-procedure) with a trainer.
+3. Complete [the opening ritual](#4-open-the-shop-with-confidence) with a trainer.
 4. Open `Guide` and read the register and closeout cards.
 5. Practice a no-write catalog lookup.
 6. Watch an authorized person perform one cash sale.
 7. Repeat the cash-sale steps without pressing the final button.
-8. Practice the [rescue card](#the-30-second-rescue-card).
+8. Practice the [rescue card](#the-30-second-i-need-a-hand-card).
 9. Sign the employee acknowledgment at the end of this SOP.
 
 </details>
@@ -97,9 +98,9 @@ Use the short cards in this SOP during a shift. Use these linked documents when 
 
 ---
 
-## 1. Read this before touching the app
+## 1. Before we welcome the first guest
 
-La Posta is a customer-first storefront and staff register. The app uses one shared API and one canonical database. Product stock is tracked through an inventory ledger. Money is stored as integer cents. Tax is calculated by the server and saved with each order.
+La Posta is a warm, customer-first boutique with a simple staff register behind it. Our job is to make every guest feel welcome while keeping every product, payment, and promise accurate. The app uses one shared API and one canonical database. Product stock is tracked through an inventory ledger. Money is stored as integer cents. Tax is calculated by the server and saved with each order.
 
 The current pilot is intentionally narrow:
 
@@ -115,16 +116,16 @@ The current pilot is intentionally narrow:
 
 If the app or a person asks you to use a production URL, a live payment account, or a secret that you do not recognize, stop and escalate.
 
-### The four rules that prevent most serious mistakes
+### The La Posta way
 
-1. **If you do not know, stop before saving.** Do not guess a price, policy, stock count, payment status, or customer detail.
-2. **Never tap a sale button repeatedly.** Wait for the result. The system uses an idempotency reference to prevent duplicate sales, but the operator should still avoid repeated taps.
-3. **Every write must have a reason and a record.** Keep the receipt number and the related order, payment, movement, refund, void, or closeout ID.
-4. **Keep secrets out of notes and screenshots.** Never record a PIN, password, token, database URL, payment credential, or real customer data.
+1. **Be honest and unhurried.** If you are unsure about a price, policy, stock count, payment status, or customer detail, pause and ask. A thoughtful answer is better than a rushed guess.
+2. **Give the app a moment.** Tap a sale button once, breathe, and wait for the result. The system helps protect against duplicate sales, and your calm pace helps too.
+3. **Leave a kind paper trail.** Every change should have a clear reason and a record. Keep the receipt number and any related order, payment, movement, refund, void, or closeout ID.
+4. **Protect people’s privacy.** Keep PINs, passwords, tokens, database URLs, payment credentials, and real customer data out of notes and screenshots.
 
 ---
 
-## 2. Roles and who may do what
+## 2. Your part of the La Posta team
 
 | Role | Normal responsibility | Do not assume |
 |---|---|---|
@@ -138,7 +139,7 @@ Staff invitations and roles are owner-approved. There is no public staff signup.
 
 ---
 
-## 3. What each staff tab is for
+## 3. Your La Posta app tabs
 
 After staff sign-in, the bottom tab rail contains these areas:
 
@@ -155,13 +156,13 @@ After staff sign-in, the bottom tab rail contains these areas:
 | Payments | Provider connection status; P0 providers remain `not_connected` |
 | Guide | The short in-app handbook and P0 boundaries |
 
-If a tab shows an error, do not keep tapping Refresh. Follow the troubleshooting section and record the time, tab, error, and whether the customer was affected.
+If a tab shows an error, give it one calm refresh. If it still does not look right, pause and invite a teammate in. Record the time, tab, message, and whether the guest was affected.
 
 ---
 
-## 4. Opening procedure
+## 4. Open the shop with confidence
 
-Complete this before the first customer transaction.
+Use this little opening ritual before the first guest transaction. It helps the whole team begin from the same page.
 
 ### 4.1 Device and app check
 
@@ -216,11 +217,24 @@ Do not include secrets in the evidence.
 
 ---
 
-## 5. Customer-facing operation
+## 5. Welcome every customer
 
-The app opens customer-first. A customer should be able to browse without seeing staff tabs.
+The app opens customer-first. Keep the experience relaxed and inviting. Guests should be able to browse without seeing staff tabs or internal work.
 
-### 5.1 Browse the catalog
+### The La Posta welcome
+
+A few easy phrases make the shop feel relaxed:
+
+- “Welcome in. Take your time looking around.”
+- “I would be happy to check that size for you.”
+- “Let me make sure I give you the right price.”
+- “I am going to check that one detail before I finish this.”
+- “Thank you for your patience. I have a teammate helping me confirm it.”
+- “Your receipt number is right here. Keep it with you in case we need to look anything up.”
+
+Never promise an answer you do not have. Warmth and accuracy belong together.
+
+### 5.1 Browse the racks together
 
 1. Start on the customer Shop/Catalog screen.
 2. Use category filters such as jeans, jackets, boots, tops, sweaters, or accessories when available.
@@ -229,13 +243,13 @@ The app opens customer-first. A customer should be able to browse without seeing
 5. If the item says `Price in store`, explain that the price has not been published and ask an authorized owner for the price.
 6. Do not promise that an unpriced item can be sold at a guessed amount.
 
-### 5.2 Product photo expectations
+### 5.2 Show each piece honestly
 
 A product photo must represent the real item. Do not use a generated image or a photo of a different product.
 
 When showing a customer a product without a photo, say: “This item is in the approved catalog, but its photo is not available yet.” Do not describe a missing photo as a product defect.
 
-### 5.3 Customer reserve
+### 5.3 Help a guest reserve a piece
 
 A reserve holds the item. The customer pays on pickup.
 
@@ -252,7 +266,7 @@ A reserve holds the item. The customer pays on pickup.
 
 If the customer changes their mind before submission, go back without saving. If the reserve has already been submitted, use the order workflow to cancel it so stock is restored.
 
-### 5.4 Order status
+### 5.4 Care for an order from hold to pickup
 
 Staff move orders in this sequence:
 
@@ -271,7 +285,7 @@ An order can be cancelled from the appropriate open state. Cancellation restores
 
 ---
 
-## 6. Register procedure for a cash sale
+## 6. A calm, confident cash sale
 
 The approved demonstration values are:
 
@@ -339,7 +353,7 @@ If the app shows a success despite insufficient cash, stop all further sales and
 
 ---
 
-## 7. Register procedure for a check sale
+## 7. A thoughtful check sale
 
 A check is pending until it clears. It is not cash and it is not a successful card payment.
 
@@ -358,7 +372,7 @@ If a customer asks whether the check is complete, say: “The sale is recorded a
 
 ---
 
-## 8. Payment methods that are not approved for the P0 pilot
+## 8. Payment methods we are not using yet
 
 The Register may display additional methods. Their presence does not mean they are active.
 
@@ -373,7 +387,7 @@ If a customer wants to pay by card during this pilot, use the owner-approved alt
 
 ---
 
-## 9. Duplicate taps, retries, and slow screens
+## 9. When the app needs a moment
 
 The sale command carries an idempotency reference. A retry with the same reference should not create a second order, payment, receipt, or inventory movement.
 
@@ -391,7 +405,7 @@ For an evidence run, deliberately repeat one controlled request only when the st
 
 ---
 
-## 10. Reservations and pickup
+## 10. Reservations and pickup with care
 
 ### 10.1 Create a reserve
 
@@ -433,11 +447,11 @@ For an evidence run, deliberately repeat one controlled request only when the st
 
 ---
 
-## 11. Product, price, stock, and photo maintenance
+## 11. Care for the collection
 
-Only an owner or authorized consultant should change business data. A staff member who notices a correction should report it rather than saving an unapproved change.
+Only an owner or authorized consultant should change business data. If you notice something that needs attention, thank yourself for catching it and bring it to the owner rather than changing it without approval.
 
-### 11.1 Edit a price
+### 11.1 Update an approved price
 
 1. Open `Products`.
 2. Find the product.
@@ -452,7 +466,7 @@ Only an owner or authorized consultant should change business data. A staff memb
 
 Never copy a price from an old screenshot, legacy HTML page, or memory.
 
-### 11.2 Adjust stock
+### 11.2 Keep the stock story accurate
 
 1. Open `Products`.
 2. Open the correct product.
@@ -467,11 +481,11 @@ Never copy a price from an old screenshot, legacy HTML page, or memory.
 
 Do not use a stock adjustment to hide a sale, refund, or void. Those actions must use their own workflow.
 
-### 11.3 Delete a product
+### 11.3 Removing a product is an owner decision
 
 Delete is restricted to the owner or consultant. Do not delete a product to correct a price or stock mistake. Past sales keep their records, but deletion can affect catalog operations. Ask the project lead before any deletion during the pilot.
 
-### 11.4 Take a product photo
+### 11.4 Take a beautiful, truthful product photo
 
 Use only a real product and an owner-approved device.
 
@@ -532,7 +546,7 @@ Do not remove a real approved photo just to test the button in production. Photo
 
 ---
 
-## 12. Money, refunds, voids, and closeout
+## 12. Money care: refunds, voids, and closeout
 
 The `Money` tab is operational reporting. It is not full accounting.
 
@@ -607,7 +621,7 @@ Closeout is in `Money` → `Daily closeout`.
 
 ---
 
-## 13. Offline and reconnect procedure
+## 13. When the connection takes a little break
 
 P0 offline support is limited. Cash/check queue design exists. Full sync is not a general offline feature. Offline card acceptance is not allowed.
 
@@ -650,18 +664,18 @@ The queue is limited. If the app says the device has 25 waiting sales, reconnect
 
 ---
 
-## 14. Troubleshooting when you do not know what to do
+## 14. When something feels off
 
-Use this sequence for any unexpected situation:
+Unexpected moments happen in every shop. Use this gentle sequence:
 
-1. **Pause.** Do not tap again.
-2. **Protect the customer.** Keep the item, cash, check, or receipt secure.
-3. **Read the exact message.** Do not summarize it from memory.
-4. **Capture safe evidence.** Screenshot the app state without secrets or real customer data.
-5. **Record identifiers.** Receipt, order, payment, movement, refund, void, closeout, or client reference.
-6. **Check whether a write succeeded.** Look for a receipt, status change, or queue entry before retrying.
-7. **Ask the owner or project lead.** Use the escalation template below.
-8. **Do not invent a workaround.** A manual note is not a replacement for a controlled transaction.
+1. **Pause kindly.** Keep your hands off the button for a moment.
+2. **Care for the guest.** Keep the item, cash, check, or receipt secure and let them know you are checking something.
+3. **Read the exact message.** Ask a teammate to look with you if that helps.
+4. **Capture safe evidence.** Take a screenshot without secrets or real customer data.
+5. **Write down the helpful identifiers.** Receipt, order, payment, movement, refund, void, closeout, or client reference.
+6. **Check whether the first action finished.** Look for a receipt, status change, or queue entry before trying again.
+7. **Invite the owner or project lead in.** Use the friendly escalation template below.
+8. **Do not invent a workaround.** A handwritten note can help us remember, but it does not replace the controlled transaction.
 
 ### Decision tree: the app is blank, stuck, or loading
 
@@ -759,9 +773,9 @@ Use this sequence for any unexpected situation:
 
 ---
 
-## 15. Escalation procedure
+## 15. Bring in a teammate
 
-### Escalate immediately
+### Bring in help right away
 
 - The banner says `PRODUCTION`.
 - A production URL or production record appears.
@@ -773,7 +787,7 @@ Use this sequence for any unexpected situation:
 - A refund, void, or inventory restoration may have happened twice.
 - The app reports a database setup or schema problem.
 
-### Escalate at the end of the shift or before the next write
+### Bring in help before the next save
 
 - A product price is missing or disputed.
 - Stock is unclear.
@@ -783,10 +797,10 @@ Use this sequence for any unexpected situation:
 - A device cannot complete a required test.
 - A required owner approval is missing.
 
-### Escalation message template
+### Friendly help-request template
 
 ```text
-La Posta staging issue
+La Posta teammate help request
 Date/time:
 Tester/operator:
 Device and OS:
@@ -801,6 +815,7 @@ Customer impact:
 Screenshot/evidence filename:
 What I did after the issue:
 What I did not do:
+What I need from my teammate:
 Requested decision:
 ```
 
@@ -808,7 +823,7 @@ Do not attach secrets. Redact customer phone numbers, addresses, PINs, tokens, a
 
 ---
 
-## 16. Physical-device evidence procedure
+## 16. Device welcome and evidence
 
 The device gate is separate from source validation. An APK build, web export, simulator, or hosted emulator does not prove a physical-device workflow.
 
@@ -851,7 +866,7 @@ Use the detailed matrix in [physical-device-pilot-test-protocol.md](physical-dev
 
 ---
 
-## 17. Staging evidence workflow for the pilot team
+## 17. Pilot evidence, together
 
 The project lead or authorized tester runs guarded staging-write workflows. Ordinary employees do not create arbitrary staging writes.
 
@@ -889,9 +904,9 @@ The project lead or authorized tester runs guarded staging-write workflows. Ordi
 
 ---
 
-## 18. Opening and closing checklists
+## 18. Friendly shift checklists
 
-### Opening checklist
+### Opening: ready to welcome guests
 
 - [ ] Approved device and build.
 - [ ] Correct date/time and battery.
@@ -905,7 +920,7 @@ The project lead or authorized tester runs guarded staging-write workflows. Ordi
 - [ ] Today refreshed.
 - [ ] Opening evidence recorded.
 
-### Before each sale
+### Before each sale: make it feel easy
 
 - [ ] Correct product and size.
 - [ ] Correct approved price state.
@@ -914,7 +929,7 @@ The project lead or authorized tester runs guarded staging-write workflows. Ordi
 - [ ] Total reviewed.
 - [ ] One deliberate tap planned.
 
-### After each sale
+### After each sale: leave the guest cared for
 
 - [ ] Receipt number shown.
 - [ ] Payment status truthful.
@@ -923,7 +938,7 @@ The project lead or authorized tester runs guarded staging-write workflows. Ordi
 - [ ] Customer receives the correct item/receipt.
 - [ ] Evidence ID recorded when required.
 
-### Closing checklist
+### Closing: leave tomorrow a kind handoff
 
 - [ ] No unfinished customer transaction remains.
 - [ ] Waiting sales reviewed.
@@ -940,7 +955,7 @@ The project lead or authorized tester runs guarded staging-write workflows. Ordi
 
 ---
 
-## 19. What is not part of this SOP yet
+## 19. What we are saving for a later chapter
 
 These are separate, later-authorized activities:
 
@@ -960,11 +975,11 @@ The app may expose a surface for a later workflow. That does not mean the workfl
 
 ---
 
-## 20. Sign-off
+## 20. Welcome and sign-off
 
 ### New employee acknowledgment
 
-I have read this SOP. I understand that I must stop and ask when I do not know the correct price, payment state, inventory action, customer record, or recovery step. I understand that I may not share secrets or improvise around permission boundaries.
+I have read this La Posta team guide. I understand that I can pause and ask when I do not know the correct price, payment state, inventory action, customer record, or recovery step. I understand that I protect private information and ask for help instead of improvising around permission boundaries.
 
 **Employee:** ______________________________  **Date:** __________
 
