@@ -3,6 +3,12 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 
+const buildPlatform = process.env.EAS_BUILD_PLATFORM ?? "";
+if (buildPlatform && buildPlatform !== "android") {
+  console.log(`La Posta: skipping Gradle wrapper setup for ${buildPlatform} build`);
+  process.exit(0);
+}
+
 const projectRoot = process.cwd();
 const wrapperJar = join(projectRoot, "android", "gradle", "wrapper", "gradle-wrapper.jar");
 
