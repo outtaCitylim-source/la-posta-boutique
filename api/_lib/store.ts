@@ -771,9 +771,13 @@ export class MemoryStore implements Store {
     return row ? { ...row, items: row.items.map((i) => ({ ...i })) } : null;
   }
   async createOrderIfNew(o: NewOrder): Promise<OrderCreateResult> {
+    // Keep the check-and-insert synchronous in memory. There must be no await
+    // between the duplicate check and push, or two same-tick taps can both win.
     if (o.clientRef) {
-      const existing = await this.findOrderByClientRef(o.clientRef);
-      if (existing) return { order: existing, created: false };
+      const existing = this.orders.find((item) => item.clientRef === o.clientRef);
+      if (existing) {
+        return { order: { ...existing, items: existing.items.map((i) => ({ ...i })) }, created: false };
+      }
     }
     const row: Order = {
       ...o,
