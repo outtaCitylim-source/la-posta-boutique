@@ -5,10 +5,10 @@ The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dan
 ## Current staging build state
 
 - Branch: `codex/staging-native-final`
-- API: `https://la-posta-boutique-staging.vercel.app`
+- API: `https://la-posta-boutique-staging.vercel.app` (latest [staging smoke 48707319334](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48707319334) passed; latest [CI 48707319180](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48707319180) passed)
 - Expo project: `drich710/la-posta-boutique`
 - Current Android EAS development build: [workflow 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065), [artifact 16366139314](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16366139314), and [Expo build 23096336-2396-408a-9127-a573d36a7f0c](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/23096336-2396-408a-9127-a573d36a7f0c). It is package `com.laposta.boutique`, staging-only, and uses development signing.
-- iOS Simulator development build: [Expo build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). This proves simulator packaging, not a physical iPhone/iPad install.
+- iOS Simulator development build: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd), verified by [EAS workflow 48706655642](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48706655642) and [evidence artifact 16483573564](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16483573564). It is a simulator-only development build, not a physical iPhone/iPad install.
 - Physical iOS requires Apple distribution/signing access. Physical Android, iPhone, iPad, and Mac browser evidence remain open.
 - No App Store Connect or Google Play submission has been made. Production remains untouched.
 - Repeat-build capacity: [workflow 48490170415](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490170415) passed prerequisites, signing, upload, and fingerprint, then Expo refused the new Android build because the Free-plan monthly Android quota was exhausted. The existing build above is still valid; a new Android EAS build needs the Jan. 1, 2027 quota reset or an approved Expo plan/credits.
