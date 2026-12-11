@@ -1,9 +1,6 @@
 name: La Posta EAS development build
 
 'on':
-  push:
-    branches:
-      - codex/staging-native-final
   workflow_dispatch:
     inputs:
       platform:
