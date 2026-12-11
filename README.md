@@ -1,4 +1,6 @@
-# La Posta P0 Launch System (staging — Dec. 10, 2026)
+# La Posta P0 Launch System (staging handoff — Dec. 10, 2026)
+
+**Current decision: CONDITIONAL-GO for the internal cash/check pilot; NO-GO for public launch.** See `docs/launch-readiness.md`.
 
 Authoritative status: **CONDITIONAL-GO for the internal cash/check pilot;
 NO-GO for public launch.** See `docs/launch-readiness.md`.

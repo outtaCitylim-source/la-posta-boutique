@@ -1,0 +1,169 @@
+name: La Posta Android EAS non-blocking development build
+
+'on':
+  push:
+    branches:
+      - codex/staging-native-final
+    paths:
+      - "apps/mobile/**"
+      - "!apps/mobile/README.md"
+      - ".github/workflows/eas-android-nonblocking.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: la-posta-android-eas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Android EAS development build with explicit polling
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+      EXPO_PUBLIC_ENVIRONMENT: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check staging build prerequisites
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN"
+          test "$EXPO_PUBLIC_API_BASE_URL" = "https://la-posta-boutique-staging.vercel.app"
+
+      - name: Install mobile dependencies and create EAS lockfile
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          test -s package-lock.json
+
+      - name: Generate Gradle wrapper jar for the EAS upload
+        run: |
+          set -euo pipefail
+          wrapper_dir="$(mktemp -d)"
+          trap 'rm -rf "$wrapper_dir"' EXIT
+          printf "rootProject.name='wrapper-probe'\\n" > "$wrapper_dir/settings.gradle"
+          gradle -p "$wrapper_dir" wrapper --gradle-version 8.10.2 --distribution-type all
+          mkdir -p android/gradle/wrapper
+          cp "$wrapper_dir/gradle/wrapper/gradle-wrapper.jar" android/gradle/wrapper/gradle-wrapper.jar
+          test -s android/gradle/wrapper/gradle-wrapper.jar
+          sha256sum android/gradle/wrapper/gradle-wrapper.jar
+
+      - name: Initialize or link the Expo project
+        run: npx eas-cli@latest init --account drich710 --force --non-interactive
+
+      - name: Generate ephemeral Android debug signing keystore for staging EAS
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v -storetype JKS \
+            -keystore android/app/debug.keystore \
+            -storepass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias androiddebugkey -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US"
+          test -s android/app/debug.keystore
+
+      - name: Start Android development build without holding the runner
+        id: start
+        run: |
+          npx eas-cli@latest build \
+            --profile development \
+            --platform android \
+            --no-wait \
+            --non-interactive \
+            --json > eas-build-request.json
+          BUILD_ID="$(node - <<'NODE'
+          const fs = require("fs");
+          const raw = fs.readFileSync("eas-build-request.json", "utf8");
+          let value;
+          try { value = JSON.parse(raw); } catch {}
+          const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+          const walk = (item) => {
+            if (!item) return "";
+            if (Array.isArray(item)) {
+              for (const child of item) {
+                const found = walk(child);
+                if (found) return found;
+              }
+              return "";
+            }
+            if (typeof item === "object") {
+              if (typeof item.id === "string" && uuid.test(item.id)) return item.id;
+              for (const child of Object.values(item)) {
+                const found = walk(child);
+                if (found) return found;
+              }
+            }
+            return "";
+          };
+          process.stdout.write(walk(value) || raw.match(uuid)?.[0] || "");
+          NODE
+          )"
+          test -n "$BUILD_ID"
+          echo "build_id=$BUILD_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Poll the exact EAS build
+        env:
+          BUILD_ID: ${{ steps.start.outputs.build_id }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 120); do
+            npx eas-cli@latest build:view "$BUILD_ID" --json > eas-build-view.json
+            STATUS="$(node -e 'const fs = require("fs"); const value = JSON.parse(fs.readFileSync("eas-build-view.json", "utf8")); const status = value.status || value.build?.status || ""; process.stdout.write(String(status).toUpperCase());')"
+            echo "EAS build status: $STATUS (poll $attempt/120)"
+            if [[ "$STATUS" == "ERRORED" || "$STATUS" == "CANCELED" || "$STATUS" == "CANCELLED" ]]; then
+              node -e 'const fs = require("fs"); const value = JSON.parse(fs.readFileSync("eas-build-view.json", "utf8")); process.stderr.write(JSON.stringify(value, null, 2));'
+            fi
+            echo "EAS build status: $STATUS (poll $attempt/120)"
+            case "$STATUS" in
+              FINISHED)
+                exit 0
+                ;;
+              ERRORED|CANCELED|CANCELLED)
+                echo "EAS build ended with terminal status $STATUS."
+                exit 1
+                ;;
+            esac
+            sleep 30
+          done
+          echo "EAS build did not finish within the workflow polling window."
+          exit 1
+
+      - name: Download finished Android APK
+        env:
+          BUILD_ID: ${{ steps.start.outputs.build_id }}
+        run: |
+          set -euo pipefail
+          rm -f ./*.apk eas-build-download.log
+          npx eas-cli@latest build:download \
+            --build-id "$BUILD_ID" \
+            --non-interactive 2>&1 | tee eas-build-download.log
+          APK_PATH="$(sed -n 's/^Build downloaded to //p' eas-build-download.log | tail -n 1)"
+          test -n "$APK_PATH"
+          test -s "$APK_PATH"
+          cp "$APK_PATH" la-posta-android-development.apk
+          test -s la-posta-android-development.apk
+      - name: Upload Android EAS evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-posta-eas-android-nonblocking-${{ github.run_id }}
+          path: |
+            apps/mobile/eas-build-request.json
+            apps/mobile/eas-build-view.json
+            apps/mobile/la-posta-android-development.apk
+          if-no-files-found: warn
+          retention-days: 30
+
+# Manual-only, staging-only, and never submits to Google Play.

@@ -7,6 +7,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { colors, s, type } from '../theme';
 import { useApp } from '../store';
@@ -69,8 +70,9 @@ export function SecondaryButton({
 
 /** Banner shown whenever the catalog is the seed fallback, not live API data. */
 export function SeedBanner() {
-  const { usingSeedFallback } = useApp();
+  const { usingSeedFallback, apiConnection } = useApp();
   if (!usingSeedFallback) return null;
+  const schemaMissing = apiConnection === 'schema-missing';
   return (
     <View
       style={{
@@ -83,8 +85,9 @@ export function SeedBanner() {
       }}
     >
       <Text style={{ fontSize: 14, color: colors.inkSoft }}>
-        Staging preview — showing the approved seed catalog while the shop API is
-        unreachable. Prices shown are only the ones Dana has approved.
+        {schemaMissing
+          ? 'Staging database setup is incomplete — showing the approved seed catalog until the schema is migrated.'
+          : 'Staging preview — showing the approved seed catalog while the shop API is unreachable. Prices shown are only the ones Dana has approved.'}
       </Text>
     </View>
   );
@@ -114,10 +117,16 @@ export function ScrollScreen({
   children: React.ReactNode;
   header?: React.ReactNode;
 }) {
+  const { width } = useWindowDimensions();
+  const contentMaxWidth = width >= 1100 ? 1080 : width >= 700 ? 900 : undefined;
   return (
     <View style={s.screen}>
       {header}
-      <ScrollView style={s.scroll} contentContainerStyle={s.pad}>
+      <ScrollView
+        style={s.scroll}
+        contentContainerStyle={[s.pad, { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' }]}
+        keyboardShouldPersistTaps="handled"
+      >
         {children}
       </ScrollView>
     </View>

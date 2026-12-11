@@ -32,8 +32,9 @@
 //   schema tender card_external; payment status stays truthful (recorded).
 // - A register sale is stored as an orders row + a payments row + a
 //   receipts row (receipt_text holds tendered/change/clientRef as JSON).
-// - Staff sessions (Bearer tokens) stay in memory even in Postgres mode:
-//   a restart signs everyone out. PINs are scrypt hashes in users.password_hash.
+// - Staff sessions (Bearer tokens) are stored as SHA-256 token hashes in
+//   Postgres, so a Vercel instance restart does not silently sign staff out.
+//   Raw tokens are returned only at login and never stored or logged.
 // - One product_variant per product (sku LP-<product id>); stock is the
 //   inventory_movements ledger balance, exactly like the memory store.
 
@@ -55,7 +56,11 @@ import {
   type Session,
   type Device,
   type Sale,
+  type NewSale,
+  type SaleCreateResult,
   type Order,
+  type NewOrder,
+  type OrderCreateResult,
   type OrderStatus,
   type Customer,
   type Signup,
@@ -66,9 +71,10 @@ import {
   type Hold,
   type Alert,
   type Expense,
-} from "./store.ts";
-import { SEED_APPROVED } from "./seed.ts";
-import { CORE_SCHEMA_SQL } from "./schema.ts";
+} from "./store.js";
+import { SEED_APPROVED } from "./seed.js";
+import { CORE_SCHEMA_SQL } from "./schema.js";
+import { createHash } from "node:crypto";
 
 /** PostgreSQL BIGINT values may arrive from node-postgres as strings. */
 export type DbId = string | number | bigint;
@@ -87,9 +93,17 @@ export function sameId(left: DbId | null | undefined, right: DbId | null | undef
 type PoolLike = {
   query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
   end: () => Promise<void>;
+  on?: (event: "error", listener: (error: Error) => void) => void;
 };
 
 const AUX_SCHEMA = `
+CREATE TABLE IF NOT EXISTS staff_sessions (
+  business_id BIGINT NOT NULL REFERENCES businesses(id),
+  token_hash TEXT PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id),
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS staff_sessions_expiry_idx ON staff_sessions(business_id, expires_at);
 CREATE TABLE IF NOT EXISTS tasks (
   id BIGSERIAL PRIMARY KEY, business_id BIGINT NOT NULL REFERENCES businesses(id),
   title TEXT NOT NULL, done BOOLEAN NOT NULL DEFAULT false,
@@ -183,10 +197,13 @@ function saleMethodFromDb(tender: string, orderMethod: string | null): Sale["met
   return tender as Sale["method"];
 }
 
+function sessionTokenHash(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
 export class PostgresStore implements Store {
   readonly mode = "postgres" as const;
   private pool: PoolLike;
-  private sessions = new Map<string, Session>();
   private ready: Promise<void>;
 
   constructor(pool: PoolLike) {
@@ -200,19 +217,19 @@ export class PostgresStore implements Store {
     return res.rows;
   }
 
-  /** Bootstrap the core schema if missing, create aux tables, and seed business 1 from db/seed-approved.json if empty. */
+  /** Bootstrap the core schema if missing, create aux tables, and seed business 1. */
   private async init(): Promise<void> {
-    // In-runtime schema bootstrap: apply db/schema.sql only when the core
-    // tables are absent (fresh Neon database). Never runs on a migrated DB.
+    // Fresh Neon databases may be empty and integration-managed credentials
+    // are not readable outside the runtime. Apply the embedded canonical
+    // schema exactly once when the core table is absent.
     const probe = await this.pool.query("SELECT to_regclass('public.businesses') AS t");
     if (probe.rows[0]?.t == null) {
       try {
         await this.pool.query(CORE_SCHEMA_SQL);
-      } catch (e) {
-        // A concurrent cold start may have applied the schema first; only
-        // tolerate duplicate-table, rethrow anything else.
-        const code = (e as { code?: string })?.code;
-        if (code !== "42P07") throw e;
+      } catch (error) {
+        // Two cold starts can race. Only duplicate-table is safe to ignore.
+        const code = (error as { code?: string })?.code;
+        if (code !== "42P07") throw error;
       }
     }
     await this.pool.query(AUX_SCHEMA);
@@ -580,20 +597,35 @@ export class PostgresStore implements Store {
       staffId,
       expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
     };
-    this.sessions.set(session.token, session);
+    await this.q(
+      "INSERT INTO staff_sessions (business_id, token_hash, user_id, expires_at) VALUES ($1,$2,$3,$4)",
+      [BUSINESS_ID, sessionTokenHash(session.token), staffId, session.expiresAt],
+    );
     return { ...session };
   }
   async getSession(token: string): Promise<Session | null> {
-    const s = this.sessions.get(token);
-    if (!s) return null;
-    if (new Date(s.expiresAt).getTime() < Date.now()) {
-      this.sessions.delete(token);
+    const rows = await this.q(
+      "SELECT user_id, expires_at FROM staff_sessions WHERE business_id=$1 AND token_hash=$2 AND expires_at > now() LIMIT 1",
+      [BUSINESS_ID, sessionTokenHash(token)],
+    );
+    if (!rows.length) {
+      await this.q(
+        "DELETE FROM staff_sessions WHERE business_id=$1 AND token_hash=$2",
+        [BUSINESS_ID, sessionTokenHash(token)],
+      );
       return null;
     }
-    return { ...s };
+    return {
+      token,
+      staffId: Number(rows[0].user_id),
+      expiresAt: new Date(rows[0].expires_at as string).toISOString(),
+    };
   }
   async revokeSession(token: string): Promise<void> {
-    this.sessions.delete(token);
+    await this.q(
+      "DELETE FROM staff_sessions WHERE business_id=$1 AND token_hash=$2",
+      [BUSINESS_ID, sessionTokenHash(token)],
+    );
   }
   async listDevices(): Promise<Device[]> {
     const rows = await this.q("SELECT id, user_id, label, platform, app_version, last_activity_at, is_active FROM device_registrations WHERE business_id=$1 ORDER BY id DESC", [BUSINESS_ID]);
@@ -695,12 +727,19 @@ export class PostgresStore implements Store {
     if (!rows.length) return null;
     return this.saleFromOrder(rows[0].order_id as number);
   }
-  async createSale(s: Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">): Promise<Sale> {
+  async createSaleIfNew(s: NewSale): Promise<SaleCreateResult> {
+    const clientRef = s.clientRef ?? `sale-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
     const orderRows = await this.q(
       `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
-       VALUES ($1,$2,'completed','pickup',$3,$4,$5,$6,$7) RETURNING id, created_at`,
-      [BUSINESS_ID, s.customerId, s.subtotalCents, s.discountCents, s.taxCents, s.totalCents, s.clientRef ?? `sale-${Date.now()}-${Math.floor(Math.random() * 1e6)}`],
+       VALUES ($1,$2,'completed','pickup',$3,$4,$5,$6,$7)
+       ON CONFLICT (business_id,idempotency_key) DO NOTHING RETURNING id, created_at`,
+      [BUSINESS_ID, s.customerId, s.subtotalCents, s.discountCents, s.taxCents, s.totalCents, clientRef],
     );
+    if (!orderRows.length) {
+      const existing = await this.findSaleByClientRef(clientRef);
+      if (existing) return { sale: existing, created: false };
+      throw new Error("SALE_IDEMPOTENCY_CONFLICT");
+    }
     const orderId = orderRows[0].id as number;
     for (const it of s.items) {
       const vid = it.productId == null ? null : await this.variantIdFor(it.productId);
@@ -711,15 +750,20 @@ export class PostgresStore implements Store {
     }
     await this.q(
       "INSERT INTO payments (business_id, order_id, tender, status, amount_cents, check_number, idempotency_key) VALUES ($1,$2,$3,$4,$5,$6,$7)",
-      [BUSINESS_ID, orderId, toDbTender(s.method), s.paymentStatus, s.totalCents, s.checkNumber, s.clientRef ?? `pay-${orderId}`],
+      [BUSINESS_ID, orderId, toDbTender(s.method), s.paymentStatus, s.totalCents, s.checkNumber, clientRef],
     );
     await this.q("INSERT INTO receipts (business_id, order_id, receipt_text) VALUES ($1,$2,$3)", [
       BUSINESS_ID,
       orderId,
-      JSON.stringify({ tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef: s.clientRef, method: s.method }),
+      JSON.stringify({ tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef, method: s.method }),
     ]);
-    return (await this.saleFromOrder(orderId))!;
+    return { sale: (await this.saleFromOrder(orderId))!, created: true };
   }
+
+  async createSale(s: NewSale): Promise<Sale> {
+    return (await this.createSaleIfNew(s)).sale;
+  }
+
   async getSale(id: number): Promise<Sale | null> {
     return this.saleFromOrder(id);
   }
@@ -752,7 +796,7 @@ export class PostgresStore implements Store {
   // -- orders (reserve / pay-in-store) ---------------------------------------------------
   private async orderFromRow(id: number): Promise<Order | null> {
     const rows = await this.q(
-      "SELECT id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, created_at FROM orders WHERE business_id=$1 AND id=$2",
+      "SELECT o.id, o.customer_id, c.name AS customer_name, c.phone AS customer_phone, o.status, o.fulfillment, o.subtotal_cents, o.discount_cents, o.tax_cents, o.total_cents, o.idempotency_key, o.created_at FROM orders o LEFT JOIN customers c ON c.business_id=o.business_id AND c.id=o.customer_id WHERE o.business_id=$1 AND o.id=$2",
       [BUSINESS_ID, id],
     );
     if (!rows.length) return null;
@@ -785,8 +829,10 @@ export class PostgresStore implements Store {
     return {
       id: o.id as number,
       businessId: BUSINESS_ID,
+      clientRef: (o.idempotency_key as string | null) ?? null,
       customerId: (o.customer_id as number | null) ?? null,
-      customerName: null,
+      customerName: (o.customer_name as string | null) ?? null,
+      customerPhone: (o.customer_phone as string | null) ?? null,
       status: o.status as OrderStatus,
       fulfillment: (o.fulfillment as Order["fulfillment"]) ?? "pickup",
       method: extra.method ? (extra.method as Order["method"]) : pays.length ? saleMethodFromDb(pays[0].tender as string, null) : null,
@@ -799,12 +845,23 @@ export class PostgresStore implements Store {
       createdAt: new Date(o.created_at as string).toISOString(),
     };
   }
-  async createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order> {
+  async findOrderByClientRef(clientRef: string): Promise<Order | null> {
+    const rows = await this.q("SELECT id FROM orders WHERE business_id=$1 AND idempotency_key=$2 LIMIT 1", [BUSINESS_ID, clientRef]);
+    return rows.length ? this.orderFromRow(rows[0].id as number) : null;
+  }
+  async createOrderIfNew(o: NewOrder): Promise<OrderCreateResult> {
+    const clientRef = o.clientRef ?? `order-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
     const rows = await this.q(
       `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-      [BUSINESS_ID, o.customerId, o.status, o.fulfillment, o.subtotalCents, o.discountCents, o.taxCents, o.totalCents, `order-${Date.now()}-${Math.floor(Math.random() * 1e6)}`],
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       ON CONFLICT (business_id,idempotency_key) DO NOTHING RETURNING id`,
+      [BUSINESS_ID, o.customerId, o.status, o.fulfillment, o.subtotalCents, o.discountCents, o.taxCents, o.totalCents, clientRef],
     );
+    if (!rows.length) {
+      const existing = await this.findOrderByClientRef(clientRef);
+      if (existing) return { order: existing, created: false };
+      throw new Error("ORDER_IDEMPOTENCY_CONFLICT");
+    }
     const id = rows[0].id as number;
     for (const it of o.items) {
       const vid = it.productId == null ? null : await this.variantIdFor(it.productId);
@@ -818,8 +875,13 @@ export class PostgresStore implements Store {
       [BUSINESS_ID, id, o.totalCents, `pay-${id}`],
     );
     await this.q("INSERT INTO receipts (business_id, order_id, receipt_text) VALUES ($1,$2,$3)", [BUSINESS_ID, id, JSON.stringify({ method: o.method })]);
-    return (await this.orderFromRow(id))!;
+    return { order: (await this.orderFromRow(id))!, created: true };
   }
+
+  async createOrder(o: NewOrder): Promise<Order> {
+    return (await this.createOrderIfNew(o)).order;
+  }
+
   async getOrder(id: number): Promise<Order | null> {
     return this.orderFromRow(id);
   }
@@ -1109,7 +1171,7 @@ function defaultSettings(): Settings {
 export async function getStore(): Promise<Store> {
   const url = process.env.DATABASE_URL;
   if (!url) {
-    const { MemoryStore } = await import("./store.ts");
+    const { MemoryStore } = await import("./store.js");
     return new MemoryStore();
   }
   // pg is imported lazily so the memory path never needs the dependency.
@@ -1118,5 +1180,8 @@ export async function getStore(): Promise<Store> {
   };
   const PoolCtor = pg.default?.Pool ?? (pg as unknown as { Pool: new (opts: { connectionString: string }) => PoolLike }).Pool;
   const pool = new PoolCtor({ connectionString: url });
+  // A rejected idle-client error must not terminate a Vercel function
+  // without giving the route a chance to return a truthful 503/health result.
+  pool.on?.("error", () => undefined);
   return new PostgresStore(pool);
 }

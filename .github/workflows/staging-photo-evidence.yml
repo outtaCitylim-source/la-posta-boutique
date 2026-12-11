@@ -1,0 +1,54 @@
+name: Staging photo evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type YES to write a synthetic photo and restore the original
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Product photo persistence and restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      STAGING_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+      STAGING_OWNER_ID: ${{ secrets.STAGING_OWNER_ID }}
+      STAGING_OWNER_PIN: ${{ secrets.STAGING_OWNER_PIN }}
+      STAGING_WRITE_CONFIRMATION: ${{ inputs.confirm }}
+    steps:
+      - name: Check out staging branch
+        uses: actions/checkout@v5
+        with:
+          ref: codex/staging-native-final
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Guard staging-only write scope
+        shell: bash
+        run: |
+          test "$STAGING_API_BASE_URL" = "https://la-posta-boutique-staging.vercel.app"
+          test -n "$STAGING_OWNER_ID"
+          test -n "$STAGING_OWNER_PIN"
+          test "$STAGING_WRITE_CONFIRMATION" = "YES"
+
+      - name: Verify photo write, reload, and exact restore
+        shell: bash
+        run: node scripts/verify-staging-photo.mjs | tee staging-photo-evidence.json
+
+      - name: Upload sanitized evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-photo-evidence-${{ github.run_id }}
+          path: staging-photo-evidence.json
+          if-no-files-found: ignore
+          retention-days: 30
