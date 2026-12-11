@@ -70,6 +70,47 @@ jobs:
             --wait \
             --non-interactive \
             --json > eas-build-result.json
+      - name: Print sanitized EAS result
+        if: ${{ always() }}
+        run: |
+          if [ ! -f eas-build-result.json ]; then
+            echo "No EAS result JSON was produced."
+            exit 0
+          fi
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const raw = fs.readFileSync("eas-build-result.json", "utf8");
+          let value;
+          try {
+            value = JSON.parse(raw);
+          } catch {
+            console.log("EAS result was not JSON:");
+            console.log(raw.slice(0, 4000));
+            process.exit(0);
+          }
+          const allowed = [
+            "id",
+            "buildId",
+            "status",
+            "state",
+            "platform",
+            "profile",
+            "buildProfile",
+            "error",
+            "errorCode",
+            "errorMessage",
+            "message",
+            "buildUrl",
+            "logsUrl",
+            "artifacts"
+          ];
+          const summary = {};
+          for (const key of allowed) {
+            if (value && value[key] !== undefined) summary[key] = value[key];
+          }
+          console.log(JSON.stringify(summary, null, 2));
+          NODE
+
       - name: Upload EAS build evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
