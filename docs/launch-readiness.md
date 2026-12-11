@@ -8,7 +8,7 @@ This document is the single current source of truth for launch status and the AP
 
 ### Authoritative automated count
 
-- **37 API tests passed, 0 failed** in [CI run 48707319180](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48707319180), from the `npm test` command.
+- **37 API tests passed, 0 failed** in [CI run 48710867704](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48710867704), from the `npm test` command.
 - The same run passed API typecheck, staging-isolation, health-route, payment-route, and public-storefront guards, plus the mobile validation job.
 - **Use 37/37 as the current count.** The 23 in older README text, 29/29 in the Dec. 7 changelog entry, and 36 in older API/device notes are historical or stale references and are not current totals.
 
@@ -16,11 +16,11 @@ This document is the single current source of truth for launch status and the AP
 
 - Branch: `codex/staging-native-final`
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)
-- [Staging smoke run 48707319334](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48707319334) passed.
+- [Staging smoke run 48710867806](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48710867806) passed.
 - Read-only runtime recheck: health and catalog returned 200; protected products and payment-connection routes returned 401 without staff authentication.
 - Live health reports `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, `durableStoreReady: true`, and `missingTableCount: 0`.
 - Approved staging catalog remains 11 products and 81 units. Only the Turquoise Belt is priced at $98.90; ten product prices are still intentionally blank.
-- Migration, seed, invariants, and backup/restore are verified in [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) with [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
+- Latest backup/restore verification passed in [run 48710867855](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48710867855) with [artifact 16485726227](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16485726227). The dated [staging test evidence record](staging-test-evidence-2026-12-10.md) records the pass and the separate owner-secret gate for live synthetic writes.
 
 ## Release blockers, in the order they should be closed
 
