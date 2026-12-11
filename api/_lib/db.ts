@@ -57,6 +57,8 @@ import {
   type Device,
   type Sale,
   type Order,
+  type NewOrder,
+  type OrderCreateResult,
   type OrderStatus,
   type Customer,
   type Signup,
@@ -833,7 +835,7 @@ export class PostgresStore implements Store {
     const rows = await this.q("SELECT id FROM orders WHERE business_id=$1 AND idempotency_key=$2 LIMIT 1", [BUSINESS_ID, clientRef]);
     return rows.length ? this.orderFromRow(rows[0].id as number) : null;
   }
-  async createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order> {
+  async createOrderIfNew(o: NewOrder): Promise<OrderCreateResult> {
     const clientRef = o.clientRef ?? `order-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
     const rows = await this.q(
       `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
@@ -843,7 +845,7 @@ export class PostgresStore implements Store {
     );
     if (!rows.length) {
       const existing = await this.findOrderByClientRef(clientRef);
-      if (existing) return existing;
+      if (existing) return { order: existing, created: false };
       throw new Error("ORDER_IDEMPOTENCY_CONFLICT");
     }
     const id = rows[0].id as number;
@@ -859,8 +861,13 @@ export class PostgresStore implements Store {
       [BUSINESS_ID, id, o.totalCents, `pay-${id}`],
     );
     await this.q("INSERT INTO receipts (business_id, order_id, receipt_text) VALUES ($1,$2,$3)", [BUSINESS_ID, id, JSON.stringify({ method: o.method })]);
-    return (await this.orderFromRow(id))!;
+    return { order: (await this.orderFromRow(id))!, created: true };
   }
+
+  async createOrder(o: NewOrder): Promise<Order> {
+    return (await this.createOrderIfNew(o)).order;
+  }
+
   async getOrder(id: number): Promise<Order | null> {
     return this.orderFromRow(id);
   }
