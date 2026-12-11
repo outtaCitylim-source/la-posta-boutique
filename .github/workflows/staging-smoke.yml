@@ -63,7 +63,7 @@ jobs:
 
       - name: Upload staging smoke evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: la-posta-staging-smoke-${{ github.run_id }}
           path: /tmp/*.json
