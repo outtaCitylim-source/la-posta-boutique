@@ -68,8 +68,8 @@ jobs:
         run: |
           set +e
           npx eas-cli@latest build \
-            --profile "\${{ inputs.profile || 'development' }}" \
-            --platform "\${{ inputs.platform || 'all' }}" \
+            --profile "${{ inputs.profile || 'development' }}" \
+            --platform "${{ inputs.platform || 'all' }}" \
             --wait \
             --non-interactive \
             --json > eas-build-result.json 2> eas-build-cli-error.log
@@ -77,7 +77,7 @@ jobs:
           echo "exit_code=$status" >> "$GITHUB_OUTPUT"
           exit "$status"
       - name: Print sanitized EAS result
-        if: \${{ always() }}
+        if: ${{ always() }}
         run: |
           if [ -s eas-build-result.json ]; then
             node --input-type=module <<'NODE'
@@ -140,10 +140,10 @@ jobs:
             fi
           fi
       - name: Upload EAS build evidence
-        if: \${{ always() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: la-posta-eas-build-result-\${{ inputs.profile || 'development' }}-\${{ inputs.platform || 'all' }}
+          name: la-posta-eas-build-result-${{ inputs.profile || 'development' }}-${{ inputs.platform || 'all' }}
           path: |
             apps/mobile/eas-build-result.json
             apps/mobile/eas-build-cli-error.log
@@ -156,13 +156,5 @@ jobs:
         if: steps.eas-build.outcome == 'failure'
         run: exit 1
 
-      - name: Upload EAS build evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: la-posta-eas-build-result-${{ inputs.profile || 'development' }}-${{ inputs.platform || 'all' }}
-          path: apps/mobile/eas-build-result.json
-          if-no-files-found: warn
-          retention-days: 30
 
 # This workflow never submits to App Store Connect or Google Play.
