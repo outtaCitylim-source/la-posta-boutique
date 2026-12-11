@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - codex/staging-native-final
       - main
     paths:
       - "api/**"
