@@ -81,7 +81,7 @@ jobs:
         run: |
           if [ -s eas-build-result.json ]; then
             echo "EAS result summary:"
-            jq '((.[0] // .) | {
+            jq '((if type == "array" then .[0] else . end) | {
               id, status, platform, profile, buildProfile, error, artifacts,
               appIdentifier, sdkVersion, isForIosSimulator, metrics
             })' eas-build-result.json || true
@@ -89,45 +89,51 @@ jobs:
             echo "EAS returned no JSON result."
           fi
 
+          build_id=""
+          if [ -s eas-build-result.json ]; then
+            build_id="$(jq -r '((if type == "array" then .[0] else . end).id // empty)' eas-build-result.json 2>/dev/null || true)"
+          fi
           if [ -s eas-build-cli-error.log ]; then
             echo "Relevant EAS CLI output:"
             grep -Ei "error|fail|build|logs|credential|certificate|provision|xcode|pod|message|reason|code|not found|invalid" \
               eas-build-cli-error.log | tail -n 160 || true
-            build_id="$(grep -Eo 'builds/[0-9a-f-]+' eas-build-cli-error.log | tail -1 | cut -d/ -f2 || true)"
-            if [ -n "$build_id" ]; then
-              echo "Querying EAS build details for $build_id"
-              set +e
-              npx eas-cli@latest build:view "$build_id" --json > eas-build-view.json 2> eas-build-view-error.log
-              view_status=$?
-              set -e
-              echo "eas_build_view_exit_code=$view_status"
-              if [ -s eas-build-view.json ]; then
-                echo "EAS build summary:"
-                jq '{
-                  id, status, platform, profile, buildProfile, error, artifacts,
-                  appIdentifier, sdkVersion, isForIosSimulator, metrics
-                }' eas-build-view.json || true
-                log_url="$(jq -r '.logFileUrls[0] // empty' eas-build-view.json 2>/dev/null || true)"
-                if [ -n "$log_url" ]; then
-                  echo "Downloading EAS build phase log for diagnostics."
-                  set +e
-                  curl -fsSL "$log_url" -o eas-build.log
-                  log_status=$?
-                  set -e
-                  echo "eas_build_log_download_exit_code=$log_status"
-                  if [ -s eas-build.log ]; then
-                    echo "EAS pre-install hook diagnostics:"
-                    grep -n -A25 -B10 -Ei \
-                      "pre-install|error|fail|exception|xcode|pod|npm|yarn|node|command" \
-                      eas-build.log | tail -n 260 || true
-                  fi
+            if [ -z "$build_id" ]; then
+              build_id="$(grep -Eo 'builds/[0-9a-f-]+' eas-build-cli-error.log | tail -1 | cut -d/ -f2 || true)"
+            fi
+          fi
+          if [ -n "$build_id" ]; then
+            echo "Querying EAS build details for $build_id"
+            set +e
+            npx eas-cli@latest build:view "$build_id" --json > eas-build-view.json 2> eas-build-view-error.log
+            view_status=$?
+            set -e
+            echo "eas_build_view_exit_code=$view_status"
+            if [ -s eas-build-view.json ]; then
+              echo "EAS build summary:"
+              jq '{
+                id, status, platform, profile, buildProfile, error, artifacts,
+                appIdentifier, sdkVersion, isForIosSimulator, metrics
+              }' eas-build-view.json || true
+              log_url="$(jq -r '.logFileUrls[0] // empty' eas-build-view.json 2>/dev/null || true)"
+              if [ -n "$log_url" ]; then
+                echo "Downloading EAS build phase log for diagnostics."
+                set +e
+                curl -fsSL "$log_url" -o eas-build.log
+                log_status=$?
+                set -e
+                echo "eas_build_log_download_exit_code=$log_status"
+                if [ -s eas-build.log ]; then
+                  echo "EAS pre-install hook diagnostics:"
+                  grep -n -A25 -B10 -Ei \
+                    "pre-install|error|fail|exception|xcode|pod|npm|yarn|node|command" \
+                    eas-build.log | tail -n 260 || true
                 fi
               fi
-              if [ -s eas-build-view-error.log ]; then
-                echo "EAS build:view diagnostics:"
-                grep -Ei "error|fail|message|reason|code|not found|invalid" \
-                  eas-build-view-error.log | tail -n 120 || true
-              fi
+            fi
+            if [ -s eas-build-view-error.log ]; then
+              echo "EAS build:view diagnostics:"
+              grep -Ei "error|fail|message|reason|code|not found|invalid" \
+                eas-build-view-error.log | tail -n 120 || true
             fi
           fi
       - name: Upload EAS build evidence
