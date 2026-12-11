@@ -1,48 +1,46 @@
-name: La Posta EAS development build
+name: La Posta internal pilot build
 
-'on':
+on:
   workflow_dispatch:
     inputs:
       platform:
         description: Build platform
         required: true
-        default: all
+        default: android
         type: choice
         options:
-          - all
           - android
           - ios
+          - all
+
+permissions:
+  contents: read
 
 jobs:
-  development-build:
-    name: EAS development build (staging only)
+  internal-pilot:
+    if: github.ref == 'refs/heads/codex/la-posta-pilot-candidate'
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/mobile
-    env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
-      EXPO_PUBLIC_ENVIRONMENT: staging
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check staging build prerequisites
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - name: Verify pinned API before requesting a build
+        run: node scripts/pilot-preflight.mjs
+      - run: bun install --frozen-lockfile
+      - name: Build internal pilot (existing Expo project, no submission)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          PLATFORM: ${{ inputs.platform }}
         run: |
           if [ -z "$EXPO_TOKEN" ]; then
-            echo "EXPO_TOKEN is required for a real EAS build."
+            echo "EXPO_TOKEN is required. This workflow will not initialize or relink an Expo project."
             exit 1
           fi
-          if [ -z "$EXPO_PUBLIC_API_BASE_URL" ]; then
-            echo "EXPO_PUBLIC_API_BASE_URL is required; refusing to build an unusable native client."
-            exit 1
-          fi
-      - run: npm install --no-audit --no-fund
-      - name: Initialize or link the Expo project
-        run: npx eas-cli@latest init --account drich710 --force --non-interactive
-      - name: Build development client
-        run: npx eas-cli@latest build --profile development --platform ${{ inputs.platform || 'all' }} --non-interactive
-
-# This workflow never submits to App Store Connect or Google Play.
+          npx --yes eas-cli build --profile pilot --platform "$PLATFORM" --non-interactive

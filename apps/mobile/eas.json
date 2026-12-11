@@ -16,6 +16,21 @@
         "EXPO_PUBLIC_API_BASE_URL": "https://la-posta-boutique-staging.vercel.app"
       }
     },
+    "pilot": {
+      "distribution": "internal",
+      "environment": "preview",
+      "bun": "1.4.5",
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": false
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://la-posta-boutique-staging-flcxhx46j.vercel.app",
+        "EXPO_NO_DOTENV": "1"
+      }
+    },
     "production": {
       "autoIncrement": true
     }
