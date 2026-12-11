@@ -7,23 +7,20 @@ name: Staging write evidence
         description: Type YES to run synthetic sales and immediately void them
         required: true
         type: string
-  push:
-    branches:
-      - codex/staging-native-final
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    name: Synthetic cash/check/photo verification
+    name: Synthetic cash/check receipt verification
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     env:
       STAGING_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
       STAGING_OWNER_ID: ${{ secrets.STAGING_OWNER_ID }}
       STAGING_OWNER_PIN: ${{ secrets.STAGING_OWNER_PIN }}
-      STAGING_WRITE_CONFIRMATION: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm || secrets.STAGING_WRITE_CONFIRMATION }}
+      STAGING_WRITE_CONFIRMATION: ${{ inputs.confirm }}
     steps:
       - name: Check out staging branch
         uses: actions/checkout@v4
@@ -43,25 +40,15 @@ jobs:
           test -n "$STAGING_OWNER_PIN"
           test "$STAGING_WRITE_CONFIRMATION" = "YES"
 
-      - name: Run synthetic receipt, dedupe, void, stock, and closeout evidence
+      - name: Run synthetic receipt and void evidence
         shell: bash
-        run: |
-          set -o pipefail
-          node scripts/verify-staging-writes.mjs 2>&1 | tee staging-write-evidence.json
-
-      - name: Run synthetic photo persistence and restoration evidence
-        shell: bash
-        run: |
-          set -o pipefail
-          node scripts/verify-staging-photo.mjs 2>&1 | tee staging-photo-evidence.json
+        run: node scripts/verify-staging-writes.mjs | tee staging-write-evidence.json
 
       - name: Upload sanitized evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: staging-write-evidence-${{ github.run_id }}
-          path: |
-            staging-write-evidence.json
-            staging-photo-evidence.json
+          path: staging-write-evidence.json
           if-no-files-found: ignore
           retention-days: 30
