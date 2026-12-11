@@ -63,53 +63,98 @@ jobs:
       - name: Initialize or link the Expo project
         run: npx eas-cli@latest init --account drich710 --force --non-interactive
       - name: Build development client and wait for completion
+        id: eas-build
+        continue-on-error: true
         run: |
+          set +e
           npx eas-cli@latest build \
-            --profile "${{ inputs.profile || 'development' }}" \
-            --platform "${{ inputs.platform || 'all' }}" \
+            --profile "\${{ inputs.profile || 'development' }}" \
+            --platform "\${{ inputs.platform || 'all' }}" \
             --wait \
             --non-interactive \
-            --json > eas-build-result.json
+            --json > eas-build-result.json 2> eas-build-cli-error.log
+          status=$?
+          echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+          exit "$status"
       - name: Print sanitized EAS result
-        if: ${{ always() }}
+        if: \${{ always() }}
         run: |
-          if [ ! -f eas-build-result.json ]; then
-            echo "No EAS result JSON was produced."
-            exit 0
+          if [ -s eas-build-result.json ]; then
+            node --input-type=module <<'NODE'
+            import fs from "node:fs";
+            const raw = fs.readFileSync("eas-build-result.json", "utf8");
+            try {
+              let value = JSON.parse(raw);
+              if (Array.isArray(value)) value = value[0];
+              if (value?.build) value = value.build;
+              const allowed = [
+                "id", "buildId", "status", "state", "platform", "profile",
+                "buildProfile", "error", "errorCode", "errorMessage", "message",
+                "buildUrl", "logsUrl", "artifacts"
+              ];
+              const summary = {};
+              for (const key of allowed) {
+                if (value && value[key] !== undefined) summary[key] = value[key];
+              }
+              console.log(JSON.stringify(summary, null, 2));
+            } catch {
+              console.log("EAS result was not valid JSON.");
+            }
+            NODE
+          else
+            echo "EAS returned no JSON result."
           fi
-          node --input-type=module <<'NODE'
-          import fs from "node:fs";
-          const raw = fs.readFileSync("eas-build-result.json", "utf8");
-          let value;
-          try {
-            value = JSON.parse(raw);
-          } catch {
-            console.log("EAS result was not JSON:");
-            console.log(raw.slice(0, 4000));
-            process.exit(0);
-          }
-          const allowed = [
-            "id",
-            "buildId",
-            "status",
-            "state",
-            "platform",
-            "profile",
-            "buildProfile",
-            "error",
-            "errorCode",
-            "errorMessage",
-            "message",
-            "buildUrl",
-            "logsUrl",
-            "artifacts"
-          ];
-          const summary = {};
-          for (const key of allowed) {
-            if (value && value[key] !== undefined) summary[key] = value[key];
-          }
-          console.log(JSON.stringify(summary, null, 2));
-          NODE
+
+          if [ -s eas-build-cli-error.log ]; then
+            echo "Relevant EAS CLI output:"
+            grep -Ei "error|fail|build|logs|credential|certificate|provision|xcode|pod|message|reason|code|not found|invalid" \
+              eas-build-cli-error.log | tail -n 160 || true
+            build_id="$(grep -Eo 'builds/[0-9a-f-]+' eas-build-cli-error.log | tail -1 | cut -d/ -f2)"
+            if [ -n "$build_id" ]; then
+              echo "Querying EAS build details for $build_id"
+              set +e
+              npx eas-cli@latest build:view "$build_id" --json > eas-build-view.json 2> eas-build-view-error.log
+              view_status=$?
+              set -e
+              echo "eas_build_view_exit_code=$view_status"
+              if [ -s eas-build-view.json ]; then
+                node --input-type=module <<'NODE'
+                import fs from "node:fs";
+                try {
+                  let value = JSON.parse(fs.readFileSync("eas-build-view.json", "utf8"));
+                  if (value?.build) value = value.build;
+                  const allowed = [
+                    "id", "status", "platform", "profile", "channel", "distribution",
+                    "buildProfile", "error", "artifacts", "buildUrl", "logsUrl", "message"
+                  ];
+                  const summary = {};
+                  for (const key of allowed) {
+                    if (value && value[key] !== undefined) summary[key] = value[key];
+                  }
+                  console.log(JSON.stringify(summary, null, 2));
+                } catch {
+                  console.log("EAS build:view did not return valid JSON.");
+                }
+                NODE
+              fi
+            fi
+          fi
+      - name: Upload EAS build evidence
+        if: \${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-posta-eas-build-result-\${{ inputs.profile || 'development' }}-\${{ inputs.platform || 'all' }}
+          path: |
+            apps/mobile/eas-build-result.json
+            apps/mobile/eas-build-cli-error.log
+            apps/mobile/eas-build-view.json
+            apps/mobile/eas-build-view-error.log
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail workflow when EAS build failed
+        if: steps.eas-build.outcome == 'failure'
+        run: exit 1
 
       - name: Upload EAS build evidence
         if: ${{ always() }}
