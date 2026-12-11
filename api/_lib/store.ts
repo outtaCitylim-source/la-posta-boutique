@@ -783,7 +783,7 @@ export class MemoryStore implements Store {
       createdAt: nowIso(),
     };
     this.orders.push(row);
-    return { order: { ...row, items: row.items.map((i) => ({ ...i)) }, created: true };
+    return { order: { ...row, items: row.items.map((i) => ({ ...i })) }, created: true };
   }
 
   async createOrder(o: NewOrder): Promise<Order> {
