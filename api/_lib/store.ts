@@ -180,6 +180,13 @@ export interface Order {
   createdAt: string;
 }
 
+export type NewOrder = Omit<Order, "id" | "businessId" | "createdAt">;
+
+export interface OrderCreateResult {
+  order: Order;
+  created: boolean;
+}
+
 export interface Customer {
   id: number;
   businessId: number;
@@ -406,7 +413,8 @@ export interface Store {
   updateSale(id: number, patch: Partial<Sale>): Promise<Sale | null>;
 
   findOrderByClientRef(clientRef: string): Promise<Order | null>;
-  createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order>;
+  createOrderIfNew(o: NewOrder): Promise<OrderCreateResult>;
+  createOrder(o: NewOrder): Promise<Order>;
   getOrder(id: number): Promise<Order | null>;
   listOrders(): Promise<Order[]>;
   updateOrder(id: number, patch: Partial<Order>): Promise<Order | null>;
@@ -762,10 +770,10 @@ export class MemoryStore implements Store {
     const row = this.orders.find((o) => o.clientRef === clientRef);
     return row ? { ...row, items: row.items.map((i) => ({ ...i })) } : null;
   }
-  async createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order> {
+  async createOrderIfNew(o: NewOrder): Promise<OrderCreateResult> {
     if (o.clientRef) {
       const existing = await this.findOrderByClientRef(o.clientRef);
-      if (existing) return existing;
+      if (existing) return { order: existing, created: false };
     }
     const row: Order = {
       ...o,
@@ -775,8 +783,13 @@ export class MemoryStore implements Store {
       createdAt: nowIso(),
     };
     this.orders.push(row);
-    return { ...row, items: row.items.map((i) => ({ ...i })) };
+    return { order: { ...row, items: row.items.map((i) => ({ ...i)) }, created: true };
   }
+
+  async createOrder(o: NewOrder): Promise<Order> {
+    return (await this.createOrderIfNew(o)).order;
+  }
+
   async getOrder(id: number): Promise<Order | null> {
     const o = this.orders.find((x) => x.id === id);
     return o ? { ...o, items: o.items.map((i) => ({ ...i })) } : null;
