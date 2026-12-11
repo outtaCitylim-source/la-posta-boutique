@@ -1,6 +1,9 @@
 name: La Posta EAS development build
 
 'on':
+  push:
+    branches:
+      - codex/staging-native-final
   workflow_dispatch:
     inputs:
       platform:
@@ -123,10 +126,22 @@ jobs:
                 set -e
                 echo "eas_build_log_download_exit_code=$log_status"
                 if [ -s eas-build.log ]; then
-                  echo "EAS pre-install hook diagnostics:"
-                  grep -n -A25 -B10 -Ei \
-                    "pre-install|error|fail|exception|xcode|pod|npm|yarn|node|command" \
-                    eas-build.log | tail -n 260 || true
+                  echo "Redacting EAS build log before export."
+                  sed -E \
+                    -e 's#https?://[^[:space:]<>"]+#[URL_REDACTED]#g' \
+                    -e 's#((bearer|authorization|cookie)[[:space:]]*[:=][[:space:]]*)[^[:space:]]+#\1[REDACTED]#Ig' \
+                    -e 's#(([A-Za-z0-9_]*(token|secret|password|passwd|api[_-]?key|database[_-]?url)[A-Za-z0-9_]*)[[:space:]]*[:=][[:space:]]*)[^[:space:]]+#\1[REDACTED]#Ig' \
+                    -e 's#[A-Za-z0-9+/=_-]{48,}#[LONG_CREDENTIAL_REDACTED]#g' \
+                    eas-build.log > eas-build-redacted.log
+                  {
+                    echo "EAS redacted log bytes: $(wc -c < eas-build-redacted.log)"
+                    echo "Relevant redacted pre-install diagnostics:"
+                    grep -n -A25 -B10 -Ei \
+                      "pre-install|error|fail|exception|xcode|pod|npm|yarn|node|command|script|phase" \
+                      eas-build-redacted.log | tail -n 320 || true
+                  } | tee eas-build-diagnostic.txt
+                else
+                  echo "EAS build log was empty." | tee eas-build-diagnostic.txt
                 fi
               fi
             fi
@@ -146,7 +161,7 @@ jobs:
             apps/mobile/eas-build-cli-error.log
             apps/mobile/eas-build-view.json
             apps/mobile/eas-build-view-error.log
-            apps/mobile/eas-build.log
+            apps/mobile/eas-build-diagnostic.txt
           if-no-files-found: warn
           retention-days: 30
 
