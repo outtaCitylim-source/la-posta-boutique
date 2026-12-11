@@ -13,7 +13,7 @@ Scope: integration/pr5-main / PR #7 only. This branch is not merged into main an
 
 ## Automated verification
 
-- [La Posta CI run 48732467090](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48732467090): success.
+- [La Posta CI run 48732658122](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48732658122): success (final verification after the evidence note was committed).
 - API test job: 41 tests passed, 0 failed; repository typecheck passed.
 - Expo config and TypeScript job: success, including the staging build guard.
 - Earlier regression run [48731800816](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48731800816) caught the in-memory reservation race; the follow-up run passed after the atomic fix.
