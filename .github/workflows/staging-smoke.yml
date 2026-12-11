@@ -1,5 +1,7 @@
 name: La Posta staging API smoke
 
+# Smoke runs against the canonical staging alias; production is never targeted.
+
 'on':
   push:
     branches:
