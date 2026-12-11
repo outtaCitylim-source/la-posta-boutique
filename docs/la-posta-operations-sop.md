@@ -11,6 +11,92 @@ This is the working manual for opening the app, serving a customer, maintaining 
 
 ---
 
+## Start here: choose your work tab
+
+Use this page as the front desk for the SOP. Open the tab that matches the job in front of you. Each tab takes you to the detailed procedure and the recovery path for that task.
+
+| I need to… | Open this SOP tab | Then use this app area |
+|---|---|---|
+| Open the shop for the day | [Open the shop](#4-opening-procedure) | Banner, Shop, Today |
+| Help a customer browse or reserve | [Serve a customer](#5-customer-facing-operation) | Shop, product detail, Orders |
+| Ring cash | [Ring cash](#6-register-procedure-for-a-cash-sale) | Register |
+| Ring a check | [Ring a check](#7-register-procedure-for-a-check-sale) | Register |
+| Fix a duplicate tap or frozen sale | [Recover a sale](#9-duplicate-taps-retries-and-slow-screens) | Register, Money |
+| Add a price or correct stock | [Maintain products](#11-product-price-stock-and-photo-maintenance) | Products |
+| Take a product photo | [Take a photo](#113-take-a-product-photo) | Products → Edit price / stock |
+| Refund or void a sale | [Refund or void](#12-money-refunds-voids-and-closeout) | Money |
+| Close the drawer | [Close the day](#124-daily-closeout) | Money → Daily closeout |
+| Handle no internet | [Work offline](#13-offline-and-reconnect-procedure) | Register |
+| I do not know what to do | [Use the rescue guide](#14-troubleshooting-when-you-do-not-know-what-to-do) | Stop, document, escalate |
+| Collect pilot evidence | [Run evidence](#17-staging-evidence-workflow-for-the-pilot-team) | GitHub Actions and device forms |
+
+### The 30-second rescue card
+
+> **STOP → READ → CHECK → RECORD → ASK**
+>
+> 1. **Stop** tapping or saving.
+> 2. **Read** the exact message and current status.
+> 3. **Check** whether a receipt, order, queue item, or other record already exists.
+> 4. **Record** the time, screen, exact error, and safe evidence filename.
+> 5. **Ask** the owner or project lead before retrying a write.
+
+### The three shift cards
+
+**OPEN:** confirm the device, staging banner, network, catalog, role, and Today dashboard.
+**SELL:** confirm product, price, tender, total, and one deliberate tap. Keep the receipt.
+**CLOSE:** review waiting sales, pending checks, refunds, voids, tax, drawer count, and discrepancies.
+
+### What the colored decisions mean
+
+| Label | Meaning | Your action |
+|---|---|---|
+| **GO** | The step is approved and the expected result is present. | Continue and record the required ID. |
+| **WAIT** | The app is pending, queued, syncing, or waiting for a check/provider. | Do not repeat the action. Record the state. |
+| **STOP** | A production label, unknown write, duplicate, secret exposure, or data mismatch is possible. | Stop work and escalate. |
+| **ASK** | The business decision belongs to Dana or an authorized owner. | Do not guess. Get approval before saving. |
+
+### Reference shelf
+
+Use the short cards in this SOP during a shift. Use these linked documents when you need the full evidence or approval record:
+
+- [Internal-pilot launch packet](internal-pilot-launch-packet.md) — sign-off, owner forms, run sheets, and evidence index.
+- [Dana owner-setup checklist](dana-owner-setup-and-business-approval-checklist.md) — business data and owner approvals.
+- [Physical-device test protocol](physical-device-pilot-test-protocol.md) — Android/iPhone/iPad test cases and evidence naming.
+- [Staging evidence runbook](staging-evidence-runbook.md) — guarded write and photo workflows.
+- [Release checklist](release-checklist.md) — current gates and launch boundaries.
+- [Launch readiness](launch-readiness.md) — authoritative readiness decision.
+- [Payment flow](payment-flow.md) — payment states and provider limits.
+- [App architecture](app-architecture.md) — system and data model context.
+
+<details>
+<summary><strong>New employee: your first 15 minutes</strong></summary>
+
+1. Read [the four rules](#the-four-rules-that-prevent-most-serious-mistakes).
+2. Identify whether you are Owner, Staff, Consultant/Admin, Tester, or Project Lead.
+3. Complete [the opening procedure](#4-opening-procedure) with a trainer.
+4. Open `Guide` and read the register and closeout cards.
+5. Practice a no-write catalog lookup.
+6. Watch an authorized person perform one cash sale.
+7. Repeat the cash-sale steps without pressing the final button.
+8. Practice the [rescue card](#the-30-second-rescue-card).
+9. Sign the employee acknowledgment at the end of this SOP.
+
+</details>
+
+<details>
+<summary><strong>Owner: your first setup session</strong></summary>
+
+1. Complete the [Dana owner-setup checklist](dana-owner-setup-and-business-approval-checklist.md).
+2. Approve prices, photos, policies, hours, and Launch Answers.
+3. Claim the owner place and enter the PIN privately.
+4. Review the device evidence and guarded staging evidence.
+5. Complete the unaided cash/check/refund/void/closeout run.
+6. Sign the launch packet only after the evidence index is complete.
+
+</details>
+
+---
+
 ## 1. Read this before touching the app
 
 La Posta is a customer-first storefront and staff register. The app uses one shared API and one canonical database. Product stock is tracked through an inventory ledger. Money is stored as integer cents. Tax is calculated by the server and saved with each order.
