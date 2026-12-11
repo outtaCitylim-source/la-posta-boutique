@@ -4,12 +4,12 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 ## Current gate state
 
-- [x] **API and source CI:** [CI run 48490691847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490691847) passed **37/37 API tests**, 0 failures, API typecheck, route guards, staging-isolation guard, and the mobile validation job.
-- [x] **Canonical staging smoke:** [smoke run 48490691874](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490691874) passed against the canonical Vercel staging host.
+- [x] **API and source CI:** [CI run 48707319180](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48707319180) passed **37/37 API tests**, 0 failures, API typecheck, route guards, staging-isolation guard, and the mobile validation job.
+- [x] **Canonical staging smoke:** [smoke run 48707319334](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48707319334) passed against the canonical Vercel staging host.
 - [x] **Durable staging storage:** health reports Postgres/schema/durable-store ready with zero missing tables; catalog remains 11 products / 81 units.
 - [x] **Schema, seed, invariants, backup/restore:** [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) and [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
 - [x] **Android EAS development build:** [workflow 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065), [artifact 16366139314](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16366139314), and [Expo build 23096336-2396-408a-9127-a573d36a7f0c](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/23096336-2396-408a-9127-a573d36a7f0c). Staging-only; no store submission.
-- [x] **iOS Simulator development build:** [Expo build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). Simulator proof only.
+- [x] **iOS Simulator development build:** [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd), [EAS workflow 48706655642](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48706655642), and [evidence artifact 16483573564](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16483573564). Simulator proof only.
 - **EAS capacity note:** Android rebuild workflow [48490170415](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490170415) passed the app prerequisites and upload but was refused by Expo's exhausted Free-plan Android build quota. This is account capacity, not a source/CI failure; the existing Android artifact remains the verified build.
 - [ ] **Physical-device milestone:** Android install/evidence, signed physical iPhone/iPad build/evidence, and Mac browser evidence.
 - [ ] **Product-data milestone:** Dana supplies and approves ten missing prices, real photos, policies, and launch answers.
