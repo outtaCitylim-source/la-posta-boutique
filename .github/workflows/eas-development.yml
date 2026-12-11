@@ -68,8 +68,8 @@ jobs:
         run: |
           set +e
           npx eas-cli@latest build \
-            --profile "${{ inputs.profile || 'development' }}" \
-            --platform "${{ inputs.platform || 'all' }}" \
+            --profile "${{ inputs.profile || 'development-simulator' }}" \
+            --platform "${{ inputs.platform || 'ios' }}" \
             --wait \
             --non-interactive \
             --json > eas-build-result.json 2> eas-build-cli-error.log
@@ -140,7 +140,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: la-posta-eas-build-result-${{ inputs.profile || 'development' }}-${{ inputs.platform || 'all' }}
+          name: la-posta-eas-build-result-${{ inputs.profile || 'development-simulator' }}-${{ inputs.platform || 'ios' }}
           path: |
             apps/mobile/eas-build-result.json
             apps/mobile/eas-build-cli-error.log
