@@ -56,6 +56,8 @@ import {
   type Session,
   type Device,
   type Sale,
+  type NewSale,
+  type SaleCreateResult,
   type Order,
   type NewOrder,
   type OrderCreateResult,
@@ -725,12 +727,19 @@ export class PostgresStore implements Store {
     if (!rows.length) return null;
     return this.saleFromOrder(rows[0].order_id as number);
   }
-  async createSale(s: Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">): Promise<Sale> {
+  async createSaleIfNew(s: NewSale): Promise<SaleCreateResult> {
+    const clientRef = s.clientRef ?? `sale-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
     const orderRows = await this.q(
       `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
-       VALUES ($1,$2,'completed','pickup',$3,$4,$5,$6,$7) RETURNING id, created_at`,
-      [BUSINESS_ID, s.customerId, s.subtotalCents, s.discountCents, s.taxCents, s.totalCents, s.clientRef ?? `sale-${Date.now()}-${Math.floor(Math.random() * 1e6)}`],
+       VALUES ($1,$2,'completed','pickup',$3,$4,$5,$6,$7)
+       ON CONFLICT (business_id,idempotency_key) DO NOTHING RETURNING id, created_at`,
+      [BUSINESS_ID, s.customerId, s.subtotalCents, s.discountCents, s.taxCents, s.totalCents, clientRef],
     );
+    if (!orderRows.length) {
+      const existing = await this.findSaleByClientRef(clientRef);
+      if (existing) return { sale: existing, created: false };
+      throw new Error("SALE_IDEMPOTENCY_CONFLICT");
+    }
     const orderId = orderRows[0].id as number;
     for (const it of s.items) {
       const vid = it.productId == null ? null : await this.variantIdFor(it.productId);
@@ -741,15 +750,20 @@ export class PostgresStore implements Store {
     }
     await this.q(
       "INSERT INTO payments (business_id, order_id, tender, status, amount_cents, check_number, idempotency_key) VALUES ($1,$2,$3,$4,$5,$6,$7)",
-      [BUSINESS_ID, orderId, toDbTender(s.method), s.paymentStatus, s.totalCents, s.checkNumber, s.clientRef ?? `pay-${orderId}`],
+      [BUSINESS_ID, orderId, toDbTender(s.method), s.paymentStatus, s.totalCents, s.checkNumber, clientRef],
     );
     await this.q("INSERT INTO receipts (business_id, order_id, receipt_text) VALUES ($1,$2,$3)", [
       BUSINESS_ID,
       orderId,
-      JSON.stringify({ tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef: s.clientRef, method: s.method }),
+      JSON.stringify({ tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef, method: s.method }),
     ]);
-    return (await this.saleFromOrder(orderId))!;
+    return { sale: (await this.saleFromOrder(orderId))!, created: true };
   }
+
+  async createSale(s: NewSale): Promise<Sale> {
+    return (await this.createSaleIfNew(s)).sale;
+  }
+
   async getSale(id: number): Promise<Sale | null> {
     return this.saleFromOrder(id);
   }
