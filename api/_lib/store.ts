@@ -153,6 +153,13 @@ export interface Sale {
   createdAt: string;
 }
 
+export type NewSale = Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">;
+
+export interface SaleCreateResult {
+  sale: Sale;
+  created: boolean;
+}
+
 export type OrderStatus =
   | "new"
   | "preparing"
@@ -178,6 +185,13 @@ export interface Order {
   totalCents: number;
   items: SaleItem[];
   createdAt: string;
+}
+
+export type NewOrder = Omit<Order, "id" | "businessId" | "createdAt">;
+
+export interface OrderCreateResult {
+  order: Order;
+  created: boolean;
 }
 
 export interface Customer {
@@ -400,13 +414,15 @@ export interface Store {
   registerDevice(staffId: number, d: { label?: string | null; platform?: string | null; appVersion?: string | null }): Promise<Device>;
 
   findSaleByClientRef(clientRef: string): Promise<Sale | null>;
-  createSale(s: Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">): Promise<Sale>;
+  createSaleIfNew(s: NewSale): Promise<SaleCreateResult>;
+  createSale(s: NewSale): Promise<Sale>;
   getSale(id: number): Promise<Sale | null>;
   listSales(): Promise<Sale[]>;
   updateSale(id: number, patch: Partial<Sale>): Promise<Sale | null>;
 
   findOrderByClientRef(clientRef: string): Promise<Order | null>;
-  createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order>;
+  createOrderIfNew(o: NewOrder): Promise<OrderCreateResult>;
+  createOrder(o: NewOrder): Promise<Order>;
   getOrder(id: number): Promise<Order | null>;
   listOrders(): Promise<Order[]>;
   updateOrder(id: number, patch: Partial<Order>): Promise<Order | null>;
@@ -730,7 +746,15 @@ export class MemoryStore implements Store {
     const s = this.sales.find((x) => x.clientRef === clientRef);
     return s ? { ...s, items: s.items.map((i) => ({ ...i })) } : null;
   }
-  async createSale(s: Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">): Promise<Sale> {
+  async createSaleIfNew(s: NewSale): Promise<SaleCreateResult> {
+    // Keep the duplicate check and insert synchronous in memory so two
+    // same-tick offline retries cannot both create a sale.
+    if (s.clientRef) {
+      const existing = this.sales.find((item) => item.clientRef === s.clientRef);
+      if (existing) {
+        return { sale: { ...existing, items: existing.items.map((i) => ({ ...i })) }, created: false };
+      }
+    }
     const id = nextId(this.sales);
     const row: Sale = {
       ...s,
@@ -741,7 +765,11 @@ export class MemoryStore implements Store {
       createdAt: nowIso(),
     };
     this.sales.push(row);
-    return { ...row, items: row.items.map((i) => ({ ...i })) };
+    return { sale: { ...row, items: row.items.map((i) => ({ ...i })) }, created: true };
+  }
+
+  async createSale(s: NewSale): Promise<Sale> {
+    return (await this.createSaleIfNew(s)).sale;
   }
   async getSale(id: number): Promise<Sale | null> {
     const s = this.sales.find((x) => x.id === id);
@@ -762,10 +790,14 @@ export class MemoryStore implements Store {
     const row = this.orders.find((o) => o.clientRef === clientRef);
     return row ? { ...row, items: row.items.map((i) => ({ ...i })) } : null;
   }
-  async createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order> {
+  async createOrderIfNew(o: NewOrder): Promise<OrderCreateResult> {
+    // Keep the check-and-insert synchronous in memory. There must be no await
+    // between the duplicate check and push, or two same-tick taps can both win.
     if (o.clientRef) {
-      const existing = await this.findOrderByClientRef(o.clientRef);
-      if (existing) return existing;
+      const existing = this.orders.find((item) => item.clientRef === o.clientRef);
+      if (existing) {
+        return { order: { ...existing, items: existing.items.map((i) => ({ ...i })) }, created: false };
+      }
     }
     const row: Order = {
       ...o,
@@ -775,8 +807,13 @@ export class MemoryStore implements Store {
       createdAt: nowIso(),
     };
     this.orders.push(row);
-    return { ...row, items: row.items.map((i) => ({ ...i })) };
+    return { order: { ...row, items: row.items.map((i) => ({ ...i })) }, created: true };
   }
+
+  async createOrder(o: NewOrder): Promise<Order> {
+    return (await this.createOrderIfNew(o)).order;
+  }
+
   async getOrder(id: number): Promise<Order | null> {
     const o = this.orders.find((x) => x.id === id);
     return o ? { ...o, items: o.items.map((i) => ({ ...i })) } : null;
