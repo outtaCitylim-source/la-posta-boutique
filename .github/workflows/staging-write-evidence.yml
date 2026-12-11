@@ -1,6 +1,6 @@
 name: Staging write evidence
 
-'on':
+on:
   workflow_dispatch:
     inputs:
       confirm:
@@ -23,12 +23,12 @@ jobs:
       STAGING_WRITE_CONFIRMATION: ${{ inputs.confirm }}
     steps:
       - name: Check out staging branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: codex/staging-native-final
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
