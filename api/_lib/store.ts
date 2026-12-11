@@ -153,6 +153,13 @@ export interface Sale {
   createdAt: string;
 }
 
+export type NewSale = Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">;
+
+export interface SaleCreateResult {
+  sale: Sale;
+  created: boolean;
+}
+
 export type OrderStatus =
   | "new"
   | "preparing"
@@ -407,7 +414,8 @@ export interface Store {
   registerDevice(staffId: number, d: { label?: string | null; platform?: string | null; appVersion?: string | null }): Promise<Device>;
 
   findSaleByClientRef(clientRef: string): Promise<Sale | null>;
-  createSale(s: Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">): Promise<Sale>;
+  createSaleIfNew(s: NewSale): Promise<SaleCreateResult>;
+  createSale(s: NewSale): Promise<Sale>;
   getSale(id: number): Promise<Sale | null>;
   listSales(): Promise<Sale[]>;
   updateSale(id: number, patch: Partial<Sale>): Promise<Sale | null>;
@@ -738,7 +746,15 @@ export class MemoryStore implements Store {
     const s = this.sales.find((x) => x.clientRef === clientRef);
     return s ? { ...s, items: s.items.map((i) => ({ ...i })) } : null;
   }
-  async createSale(s: Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">): Promise<Sale> {
+  async createSaleIfNew(s: NewSale): Promise<SaleCreateResult> {
+    // Keep the duplicate check and insert synchronous in memory so two
+    // same-tick offline retries cannot both create a sale.
+    if (s.clientRef) {
+      const existing = this.sales.find((item) => item.clientRef === s.clientRef);
+      if (existing) {
+        return { sale: { ...existing, items: existing.items.map((i) => ({ ...i })) }, created: false };
+      }
+    }
     const id = nextId(this.sales);
     const row: Sale = {
       ...s,
@@ -749,7 +765,11 @@ export class MemoryStore implements Store {
       createdAt: nowIso(),
     };
     this.sales.push(row);
-    return { ...row, items: row.items.map((i) => ({ ...i })) };
+    return { sale: { ...row, items: row.items.map((i) => ({ ...i })) }, created: true };
+  }
+
+  async createSale(s: NewSale): Promise<Sale> {
+    return (await this.createSaleIfNew(s)).sale;
   }
   async getSale(id: number): Promise<Sale | null> {
     const s = this.sales.find((x) => x.id === id);
