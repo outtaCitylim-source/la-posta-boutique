@@ -8,7 +8,7 @@ This document is the single current source of truth for launch status and the AP
 
 ### Authoritative automated count
 
-- **37 API tests passed, 0 failed** in [CI run 48490691847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490691847), from the `npm test` command.
+- **37 API tests passed, 0 failed** in [CI run 48707319180](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48707319180), from the `npm test` command.
 - The same run passed API typecheck, staging-isolation, health-route, payment-route, and public-storefront guards, plus the mobile validation job.
 - **Use 37/37 as the current count.** The 23 in older README text, 29/29 in the Dec. 7 changelog entry, and 36 in older API/device notes are historical or stale references and are not current totals.
 
@@ -16,7 +16,7 @@ This document is the single current source of truth for launch status and the AP
 
 - Branch: `codex/staging-native-final`
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)
-- [Staging smoke run 48490691874](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490691874) passed.
+- [Staging smoke run 48707319334](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48707319334) passed.
 - Read-only runtime recheck: health and catalog returned 200; protected products and payment-connection routes returned 401 without staff authentication.
 - Live health reports `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, `durableStoreReady: true`, and `missingTableCount: 0`.
 - Approved staging catalog remains 11 products and 81 units. Only the Turquoise Belt is priced at $98.90; ten product prices are still intentionally blank.
@@ -25,7 +25,7 @@ This document is the single current source of truth for launch status and the AP
 ## Release blockers, in the order they should be closed
 
 1. **Mobile source gate:** keep `npm run validate` green in CI. This runs the Expo config check, web export, and TypeScript typecheck.
-2. **Native build gate:** use the repeatable EAS development workflow. Android development build [23096336-2396-408a-9127-a573d36a7f0c](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/23096336-2396-408a-9127-a573d36a7f0c) is complete; iOS Simulator build [bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) is complete. A repeat Android attempt [workflow 48490170415](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490170415) passed source, signing, upload, and fingerprint steps but Expo refused to queue it because the Free-plan Android build quota is exhausted; the existing artifact remains valid. A new Android EAS build requires the quota reset on Jan. 1, 2027 or an approved Expo plan/credits.
+2. **Native build gate:** use the repeatable EAS development workflow. Android development build [23096336-2396-408a-9127-a573d36a7f0c](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/23096336-2396-408a-9127-a573d36a7f0c) is complete; iOS Simulator build [fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd) is complete; [EAS workflow 48706655642](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48706655642) and [evidence artifact 16483573564](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16483573564) passed. A repeat Android attempt [workflow 48490170415](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490170415) passed source, signing, upload, and fingerprint steps but Expo refused to queue it because the Free-plan Android build quota is exhausted; the existing artifact remains valid. A new Android EAS build requires the quota reset on Jan. 1, 2027 or an approved Expo plan/credits.
 3. **Device-testing milestone:** install and test the Android APK on a real device, obtain Apple signing for a physical iPhone/iPad build, and complete the Mac browser pass. A green CI job, simulator build, or hosted-emulator compile is not physical-device proof. Use [docs/device-test-checklist.md](device-test-checklist.md).
 4. **Staging evidence milestone:** run the guarded synthetic cash/check, refund, void, closeout, duplicate-tap, and photo-persistence workflows with explicit `YES`; retain sanitized artifacts. These workflows must remain staging-only and are not authorized by this document alone.
 5. **Dana business-data and pilot milestone:** Dana supplies and approves the ten missing prices, real product photos, policies, launch answers, staff/PIN setup, and the cash/check pilot. No business data is invented to make a checklist green.
