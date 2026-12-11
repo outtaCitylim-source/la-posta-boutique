@@ -681,7 +681,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
             throw err(400, "INSUFFICIENT_TENDER", "Tendered amount is less than the total.");
           }
         }
-        const sale = await store.createSale({
+        const created = await store.createSaleIfNew({
           clientRef,
           method,
           paymentStatus,
@@ -700,6 +700,10 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           refundedCents: 0,
           createdBy: staff.id,
         });
+        if (!created.created) {
+          return ok(200, { sale: created.sale, duplicate: true });
+        }
+        const sale = created.sale;
         await decrementForSale(store, sale.id, items, staff.id);
         await audit(store, staff, "sale.complete", {
           saleId: sale.id,
