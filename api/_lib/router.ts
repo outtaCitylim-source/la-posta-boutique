@@ -422,20 +422,24 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
       }
       const { items, subtotalCents } = await validateItems(store, b.items);
       const settings = await store.getSettings();
-      const discountPct = b.discountPct == null ? 0 : reqNum(b.discountPct, "discountPct");
-      if (discountPct < 0 || discountPct > 100) throw err(400, "BAD_DISCOUNT", "discountPct must be 0–100.");
+      // Public customers cannot apply internal discounts. Discounts require a
+      // staff-controlled, validated eligibility path and are never accepted from
+      // the unauthenticated request body.
+      const discountPct = 0;
       const discountCents = Math.min(Math.round((subtotalCents * discountPct) / 100), subtotalCents);
       const { taxCents: tax, totalCents } = saleTotal(subtotalCents, discountCents, settings.taxRatePct);
       const fulfillment = b.fulfillment === "delivery" || b.fulfillment === "shipping" ? b.fulfillment : "pickup";
       const customerName = optStr(b.customerName, 120);
       const customerPhone = optStr(b.customerPhone, 40);
-      let customerId = b.customerId == null ? null : reqInt(b.customerId, "customerId");
+      // Never trust an internal customerId from an unauthenticated public
+      // reservation. A phone lookup/create below is the only public association.
+      let customerId: number | null = null;
       if (customerPhone) {
         const existingCustomer = await store.findCustomerByPhone(customerPhone);
         const customer = existingCustomer ?? await store.saveCustomer({ name: customerName ?? "Customer", phone: customerPhone });
         customerId = customer.id;
       }
-      const order = await store.createOrder({
+      const created = await store.createOrderIfNew({
         clientRef,
         customerId,
         customerName,
@@ -450,6 +454,10 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         totalCents,
         items,
       });
+      if (!created.created) {
+        return ok(200, { order: created.order, duplicate: true });
+      }
+      const order = created.order;
       for (const it of items) {
         if (it.productId == null) continue;
         await store.addMovement({
@@ -673,7 +681,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
             throw err(400, "INSUFFICIENT_TENDER", "Tendered amount is less than the total.");
           }
         }
-        const sale = await store.createSale({
+        const created = await store.createSaleIfNew({
           clientRef,
           method,
           paymentStatus,
@@ -692,6 +700,10 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           refundedCents: 0,
           createdBy: staff.id,
         });
+        if (!created.created) {
+          return ok(200, { sale: created.sale, duplicate: true });
+        }
+        const sale = created.sale;
         await decrementForSale(store, sale.id, items, staff.id);
         await audit(store, staff, "sale.complete", {
           saleId: sale.id,
