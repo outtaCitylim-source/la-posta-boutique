@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node scripts/vercel-build.mjs"
+  "buildCommand": "node scripts/vercel-build.mjs",
+  "rewrites": [
+    {
+      "source": "/api/v1/:area/:path+",
+      "destination": "/api/lp-nested?__lp_nested_path=:area/:path*"
+    }
+  ]
 }
-

@@ -494,3 +494,39 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     );
   });
 });
+
+describe("Vercel nested routes", () => {
+  async function dispatch(path: string | string[], method = "GET", body?: unknown, headers = {}) {
+    const { default: handler } = await import("../lp-nested.ts");
+    const response = { status: 0, body: undefined as any };
+    const res = {
+      status(code: number) { response.status = code; return this; },
+      json(data: unknown) { response.body = data; return this; },
+    };
+    await handler({ method, query: { __lp_nested_path: path }, body, headers } as any, res as any);
+    return response;
+  }
+
+  test("keeps nested staff and payment requests in the application router", async () => {
+    const login = await dispatch("auth/staff/login", "POST", "{}");
+    assert.equal(login.status, 400);
+    assert.match(JSON.stringify(login.body), /staffId/);
+    const payment = await dispatch("payments/connections");
+    assert.equal(payment.status, 401);
+    assert.match(JSON.stringify(payment.body), /UNAUTHENTICATED/);
+  });
+
+  test("supports deeper routes without bypassing authorization", async () => {
+    const photo = await dispatch("products/8/photo", "PATCH", {});
+    assert.equal(photo.status, 401);
+    assert.match(JSON.stringify(photo.body), /UNAUTHENTICATED/);
+  });
+
+  test("rejects malformed route values before routing", async () => {
+    for (const path of [["payments/connections", "auth/staff/login"], "../auth/staff/login", "health"]) {
+      const res = await dispatch(path);
+      assert.equal(res.status, 404);
+      assert.match(JSON.stringify(res.body), /NOT_FOUND/);
+    }
+  });
+});

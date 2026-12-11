@@ -10,6 +10,8 @@ const root = process.cwd();
 const files = [
   { source: "api/v1/[...route].ts", output: "api/v1/[...route].ts" },
   { source: "api/v1/health.ts", output: "api/v1/health.ts" },
+  { source: "api/lp-nested.ts", output: "api/lp-nested.ts" },
+  { source: "api/_lib/vercel-adapter.ts", output: "api/_lib/vercel-adapter.js" },
   { source: "api/_lib/router.ts", output: "api/_lib/router.js" },
   { source: "api/_lib/db.ts", output: "api/_lib/db.js" },
   { source: "api/_lib/store.ts", output: "api/_lib/store.js" },
