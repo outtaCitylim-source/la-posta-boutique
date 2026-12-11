@@ -9,7 +9,7 @@ no multi-client SaaS, no live Stripe, no public launch, no production writes.
 ```bash
 npm install
 npm run dev        # http://localhost:3000/api/v1/health
-npm test           # node:test suite (29 API tests)
+npm test           # node:test suite (37 API tests in the integrated local run)
 # bun test         # 37 aggregate tests across 3 files (29 API + 8 server)
 npm run typecheck  # tsc --noEmit
 ```

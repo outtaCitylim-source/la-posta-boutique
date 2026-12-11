@@ -1,87 +1,57 @@
-# La Posta Mobile (Expo SDK 52)
+# La Posta Mobile (Expo)
 
-Expo React Native + TypeScript app for La Posta Boutique. It uses the shared
-staging API at `https://la-posta-boutique-staging.vercel.app` in the EAS
-development and preview profiles. Bundle ID/package are currently
-`com.laposta.boutique` and still require owner confirmation before any future
-store work.
+The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dana's primary business surface is Apple-first: iPad/iPhone layout and physical-device verification are the release priority, while Android uses the same API, permissions, catalog, register, inventory, and offline cash/check behavior.
 
-## Customer design
+## Current staging build state
 
-The customer face matches Dillon's dark La Posta webapp screenshot
-(Dec. 10, 2026): black ground, spaced announcement with turquoise
-LA POSTA BOUTIQUE, huge white script "La Posta." with pink period, pink
-spaced BOUTIQUE · POST, TEXAS, grey address/hours with turquoise phone,
-solid hot-pink Shop the Racks pill + white-outline pills, turquoise-bordered
-hero card with shop-table caption, pink script "welcome in, y'all", huge
-white "BOOTS, DENIM & TURQUOISE — STRAIGHT FROM POST, TEXAS" headline,
-"the racks" with search + category pills, blush product cards, black
-rewards band, visit/FAQ, and dark "You're shopping" + Staff sign-in
-bottom bar. Palette: black `#0a0a0c`, blush `#fdeef2`, pink `#e91e63`,
-deep `#c2185b`, hot `#ff2e7e`, teal `#0b7c6e`/`#095c51`, turquoise
-`#43e0cb`, ink `#141114`, radius 18. The hero uses a labelled placeholder
-until the approved shop-table photo is available in this repository. Staff screens and data/API behavior are unchanged.
-Only the Turquoise Belt is priced ($98.90); other products say "Price in
-store" and show a labelled photo placeholder until Dana supplies prices
-and real photos.
+- Branch: `codex/staging-native-final`
+- API: `https://la-posta-boutique-staging.vercel.app`
+- Expo project: `drich710/la-posta-boutique`
+- Current Android EAS development build: [workflow 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065), [artifact 16366139314](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16366139314), and [Expo build 23096336-2396-408a-9127-a573d36a7f0c](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/23096336-2396-408a-9127-a573d36a7f0c). It is package `com.laposta.boutique`, staging-only, and uses development signing.
+- iOS Simulator development build: [Expo build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). This proves simulator packaging, not a physical iPhone/iPad install.
+- Physical iOS requires Apple distribution/signing access. Physical Android, iPhone, iPad, and Mac browser evidence remain open.
+- No App Store Connect or Google Play submission has been made. Production remains untouched.
+- Repeat-build capacity: [workflow 48490170415](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490170415) passed prerequisites, signing, upload, and fingerprint, then Expo refused the new Android build because the Free-plan monthly Android quota was exhausted. The existing build above is still valid; a new Android EAS build needs the Jan. 1, 2027 quota reset or an approved Expo plan/credits.
 
-## Build evidence
+## Repeatable source validation
 
-Android EAS development builds **have** been produced:
-
-- `af6391ed-2f67-4a1f-8446-e76d6720a253` — internal development build.
-- `d39668e0-2ec1-45fd-8345-fa8e0de98d91` — later internal development build
-  using the canonical staging API URL.
-
-Both use Expo SDK 52 and package `com.laposta.boutique`. They are development
-builds, not store builds. No App Store or Google Play submission has been made.
-
-A signed physical-device iOS development build remains blocked on the Apple
-Developer account ($99/year), Apple ID sign-in, and provisioning. Do not claim
-iOS device readiness until that build exists and passes on hardware.
-
-The older Nov. 23 APK was a separate WebView wrapper to the static storefront;
-it is not evidence for this native codebase.
-
-## Repeatable validation (no secrets required)
-
-From `apps/mobile/` after `npm install`:
+From `apps/mobile/`:
 
 ```bash
-npm run typecheck
-npx expo config --json
-CI=1 npx expo export --platform ios --output-dir /tmp/la-posta-mobile-export-ios
-CI=1 npx expo export --platform android --output-dir /tmp/la-posta-mobile-export-android
+npm ci --ignore-scripts --no-audit --no-fund
+npm run validate
 ```
 
-The root `.github/workflows/ci.yml` runs the API tests/typecheck plus mobile
-typecheck, Expo config, and iOS/Android bundle exports. Basic CI does not need
-`EXPO_TOKEN` and does not create a native store build.
+`npm run validate` runs, in order:
 
-Native EAS builds remain a separate manual workflow
-(`.github/workflows/eas-development.yml`) because they need Expo/Apple/Google
-account access and produce signed/internal artifacts.
+1. `npm run typecheck`
+2. `npx expo config --json`
+3. `npx expo export --platform web`
 
-## Run locally
+The repository CI workflow runs this same command. This is a source/config/export gate, not physical-device evidence.
+
+## Repeatable native build commands
+
+These commands are staging development builds only and require the Expo token in the local environment or CI secret manager. Never paste the token into source or chat.
 
 ```bash
-npm install
-npx expo start
+export EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
+export EXPO_PUBLIC_ENVIRONMENT=staging
+npm run build:android:staging
+npm run build:ios:simulator
 ```
+
+The build scripts now refuse to run unless both variables are set to the canonical staging values above.
+
+The [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) is the repeatable CI path. It refuses a non-canonical API host, validates the source, waits for EAS completion, and uploads JSON evidence. It does not submit to Apple or Google.
 
 ## Device-testing milestone
 
-The app is **not release-ready** until physical-device evidence is recorded in
-`../../docs/device-test-checklist.md`:
+The app is not release-ready until a tester records real-device/browser evidence using [docs/device-test-checklist.md](../../docs/device-test-checklist.md):
 
-- Apple first: physical iPhone, iPad, and Mac-browser business-side checks.
-- Then physical Android checks with the same shared catalog/backend.
-- Cover install/update, auth/session, catalog/stock, camera/photo flow,
-  cash/check register, refund/void/closeout, offline queue, customer signup,
-  reserve flow, and Dana's unaided usability pass.
-- Record device model, OS version, build ID/number, date, tester, pass/fail,
-  screenshots, and receipt IDs.
+- Android: install the current APK, verify staging label/API host, login through SecureStore, camera/photo flow, offline cash/check queue, receipt, restart, and duplicate-tap behavior.
+- iPhone: install a signed development build and run the same business flow.
+- iPad: verify the wide business layout, rotation, keyboard-safe register, camera/photo flow, and staff permissions.
+- Mac: run the responsive storefront and business workflow against staging and retain screenshots/receipt IDs.
 
-Simulator or bundle-export success does not count for camera, secure storage,
-push, payments, or physical-device readiness. Card/processor tenders remain
-disabled or truthfully `recorded` until the separate future Stripe gate passes.
+A green CI job, simulator build, hosted emulator compile, or design preview cannot substitute for this milestone. Card and processor-backed tenders remain disabled or truthful until the separate authorized payment matrix passes.

@@ -99,12 +99,86 @@ describe("catalog (seed truth)", () => {
     assert.equal(priced[0].stock, 9);
   });
 
+  test("owner can save, read, and remove a captured photo data URI", async () => {
+    const { call, ownerToken } = await setup();
+    const imageKey = "data:image/jpeg;base64,ZmFrZQ==";
+    const saved = await call("POST", "/products/8/photo", { imageKey }, ownerToken);
+    assert.equal(saved.status, 200);
+    assert.equal((saved.body as { product: { imageUrl: string } }).product.imageUrl, imageKey);
+
+    const listed = await call("GET", "/products", undefined, ownerToken);
+    const belt = (listed.body as { products: { id: number; imageUrl: string | null }[] }).products.find((p) => p.id === 8);
+    assert.equal(belt?.imageUrl, imageKey);
+
+    const removed = await call("DELETE", "/products/8/photo", undefined, ownerToken);
+    assert.equal(removed.status, 200);
+    const after = await call("GET", "/products", undefined, ownerToken);
+    const cleared = (after.body as { products: { id: number; imageUrl: string | null }[] }).products.find((p) => p.id === 8);
+    assert.equal(cleared?.imageUrl, null);
+  });
+
+  test("GET /catalog is public and returns the approved storefront catalog", async () => {
+    const { call } = await setup();
+    const res = await call("GET", "/catalog");
+    assert.equal(res.status, 200);
+    const products = (res.body as { products: { id: number; priceCents: number | null; stock: number }[] }).products;
+    assert.equal(products.length, 11);
+    assert.equal(products.reduce((s, p) => s + p.stock, 0), 81);
+    assert.equal(products.filter((p) => p.priceCents !== null).length, 1);
+  });
+
+  test("public business, settings, and looks reads are available", async () => {
+    const { call } = await setup();
+    assert.equal((await call("GET", "/business")).status, 200);
+    assert.equal((await call("GET", "/settings")).status, 200);
+    assert.equal((await call("GET", "/looks")).status, 200);
+  });
+
   test("health reports business 1 in memory mode", async () => {
     const { call } = await setup();
     const res = await call("GET", "/health");
     assert.equal(res.status, 200);
     assert.equal((res.body as { businessId: number }).businessId, 1);
     assert.equal((res.body as { mode: string }).mode, "memory");
+  });
+});
+
+describe("public reserve orders", () => {
+  test("customer can reserve a priced item without a staff token and duplicate taps do not double-hold", async () => {
+    const { call, ownerToken } = await setup();
+    const payload = {
+      clientRef: "reserve-duplicate-test",
+      customerName: "Staging Customer",
+      customerPhone: "8065550100",
+      items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }],
+    };
+    const res = await call("POST", "/orders", payload);
+    assert.equal(res.status, 201);
+    const order = (res.body as { order: { id: number; customerPhone?: string | null; paymentStatus: string; totalCents: number } }).order;
+    assert.equal(order.customerPhone, "8065550100");
+    assert.equal(order.paymentStatus, "pending");
+    assert.equal(order.totalCents, 10706);
+    const duplicate = await call("POST", "/orders", payload);
+    assert.equal(duplicate.status, 200);
+    const duplicateBody = duplicate.body as { duplicate: boolean; order: { id: number } };
+    assert.equal(duplicateBody.duplicate, true);
+    assert.equal(duplicateBody.order.id, order.id);
+    const customers = await call("GET", "/customers", undefined, ownerToken);
+    const customer = (customers.body as { customers: { phone?: string | null }[] }).customers.find((item) => item.phone === "8065550100");
+    assert.ok(customer);
+    const products = await call("GET", "/products", undefined, ownerToken);
+    const belt = (products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)!;
+    assert.equal(belt.stock, 8);
+  });
+
+  test("public reserve cannot invent a price for an unpriced item", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/orders", {
+      customerName: "Staging Customer",
+      items: [{ productId: 1, productName: "Embroidered Jeans", size: "6", qty: 1, priceCents: 5000 }],
+    });
+    assert.equal(res.status, 422);
+    assert.equal((res.body as { error: { code: string } }).error.code, "UNPRICED_PRODUCT");
   });
 });
 
@@ -252,10 +326,12 @@ describe("roles", () => {
     assert.equal(allowed.status, 200);
   });
 
-  test("unauthenticated requests are rejected", async () => {
+  test("unauthenticated requests protect admin products but allow the storefront catalog", async () => {
     const { call } = await setup();
-    const res = await call("GET", "/products");
-    assert.equal(res.status, 401);
+    const admin = await call("GET", "/products");
+    assert.equal(admin.status, 401);
+    const storefront = await call("GET", "/catalog");
+    assert.equal(storefront.status, 200);
   });
 
   test("claiming an already-claimed place returns 409", async () => {
@@ -354,6 +430,21 @@ describe("launch + payments truth", () => {
     }
   });
 
+  test("looks match PostgreSQL string product IDs to numeric look IDs", async () => {
+    const { store, call } = await setup();
+    const listProducts = store.listProducts.bind(store);
+    store.listProducts = async () => (await listProducts()).map((product) => ({
+      ...product,
+      id: String(product.id) as unknown as number,
+    }));
+    const res = await call("GET", "/looks");
+    const looks = (res.body as { looks: { productIds: number[]; products: { id: string }[] }[] }).looks;
+    assert.equal(res.status, 200);
+    for (const look of looks) {
+      assert.deepEqual(look.products.map((product) => product.id), look.productIds.map(String));
+    }
+  });
+
   test("closeout excludes voided sales; books returns CSVs", async () => {
     const { call, ownerToken } = await setup();
     await call("POST", "/sales", saleBody({ clientRef: "co-1" }), ownerToken);
@@ -393,7 +484,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
       if (text.includes("to_regclass")) {
         return { rows: [{ t: this.migrated || this.schemaApplied ? "businesses" : null }] };
       }
-      if (text.includes("CREATE TABLE businesses")) {
+      if (text.includes("CREATE TABLE IF NOT EXISTS businesses")) {
         if (this.schemaError) throw this.schemaError;
         this.schemaApplied = true;
         return { rows: [] };
@@ -438,9 +529,9 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
   test("embedded schema matches db/schema.sql", () => {
     const sql = readFileSync(new URL("../../db/schema.sql", import.meta.url), "utf8").trim();
     assert.equal(CORE_SCHEMA_SQL.trim(), sql);
-    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE businesses"));
-    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE products"));
-    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE inventory_movements"));
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE IF NOT EXISTS businesses"));
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE IF NOT EXISTS products"));
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE IF NOT EXISTS inventory_movements"));
   });
 
   test("empty database: core schema is applied once, then the seed runs", async () => {
@@ -448,7 +539,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     const store = new PostgresStore(pool as never);
     const products = await store.listProducts();
     assert.deepEqual(products, []);
-    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length;
+    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE IF NOT EXISTS businesses")).length;
     assert.equal(schemaApplies, 1);
     // Seed ran after the bootstrap: 11 products inserted, belt priced 9890.
     const inserts = pool.queries.filter((q) => q.includes("INSERT INTO products"));
@@ -463,7 +554,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     await first.listProducts();
     const second = new PostgresStore(pool as never);
     await second.listProducts();
-    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length;
+    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE IF NOT EXISTS businesses")).length;
     assert.equal(schemaApplies, 1);
     // And the second init skipped the seed (businesses row already present).
     const businessInserts = pool.queries.filter((q) => q.startsWith("INSERT INTO businesses ")).length;
@@ -474,7 +565,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     const pool = new FakePool(true);
     const store = new PostgresStore(pool as never);
     await store.listProducts();
-    assert.equal(pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length, 0);
+    assert.equal(pool.queries.filter((q) => q.includes("CREATE TABLE IF NOT EXISTS businesses")).length, 0);
     assert.equal(pool.queries.filter((q) => q.includes("INSERT INTO products")).length, 0);
   });
 
@@ -492,5 +583,40 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
       () => store.listProducts(),
       (e: unknown) => (e as { code?: string }).code === "28P01",
     );
+  });
+});
+
+describe("postgres session durability", () => {
+  test("a session survives a new PostgresStore instance and revokes by token hash", async () => {
+    class SessionPool {
+      session: { user_id: number; expires_at: string } | null = null;
+      async query(text: string, params: unknown[] = []): Promise<{ rows: Record<string, unknown>[] }> {
+        if (text.includes("to_regclass")) return { rows: [{ t: "businesses" }] };
+        if (text.startsWith("SELECT id FROM businesses")) return { rows: [{ id: 1 }] };
+        if (text.startsWith("INSERT INTO staff_sessions")) {
+          this.session = { user_id: Number(params[2]), expires_at: String(params[3]) };
+          assert.notEqual(params[1], params[2]);
+          assert.equal(String(params[1]).length, 64);
+          return { rows: [] };
+        }
+        if (text.startsWith("SELECT user_id, expires_at FROM staff_sessions")) {
+          return { rows: this.session ? [this.session] : [] };
+        }
+        if (text.startsWith("DELETE FROM staff_sessions")) {
+          this.session = null;
+          return { rows: [] };
+        }
+        return { rows: [] };
+      }
+      async end(): Promise<void> {}
+    }
+
+    const pool = new SessionPool();
+    const first = new PostgresStore(pool as never);
+    const created = await first.createSession(1);
+    const second = new PostgresStore(pool as never);
+    assert.deepEqual(await second.getSession(created.token), created);
+    await second.revokeSession(created.token);
+    assert.equal(await first.getSession(created.token), null);
   });
 });

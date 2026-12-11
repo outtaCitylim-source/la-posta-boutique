@@ -91,3 +91,7 @@ the internal cash/check pilot, but they do block public card-payment launch.
 - No live payment connection or charge.
 - No App Store or Google Play submission.
 - No invented prices, photos, policies, customers, or launch approval.
+
+## Integrated PR #5 evidence
+
+The conflict-resolved integration branch retains the newer staging handoff evidence from PR #5 without changing the launch decision above: the reported CI baseline was 37/37 API tests with source guards and mobile validation green, the canonical staging smoke was green, and Android EAS/iOS Simulator packaging evidence was recorded. Those results remain source, staging, or simulator evidence; they do not close the physical-device, Dana approval, or public-launch gates.

@@ -1,0 +1,48 @@
+name: La Posta CI
+
+'on':
+  push:
+  pull_request:
+
+jobs:
+  api:
+    name: API tests and typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: node --check scripts/verify-staging-writes.mjs
+      - run: node --check scripts/verify-staging-photo.mjs
+      - run: node --check scripts/verify-staging-isolation.mjs
+      - run: node scripts/verify-staging-isolation.mjs
+      - run: node --check scripts/verify-health-route.mjs
+      - run: node scripts/verify-health-route.mjs
+      - run: node --check scripts/verify-payment-route.mjs
+      - run: node scripts/verify-payment-route.mjs
+      - run: node --check scripts/verify-public-storefront.mjs
+      - run: node scripts/verify-public-storefront.mjs
+
+  mobile:
+    name: Expo config and TypeScript
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run validate
+      - name: Verify staging build guard
+        run: node scripts/assert-staging-env.mjs
+        env:
+          EXPO_PUBLIC_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+          EXPO_PUBLIC_ENVIRONMENT: staging
