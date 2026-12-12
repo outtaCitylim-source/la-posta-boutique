@@ -11,6 +11,20 @@ This branch starts from main at da96a24, not from the unmerged native PR #5 or r
 - Main and the canonical staging alias are unchanged by the review-branch commit. Public launch, live payments, production writes, and app-store submissions remain outside scope.
 
 
+## Device build status (December 11 Central)
+
+- This candidate uses Expo's AppEntry to register the app at startup. Android
+  and iOS bundle exports use the pinned staging origin. A cold launch on
+  actual hardware is still pending.
+- The December 11 EAS job reported that this Expo project's account, `drich710`,
+  had exhausted Android builds on its free plan until January 1, 2027. Do not
+  keep retrying or assume a paid upgrade. This does not establish iPhone
+  availability or completion.
+- Keep this review candidate read-only on shared staging. The separate native
+  branch's offline cash/check queue and server-side duplicate handling have
+  not passed together on this candidate. Reconcile and verify both against a
+  disposable staging database before any shared staging write or pilot signoff.
+
 ## Same-API internal builds
 
 - Backend: `937a3cd80e78d4497f86ca2f8f6132cabb87f945`, Vercel deployment
