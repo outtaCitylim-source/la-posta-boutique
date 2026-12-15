@@ -1,54 +1,130 @@
-name: Staging write evidence
+name: La Posta guarded staging write and photo evidence
 
-on:
+# Manual-only. This workflow intentionally writes synthetic data to the canonical
+# staging database, then restores the approved seed state. It never targets
+# production and never uses card/payment-provider credentials.
+
+'on':
   workflow_dispatch:
     inputs:
-      confirm:
-        description: Type YES to run synthetic sales and immediately void them
+      confirmation:
+        description: Type YES to authorize the synthetic staging evidence run
         required: true
-        type: string
+        default: NO
+        type: choice
+        options:
+          - NO
+          - YES
 
 permissions:
   contents: read
 
+concurrency:
+  group: la-posta-staging-write-evidence
+  cancel-in-progress: false
+
 jobs:
-  verify:
-    name: Synthetic cash/check receipt verification
+  evidence:
+    name: Guarded staging writes and photo evidence
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       STAGING_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+      STAGING_WRITE_CONFIRMATION: ${{ inputs.confirmation }}
       STAGING_OWNER_ID: ${{ secrets.STAGING_OWNER_ID }}
       STAGING_OWNER_PIN: ${{ secrets.STAGING_OWNER_PIN }}
-      STAGING_WRITE_CONFIRMATION: ${{ inputs.confirm }}
     steps:
-      - name: Check out staging branch
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           ref: codex/staging-native-final
 
-      - name: Set up Node
-        uses: actions/setup-node@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
-      - name: Guard staging-only write scope
-        shell: bash
+      - name: Refuse unsafe target or missing authorization
         run: |
-          test "$STAGING_API_BASE_URL" = "https://la-posta-boutique-staging.vercel.app"
-          test -n "$STAGING_OWNER_ID"
-          test -n "$STAGING_OWNER_PIN"
-          test "$STAGING_WRITE_CONFIRMATION" = "YES"
+          set -euo pipefail
+          test "${STAGING_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
+          test "${STAGING_WRITE_CONFIRMATION}" = "YES"
+          test -n "${STAGING_OWNER_ID}"
+          test -n "${STAGING_OWNER_PIN}"
+          echo "Authorized target: canonical La Posta staging only"
+          echo "Synthetic evidence confirmation received; owner PIN is not printed."
 
-      - name: Run synthetic receipt and void evidence
-        shell: bash
-        run: node scripts/verify-staging-writes.mjs | tee staging-write-evidence.json
+      - name: Verify workflow isolation
+        run: node scripts/verify-staging-isolation.mjs
 
-      - name: Upload sanitized evidence
-        if: always()
+      - name: Prepare sanitized evidence directory
+        run: mkdir -p artifacts
+
+      - name: Run cash/check, idempotency, void, and closeout evidence
+        id: writes
+        continue-on-error: true
+        run: |
+          set +e
+          node scripts/verify-staging-writes.mjs > artifacts/staging-writes.json 2> artifacts/staging-writes.log
+          status=$?
+          echo "status=${status}" >> "$GITHUB_OUTPUT"
+          echo "staging write verifier exit code: ${status}"
+          if [ -s artifacts/staging-writes.json ]; then
+            cat artifacts/staging-writes.json
+          fi
+          if [ -s artifacts/staging-writes.log ]; then
+            tail -n 120 artifacts/staging-writes.log
+          fi
+          exit 0
+
+      - name: Run synthetic photo persist, reload, and restore evidence
+        id: photo
+        continue-on-error: true
+        run: |
+          set +e
+          node scripts/verify-staging-photo.mjs > artifacts/staging-photo.json 2> artifacts/staging-photo.log
+          status=$?
+          echo "status=${status}" >> "$GITHUB_OUTPUT"
+          echo "staging photo verifier exit code: ${status}"
+          if [ -s artifacts/staging-photo.json ]; then
+            cat artifacts/staging-photo.json
+          fi
+          if [ -s artifacts/staging-photo.log ]; then
+            tail -n 120 artifacts/staging-photo.log
+          fi
+          exit 0
+
+      - name: Write sanitized evidence manifest
+        if: ${{ always() }}
+        env:
+          WRITE_STATUS: ${{ steps.writes.outputs.status }}
+          PHOTO_STATUS: ${{ steps.photo.outputs.status }}
+        run: |
+          node -e 'const fs=require("node:fs"); fs.writeFileSync("artifacts/staging-evidence-manifest.json", JSON.stringify({
+            environment: "staging",
+            apiBaseUrl: process.env.STAGING_API_BASE_URL,
+            commit: process.env.GITHUB_SHA,
+            run: process.env.GITHUB_RUN_ID,
+            confirmation: "YES",
+            writeVerifierExitCode: process.env.WRITE_STATUS ?? "not-run",
+            photoVerifierExitCode: process.env.PHOTO_STATUS ?? "not-run",
+            secretsPrinted: false,
+            productionTargeted: false,
+            paymentProviderUsed: false
+          }, null, 2)+"\n");'
+
+      - name: Upload sanitized staging evidence
+        if: ${{ always() }}
         uses: actions/upload-artifact@v5
         with:
-          name: staging-write-evidence-${{ github.run_id }}
-          path: staging-write-evidence.json
-          if-no-files-found: ignore
+          name: la-posta-guarded-staging-evidence-${{ github.run_id }}
+          path: artifacts
+          if-no-files-found: warn
           retention-days: 30
+
+      - name: Fail if either verifier did not pass
+        if: ${{ steps.writes.outputs.status != '0' || steps.photo.outputs.status != '0' }}
+        run: |
+          echo "A guarded staging evidence verifier failed."
+          echo "The verifiers attempt cleanup in their finally blocks; inspect the sanitized artifact logs."
+          exit 1
+
+# This workflow never writes to production and never submits to either app store.
