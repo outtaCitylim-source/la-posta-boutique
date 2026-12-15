@@ -8,7 +8,7 @@ This document is the single current source of truth for launch status and the au
 
 ## Authoritative automated count
 
-- **43 API tests passed, 0 failed** in [CI run 49488420611](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49488420611) from the current canonical staging branch.
+- **43 API tests passed, 0 failed** in [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150) from the current canonical staging branch.
 - The same run passed API typecheck, the EAS staging-config guard, staging-isolation, health-route, payment-route, public-storefront guards, Expo config validation, web export, and mobile TypeScript validation.
 - **Use 43/43 as the current count.** The 23 in older README text, 29/29 in the Dec. 7 changelog entry, 37/37 in the Dec. 10 handoff, 42/42 in the prior Dec. 15 baseline, and older 36-test notes are historical or superseded.
 
@@ -17,7 +17,7 @@ This document is the single current source of truth for launch status and the au
 - Branch: codex/staging-native-final.
 - Current branch head: [b1320a3](https://github.com/outtaCitylim-source/la-posta-boutique/commit/b1320a38a8575a5e8f67a12f2198c5bfd4a07f82), a staging-only reconciliation with `main` as the second parent; the native/API hardening and inventory-sync changes are included.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
-- [Staging smoke run 49488413738](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49488413738) passed against the canonical alias.
+- [Staging smoke run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) passed against the canonical alias.
 - The protected [staging database verification run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied `db/schema.sql` plus `db/migrations/20261215_inventory_sync.sql` without reseeding or changing existing rows, then verified two inventory reference columns and two reference indexes.
 - Health reports configuredStoreMode=postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
 - Inventory synchronization changes and the repeatable additive migration are recorded in [docs/inventory-synchronization.md](inventory-synchronization.md).

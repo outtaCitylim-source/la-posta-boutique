@@ -4,8 +4,8 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 ## Current gate state
 
-- [x] **API and source CI:** [CI run 49488420611](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49488420611) passed **43/43 API tests**, 0 failures, API typecheck, route guards, staging isolation, Expo config, web export, and mobile TypeScript validation.
-- [x] **Canonical staging smoke:** [smoke run 49488413738](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49488413738) passed against the canonical Vercel staging host.
+- [x] **API and source CI:** [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150) passed **43/43 API tests**, 0 failures, API typecheck, route guards, staging isolation, Expo config, web export, and mobile TypeScript validation.
+- [x] **Canonical staging smoke:** [smoke run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) passed against the canonical Vercel staging host.
 - [x] **Mobile API contract boundary:** the Expo client unwraps API envelopes and normalizes server field names; authenticated staff Register/Products use the full staff catalog, while the public Shop remains limited to public catalog data.
 - [x] **Durable staging storage:** health reports Postgres/schema/durable-store ready with zero missing tables; catalog remains 11 products / 81 units.
 - [x] **Schema, seed, invariants, backup/restore:** protected [staging migration run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied the canonical schema plus the additive inventory-sync migration without reseeding; [backup/restore run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531) attempt 2 retained [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339) and verified the same two inventory reference columns and two indexes in both source and restored databases. Re-run after any later schema or seed change.
