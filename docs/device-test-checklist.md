@@ -6,8 +6,8 @@ This is the required device-testing milestone before the app can be called relea
 
 - Canonical branch: codex/staging-native-final.
 - Application hardening baseline: [07f3434](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07f3434bad6ae40328d2863c9c8ff0142d806307). Later commits on this branch are documentation/workflow refreshes unless stated otherwise.
-- Current source gate: [CI run 49473829919](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49473829919), 41/41 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
-- Current staging smoke: [run 49473829846](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49473829846), health/catalog/public reads passed and unauthenticated admin routes returned 401.
+- Current source gate: [CI run 49474801192](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49474801192), 41/41 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
+- Current staging smoke: [run 49474801237](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49474801237), health/catalog/public reads passed and unauthenticated admin routes returned 401.
 - Canonical API: https://la-posta-boutique-staging.vercel.app.
 - Health contract: Postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0.
 - Approved staging seed: 11 products, 81 units, one priced belt at $98.90; ten prices remain blank by design.
