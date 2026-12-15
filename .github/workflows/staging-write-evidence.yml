@@ -58,7 +58,7 @@ jobs:
       - name: Prepare sanitized evidence directory
         run: mkdir -p artifacts
 
-      - name: Run cash/check, idempotency, void, and closeout evidence
+      - name: Run cash/check, idempotency, refund, void, and closeout evidence
         id: writes
         continue-on-error: true
         run: |
