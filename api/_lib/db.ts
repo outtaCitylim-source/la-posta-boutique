@@ -92,13 +92,13 @@ export function sameId(left: DbId | null | undefined, right: DbId | null | undef
 }
 
 type QueryResult = { rows: Record<string, unknown>[] };
-type QueryRunner = (text: string, params?: unknown[]) => Promise<QueryResult>;
+type QueryRunner = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
 type PoolClientLike = {
-  query: QueryRunner;
+  query: (text: string, params?: unknown[]) => Promise<QueryResult>;
   release: () => void;
 };
 type PoolLike = {
-  query: QueryRunner;
+  query: (text: string, params?: unknown[]) => Promise<QueryResult>;
   connect?: () => Promise<PoolClientLike>;
   end: () => Promise<void>;
   on?: (event: "error", listener: (error: Error) => void) => void;
@@ -236,7 +236,7 @@ export class PostgresStore implements Store {
     await this.ready;
     if (!this.pool.connect) throw new Error("TRANSACTIONS_UNAVAILABLE");
     const client = await this.pool.connect();
-    const query: QueryRunner = (text, params = []) => client.query(text, params);
+    const query: QueryRunner = async (text, params = []) => (await client.query(text, params)).rows;
     try {
       await query("BEGIN");
       const result = await fn(query);
