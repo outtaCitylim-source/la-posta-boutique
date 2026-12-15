@@ -7,8 +7,8 @@ The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dan
 - Branch: codex/staging-native-final.
 - Application hardening baseline: [07f3434](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07f3434bad6ae40328d2863c9c8ff0142d806307). Later commits on this branch are documentation/workflow refreshes unless stated otherwise.
 - API: https://la-posta-boutique-staging.vercel.app.
-- Current source baseline: [CI run 48734383451](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383451), 41/41 API tests passed, typecheck/config/export validation passed.
-- Current staging smoke: [run 48734383457](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383457), Postgres/schema/durable-store ready, 11 products / 81 units, public reads passed, admin guards protected.
+- Current source baseline: [CI run 49467582540](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49467582540), 41/41 API tests passed, typecheck/config/export validation passed.
+- Current staging smoke: [run 49467582639](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49467582639), Postgres/schema/durable-store ready, 11 products / 81 units, public reads passed, admin guards protected.
 - Expo project: drich710/la-posta-boutique.
 - Bundle/package identity: com.laposta.boutique. Treat it as a staging placeholder until Dana approves the final identity.
 - Existing iOS Simulator development build: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd). Simulator-only; it is not physical-device evidence.
