@@ -56,7 +56,7 @@ async function call(path, options = {}) {
   if (text) {
     try { body = JSON.parse(text); } catch { body = { raw: text.slice(0, 200) }; }
   }
-  if (!response.ok) {
+  if (!response.ok && !options.allowFailure) {
     throw new Error(path + " returned " + response.status + ": " + safeServerMessage(body));
   }
   return { status: response.status, body };
@@ -74,6 +74,7 @@ const evidence = {
   cashSale: {},
   checkSale: {},
   refundSale: {},
+  reservation: {},
   closeout: {},
 };
 
@@ -84,6 +85,7 @@ let checkSaleId = null;
 let checkVoided = false;
 let refundSaleId = null;
 let refundRestored = false;
+const reservationOrderIds = [];
 
 try {
   const login = await call("/api/v1/auth/staff/login", {
@@ -117,6 +119,58 @@ try {
     priceCents: 9890,
   };
   evidence.product = { id: Number(belt.id), name: belt.name, priceCents: 9890, stockBefore: beforeStock };
+
+  // Prove the durable store cannot oversell a public reservation under concurrency.
+  // The requests use different clientRefs so this tests stock atomicity, not only idempotency.
+  const reservationQty = Math.floor(beforeStock / 2) + 1;
+  const reservationBodies = ["a", "b"].map((suffix) => ({
+    clientRef: ref("staging-reservation-" + suffix),
+    customerName: "Synthetic staging reservation",
+    items: [{ ...item, qty: reservationQty }],
+  }));
+  const reservationResponses = await Promise.all(
+    reservationBodies.map((body) =>
+      call("/api/v1/orders", { method: "POST", body, allowFailure: true }),
+    ),
+  );
+  const successfulReservations = reservationResponses.filter((response) => response.status === 201);
+  expect(
+    successfulReservations.length === 1,
+    "Concurrent reservations must produce exactly one success; statuses were " +
+      reservationResponses.map((response) => response.status).join(","),
+  );
+  for (const response of successfulReservations) {
+    const order = unwrap(response.body, "order");
+    const orderId = Number(order.id);
+    expect(Number.isInteger(orderId) && orderId > 0, "Successful reservation did not return a numeric order id.");
+    reservationOrderIds.push(orderId);
+    const cancelled = await call("/api/v1/orders/" + orderId + "/status", {
+      method: "POST",
+      token,
+      body: { status: "cancelled" },
+    });
+    const cancelledOrder = unwrap(cancelled.body, "order");
+    expect(
+      cancelled.status === 200 && cancelledOrder.status === "cancelled",
+      "Successful synthetic reservation did not cancel cleanly.",
+    );
+  }
+  const afterReservationResponse = await call("/api/v1/products", { token });
+  const afterReservationProducts = afterReservationResponse.body.products || [];
+  const afterReservationBelt = afterReservationProducts.find(
+    (product) => Number(product.id) === Number(belt.id),
+  );
+  expect(
+    Number(afterReservationBelt && afterReservationBelt.stock) === beforeStock,
+    "Concurrent reservation cleanup did not restore the original stock.",
+  );
+  evidence.reservation = {
+    qtyEach: reservationQty,
+    statuses: reservationResponses.map((response) => response.status),
+    successfulCount: successfulReservations.length,
+    cancelledOrderIds: reservationOrderIds,
+    stockRestored: true,
+  };
 
   const cashClientRef = ref("staging-cash");
   const cashBody = {
@@ -247,6 +301,15 @@ try {
     try { await call("/api/v1/sales/" + refundSaleId + "/void", { method: "POST", token, body: { reason: "Automated cleanup after failed staging evidence." } }); } catch {}
   }
   if (token) {
+    for (const orderId of reservationOrderIds) {
+      try {
+        await call("/api/v1/orders/" + orderId + "/status", {
+          method: "POST",
+          token,
+          body: { status: "cancelled" },
+        });
+      } catch {}
+    }
     try { await call("/api/v1/auth/staff/logout", { method: "POST", token }); } catch {}
   }
 }
