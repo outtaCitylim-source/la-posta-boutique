@@ -18,9 +18,9 @@ jobs:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -35,10 +35,13 @@ jobs:
           test "${EXPO_PUBLIC_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
           test "${EXPO_PUBLIC_ENVIRONMENT}" = "staging"
 
+      - name: Verify EAS and app staging configuration
+        run: node ../../scripts/verify-eas-staging-config.mjs
+
       - name: Install mobile dependencies
         run: |
-          npm install --no-audit --no-fund --package-lock=false
-          rm -f package-lock.json
+          npm ci --ignore-scripts --no-audit --no-fund
+          test -s package-lock.json
 
       - name: Generate Gradle wrapper from isolated project
         working-directory: apps/mobile/android
@@ -80,7 +83,7 @@ jobs:
           node -e 'const fs=require("fs"); fs.writeFileSync("la-posta-android-development-local.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,buildType:"debug-development",commit:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,package:"com.laposta.boutique"}, null, 2)+"\n")'
 
       - name: Upload Android local build evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: la-posta-android-local-development-${{ github.run_id }}
           path: |
