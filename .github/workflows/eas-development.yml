@@ -33,8 +33,8 @@ jobs:
       run:
         working-directory: apps/mobile
     env:
-      EXPO_TOKEN: \${{ secrets.EXPO_TOKEN }}
-      EXPO_PUBLIC_API_BASE_URL: \${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
     steps:
       - uses: actions/checkout@v5
@@ -57,8 +57,8 @@ jobs:
           fi
       - name: Report selected staging target
         run: |
-          platform="\${{ inputs.platform || 'ios' }}"
-          profile="\${{ inputs.profile || 'development' }}"
+          platform="${{ inputs.platform || 'ios' }}"
+          profile="${{ inputs.profile || 'development' }}"
           echo "Requested platform: $platform"
           echo "Requested profile: $profile"
           if [ "$platform" = "ios" ] && [ "$profile" = "development" ]; then
@@ -86,8 +86,8 @@ jobs:
         run: |
           set +e
           npx eas-cli@latest build \
-            --profile "\${{ inputs.profile || 'development' }}" \
-            --platform "\${{ inputs.platform || 'ios' }}" \
+            --profile "${{ inputs.profile || 'development' }}" \
+            --platform "${{ inputs.platform || 'ios' }}" \
             --wait \
             --non-interactive \
             --json > eas-build-result.json 2> eas-build-cli-error.log
@@ -95,7 +95,7 @@ jobs:
           echo "exit_code=$status" >> "$GITHUB_OUTPUT"
           exit "$status"
       - name: Print sanitized EAS result
-        if: \${{ always() }}
+        if: ${{ always() }}
         run: |
           if [ -s eas-build-result.json ]; then
             echo "EAS result summary:"
@@ -167,10 +167,10 @@ jobs:
             fi
           fi
       - name: Upload EAS build evidence
-        if: \${{ always() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v5
         with:
-          name: la-posta-eas-build-result-\${{ inputs.profile || 'development' }}-\${{ inputs.platform || 'ios' }}
+          name: la-posta-eas-build-result-${{ inputs.profile || 'development' }}-${{ inputs.platform || 'ios' }}
           path: |
             apps/mobile/eas-build-result.json
             apps/mobile/eas-build-cli-error.log
@@ -183,7 +183,7 @@ jobs:
       - name: Fail workflow when EAS build failed
         if: steps.eas-build.outputs.exit_code != '0'
         run: |
-          echo "EAS build command exited with code \${{ steps.eas-build.outputs.exit_code }}"
+          echo "EAS build command exited with code ${{ steps.eas-build.outputs.exit_code }}"
           exit 1
 
 
