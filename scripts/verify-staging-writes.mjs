@@ -130,6 +130,8 @@ try {
   const cashSale = unwrap(cashResponse.body, "sale");
   cashSaleId = Number(cashSale.id);
   expect(cashResponse.status === 201 && Number.isInteger(cashSaleId), "Cash sale was not created with a numeric id.");
+  expect(cashSale.method === "cash", "Cash evidence returned the wrong payment method.");
+  expect(cashSale.paymentStatus === "succeeded", "Cash evidence did not return paymentStatus=succeeded.");
   expect(Number(cashSale.totalCents) === 10706, "Cash sale total did not equal $107.06.");
   expect(Number(cashSale.changeCents) === 294, "Cash sale change did not equal $2.94.");
   expect(typeof cashSale.receiptNumber === "string" && /^LP-/.test(cashSale.receiptNumber), "Cash sale did not return an LP receipt number.");
@@ -164,7 +166,9 @@ try {
   const checkSale = unwrap(checkResponse.body, "sale");
   checkSaleId = Number(checkSale.id);
   expect(checkResponse.status === 201 && Number.isInteger(checkSaleId), "Check sale was not created with a numeric id.");
+  expect(checkSale.method === "check", "Check evidence returned the wrong payment method.");
   expect(checkSale.paymentStatus === "pending", "Check sale did not remain paymentStatus=pending.");
+  expect(checkSale.checkNumber === checkBody.checkNumber, "Check sale did not return the submitted check number.");
   expect(Number(checkSale.totalCents) === 10706, "Check sale total did not equal $107.06.");
   evidence.checkSale = {
     id: checkSaleId,
