@@ -815,6 +815,66 @@ export class PostgresStore implements Store {
     return { sale: (await this.saleFromOrder(orderId))!, created: true };
   }
 
+  async createSaleWithInventory(s: NewSale, actorStaffId: number | null): Promise<SaleCreateResult> {
+    const clientRef = s.clientRef ?? `sale-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+    const outcome = await this.withTransaction(async (query) => {
+      const orderRows = await query(
+        `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
+         VALUES ($1,$2,'completed','pickup',$3,$4,$5,$6,$7)
+         ON CONFLICT (business_id,idempotency_key) DO NOTHING RETURNING id`,
+        [BUSINESS_ID, s.customerId, s.subtotalCents, s.discountCents, s.taxCents, s.totalCents, clientRef],
+      );
+      if (!orderRows.length) {
+        const existingRows = await query(
+          "SELECT id FROM orders WHERE business_id=$1 AND idempotency_key=$2 LIMIT 1",
+          [BUSINESS_ID, clientRef],
+        );
+        if (!existingRows.length) throw new Error("SALE_IDEMPOTENCY_CONFLICT");
+        return { orderId: existingRows[0].id as number, created: false };
+      }
+      const orderId = orderRows[0].id as number;
+      for (const it of s.items) {
+        const variants = it.productId == null
+          ? []
+          : await query(
+              "SELECT id FROM product_variants WHERE business_id=$1 AND product_id=$2 ORDER BY id LIMIT 1",
+              [BUSINESS_ID, it.productId],
+            );
+        const variantId = variants.length ? (variants[0].id as number) : null;
+        await query(
+          "INSERT INTO order_items (business_id, order_id, variant_id, product_name, size, qty, price_cents, tax_rate) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
+          [BUSINESS_ID, orderId, variantId, it.productName, it.size, it.qty, it.priceCents, 0.0825],
+        );
+      }
+      await query(
+        "INSERT INTO payments (business_id, order_id, tender, status, amount_cents, check_number, idempotency_key) VALUES ($1,$2,$3,$4,$5,$6,$7)",
+        [BUSINESS_ID, orderId, toDbTender(s.method), s.paymentStatus, s.totalCents, s.checkNumber, clientRef],
+      );
+      await query(
+        "INSERT INTO receipts (business_id, order_id, receipt_text) VALUES ($1,$2,$3)",
+        [
+          BUSINESS_ID,
+          orderId,
+          JSON.stringify({ tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef, method: s.method }),
+        ],
+      );
+      for (const it of s.items) {
+        if (it.productId == null) continue;
+        await this.insertMovementWithQuery(query, {
+          productId: it.productId,
+          kind: "sale",
+          qtyDelta: -it.qty,
+          reason: `Sale ${orderId}`,
+          refSaleId: orderId,
+          refOrderId: null,
+          createdBy: actorStaffId,
+        });
+      }
+      return { orderId, created: true };
+    });
+    return { sale: (await this.saleFromOrder(outcome.orderId))!, created: outcome.created };
+  }
+
   async createSale(s: NewSale): Promise<Sale> {
     return (await this.createSaleIfNew(s)).sale;
   }
@@ -845,6 +905,63 @@ export class PostgresStore implements Store {
         }
       }
     }
+    return this.saleFromOrder(id);
+  }
+
+  async settleSale(
+    id: number,
+    patch: Partial<Sale>,
+    items: SaleItem[],
+    restoreInventory: boolean,
+    reason: string,
+    actorStaffId: number | null,
+  ): Promise<Sale | null> {
+    await this.withTransaction(async (query) => {
+      const orderRows = await query(
+        "SELECT id FROM orders WHERE business_id=$1 AND id=$2 FOR UPDATE",
+        [BUSINESS_ID, id],
+      );
+      if (!orderRows.length) throw new Error("SALE_NOT_FOUND");
+      if (restoreInventory) {
+        for (const item of items) {
+          if (item.productId == null) continue;
+          await this.insertMovementWithQuery(query, {
+            productId: item.productId,
+            kind: "return",
+            qtyDelta: item.qty,
+            reason,
+            refSaleId: id,
+            refOrderId: null,
+            createdBy: actorStaffId,
+          });
+        }
+      }
+      if (patch.paymentStatus) {
+        await query(
+          "UPDATE payments SET status=$1 WHERE business_id=$2 AND order_id=$3",
+          [patch.paymentStatus, BUSINESS_ID, id],
+        );
+      }
+      if (patch.refundedCents != null) {
+        const pays = await query(
+          "SELECT id FROM payments WHERE business_id=$1 AND order_id=$2 ORDER BY id LIMIT 1 FOR UPDATE",
+          [BUSINESS_ID, id],
+        );
+        if (pays.length) {
+          const existing = await query(
+            "SELECT COALESCE(SUM(amount_cents),0) AS total FROM refunds WHERE business_id=$1 AND payment_id=$2",
+            [BUSINESS_ID, pays[0].id],
+          );
+          const delta = patch.refundedCents - Number(existing[0].total);
+          if (delta > 0) {
+            await query(
+              "INSERT INTO refunds (business_id, payment_id, amount_cents, reason) VALUES ($1,$2,$3,$4)",
+              [BUSINESS_ID, pays[0].id, delta, "Refund"],
+            );
+          }
+        }
+      }
+    });
     return this.saleFromOrder(id);
   }
 
