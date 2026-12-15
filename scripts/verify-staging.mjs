@@ -26,6 +26,23 @@ try {
     counts[table] = Number(result.rows[0].count);
   }
 
+  const inventoryReferences = await client.query(`
+    SELECT
+      (
+        SELECT COUNT(*)::int
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'inventory_movements'
+          AND column_name IN ('ref_order_id', 'ref_sale_id')
+      ) AS reference_columns,
+      (
+        SELECT COUNT(*)::int
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND tablename = 'inventory_movements'
+          AND indexname IN ('inventory_movements_sale_ref_idx', 'inventory_movements_order_ref_idx')
+      ) AS reference_indexes
+  `);
   const catalog = await client.query(`
     SELECT
       COUNT(*)::int AS products,
@@ -48,6 +65,8 @@ try {
   const summary = {
     ...catalog.rows[0],
     belt_price_cents: belt.rows[0]?.price_cents ?? null,
+    inventory_reference_columns: inventoryReferences.rows[0]?.reference_columns ?? 0,
+    inventory_reference_indexes: inventoryReferences.rows[0]?.reference_indexes ?? 0,
     counts,
   };
 
@@ -58,6 +77,8 @@ try {
   if (summary.priced_products !== 1) failures.push(`expected 1 priced product, got ${summary.priced_products}`);
   if (summary.unpriced_products !== 10) failures.push(`expected 10 unpriced products, got ${summary.unpriced_products}`);
   if (summary.belt_price_cents !== 9890) failures.push(`expected Turquoise Belt at 9890 cents, got ${summary.belt_price_cents}`);
+  if (summary.inventory_reference_columns !== 2) failures.push(`expected ref_order_id and ref_sale_id columns, got ${summary.inventory_reference_columns}`);
+  if (summary.inventory_reference_indexes !== 2) failures.push(`expected inventory reference indexes, got ${summary.inventory_reference_indexes}`);
   if (failures.length) {
     console.error(JSON.stringify({ ok: false, failures, ...summary }, null, 2));
     process.exitCode = 1;
