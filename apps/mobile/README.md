@@ -12,7 +12,7 @@ The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dan
 - Expo project: drich710/la-posta-boutique.
 - Bundle/package identity: com.laposta.boutique. Treat it as a staging placeholder until Dana approves the final identity.
 - Existing iOS Simulator development build: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd). Simulator-only; it is not physical-device evidence.
-- Current-code Android rebuild: [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. Do not keep retrying it.
+- Current-code Android rebuild: [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. Do not keep retrying it. Use the quota-independent [Android local Gradle workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) for a current debug APK and the manual [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml) for hosted launch evidence.
 - No App Store Connect or Google Play submission has been made. Production remains untouched.
 
 ## Repeatable source validation
@@ -40,7 +40,7 @@ These commands are staging development builds only and require the Expo token in
     npx eas-cli@latest build --platform ios --profile development-simulator --wait
     npx eas-cli@latest build --platform android --profile development --wait
 
-Use development for a physical iPhone/iPad internal build. Use development-simulator only for an iOS Simulator. Android development is currently blocked by the Expo Free-plan quota; wait for the reset or an approved plan/credits before retrying.
+Use development for a physical iPhone/iPad internal build. Use development-simulator only for an iOS Simulator. Android EAS development is currently blocked by the Expo Free-plan quota; the quota-independent local Gradle workflow remains available now.
 
 ## Apple-first physical-device path
 
