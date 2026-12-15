@@ -20,15 +20,17 @@ Think of this page as the front desk of the guide. Choose the card that matches 
 |---|---|---|
 | Open the shop for the day | [Open the shop](#4-open-the-shop-with-confidence) | Banner, Shop, Today |
 | Help a customer browse or reserve | [Welcome a customer](#5-welcome-every-customer) | Shop, product detail, Orders |
+| Prepare a shipping order | [Fulfill shipping](#55-shipping-fulfillment-walkthrough) | Orders |
 | Ring cash | [Ring cash](#6-a-calm-confident-cash-sale) | Register |
 | Ring a check | [Ring a check](#7-a-thoughtful-check-sale) | Register |
 | Fix a duplicate tap or frozen sale | [Recover a sale](#9-when-the-app-needs-a-moment) | Register, Money |
 | Add a price or correct stock | [Care for the collection](#11-care-for-the-collection) | Products |
-| Take a product photo | [Take a photo](#114-take-a-beautiful-truthful-product-photo) | Products → Edit price / stock |
+| Take a product photo | [Take a photo](#115-take-a-beautiful-truthful-product-photo) | Products → Edit price / stock |
 | Refund or void a sale | [Refund or void](#12-money-care-refunds-voids-and-closeout) | Money |
 | Close the drawer | [Close the day](#124-daily-closeout) | Money → Daily closeout |
 | Handle no internet | [Work offline](#13-when-the-connection-takes-a-little-break) | Register |
 | I do not know what to do | [Use the rescue guide](#14-when-something-feels-off) | Stop, document, escalate |
+| Gateway timed out | [Use the timeout checklist](#81-payment-gateway-timeout-checklist) | Payments, Orders, Money |
 | Collect pilot evidence | [Run evidence](#17-pilot-evidence-together) | GitHub Actions and device forms |
 
 ### The 30-second “I need a hand” card
@@ -283,6 +285,44 @@ An order can be cancelled from the appropriate open state. Cancellation restores
 7. If the order is cancelled, confirm that stock returns and record the reason in the approved notes.
 8. Use `Mark paid at pickup` only for an owner-authorized pickup payment workflow. Do not mark an order paid merely because it is ready.
 
+### 5.5 Shipping fulfillment walkthrough
+
+Shipping is an approved order fulfillment value in the API. It is different from pickup and local delivery. In the current pilot, the order record supports `fulfillment: shipping` and the status `shipped`. The app does not currently store carrier, label, tracking number, or shipping charge fields in this workflow.
+
+#### Before creating the order
+
+1. Confirm that Dana has approved shipping for the pilot.
+2. Confirm the customer’s name and shipping details through the approved store process.
+3. Confirm the exact product, size, quantity, price, and available stock.
+4. Do not place a shipping order when the item is unpriced or the address is unclear.
+5. Use a synthetic or approved test customer during staging evidence work.
+
+#### Create and prepare the order
+
+1. Create the order with `fulfillment` set to `shipping`.
+2. Submit the order once with a unique client reference.
+3. Save the order number.
+4. Confirm the stock hold appears.
+5. Move the order from `new` to `preparing` when the item is being pulled.
+6. Match the product name, size, and quantity against the order.
+7. Pack the item using the owner-approved materials.
+8. Check the shipping details a second time before handing the package to the carrier.
+
+#### Mark shipped and record the handoff
+
+1. Confirm the package has actually been handed to the approved carrier or shipping service.
+2. Move the order to `shipped` only after that handoff.
+3. Record the order ID, date, operator, and safe evidence filename.
+4. Keep carrier and tracking information only in the approved shipping record. Do not put payment credentials or unnecessary personal information into app notes.
+5. Do not mark an order `picked_up` for a shipped package.
+6. Do not mark the order paid just because it shipped. Shipping status and payment status are separate.
+
+The API accepts `shipped` through `POST /orders/:id/status`. If the current Orders screen does not show a shipping action, do not call an unapproved endpoint manually and do not use a substitute status. Leave the order unchanged, record the order number, and ask the project lead to confirm the supported build before proceeding.
+
+#### Cancellation and failed handoff
+
+If a shipping order is cancelled before shipment, use the approved cancellation action. The API writes a `hold_release` movement and restores the reserved stock. If a package was already handed to a carrier, do not cancel it casually. Ask the owner to reconcile the order, customer communication, and any carrier record.
+
 ---
 
 ## 6. A calm, confident cash sale
@@ -385,6 +425,25 @@ The Register may display additional methods. Their presence does not mean they a
 
 If a customer wants to pay by card during this pilot, use the owner-approved alternative. Do not improvise and do not mark a card-terminal record as succeeded.
 
+### 8.1 Payment gateway timeout checklist
+
+The current P0 pilot has no connected Stripe, Square, Clover, or La Posta Payments gateway. The Payments screen should show `Not connected`. If a future approved provider is connected, a timeout must be treated as an unknown result until the order and provider state agree.
+
+1. Keep the guest informed without promising an outcome: “The payment screen needs a moment. I am checking the result before we try anything again.”
+2. Do not tap the payment button again.
+3. Do not create a second order or a second payment attempt.
+4. Record the time, device, app version, order or receipt number, amount, provider, and exact error text.
+5. Check the app for an existing order, payment status, receipt, or pending state.
+6. Check the owner-approved provider dashboard for a matching attempt. Never enter or record a full card number, security code, PIN, or provider secret.
+7. Compare the provider reference with the app’s order or payment record.
+8. If the provider shows succeeded but the app is pending or unknown, do not retry. Ask the owner to reconcile the payment before any new attempt.
+9. If both systems show failed and no payment was captured, the owner may approve one new attempt after recording the failed reference.
+10. If either system disagrees, leave the record unchanged and escalate.
+11. Tell the customer whether the result is confirmed, pending, or still being checked. Do not call a timed-out attempt failed just because the screen stopped responding.
+12. Attach safe evidence to the incident record and include the final owner decision.
+
+During the current cash/check pilot, a card gateway timeout is outside the approved path. Return to the cash/check rules or use the owner-approved alternative. Never label a manually recorded card-terminal entry as paid.
+
 ---
 
 ## 9. When the app needs a moment
@@ -481,11 +540,35 @@ Never copy a price from an old screenshot, legacy HTML page, or memory.
 
 Do not use a stock adjustment to hide a sale, refund, or void. Those actions must use their own workflow.
 
-### 11.3 Removing a product is an owner decision
+### 11.3 Inventory synchronization with the latest API
+
+La Posta does not use a separate background inventory-sync button. The inventory ledger is the source of truth. The latest API adds a dedicated receiving route and keeps ledger reads separate from stock changes:
+
+- `POST /inventory/receive` adds received units.
+- `POST /inventory/adjust` records damage, correction, recount, or an explicitly typed receiving adjustment.
+- `GET /inventory/movements?productId=` reads the movement ledger newest first.
+- Sales, full refunds, voids, order holds, and cancelled order holds write their own ledger movements. Do not recreate those movements with a manual adjustment.
+
+Use this reconciliation walkthrough whenever stock arrives, a count changes, or a device appears out of date:
+
+1. Open `Products` and identify the exact product.
+2. Note the displayed stock before making a change.
+3. For new stock received from an approved source, use the receiving workflow. The API request is `POST /inventory/receive` with `productId`, a positive whole-number `qty`, and an optional reason.
+4. For damage, correction, or recount, use `POST /inventory/adjust` with `productId`, signed `qtyDelta`, `kind`, and a clear reason.
+5. Submit the movement once and wait for `balanceAfter` or the app’s `Stock updated` confirmation.
+6. Read `GET /inventory/movements?productId=` and confirm the new movement is present.
+7. Compare the ledger balance with the product’s displayed stock.
+8. Keep the receiving document, count sheet, or approved source record with the evidence.
+9. If the ledger and catalog disagree, do not add another adjustment to make the number look right. Pause inventory writes and ask the owner or project lead.
+10. Confirm that a sale, refund, void, hold, or hold release was not accidentally duplicated before making any correction.
+
+A successful movement response is not permission to ignore a ledger mismatch. The record must explain why the stock changed and which person approved or performed it.
+
+### 11.4 Removing a product is an owner decision
 
 Delete is restricted to the owner or consultant. Do not delete a product to correct a price or stock mistake. Past sales keep their records, but deletion can affect catalog operations. Ask the project lead before any deletion during the pilot.
 
-### 11.4 Take a beautiful, truthful product photo
+### 11.5 Take a beautiful, truthful product photo
 
 Use only a real product and an owner-approved device.
 
@@ -955,7 +1038,48 @@ The project lead or authorized tester runs guarded staging-write workflows. Ordi
 
 ---
 
-## 19. What we are saving for a later chapter
+## 19. Complete walkthrough with pictures
+
+Use this walkthrough during training or a staging evidence run. The pictures are process diagrams and a real staging-build image. They show the safe order of work without implying that a provider, carrier, or production environment is active.
+
+### Picture 1: shipping fulfillment
+
+![Shipping fulfillment flow from shipping request through shipment handoff](/home/ubuntu/la-posta-pr5-integration/docs/demo/fulfillment-inventory-payment-walkthrough.png)
+
+**Walk it from left to right:** create the order with shipping fulfillment, confirm the hold, prepare and pack the item, then mark it shipped only after the carrier handoff. If the shipping action is not visible in the current build, pause and escalate rather than choosing a different status.
+
+### Picture 2: inventory and payment state
+
+![Inventory ledger reconciliation and payment timeout decision flow](/home/ubuntu/la-posta-pr5-integration/docs/demo/inventory-payment-timeout.png)
+
+**Walk it from left to right:** read the current state, write the correct inventory movement, read the ledger, then handle payment based on a confirmed state. A timeout is an unknown result. It is not permission to retry.
+
+### Picture 3: the real staging-build storefront
+
+![La Posta staging storefront showing the development banner and customer-facing catalog](/home/ubuntu/la-posta-pr5-integration/docs/demo/app-demo-final.png)
+
+The gold banner identifies the staging build. The customer-facing catalog shows the approved storefront experience. Staff work stays behind the staff sign-in and should not be demonstrated as a production checkout.
+
+### Training run: one complete shipping-and-inventory rehearsal
+
+1. Use the canonical staging host and an approved test device.
+2. Confirm the banner says staging and that the device is online.
+3. Choose one priced, approved product with known stock.
+4. Create one shipping order with a unique client reference.
+5. Capture the order ID and confirm the hold movement.
+6. Move the order to `preparing`.
+7. Reconcile the product through `GET /inventory/movements?productId=`.
+8. Pack the test item without using a real customer address or payment credential.
+9. If the build supports it, move the order to `shipped`. Otherwise stop at `ready` and record the missing action as a build gap.
+10. If a payment screen times out, do not retry. Complete the timeout checklist and escalate.
+11. If the rehearsal is cancelled, confirm the `hold_release` movement restores stock.
+12. Save the screenshots, timestamps, order ID, movement IDs, and final owner decision in the evidence packet.
+
+This rehearsal is a staging test. It does not authorize production writes, live gateway activation, carrier purchases, App Store submission, Google Play submission, or public launch.
+
+---
+
+## 20. What we are saving for a later chapter
 
 These are separate, later-authorized activities:
 
@@ -975,7 +1099,7 @@ The app may expose a surface for a later workflow. That does not mean the workfl
 
 ---
 
-## 20. Welcome and sign-off
+## 21. Welcome and sign-off
 
 ### New employee acknowledgment
 
@@ -998,3 +1122,4 @@ I approve this SOP for the current restricted staging pilot scope. I understand 
 | Version | Date | Change | Approved by |
 |---|---|---|---|
 | 1.0 | __________ | Initial P0 operations SOP | |
+| 1.1 | 2026-12-15 | Added shipping fulfillment, latest inventory ledger receiving/reconciliation steps, payment timeout checklist, and visual walkthrough | |

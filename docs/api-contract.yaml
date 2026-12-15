@@ -126,7 +126,22 @@ paths:
                 qtyDelta: { type: integer }
                 kind: { type: string, enum: [receiving, damage, correction, recount] }
                 reason: { type: string, maxLength: 300 }
-      responses: { '200': { description: Movement written; balanceAfter returned } }
+              responses: { '200': { description: Movement written; balanceAfter returned } }
+  /inventory/receive:
+    post:
+      summary: Receive approved stock (receiveinventory; any signed-in staff)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId, qty]
+              properties:
+                productId: { type: integer }
+                qty: { type: integer, minimum: 1 }
+                reason: { type: [string, 'null'], maxLength: 300 }
+      responses: { '200': { description: Receiving movement written; balanceAfter returned } }
   /inventory/movements:
     get:
       summary: Inventory ledger (listinventorymovements)
@@ -249,6 +264,20 @@ paths:
               properties:
                 status: { type: string, enum: [new, preparing, ready, picked_up, shipped, cancelled] }
       responses: { '200': { description: Updated } }
+  /orders/{id}/paid:
+    post:
+      summary: Record an authorized pickup payment (markorderpaid)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                method: { type: string, enum: [cash, check, la_posta_payments, square, clover, card_terminal, pay_in_store, gift_card] }
+                checkNumber: { type: [string, 'null'], maxLength: 40, description: Required when method=check }
+      responses: { '200': { description: Payment state recorded according to tender rules } }
   /closeout/today:
     get:
       summary: Daily closeout (getdailycloseout)
