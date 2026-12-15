@@ -415,10 +415,19 @@ export interface Store {
 
   findSaleByClientRef(clientRef: string): Promise<Sale | null>;
   createSaleIfNew(s: NewSale): Promise<SaleCreateResult>;
+  createSaleWithInventory(s: NewSale, actorStaffId: number | null): Promise<SaleCreateResult>;
   createSale(s: NewSale): Promise<Sale>;
   getSale(id: number): Promise<Sale | null>;
   listSales(): Promise<Sale[]>;
   updateSale(id: number, patch: Partial<Sale>): Promise<Sale | null>;
+  settleSale(
+    id: number,
+    patch: Partial<Sale>,
+    items: SaleItem[],
+    restoreInventory: boolean,
+    reason: string,
+    actorStaffId: number | null,
+  ): Promise<Sale | null>;
 
   findOrderByClientRef(clientRef: string): Promise<Order | null>;
   createOrderIfNew(o: NewOrder): Promise<OrderCreateResult>;
@@ -768,6 +777,24 @@ export class MemoryStore implements Store {
     return { sale: { ...row, items: row.items.map((i) => ({ ...i })) }, created: true };
   }
 
+  async createSaleWithInventory(s: NewSale, actorStaffId: number | null): Promise<SaleCreateResult> {
+    const result = await this.createSaleIfNew(s);
+    if (!result.created) return result;
+    for (const item of s.items) {
+      if (item.productId == null) continue;
+      await this.addMovement({
+        productId: item.productId,
+        kind: "sale",
+        qtyDelta: -item.qty,
+        reason: `Sale ${result.sale.id}`,
+        refSaleId: result.sale.id,
+        refOrderId: null,
+        createdBy: actorStaffId,
+      });
+    }
+    return { sale: (await this.getSale(result.sale.id))!, created: true };
+  }
+
   async createSale(s: NewSale): Promise<Sale> {
     return (await this.createSaleIfNew(s)).sale;
   }
@@ -783,6 +810,31 @@ export class MemoryStore implements Store {
     if (!s) return null;
     Object.assign(s, patch);
     return { ...s, items: s.items.map((i) => ({ ...i })) };
+  }
+
+  async settleSale(
+    id: number,
+    patch: Partial<Sale>,
+    items: SaleItem[],
+    restoreInventory: boolean,
+    reason: string,
+    actorStaffId: number | null,
+  ): Promise<Sale | null> {
+    if (restoreInventory) {
+      for (const item of items) {
+        if (item.productId == null) continue;
+        await this.addMovement({
+          productId: item.productId,
+          kind: "return",
+          qtyDelta: item.qty,
+          reason,
+          refSaleId: id,
+          refOrderId: null,
+          createdBy: actorStaffId,
+        });
+      }
+    }
+    return this.updateSale(id, patch);
   }
 
   // -- orders -----------------------------------------------------------------
