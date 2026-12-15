@@ -4,39 +4,43 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 ## Current gate state
 
-- [x] **API and source CI:** [CI run 48707319180](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48707319180) passed **37/37 API tests**, 0 failures, API typecheck, route guards, staging-isolation guard, and the mobile validation job.
-- [x] **Canonical staging smoke:** [smoke run 48707319334](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48707319334) passed against the canonical Vercel staging host.
+- [x] **API and source CI:** [CI run 48734383451](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383451) passed **41/41 API tests**, 0 failures, API typecheck, route guards, staging isolation, Expo config, web export, and mobile TypeScript validation.
+- [x] **Canonical staging smoke:** [smoke run 48734383457](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383457) passed against the canonical Vercel staging host.
 - [x] **Durable staging storage:** health reports Postgres/schema/durable-store ready with zero missing tables; catalog remains 11 products / 81 units.
-- [x] **Schema, seed, invariants, backup/restore:** [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) and [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
-- [x] **Android EAS development build:** [workflow 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065), [artifact 16366139314](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16366139314), and [Expo build 23096336-2396-408a-9127-a573d36a7f0c](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/23096336-2396-408a-9127-a573d36a7f0c). Staging-only; no store submission.
-- [x] **iOS Simulator development build:** [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd), [EAS workflow 48706655642](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48706655642), and [evidence artifact 16483573564](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16483573564). Simulator proof only.
-- **EAS capacity note:** Android rebuild workflow [48490170415](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490170415) passed the app prerequisites and upload but was refused by Expo's exhausted Free-plan Android build quota. This is account capacity, not a source/CI failure; the existing Android artifact remains the verified build.
-- [ ] **Physical-device milestone:** Android install/evidence, signed physical iPhone/iPad build/evidence, and Mac browser evidence.
+- [x] **Schema, seed, invariants, backup/restore:** latest retained evidence is [run 48710867855](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48710867855) with [artifact 16485726227](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16485726227). Re-run after any schema or seed change.
+- [ ] **Current-code Android EAS development build:** [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) passed its source prerequisites but Expo refused to queue the Android build because the Free-plan monthly Android quota is exhausted until January 1, 2027. The prior staging Android artifact [workflow 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065) remains available as historical packaging evidence, not proof of a post-hardening current-code binary.
+- [ ] **Physical iOS/iPadOS development build:** the prior iOS Simulator artifact [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd) is simulator-only. Activate Apple Developer access, register the test devices, establish EAS-managed iOS credentials, and run the development profile using [docs/ios-development-handoff.md](ios-development-handoff.md).
+- [ ] **Physical-device milestone:** Android install/evidence when a current APK is available, signed physical iPhone/iPad install/evidence, and Mac browser evidence.
 - [ ] **Product-data milestone:** Dana supplies and approves ten missing prices, real photos, policies, and launch answers.
 - [ ] **Guarded staging write evidence:** synthetic cash/check sale, receipt, duplicate tap, refund, void, closeout, and clean post-run invariants.
 - [ ] **Guarded photo evidence:** synthetic photo write/reload/remove workflow plus separate physical camera capture/reload/remove evidence.
 - [ ] **Dana pilot approval:** Dana claims her test owner place/PIN herself and completes the approved cash/check run sheet.
-- [x] **P0 payment truth:** provider connections remain intentionally `not_connected`; cash/check behavior is implemented and card-terminal recording cannot report a successful processor payment.
+- [x] **P0 payment truth:** provider connections remain intentionally not_connected; cash/check behavior is implemented and card-terminal recording cannot report a successful processor payment.
 - [ ] **Public card-payment gate:** only after Dana/provider explicitly authorizes test mode, add staging test credentials through the secret manager and run the Stripe matrix for terminal pairing, tap/chip, decline, refund, reader restart, webhook delay, and recorded-versus-succeeded wording. This is not part of the approved P0 pilot.
 - [ ] **Store/release approval:** confirm package/bundle identity, icon/splash, privacy/support metadata, Apple signing, store accounts, and final release approval.
 
-## Mobile validation path
+## Mobile source validation
 
 From the repository root:
 
-`bash
-cd apps/mobile
-npm install --no-audit --no-fund
-npm run validate
-`
+    cd apps/mobile
+    npm install --no-audit --no-fund
+    npm run validate
 
-`npm run validate` is the repeatable source gate: TypeScript typecheck, Expo config validation, and web export. It does not claim a physical-device test.
+npm run validate is the repeatable source gate: TypeScript typecheck, Expo config validation, and web export. It does not claim a physical-device test.
 
-For a staging development build, use the manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) with `EXPO_TOKEN` and `EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app`. The workflow validates the mobile source before building and never submits to either store.
+## Physical iPhone/iPad build path
+
+Use the manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) on branch codex/staging-native-final with:
+
+    Platform: ios
+    Profile: development
+
+Before the first non-interactive CI build, complete the one-time Apple/EAS steps in [docs/ios-development-handoff.md](ios-development-handoff.md): active Apple Developer membership, device registration, Developer Mode, and Expo-managed iOS credentials. Never put Apple credentials, private keys, or Expo tokens in source or chat. The workflow validates the staging API URL and never submits to either store.
 
 ## Payment scope
 
-The P0 approval is cash/check-first. The API contract intentionally reports Stripe, Square, and Clover as `not_connected`. Do not turn an API route, a manually recorded card tender, or a stored secret into a claim that card payments are live. Card credentials and Stripe testing are a later, separately authorized public-launch gate.
+The P0 approval is cash/check-first. The API contract intentionally reports Stripe, Square, and Clover as not_connected. Do not turn an API route, a manually recorded card tender, or a stored secret into a claim that card payments are live. Card credentials and Stripe testing are a later, separately authorized public-launch gate.
 
 ## Safety rules
 
