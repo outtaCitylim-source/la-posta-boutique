@@ -4,8 +4,8 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 ## Current gate state
 
-- [x] **API and source CI:** [CI run 49473829919](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49473829919) passed **41/41 API tests**, 0 failures, API typecheck, route guards, staging isolation, Expo config, web export, and mobile TypeScript validation.
-- [x] **Canonical staging smoke:** [smoke run 49473829846](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49473829846) passed against the canonical Vercel staging host.
+- [x] **API and source CI:** [CI run 49474801192](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49474801192) passed **41/41 API tests**, 0 failures, API typecheck, route guards, staging isolation, Expo config, web export, and mobile TypeScript validation.
+- [x] **Canonical staging smoke:** [smoke run 49474801237](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49474801237) passed against the canonical Vercel staging host.
 - [x] **Mobile API contract boundary:** the Expo client unwraps API envelopes and normalizes server field names; authenticated staff Register/Products use the full staff catalog, while the public Shop remains limited to public catalog data.
 - [x] **Durable staging storage:** health reports Postgres/schema/durable-store ready with zero missing tables; catalog remains 11 products / 81 units.
 - [x] **Schema, seed, invariants, backup/restore:** latest retained evidence is [run 48710867855](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48710867855) with [artifact 16485726227](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16485726227). Re-run after any schema or seed change.
