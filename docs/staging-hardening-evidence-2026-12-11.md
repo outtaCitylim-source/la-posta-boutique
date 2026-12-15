@@ -5,8 +5,8 @@ Scope: codex/staging-native-final and the canonical staging alias only. No produ
 ## Current verification refresh
 
 - Application hardening baseline: [07f3434](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07f3434bad6ae40328d2863c9c8ff0142d806307). Later commits on this branch are documentation/workflow refreshes unless stated otherwise.
-- [Current staging smoke run 48734383457](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383457): success.
-- [Current staging CI run 48734383451](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383451): success.
+- [Current staging smoke run 49467582639](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49467582639): success.
+- [Current staging CI run 49467582540](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49467582540): success.
 - API job: 41 tests passed, 0 failed; typecheck passed.
 - Expo config/TypeScript job: passed, including the staging build guard and web export.
 - Canonical alias: https://la-posta-boutique-staging.vercel.app.
