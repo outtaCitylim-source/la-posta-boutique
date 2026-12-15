@@ -320,6 +320,11 @@ export const SHOP_THE_LOOK: { name: string; productNames: string[] }[] = [
 ];
 
 
+export function newClientRef(): string {
+  // Idempotency key for sales/orders: unique per business, repeat-safe.
+  return 'lp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
