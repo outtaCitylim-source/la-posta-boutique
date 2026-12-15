@@ -458,18 +458,6 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         return ok(200, { order: created.order, duplicate: true });
       }
       const order = created.order;
-      for (const it of items) {
-        if (it.productId == null) continue;
-        await store.addMovement({
-          productId: it.productId,
-          kind: "hold",
-          qtyDelta: -it.qty,
-          reason: `Order #${order.id} reserve`,
-          refSaleId: null,
-          refOrderId: order.id,
-          createdBy: null,
-        });
-      }
       await audit(store, null, "order.place", { orderId: order.id, totalCents });
       return ok(201, { order, duplicate: false });
     }
@@ -785,7 +773,9 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         const discountCents = Math.min(Math.round((subtotalCents * discountPct) / 100), subtotalCents);
         const { taxCents: tax, totalCents } = saleTotal(subtotalCents, discountCents, settings.taxRatePct);
         const fulfillment = b.fulfillment === "delivery" || b.fulfillment === "shipping" ? b.fulfillment : "pickup";
-        const order = await store.createOrder({
+        const clientRef = optStr(b.clientRef, 200);
+        const created = await store.createOrderIfNew({
+          clientRef,
           customerId: b.customerId == null ? null : reqInt(b.customerId, "customerId"),
           customerName: optStr(b.customerName, 120),
           status: "new",
@@ -797,22 +787,13 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           taxCents: tax,
           totalCents,
           items,
-        });
-        // Reserve stock via hold movements (ledger-only).
-        for (const it of items) {
-          if (it.productId == null) continue;
-          await store.addMovement({
-            productId: it.productId,
-            kind: "hold",
-            qtyDelta: -it.qty,
-            reason: `Order #${order.id} reserve`,
-            refSaleId: null,
-            refOrderId: order.id,
-            createdBy: staff.id,
-          });
+        }, staff.id);
+        if (!created.created) {
+          return ok(200, { order: created.order, duplicate: true });
         }
+        const order = created.order;
         await audit(store, staff, "order.place", { orderId: order.id, totalCents });
-        return ok(201, { order });
+        return ok(201, { order, duplicate: false });
       }
       if (method === "POST" && segments.length === 3 && segments[2] === "status") {
         const id = asId(segments[1]);

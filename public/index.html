@@ -435,7 +435,9 @@
       }
 
       function safeImage(url) {
-        return typeof url === "string" && (url.indexOf("https://") === 0 || url.indexOf("http://") === 0) ? url : "";
+        if (typeof url !== "string") return "";
+        if (url.indexOf("https://") === 0 || url.indexOf("http://") === 0) return url;
+        return url.length <= 2000000 && /^data:image\/(jpeg|jpg|png);base64,[A-Za-z0-9+/=]+$/.test(url) ? url : "";
       }
 
       async function request(path, options) {
@@ -593,7 +595,7 @@
             body: JSON.stringify({
               customerName: name,
               customerPhone: phone,
-              items: [{ productId: product.id, productName: product.name, size: size, qty: 1, priceCents: product.priceCents }],
+              items: [{ productId: Number(product.id), productName: product.name, size: size, qty: 1, priceCents: product.priceCents }],
               clientRef: "web-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10)
             })
           });

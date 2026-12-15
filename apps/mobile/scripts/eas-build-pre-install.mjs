@@ -19,7 +19,7 @@ if (existsSync(wrapperJar)) {
 
 const probe = mkdtempSync(join(tmpdir(), "la-posta-gradle-wrapper-"));
 try {
-  writeFileSync(join(probe, "settings.gradle"), "rootProject.name='la-posta-wrapper-probe'\\n");
+  writeFileSync(join(probe, "settings.gradle"), "rootProject.name='la-posta-wrapper-probe'\n");
   execFileSync(
     "gradle",
     ["-p", probe, "wrapper", "--gradle-version", "8.10.2", "--distribution-type", "all"],

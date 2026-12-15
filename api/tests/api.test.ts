@@ -217,6 +217,24 @@ describe("public reserve orders", () => {
     assert.equal(belt.stock, 8);
   });
 
+  test("concurrent public reservations cannot oversell stock", async () => {
+    const { call, ownerToken } = await setup();
+    const payload = (clientRef: string) => ({
+      clientRef,
+      items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 9, priceCents: 9890 }],
+    });
+    const [first, second] = await Promise.all([
+      call("POST", "/orders", payload("reserve-oversell-a")),
+      call("POST", "/orders", payload("reserve-oversell-b")),
+    ]);
+    assert.deepEqual([first.status, second.status].sort((a, b) => a - b), [201, 400]);
+    const orders = await call("GET", "/orders", undefined, ownerToken);
+    assert.equal((orders.body as { orders: unknown[] }).orders.length, 1);
+    const products = await call("GET", "/products", undefined, ownerToken);
+    const belt = (products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)!;
+    assert.equal(belt.stock, 0);
+  });
+
   test("public reserve cannot invent a price for an unpriced item", async () => {
     const { call } = await setup();
     const res = await call("POST", "/orders", {

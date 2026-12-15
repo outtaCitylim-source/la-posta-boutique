@@ -430,8 +430,8 @@ export interface Store {
   ): Promise<Sale | null>;
 
   findOrderByClientRef(clientRef: string): Promise<Order | null>;
-  createOrderIfNew(o: NewOrder): Promise<OrderCreateResult>;
-  createOrder(o: NewOrder): Promise<Order>;
+  createOrderIfNew(o: NewOrder, actorStaffId?: number | null): Promise<OrderCreateResult>;
+  createOrder(o: NewOrder, actorStaffId?: number | null): Promise<Order>;
   getOrder(id: number): Promise<Order | null>;
   listOrders(): Promise<Order[]>;
   updateOrder(id: number, patch: Partial<Order>): Promise<Order | null>;
@@ -842,15 +842,29 @@ export class MemoryStore implements Store {
     const row = this.orders.find((o) => o.clientRef === clientRef);
     return row ? { ...row, items: row.items.map((i) => ({ ...i })) } : null;
   }
-  async createOrderIfNew(o: NewOrder): Promise<OrderCreateResult> {
-    // Keep the check-and-insert synchronous in memory. There must be no await
-    // between the duplicate check and push, or two same-tick taps can both win.
+  async createOrderIfNew(o: NewOrder, actorStaffId: number | null = null): Promise<OrderCreateResult> {
+    // Keep the duplicate check, stock check, order insert, and hold writes
+    // synchronous in memory. There must be no await between these operations,
+    // or two same-tick requests can both reserve the same stock.
     if (o.clientRef) {
       const existing = this.orders.find((item) => item.clientRef === o.clientRef);
       if (existing) {
         return { order: { ...existing, items: existing.items.map((i) => ({ ...i })) }, created: false };
       }
     }
+
+    const demand = new Map<number, number>();
+    for (const item of o.items) {
+      if (item.productId == null) continue;
+      demand.set(item.productId, (demand.get(item.productId) ?? 0) + item.qty);
+    }
+    for (const [productId, qty] of demand) {
+      const available = this.movements
+        .filter((movement) => movement.productId === productId)
+        .reduce((sum, movement) => sum + movement.qtyDelta, 0);
+      if (available < qty) throw new Error("OUT_OF_STOCK");
+    }
+
     const row: Order = {
       ...o,
       id: nextId(this.orders),
@@ -859,11 +873,25 @@ export class MemoryStore implements Store {
       createdAt: nowIso(),
     };
     this.orders.push(row);
+    for (const [productId, qty] of demand) {
+      this.movements.push({
+        id: nextId(this.movements),
+        businessId: BUSINESS_ID,
+        productId,
+        kind: "hold",
+        qtyDelta: -qty,
+        reason: `Order #${row.id} reserve`,
+        refSaleId: null,
+        refOrderId: row.id,
+        createdBy: actorStaffId,
+        createdAt: nowIso(),
+      });
+    }
     return { order: { ...row, items: row.items.map((i) => ({ ...i })) }, created: true };
   }
 
-  async createOrder(o: NewOrder): Promise<Order> {
-    return (await this.createOrderIfNew(o)).order;
+  async createOrder(o: NewOrder, actorStaffId: number | null = null): Promise<Order> {
+    return (await this.createOrderIfNew(o, actorStaffId)).order;
   }
 
   async getOrder(id: number): Promise<Order | null> {

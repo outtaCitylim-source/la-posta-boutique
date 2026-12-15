@@ -1021,33 +1021,66 @@ export class PostgresStore implements Store {
     const rows = await this.q("SELECT id FROM orders WHERE business_id=$1 AND idempotency_key=$2 LIMIT 1", [BUSINESS_ID, clientRef]);
     return rows.length ? this.orderFromRow(rows[0].id as number) : null;
   }
-  async createOrderIfNew(o: NewOrder): Promise<OrderCreateResult> {
+  async createOrderIfNew(o: NewOrder, actorStaffId: number | null = null): Promise<OrderCreateResult> {
     const clientRef = o.clientRef ?? `order-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
-    const rows = await this.q(
-      `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-       ON CONFLICT (business_id,idempotency_key) DO NOTHING RETURNING id`,
-      [BUSINESS_ID, o.customerId, o.status, o.fulfillment, o.subtotalCents, o.discountCents, o.taxCents, o.totalCents, clientRef],
-    );
-    if (!rows.length) {
-      const existing = await this.findOrderByClientRef(clientRef);
-      if (existing) return { order: existing, created: false };
-      throw new Error("ORDER_IDEMPOTENCY_CONFLICT");
-    }
-    const id = rows[0].id as number;
-    for (const it of o.items) {
-      const vid = it.productId == null ? null : await this.variantIdFor(it.productId);
-      await this.q(
-        "INSERT INTO order_items (business_id, order_id, variant_id, product_name, size, qty, price_cents, tax_rate) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
-        [BUSINESS_ID, id, vid, it.productName, it.size, it.qty, it.priceCents, 0.0825],
+    const outcome = await this.withTransaction(async (query) => {
+      const rows = await query(
+        `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+         ON CONFLICT (business_id,idempotency_key) DO NOTHING RETURNING id`,
+        [BUSINESS_ID, o.customerId, o.status, o.fulfillment, o.subtotalCents, o.discountCents, o.taxCents, o.totalCents, clientRef],
       );
-    }
-    await this.q(
-      "INSERT INTO payments (business_id, order_id, tender, status, amount_cents, idempotency_key) VALUES ($1,$2,'pay_in_store','pending',$3,$4)",
-      [BUSINESS_ID, id, o.totalCents, `pay-${id}`],
-    );
-    await this.q("INSERT INTO receipts (business_id, order_id, receipt_text) VALUES ($1,$2,$3)", [BUSINESS_ID, id, JSON.stringify({ method: o.method })]);
-    return { order: (await this.orderFromRow(id))!, created: true };
+      if (!rows.length) {
+        const existing = await query(
+          "SELECT id FROM orders WHERE business_id=$1 AND idempotency_key=$2 LIMIT 1",
+          [BUSINESS_ID, clientRef],
+        );
+        if (existing.length) return { orderId: existing[0].id as number, created: false };
+        throw new Error("ORDER_IDEMPOTENCY_CONFLICT");
+      }
+
+      const id = rows[0].id as number;
+      for (const it of o.items) {
+        const variants = it.productId == null
+          ? []
+          : await query(
+              "SELECT id FROM product_variants WHERE business_id=$1 AND product_id=$2 ORDER BY id LIMIT 1",
+              [BUSINESS_ID, it.productId],
+            );
+        const vid = variants.length ? (variants[0].id as number) : null;
+        await query(
+          "INSERT INTO order_items (business_id, order_id, variant_id, product_name, size, qty, price_cents, tax_rate) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
+          [BUSINESS_ID, id, vid, it.productName, it.size, it.qty, it.priceCents, 0.0825],
+        );
+      }
+      await query(
+        "INSERT INTO payments (business_id, order_id, tender, status, amount_cents, idempotency_key) VALUES ($1,$2,'pay_in_store','pending',$3,$4)",
+        [BUSINESS_ID, id, o.totalCents, `pay-${id}`],
+      );
+      await query(
+        "INSERT INTO receipts (business_id, order_id, receipt_text) VALUES ($1,$2,$3)",
+        [BUSINESS_ID, id, JSON.stringify({ method: o.method })],
+      );
+
+      // Lock each variant in a stable order so concurrent reservations cannot
+      // oversell or deadlock when two requests contain multiple products.
+      const holdItems = o.items
+        .filter((item) => item.productId != null)
+        .sort((left, right) => (left.productId ?? 0) - (right.productId ?? 0));
+      for (const it of holdItems) {
+        await this.insertMovementWithQuery(query, {
+          productId: it.productId!,
+          kind: "hold",
+          qtyDelta: -it.qty,
+          reason: `Order #${id} reserve`,
+          refSaleId: null,
+          refOrderId: id,
+          createdBy: actorStaffId,
+        });
+      }
+      return { orderId: id, created: true };
+    });
+    return { order: (await this.orderFromRow(outcome.orderId))!, created: outcome.created };
   }
 
   async createOrder(o: NewOrder): Promise<Order> {

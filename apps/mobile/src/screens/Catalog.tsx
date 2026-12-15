@@ -92,6 +92,7 @@ export default function Catalog() {
         <Empty label="Nothing in this category yet." />
       ) : (
         <FlatList
+          key={`catalog-columns-${columns}`}
           data={filtered}
           keyExtractor={(p) => String(p.id)}
           numColumns={columns}
