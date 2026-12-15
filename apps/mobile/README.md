@@ -5,7 +5,7 @@ The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dan
 ## Current staging build state
 
 - Branch: codex/staging-native-final.
-- Current branch head: [1f1b5c2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1f1b5c273d363f45045f2a59af3b1125dda9f3e0), including the durable inventory-reference migration and staging workflow hardening.
+- Canonical branch: codex/staging-native-final. It includes the durable inventory-reference migration, staging workflow hardening, mobile build validation guard, launch-documentation drift guard, and post-evidence approved-catalog assertions.
 - API: https://la-posta-boutique-staging.vercel.app.
 - Current source baseline: [CI run 49478899791](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899791), 42/42 API tests passed, typecheck/config/export validation passed.
 - Current staging smoke: [run 49478899735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899735), Postgres/schema/durable-store ready, 11 products / 81 units, public reads passed, admin guards protected.
