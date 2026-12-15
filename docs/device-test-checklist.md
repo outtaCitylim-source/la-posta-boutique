@@ -117,6 +117,7 @@ Use a synthetic staging owner/staff account. Never use Dana's production PIN.
 - [ ] Customer registration phone plus email stores the 10% consent/reward choice correctly.
 - [ ] Reward lookup by phone works at the register.
 - [ ] Public reservation appears in staff Orders with the correct status transition.
+- [ ] Two concurrent synthetic reservations cannot oversell the same staging stock, and the successful reservation cancels cleanly.
 - [ ] Caller-supplied discount and arbitrary internal customer ID are ignored by the public route.
 - [ ] No customer, staff, reservation, sale, or photo write touches production.
 
