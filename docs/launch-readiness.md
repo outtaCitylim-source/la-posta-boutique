@@ -8,7 +8,7 @@ This document is the single current source of truth for launch status and the au
 
 ## Authoritative automated count
 
-- **41 API tests passed, 0 failed** in [CI run 49472214553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49472214553) from the current canonical staging branch.
+- **41 API tests passed, 0 failed** in [CI run 49473829919](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49473829919) from the current canonical staging branch.
 - The same run passed API typecheck, the EAS staging-config guard, staging-isolation, health-route, payment-route, public-storefront guards, Expo config validation, web export, and mobile TypeScript validation.
 - **Use 41/41 as the current count.** The 23 in older README text, 29/29 in the Dec. 7 changelog entry, 37/37 in the Dec. 10 handoff, and older 36-test notes are historical or stale references.
 
@@ -17,7 +17,7 @@ This document is the single current source of truth for launch status and the au
 - Branch: codex/staging-native-final.
 - Application hardening baseline: [07f3434](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07f3434bad6ae40328d2863c9c8ff0142d806307), extended by the mobile API-contract and staff-catalog fixes on the current branch.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
-- [Staging smoke run 49472214590](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49472214590) passed against the canonical alias.
+- [Staging smoke run 49473829846](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49473829846) passed against the canonical alias.
 - Health reports configuredStoreMode=postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
 - Public catalog, business, settings, and looks reads passed. Unauthenticated products and orders returned 401.
 - The Expo client now unwraps documented API envelopes and normalizes staff/customer/launch-answer fields; Register and Products use the authenticated full catalog while the customer Shop remains public-only.
