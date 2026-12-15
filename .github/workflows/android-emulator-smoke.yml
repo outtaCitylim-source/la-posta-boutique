@@ -1,8 +1,13 @@
 name: La Posta Android emulator smoke
 
 'on':
-  # Manual-only so emulator capacity is used for an intentional evidence run.
+  # Manual dispatch remains available. The push path is a one-shot staging evidence kickoff.
   workflow_dispatch:
+  push:
+    branches:
+      - codex/staging-native-final
+    paths:
+      - .github/workflows/android-emulator-smoke.yml
 
 permissions:
   contents: read
