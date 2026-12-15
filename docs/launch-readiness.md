@@ -15,7 +15,7 @@ This document is the single current source of truth for launch status and the au
 ## Verified staging state
 
 - Branch: codex/staging-native-final.
-- Current staging head: [d4cd277](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d4cd2771f226231c7891948d166365927e4378df).
+- Application hardening baseline: [07f3434](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07f3434bad6ae40328d2863c9c8ff0142d806307). Later commits on this branch are documentation/workflow refreshes unless stated otherwise.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
 - [Staging smoke run 48734383457](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383457) passed against the canonical alias.
 - Health reports configuredStoreMode=postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
