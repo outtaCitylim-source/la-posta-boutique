@@ -18,9 +18,9 @@ jobs:
     timeout-minutes: 10
     env:
       STAGING_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
-      STAGING_OWNER_ID: ${{ secrets.STAGING_OWNER_ID }}
-      STAGING_OWNER_PIN: ${{ secrets.STAGING_OWNER_PIN }}
-      STAGING_WRITE_CONFIRMATION: ${{ inputs.confirm }}
+      STAGING_OWNER_ID: \${{ secrets.STAGING_OWNER_ID }}
+      STAGING_OWNER_PIN: \${{ secrets.STAGING_OWNER_PIN }}
+      STAGING_WRITE_CONFIRMATION: \${{ inputs.confirm }}
     steps:
       - name: Check out staging branch
         uses: actions/checkout@v5
@@ -46,9 +46,9 @@ jobs:
 
       - name: Upload sanitized evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
-          name: staging-photo-evidence-${{ github.run_id }}
+          name: staging-photo-evidence-\${{ github.run_id }}
           path: staging-photo-evidence.json
           if-no-files-found: ignore
           retention-days: 30
