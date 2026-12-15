@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.5-mobile-contract-hardening — 2026-12-15
+
+- Corrected the Expo client to unwrap the server's documented response envelopes for catalog, staff, products, sales, orders, people, books, dashboard, payments, and launch-readiness data.
+- Added normalization for the server's staff/customer/launch-answer field names so Dana's People, Rewards, Money, Today, and Launch Answers screens use the same contract as the API.
+- Separated the public storefront catalog from the authenticated staff catalog. Register and Products now load the full staff catalog, including hidden/draft items, without exposing those items to customers.
+- Current validation is green: [CI run 49471973438](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49471973438) passed API tests, typechecks, EAS/staging guards, Expo config, web export, and mobile TypeScript validation; [staging smoke run 49471973353](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49471973353) passed.
+- Public release remains NO-GO: no production writes, real payment data, App Store submission, or Google Play submission.
+
 ## 0.1.4-staging-hardening-refresh — 2026-12-14
 
 - Promoted the canonical current status to [docs/launch-readiness.md](docs/launch-readiness.md).
