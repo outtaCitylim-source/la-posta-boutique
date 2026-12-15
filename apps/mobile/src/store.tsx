@@ -11,7 +11,9 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { AppState as NativeAppState } from 'react-native';
 import { APP_ENVIRONMENT } from './environment';
+import { syncQueuedSales } from './offlineQueue';
 import {
   api,
   API_BASE_URL,
@@ -190,6 +192,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void refreshStaffCatalog();
   }, [refreshStaffCatalog]);
+
+  // Retry device-local cash/check sales at the app boundary, not only while
+  // Register is mounted. The queue helper serializes concurrent retries and
+  // preserves idempotency across reconnects.
+  const syncOfflineSales = useCallback(async () => {
+    if (!staff) return;
+    try {
+      await syncQueuedSales((body) => api.createSale(body));
+    } catch {
+      // Offline sync is best effort. Register remains available for staff to
+      // inspect the waiting queue and retry manually.
+    }
+  }, [staff]);
+
+  useEffect(() => {
+    if (!staff) return;
+    void syncOfflineSales();
+    const subscription = NativeAppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') void syncOfflineSales();
+    });
+    return () => subscription.remove();
+  }, [staff, syncOfflineSales]);
 
   const signIn = useCallback(async (session: StaffSession) => {
     await api.saveSession(session);

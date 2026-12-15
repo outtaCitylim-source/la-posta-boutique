@@ -19,6 +19,7 @@ const MAX_QUEUE_SIZE = 25;
 // read-modify-write so a sale being queued cannot be overwritten by sync
 // cleanup or error bookkeeping that started from an older snapshot.
 let queueMutationTail: Promise<void> = Promise.resolve();
+let queueSyncTail: Promise<void> = Promise.resolve();
 
 function serializeQueueMutation<T>(operation: () => Promise<T>): Promise<T> {
   const run = queueMutationTail.then(() => operation(), () => operation());
@@ -101,5 +102,71 @@ export function recordQueuedSaleError(clientRef: string, message: string): Promi
           : item,
       ),
     );
+  });
+}
+
+function errorStatus(error: unknown): number | null {
+  if (!isRecord(error)) return null;
+  return typeof error.status === 'number' ? error.status : null;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Could not sync this sale.';
+}
+
+function serializeQueueSync<T>(operation: () => Promise<T>): Promise<T> {
+  const run = queueSyncTail.then(() => operation(), () => operation());
+  queueSyncTail = run.then(() => undefined, () => undefined);
+  return run;
+}
+
+export interface QueueSyncResult {
+  sent: number;
+  remaining: number;
+  stoppedOnError: boolean;
+}
+
+/**
+ * Send waiting cash/check sales in order.
+ *
+ * A 409 means the server already accepted the idempotency key, so the local
+ * copy is safe to remove. A status 0 means the device is still offline, so
+ * leave this and later entries untouched for the next reconnect. Other errors
+ * are recorded on the entry and stop the ordered queue for staff review.
+ */
+export function syncQueuedSales(
+  createSale: (body: CreateSaleInput) => Promise<unknown>,
+): Promise<QueueSyncResult> {
+  return serializeQueueSync(async () => {
+    const queue = await getQueuedSales();
+    let sent = 0;
+    let stoppedOnError = false;
+
+    for (const queued of queue) {
+      try {
+        await createSale({ ...queued.body, clientRef: queued.clientRef });
+        await removeQueuedSale(queued.clientRef);
+        sent += 1;
+      } catch (error) {
+        const status = errorStatus(error);
+        if (status === 409) {
+          // The server already accepted this idempotency key. It is safe to
+          // remove the local copy without creating a duplicate sale.
+          await removeQueuedSale(queued.clientRef);
+          sent += 1;
+          continue;
+        }
+        if (status === 0) {
+          // Still offline: preserve this and every later entry.
+          break;
+        }
+        await recordQueuedSaleError(queued.clientRef, errorMessage(error));
+        stoppedOnError = true;
+        break;
+      }
+    }
+
+    const remaining = (await getQueuedSales()).length;
+    return { sent, remaining, stoppedOnError };
   });
 }

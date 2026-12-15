@@ -5,9 +5,9 @@
 // Every sale carries an idempotency clientRef (duplicate-tap guard).
 // Loyalty lookup by phone; receipts show LP-xxxx numbers.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { api, ApiError, CreateSaleInput, LookupResult, PaymentMethod, Product, SaleItem, newClientRef } from '../api';
-import { getQueuedSales, queueSale, recordQueuedSaleError, removeQueuedSale, QueuedSale } from '../offlineQueue';
+import { getQueuedSales, queueSale, QueuedSale, syncQueuedSales as syncQueuedSalesWithApi } from '../offlineQueue';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
 import { Empty, PrimaryButton, ScrollScreen, SecondaryButton } from '../components/ui';
@@ -55,36 +55,13 @@ export default function Register() {
       return;
     }
     setSyncing(true);
-    let sent = 0;
-    let stoppedOnConflict = false;
     try {
-      for (const queued of queue) {
-        try {
-          await api.createSale({ ...queued.body, clientRef: queued.clientRef });
-          await removeQueuedSale(queued.clientRef);
-          sent += 1;
-        } catch (e) {
-          if (e instanceof ApiError && e.status === 409) {
-            // The server already accepted this idempotency key. It is safe to
-            // remove the local copy without creating a duplicate sale.
-            await removeQueuedSale(queued.clientRef);
-            sent += 1;
-            continue;
-          }
-          if (e instanceof ApiError && e.status === 0) break;
-          await recordQueuedSaleError(
-            queued.clientRef,
-            e instanceof Error ? e.message : 'Could not sync this sale.',
-          );
-          stoppedOnConflict = true;
-          break;
-        }
-      }
+      const result = await syncQueuedSalesWithApi((body) => api.createSale(body));
       const remaining = await getQueuedSales();
       setQueuedSales(remaining);
-      if (sent > 0 && remaining.length === 0) {
-        Alert.alert('Waiting sales sent', `${sent} cash/check sale${sent === 1 ? '' : 's'} saved.`);
-      } else if (stoppedOnConflict) {
+      if (result.sent > 0 && result.remaining === 0) {
+        Alert.alert('Waiting sales sent', `${result.sent} cash/check sale${result.sent === 1 ? '' : 's'} saved.`);
+      } else if (result.stoppedOnError) {
         setError('A waiting sale needs review before the next one can sync.');
       }
     } finally {
@@ -94,11 +71,7 @@ export default function Register() {
 
   useEffect(() => {
     void refreshQueuedSales();
-    const subscription = AppState.addEventListener('change', (nextState) => {
-      if (nextState === 'active') void syncQueuedSales();
-    });
-    return () => subscription.remove();
-  }, [refreshQueuedSales, syncQueuedSales]);
+  }, [refreshQueuedSales]);
 
   const priced = products.filter((p) => p.priceCents !== null && p.stock > 0);
   const subtotal = ticket.reduce((sum, l) => sum + (l.product.priceCents ?? 0) * l.qty, 0);
