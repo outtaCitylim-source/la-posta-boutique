@@ -58,8 +58,11 @@ requireThat(expo.name === "La Posta Boutique", "app.json name must remain La Pos
 requireThat(expo.ios?.bundleIdentifier === "com.laposta.boutique", "iOS bundle identifier changed unexpectedly");
 requireThat(expo.android?.package === "com.laposta.boutique", "Android package changed unexpectedly");
 requireThat(expo.ios?.supportsTablet === true, "iOS supportsTablet must remain enabled for iPad");
-requireThat(Array.isArray(expo.plugins) && expo.plugins.includes("expo-camera"), "expo-camera must remain configured");
-requireThat(Array.isArray(expo.plugins) && expo.plugins.includes("expo-secure-store"), "expo-secure-store must remain configured");
+const plugins = Array.isArray(expo.plugins) ? expo.plugins : [];
+const hasPlugin = (name) =>
+  plugins.some((plugin) => plugin === name || (Array.isArray(plugin) && plugin[0] === name));
+requireThat(hasPlugin("expo-camera"), "expo-camera must remain configured");
+requireThat(hasPlugin("expo-secure-store"), "expo-secure-store must remain configured");
 
 requireThat(/default:\s*ios/.test(workflow), "EAS workflow default platform must remain ios");
 requireThat(/default:\s*development/.test(workflow), "EAS workflow default profile must remain development");
