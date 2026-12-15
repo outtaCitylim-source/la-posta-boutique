@@ -681,7 +681,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
             throw err(400, "INSUFFICIENT_TENDER", "Tendered amount is less than the total.");
           }
         }
-        const created = await store.createSaleIfNew({
+        const created = await store.createSaleWithInventory({
           clientRef,
           method,
           paymentStatus,
@@ -699,12 +699,11 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           status: "completed",
           refundedCents: 0,
           createdBy: staff.id,
-        });
+        }, staff.id);
         if (!created.created) {
           return ok(200, { sale: created.sale, duplicate: true });
         }
         const sale = created.sale;
-        await decrementForSale(store, sale.id, items, staff.id);
         await audit(store, staff, "sale.complete", {
           saleId: sale.id,
           receiptNumber: sale.receiptNumber,
@@ -728,15 +727,18 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           throw err(400, "REFUND_TOO_LARGE", `Only ${refundable} cents remain refundable on this sale.`);
         }
         const full = amountCents === sale.totalCents && sale.refundedCents === 0;
-        if (full) {
-          // Full refund restores stock (ledger-only).
-          await restoreForSale(store, sale.id, sale.items, `Full refund of ${sale.receiptNumber}`, staff.id);
-        }
-        const updated = (await store.updateSale(id, {
-          refundedCents: sale.refundedCents + amountCents,
-          status: sale.refundedCents + amountCents >= sale.totalCents ? "refunded" : sale.status,
-          paymentStatus: "refunded" as PaymentStatus,
-        }))!;
+        const updated = (await store.settleSale(
+          id,
+          {
+            refundedCents: sale.refundedCents + amountCents,
+            status: sale.refundedCents + amountCents >= sale.totalCents ? "refunded" : sale.status,
+            paymentStatus: "refunded" as PaymentStatus,
+          },
+          full ? sale.items : [],
+          full,
+          `Full refund of ${sale.receiptNumber}`,
+          staff.id,
+        ))!;
         await audit(store, staff, "sale.refund", {
           saleId: id,
           amountCents,
@@ -753,11 +755,17 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         if (!sale) throw err(404, "SALE_NOT_FOUND", "No such sale.");
         if (sale.status === "voided") throw err(409, "ALREADY_VOIDED", "Sale is already voided.");
         if (sale.status === "refunded") throw err(409, "ALREADY_REFUNDED", "A refunded sale cannot be voided.");
-        await restoreForSale(store, sale.id, sale.items, `Void of ${sale.receiptNumber}`, staff.id);
-        const updated = (await store.updateSale(id, {
-          status: "voided",
-          paymentStatus: "voided" as PaymentStatus,
-        }))!;
+        const updated = (await store.settleSale(
+          id,
+          {
+            status: "voided",
+            paymentStatus: "voided" as PaymentStatus,
+          },
+          sale.items,
+          true,
+          `Void of ${sale.receiptNumber}`,
+          staff.id,
+        ))!;
         await audit(store, staff, "sale.void", { saleId: id, reason: optStr(b.reason, 300) });
         return ok(200, { sale: updated });
       }
