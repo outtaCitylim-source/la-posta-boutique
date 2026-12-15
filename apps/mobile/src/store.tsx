@@ -62,6 +62,10 @@ interface AppState {
   productsLoading: boolean;
   /** True when the catalog shown is the approved seed list, not live API data. */
   usingSeedFallback: boolean;
+  /** Full authenticated catalog for staff Register and Products, including hidden items. */
+  staffProducts: Product[];
+  staffProductsLoading: boolean;
+  usingStaffSeedFallback: boolean;
   apiConfigured: boolean;
   apiConnection: ApiConnectionState;
   apiHealth: ApiHealth | null;
@@ -69,6 +73,7 @@ interface AppState {
   business: Business;
   settings: Settings;
   refreshCatalog: () => Promise<void>;
+  refreshStaffCatalog: () => Promise<void>;
 }
 
 const AppContext = createContext<AppState | null>(null);
@@ -86,6 +91,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
   const [productsLoading, setProductsLoading] = useState(true);
   const [usingSeedFallback, setUsingSeedFallback] = useState(true);
+  const [staffProducts, setStaffProducts] = useState<Product[]>(SEED_PRODUCTS);
+  const [staffProductsLoading, setStaffProductsLoading] = useState(false);
+  const [usingStaffSeedFallback, setUsingStaffSeedFallback] = useState(true);
   const [apiConnection, setApiConnection] = useState<ApiConnectionState>('checking');
   const [apiHealth, setApiHealth] = useState<ApiHealth | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -148,6 +156,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const refreshStaffCatalog = useCallback(async () => {
+    if (!staff) {
+      setStaffProducts(SEED_PRODUCTS);
+      setUsingStaffSeedFallback(true);
+      setStaffProductsLoading(false);
+      return;
+    }
+    setStaffProductsLoading(true);
+    try {
+      const live = await api.getAdminProducts();
+      setStaffProducts(live);
+      setUsingStaffSeedFallback(false);
+    } catch {
+      // Keep the last staff catalog, or the approved seed if this is first load.
+      setStaffProducts((previous) => (previous.length > 0 ? previous : SEED_PRODUCTS));
+      setUsingStaffSeedFallback(true);
+    } finally {
+      setStaffProductsLoading(false);
+    }
+  }, [staff]);
+
   useEffect(() => {
     if (booted.current) return;
     booted.current = true;
@@ -157,6 +186,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       await refreshCatalog();
     })();
   }, [refreshCatalog]);
+
+  useEffect(() => {
+    void refreshStaffCatalog();
+  }, [refreshStaffCatalog]);
 
   const signIn = useCallback(async (session: StaffSession) => {
     await api.saveSession(session);
@@ -200,6 +233,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       products,
       productsLoading,
       usingSeedFallback,
+      staffProducts,
+      staffProductsLoading,
+      usingStaffSeedFallback,
       apiConfigured,
       apiConnection,
       apiHealth,
@@ -207,6 +243,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       business,
       settings,
       refreshCatalog,
+      refreshStaffCatalog,
     }),
     [
       staff,
@@ -219,6 +256,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       products,
       productsLoading,
       usingSeedFallback,
+      staffProducts,
+      staffProductsLoading,
+      usingStaffSeedFallback,
       apiConfigured,
       apiConnection,
       apiHealth,
@@ -226,6 +266,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       business,
       settings,
       refreshCatalog,
+      refreshStaffCatalog,
     ],
   );
 
