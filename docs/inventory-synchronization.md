@@ -53,4 +53,6 @@ After migration, verify only the staging host:
 
 This migration is staging-only. It does not authorize a production migration, Dana's production PIN, live Stripe/Square/Clover credentials, or App Store/Google Play submission.
 
-The reference fix does not by itself prove that every multi-step sale/order workflow is transactionally atomic under a database/network failure. The guarded staging evidence and a follow-up transaction/concurrency test remain required before public launch. Do not describe the current branch as public-release ready from this migration alone.
+Register sale creation plus its sale movements now run through one Postgres transaction. Full refund and void settlement also write the restore movement and payment/refund state in one transaction. The adapter locks the product variant while checking the ledger balance, so concurrent durable sales cannot oversell the same variant through this path. The public reserve-order path still needs its own end-to-end concurrency evidence before a public launch.
+
+The guarded staging evidence workflow remains required. It must prove the current deployed adapter, the additive migration, duplicate-tap behavior, refund/void cleanup, closeout, and photo persistence. Do not describe the current branch as public-release ready from this migration alone.
