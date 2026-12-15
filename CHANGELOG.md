@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.7-inventory-synchronization-and-atomic-register — 2026-12-15
+
+- Fixed the durable Postgres inventory path so refSaleId and refOrderId are written and returned instead of being dropped.
+- Added the idempotent db/migrations/20261215_inventory_sync.sql migration and documented the exact staging-only migration and verification sequence in docs/inventory-synchronization.md.
+- Made register sale creation plus sale movements, and full refund/void settlement plus restore movements, commit through one Postgres transaction with variant locking against oversell.
+- Added a movement-reference regression test. The new authoritative source run CI 49476637851 passed 42/42 API tests, typecheck, route/isolation guards, Expo config, web export, and mobile validation; staging smoke run 49476637876 passed.
+- Public release remains NO-GO: no production writes, real payment data, App Store submission, or Google Play submission.
+
 ## 0.1.6-staging-evidence-and-auth-normalization — 2026-12-15
 
 - Normalized the Expo staff claim/login responses to the mobile `active`/session model instead of exposing the API's `isActive` field directly.
