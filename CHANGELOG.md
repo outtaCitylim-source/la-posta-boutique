@@ -3,8 +3,8 @@
 ## 0.1.4-staging-hardening-refresh — 2026-12-14
 
 - Promoted the canonical current status to [docs/launch-readiness.md](docs/launch-readiness.md).
-- Made the current automated total **41/41 API tests passed, 0 failed** in [CI run 49467582540](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49467582540). Older 23, 29/29, and 37/37 snapshots remain historical.
-- Reconciled the release and device checklists to [staging smoke run 49467582639](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49467582639), the application hardening baseline 07f3434, and the durable Postgres health contract.
+- Made the current automated total **41/41 API tests passed, 0 failed** in [CI run 49469386835](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49469386835). Older 23, 29/29, and 37/37 snapshots remain historical.
+- Reconciled the release and device checklists to [staging smoke run 49469386747](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49469386747), the application hardening baseline 07f3434, and the durable Postgres health contract.
 - Added [docs/ios-development-handoff.md](docs/ios-development-handoff.md) with the exact Apple Developer, device-registration, EAS credentials, physical iPhone/iPad build, install, and evidence sequence.
 - Clarified that the prior iOS artifact is Simulator-only and the prior Android artifact is historical packaging evidence; the current-code Android rebuild is blocked by the Expo Free-plan quota until January 1, 2027.
 - Updated the manual EAS workflow default to iOS so a physical-device preparation run does not accidentally request another Android build while that quota is exhausted.
