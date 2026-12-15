@@ -36,6 +36,7 @@ Scope: codex/staging-native-final and the canonical staging alias only. No produ
 
 - The current-code Android staging attempt [run 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) reached Expo, linked the project, passed prerequisites, and uploaded the source, but Expo refused to queue the build because the drich710 Free plan has exhausted its Android quota until January 1, 2027. This is an Expo account-capacity blocker, not an application test failure. Do not keep retrying it.
 - A prior Android EAS artifact remains available as historical staging packaging evidence, but it is not a current-code binary for this head.
+- A quota-independent current-code fallback is prepared: the manual Gradle APK workflow and manual hosted emulator smoke workflow use the committed lockfile, current action majors, the EAS/staging guard, and no Expo Android quota.
 - A prior iOS Simulator EAS artifact exists, but it is simulator-only. Physical iPhone/iPad evidence requires the active Apple Developer membership, registered devices, EAS-managed credentials, and the development profile. See [docs/ios-development-handoff.md](ios-development-handoff.md).
 
 ## Still requires a human/business decision
