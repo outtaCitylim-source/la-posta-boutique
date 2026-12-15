@@ -27,7 +27,7 @@ interface TicketLine {
 }
 
 export default function Register() {
-  const { products, settings, staff } = useApp();
+  const { staffProducts: products, settings, staff } = useApp();
   const [ticket, setTicket] = useState<TicketLine[]>([]);
   const [sizePick, setSizePick] = useState<Record<number, string>>({});
   const [method, setMethod] = useState<PaymentMethod>('cash');
