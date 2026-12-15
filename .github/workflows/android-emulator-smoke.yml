@@ -1,10 +1,8 @@
 name: La Posta Android emulator smoke
 
 'on':
+  # Manual-only so emulator capacity is used for an intentional evidence run.
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/android-emulator-smoke.yml
 
 permissions:
   contents: read
@@ -22,9 +20,9 @@ jobs:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -42,10 +40,13 @@ jobs:
           grep -q '"schemaReady":true' /tmp/la-posta-health.json
           grep -q '"durableStoreReady":true' /tmp/la-posta-health.json
 
+      - name: Verify EAS and app staging configuration
+        run: node ../../scripts/verify-eas-staging-config.mjs
+
       - name: Install mobile dependencies
         run: |
-          npm install --no-audit --no-fund --package-lock=false
-          rm -f package-lock.json
+          npm ci --ignore-scripts --no-audit --no-fund
+          test -s package-lock.json
 
       - name: Generate Gradle wrapper from isolated project
         working-directory: apps/mobile/android
@@ -114,7 +115,7 @@ jobs:
 
       - name: Upload Android emulator evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: la-posta-android-emulator-evidence-${{ github.run_id }}
           path: artifacts
