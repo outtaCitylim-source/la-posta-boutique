@@ -7,8 +7,8 @@ The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dan
 - Branch: codex/staging-native-final.
 - Canonical branch: codex/staging-native-final. It includes the durable inventory-reference migration, staging workflow hardening, mobile build validation guard, launch-documentation drift guard, and post-evidence approved-catalog assertions.
 - API: https://la-posta-boutique-staging.vercel.app.
-- Current source baseline: [CI run 49485680615](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49485680615), 43/43 API tests passed, typecheck/config/export validation passed.
-- Current staging smoke: [run 49485680621](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49485680621), Postgres/schema/durable-store ready, 11 products / 81 units, public reads passed, admin guards protected.
+- Current source baseline: [CI run 49488420611](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49488420611), 43/43 API tests passed, typecheck/config/export validation passed.
+- Current staging smoke: [run 49488413738](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49488413738), Postgres/schema/durable-store ready, 11 products / 81 units, public reads passed, admin guards protected.
 - Live schema evidence: [migration run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) and successful [backup/restore run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531), artifact [16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339).
 - Expo project: drich710/la-posta-boutique.
 - Bundle/package identity: com.laposta.boutique. Treat it as a staging placeholder until Dana approves the final identity.

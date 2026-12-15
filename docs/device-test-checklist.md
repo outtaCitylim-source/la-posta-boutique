@@ -6,8 +6,8 @@ This is the required device-testing milestone before the app can be called relea
 
 - Canonical branch: codex/staging-native-final.
 - Canonical branch: codex/staging-native-final. The branch includes the durable inventory-reference migration, mobile build validation guard, launch-documentation drift guard, and post-evidence approved-catalog assertions.
-- Current source gate: [CI run 49485680615](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49485680615), 43/43 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
-- Current staging smoke: [run 49485680621](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49485680621), health/catalog/public reads passed and unauthenticated admin routes returned 401.
+- Current source gate: [CI run 49488420611](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49488420611), 43/43 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
+- Current staging smoke: [run 49488413738](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49488413738), health/catalog/public reads passed and unauthenticated admin routes returned 401.
 - Staging schema migration: [run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied the additive inventory-sync migration and verified two reference columns and two indexes.
 - Backup/restore: [run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531) attempt 2 passed with [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339).
 - Canonical API: https://la-posta-boutique-staging.vercel.app.
