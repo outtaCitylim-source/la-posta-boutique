@@ -15,6 +15,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node scripts/verify-launch-docs.mjs
       - run: npm test
       - run: npm run typecheck
       - run: node scripts/verify-eas-staging-config.mjs

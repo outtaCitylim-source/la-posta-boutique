@@ -1,0 +1,57 @@
+import fs from "node:fs";
+
+const read = (path) => fs.readFileSync(path, "utf8");
+
+const authorityPath = "docs/launch-readiness.md";
+const authority = read(authorityPath);
+const countMatch = authority.match(/\*\*(\d+) API tests passed, 0 failed\*\*/);
+if (!countMatch) throw new Error("launch-readiness.md has no authoritative API test count");
+const testCount = Number(countMatch[1]);
+const currentPair = `${testCount}/${testCount}`;
+
+const link = (label) => {
+  const match = authority.match(new RegExp("\\[" + label + " (\\d+)\\]\\(([^)]+)\\)"));
+  if (!match) throw new Error(`launch-readiness.md has no current ${label} link`);
+  return { id: match[1], url: match[2] };
+};
+
+const ci = link("CI run");
+const smoke = link("Staging smoke run");
+
+for (const path of [
+  "README.md",
+  "docs/release-checklist.md",
+  "docs/device-test-checklist.md",
+  "apps/mobile/README.md",
+]) {
+  const content = read(path);
+  if (!content.includes(ci.url)) throw new Error(`${path} is missing current CI link ${ci.id}`);
+  if (!content.includes(smoke.url)) throw new Error(`${path} is missing current staging smoke link ${smoke.id}`);
+  if (!content.includes(currentPair)) throw new Error(`${path} is missing current test count ${currentPair}`);
+}
+
+for (const stale of [
+  "49476637851",
+  "49476637876",
+  "48710867855",
+  "16485726227",
+]) {
+  for (const path of [
+    "README.md",
+    "docs/release-checklist.md",
+    "docs/device-test-checklist.md",
+    "apps/mobile/README.md",
+  ]) {
+    if (read(path).includes(stale)) throw new Error(`${path} contains stale current-status reference ${stale}`);
+  }
+}
+
+for (const required of [
+  "49478899697",
+  "49478620531",
+  "16851320339",
+]) {
+  if (!authority.includes(required)) throw new Error(`launch-readiness.md is missing current evidence ${required}`);
+}
+
+console.log(`LAUNCH_DOCS_PASSED: authoritative=${testCount}/${testCount}, ci=${ci.id}, smoke=${smoke.id}, migration=49478899697, backup=49478620531`);
