@@ -62,6 +62,7 @@ const evidence = {
   product: {},
   cashSale: {},
   checkSale: {},
+  refundSale: {},
   closeout: {},
 };
 
@@ -70,6 +71,8 @@ let cashSaleId = null;
 let cashVoided = false;
 let checkSaleId = null;
 let checkVoided = false;
+let refundSaleId = null;
+let refundRestored = false;
 
 try {
   const login = await call("/api/v1/auth/staff/login", {
@@ -167,6 +170,42 @@ try {
   expect(checkVoid.status === 200 && voidedCheckSale.status === "voided", "Check sale was not voided cleanly.");
   checkVoided = true;
 
+  const refundBody = {
+    method: "cash",
+    clientRef: ref("staging-refund"),
+    discountPct: 0,
+    tenderedCents: 11000,
+    items: [item],
+  };
+  const refundSaleResponse = await call("/api/v1/sales", { method: "POST", token, body: refundBody });
+  const refundSale = unwrap(refundSaleResponse.body, "sale");
+  refundSaleId = Number(refundSale.id);
+  expect(refundSaleResponse.status === 201 && Number.isInteger(refundSaleId), "Refund evidence sale was not created with a numeric id.");
+  expect(Number(refundSale.totalCents) === 10706, "Refund evidence sale total did not equal $107.06.");
+
+  const refundResponse = await call("/api/v1/sales/" + refundSaleId + "/refund", {
+    method: "POST",
+    token,
+    body: { amountCents: 10706, note: "Automated staging evidence; restore immediately." },
+  });
+  const refundedSale = unwrap(refundResponse.body, "sale");
+  expect(
+    refundResponse.status === 200 &&
+      refundedSale.status === "refunded" &&
+      refundedSale.paymentStatus === "refunded" &&
+      Number(refundedSale.refundedCents) === 10706,
+    "Full cash refund did not restore the sale truthfully.",
+  );
+  refundRestored = true;
+  evidence.refundSale = {
+    id: refundSaleId,
+    receiptNumber: refundSale.receiptNumber,
+    totalCents: Number(refundedSale.totalCents),
+    refundedCents: Number(refundedSale.refundedCents),
+    status: refundedSale.status,
+    paymentStatus: refundedSale.paymentStatus,
+  };
+
   const afterResponse = await call("/api/v1/products", { token });
   const afterProducts = afterResponse.body.products || [];
   const afterBelt = afterProducts.find((product) => Number(product.id) === Number(belt.id));
@@ -183,6 +222,10 @@ try {
   }
   if (token && checkSaleId && !checkVoided) {
     try { await call("/api/v1/sales/" + checkSaleId + "/void", { method: "POST", token, body: { reason: "Automated cleanup after failed staging evidence." } }); } catch {}
+  }
+  if (token && refundSaleId && !refundRestored) {
+    try { await call("/api/v1/sales/" + refundSaleId + "/refund", { method: "POST", token, body: { amountCents: 10706, note: "Automated cleanup after failed staging evidence." } }); } catch {}
+    try { await call("/api/v1/sales/" + refundSaleId + "/void", { method: "POST", token, body: { reason: "Automated cleanup after failed staging evidence." } }); } catch {}
   }
   if (token) {
     try { await call("/api/v1/auth/staff/logout", { method: "POST", token }); } catch {}
