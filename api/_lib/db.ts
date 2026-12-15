@@ -56,6 +56,7 @@ import {
   type Session,
   type Device,
   type Sale,
+  type SaleItem,
   type NewSale,
   type SaleCreateResult,
   type Order,
@@ -90,8 +91,15 @@ export function sameId(left: DbId | null | undefined, right: DbId | null | undef
   return leftId !== null && rightId !== null && leftId === rightId;
 }
 
+type QueryResult = { rows: Record<string, unknown>[] };
+type QueryRunner = (text: string, params?: unknown[]) => Promise<QueryResult>;
+type PoolClientLike = {
+  query: QueryRunner;
+  release: () => void;
+};
 type PoolLike = {
-  query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
+  query: QueryRunner;
+  connect?: () => Promise<PoolClientLike>;
   end: () => Promise<void>;
   on?: (event: "error", listener: (error: Error) => void) => void;
 };
@@ -222,6 +230,28 @@ export class PostgresStore implements Store {
     await this.ready;
     const res = await this.pool.query(text, params);
     return res.rows;
+  }
+
+  private async withTransaction<T>(fn: (query: QueryRunner) => Promise<T>): Promise<T> {
+    await this.ready;
+    if (!this.pool.connect) throw new Error("TRANSACTIONS_UNAVAILABLE");
+    const client = await this.pool.connect();
+    const query: QueryRunner = (text, params = []) => client.query(text, params);
+    try {
+      await query("BEGIN");
+      const result = await fn(query);
+      await query("COMMIT");
+      return result;
+    } catch (error) {
+      try {
+        await query("ROLLBACK");
+      } catch {
+        // Preserve the original failure.
+      }
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   /** Bootstrap the core schema if missing, create aux tables, and seed business 1. */
@@ -549,10 +579,23 @@ export class PostgresStore implements Store {
       createdAt: new Date(r.created_at as string).toISOString(),
     }));
   }
-  async addMovement(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<Movement> {
-    const vid = await this.variantIdFor(m.productId);
-    if (!vid) throw new Error("PRODUCT_NOT_FOUND");
-    const rows = await this.q(
+  private async insertMovementWithQuery(
+    query: QueryRunner,
+    m: Omit<Movement, "id" | "businessId" | "createdAt">,
+  ): Promise<Movement> {
+    const variants = await query(
+      "SELECT id FROM product_variants WHERE business_id=$1 AND product_id=$2 ORDER BY id LIMIT 1 FOR UPDATE",
+      [BUSINESS_ID, m.productId],
+    );
+    if (!variants.length) throw new Error("PRODUCT_NOT_FOUND");
+    const vid = variants[0].id as number;
+    const balances = await query(
+      "SELECT COALESCE(SUM(qty_delta),0) AS total FROM inventory_movements WHERE business_id=$1 AND variant_id=$2",
+      [BUSINESS_ID, vid],
+    );
+    const balance = Number(balances[0]?.total ?? 0);
+    if (balance + m.qtyDelta < 0) throw new Error("OUT_OF_STOCK");
+    const rows = await query(
       "INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason, ref_order_id, ref_sale_id, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id, created_at",
       [BUSINESS_ID, vid, toDbKind(m.kind), m.qtyDelta, m.reason, m.refOrderId, m.refSaleId, m.createdBy],
     );
@@ -562,6 +605,10 @@ export class PostgresStore implements Store {
       businessId: BUSINESS_ID,
       createdAt: new Date(rows[0].created_at as string).toISOString(),
     };
+  }
+
+  async addMovement(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<Movement> {
+    return this.withTransaction((query) => this.insertMovementWithQuery(query, m));
   }
 
   // -- staff / sessions / devices ---------------------------------------------------
