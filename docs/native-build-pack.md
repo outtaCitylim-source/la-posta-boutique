@@ -1,62 +1,78 @@
 # La Posta Native Build Pack
 
-Updated December 10, 2026. This is the active staging handoff for the La Posta ecosystem.
+**Current handoff:** December 15, 2026  
+**Scope:** canonical staging only; no store submission.
 
-Current status and the authoritative test count live in [docs/launch-readiness.md](launch-readiness.md). This pack is supporting evidence and an operator handoff.
+This is the active operator handoff for building and testing the native clients. The current status and test count remain authoritative in [docs/launch-readiness.md](launch-readiness.md).
 
-## Product direction
+## Canonical targets
 
-La Posta uses one Expo/React Native codebase for iPhone, iPad, and Android. iPhone and iPad are the primary business surfaces. Mac uses the responsive web/business surface against the same API. Android preserves the same catalog, register, inventory, orders, people, money, payments, and guide workflows.
+- Branch: codex/staging-native-final
+- API: https://la-posta-boutique-staging.vercel.app
+- Expo project: drich710/la-posta-boutique
+- Package/bundle placeholder: com.laposta.boutique
+- Environment: staging
+- API/source authority: 42/42 API tests passed; latest post-hardening CI is [49482242753](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49482242753).
+- Latest smoke: [49482242864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49482242864).
 
-No store submission or production write is part of this build.
+## Source gate
 
-## Verified code state
+From apps/mobile:
 
-- Branch: `codex/staging-native-final`
-- Current branch head is `4c973a7d`; the implementation/mobile validation change is `7a3b05d`. Documentation-only commits may advance the branch head.
-- The Expo Actions token is configured and accepted. The current Android retry passed dependency installation, isolated Gradle-wrapper generation, and Expo project initialization/linking.
-- CI and staging smoke for the current branch pass: [CI run 48490691847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490691847) and [staging smoke run 48490691874](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490691874).
-- The manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) supports `development` and `development-simulator` profiles, uses a 120-minute timeout, and has passed CI.
-- The EAS workflow refuses any API base URL other than `https://la-posta-boutique-staging.vercel.app`.
-- iPad support, rotation, wide business rail, keyboard-safe screens, camera-only Android permission, and staging/schema banners are implemented.
-- Staff tokens are stored in Expo SecureStore.
-- Cash/check offline failures now persist locally with the original `clientRef`, retry when the app becomes active, and show a pending count. Card and processor-backed tenders are never silently queued.
-- The backend durability gate is green in CI 48490691847: the generated runtime schema matches `db/schema.sql`, empty staging bootstraps safely, concurrent duplicate-table races are the only tolerated bootstrap failure, and `staff_sessions` stores SHA-256 bearer-token hashes.
-- The native product-photo feature uses CameraView, validates compressed image data, uploads through the authenticated API, persists in `media_assets`, reloads in the catalog, and supports removal. Physical-device/live Neon evidence remains open; external object storage can replace the bounded Postgres media adapter later if scale requires it.
+    npm ci --ignore-scripts --no-audit --no-fund
+    npm run validate
 
-## Artifact state
+The EAS, Android local, and Android emulator workflows run the staging URL guard and the source validation gate before building. A passing source gate is not physical-device evidence.
 
-The verified Android artifact remains usable. A later Android rebuild was refused only because the Expo Free-plan monthly Android quota was exhausted; a new build requires the Jan. 1, 2027 reset or approved Expo plan/credits.
+## Android path
 
-- Current Android EAS development build is verified: [run 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065), [artifact 16366139314](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16366139314), and Expo build [23096336-2396-408a-9127-a573d36a7f0c](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/23096336-2396-408a-9127-a573d36a7f0c); the retained artifact contains the staging APK, package `com.laposta.boutique`, and no store submission.
-- iOS Simulator development build is verified successful: [EAS build `bc0f1b10`](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190). The physical-device attempt [run 48432092023](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48432092023) reached Expo but could not find an iOS distribution certificate/profile, so no `.ipa` was produced. Physical iPhone/iPad evidence remains open.
-- Physical evidence has not yet been run for Android, iPhone, iPad, or Mac.
-- App Store Connect and Google Play: no submissions.
+The current-code EAS Android attempt is blocked by the Expo Free-plan quota until January 1, 2027. Do not retry EAS Android while the quota is exhausted.
 
-## Backend and storage gates
+Run the current-code local APK workflow instead:
 
-Neon is linked to Vercel staging. The canonical final-branch live deployment reports Postgres schema ready with 11 products, 81 units, and the approved belt price. Final-branch staging migration, seed safety, and invariant verification passed in [run 47982930864](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864), with retained [artifact 16131879458](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/47982930864/artifacts/16131879458); backup/restore is also complete in [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) with retained [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
+[Android local development](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml)
 
-```
-configuredStoreMode: postgres
-storeStatus: ready
-schemaReady: true
-durableStoreReady: true
-products: 11
-units: 81
-beltPriceCents: 9890
-```
+Then run:
 
-The final-branch staging migration, seed, invariant checks, and backup/restore are complete. [Backup/restore run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) restored the Neon staging dump into an ephemeral PostgreSQL 17 service and passed the same invariants; retained JSON evidence: [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223). The workflow never retains the database dump or writes production. The older two-database workflow remains available when a separate disposable `STAGING_RESTORE_DATABASE_URL` is explicitly supplied.
+[Android emulator smoke](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml)
 
-The current final-branch Vercel deployment is READY at [canonical staging project](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging), and the canonical staging domain is bound to it. Live health currently reports Postgres ready, schema ready, durable storage ready, and zero missing tables. Its staging smoke rerun is green; no pilot is approved until native device evidence and Dana's pilot sign-off are complete.
+The local workflow creates an ephemeral debug signing key, builds assembleDebug, writes a staging manifest and SHA-256, and uploads the APK. It does not submit to Google Play. A real Android install is still required for device evidence.
 
-## Required build sequence
+## iOS path
 
-1. [x] Run the manual-only [staging backup/restore evidence workflow](../.github/workflows/staging-backup-restore.yml); [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) passed and retained [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
-2. [x] Verify the current-branch Android EAS artifact and iOS Simulator build. [ ] Configure Apple distribution credentials for the manual iOS device workflow.
-3. Install the current builds on physical devices and complete the checklist.
-4. Complete the photo storage path, then record photo evidence.
-5. Dana runs the isolated cash/check pilot and reviews policies, prices, photos, and launch answers.
-6. Only after those gates pass may a separate store-release decision be considered. This pack does not authorize submission.
+The existing [iOS Simulator build](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) is simulator-only.
 
+After Apple Developer access is active:
+
+    cd apps/mobile
+    npm ci
+    npm run validate
+    npx eas-cli@latest device:create
+    npx eas-cli@latest device:list
+    npx eas-cli@latest credentials -p ios
+    npx eas-cli@latest build --platform ios --profile development --wait
+
+For GitHub Actions choose the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) with:
+
+    Branch: codex/staging-native-final
+    Platform: ios
+    Profile: development
+
+Do not choose development-simulator for physical-device evidence. Apple passwords, certificates, private keys, UDIDs, and Expo tokens stay in secure prompts or secrets.
+
+## Evidence to retain
+
+For each build record:
+
+- Build ID and URL.
+- Commit/branch.
+- Platform and profile.
+- Staging API host.
+- Package/bundle identifier.
+- Device model and OS for physical tests.
+- Tester, timestamp, screenshots, receipt IDs, and pass/fail.
+- Sanitized artifact only.
+
+## Release boundary
+
+A native build proves packaging, not pilot readiness. The guarded staging write/photo workflows, physical-device checklist, Dana's business-data/pilot approval, payment matrix, and final release metadata remain open. No App Store Connect or Google Play submission is part of this handoff.

@@ -23,6 +23,10 @@ for (const path of [
   "docs/release-checklist.md",
   "docs/device-test-checklist.md",
   "apps/mobile/README.md",
+  "docs/internal-pilot-readiness.md",
+  "docs/release-evidence-index.md",
+  "docs/native-build-pack.md",
+  "docs/staging-native-build-runbook.md",
 ]) {
   const content = read(path);
   if (!content.includes(ci.url)) throw new Error(`${path} is missing current CI link ${ci.id}`);
