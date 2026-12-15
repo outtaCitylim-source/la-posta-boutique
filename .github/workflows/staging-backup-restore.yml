@@ -6,6 +6,11 @@ name: La Posta staging backup and restore evidence
       - codex/staging-native-final
     paths:
       - .github/workflows/staging-backup-restore.yml
+      - db/schema.sql
+      - db/migrations/**
+      - scripts/migrate.mjs
+      - scripts/verify-staging-db.mjs
+      - scripts/verify-staging.mjs
   workflow_dispatch:
 
 permissions:
