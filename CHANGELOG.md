@@ -5,7 +5,7 @@
 - Normalized the Expo staff claim/login responses to the mobile `active`/session model instead of exposing the API's `isActive` field directly.
 - Extended the guarded staging evidence verifier to cover a synthetic full refund in addition to cash/check sale math, duplicate-tap idempotency, void cleanup, stock restoration, and closeout.
 - Upgraded the manual-only staging evidence workflow to include synthetic photo persist/reload/restore evidence, serialized runs, explicit `YES` authorization, and sanitized evidence manifests.
-- Recorded the current verification baseline: [CI run 49474269827](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49474269827) and [staging smoke run 49474269688](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49474269688) both passed; the source suite remains 41/41 with 0 failures.
+- Recorded the current verification baseline: [CI run 49474801192](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49474801192) and [staging smoke run 49474801237](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49474801237) both passed; the source suite remains 41/41 with 0 failures.
 - Public release remains NO-GO: no production writes, real payment data, App Store submission, or Google Play submission.
 
 
