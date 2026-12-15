@@ -248,6 +248,32 @@ describe("money rules", () => {
     assert.equal(sale.changeCents, 294);
   });
 
+  test("sale and restore movements retain the sale reference", async () => {
+    const { call, ownerToken } = await setup();
+    const created = await call("POST", "/sales", saleBody({ clientRef: "inventory-ref-sale-test" }), ownerToken);
+    assert.equal(created.status, 201);
+    const sale = (created.body as { sale: { id: number } }).sale;
+
+    const movements = await call("GET", "/inventory/movements", undefined, ownerToken, { productId: "8" });
+    assert.equal(movements.status, 200);
+    const saleMovement = (movements.body as {
+      movements: { kind: string; refSaleId: number | null; refOrderId: number | null; qtyDelta: number }[];
+    }).movements.find((movement) => movement.refSaleId === sale.id && movement.kind === "sale");
+    assert.ok(saleMovement);
+    assert.equal(saleMovement?.refOrderId, null);
+    assert.equal(saleMovement?.qtyDelta, -1);
+
+    const voided = await call("POST", `/sales/${sale.id}/void`, { reason: "inventory reference test" }, ownerToken);
+    assert.equal(voided.status, 200);
+
+    const after = await call("GET", "/inventory/movements", undefined, ownerToken, { productId: "8" });
+    const returnMovement = (after.body as {
+      movements: { kind: string; refSaleId: number | null; qtyDelta: number }[];
+    }).movements.find((movement) => movement.refSaleId === sale.id && movement.kind === "return");
+    assert.ok(returnMovement);
+    assert.equal(returnMovement?.qtyDelta, 1);
+  });
+
   test("check sale stays pending and requires a check number", async () => {
     const { call, ownerToken } = await setup();
     const noNumber = await call(
