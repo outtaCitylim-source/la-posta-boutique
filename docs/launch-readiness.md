@@ -8,7 +8,7 @@ This document is the single current source of truth for launch status and the au
 
 ## Authoritative automated count
 
-- **42 API tests passed, 0 failed** in [CI run 49476637851](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49476637851) from the current canonical staging branch.
+- **42 API tests passed, 0 failed** in [CI run 49478899791](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899791) from the current canonical staging branch.
 - The same run passed API typecheck, the EAS staging-config guard, staging-isolation, health-route, payment-route, public-storefront guards, Expo config validation, web export, and mobile TypeScript validation.
 - **Use 42/42 as the current count.** The 23 in older README text, 29/29 in the Dec. 7 changelog entry, 37/37 in the Dec. 10 handoff, and older 36-test notes are historical or stale references.
 
@@ -17,12 +17,13 @@ This document is the single current source of truth for launch status and the au
 - Branch: codex/staging-native-final.
 - Application hardening baseline: [07f3434](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07f3434bad6ae40328d2863c9c8ff0142d806307), extended by the mobile API-contract and staff-catalog fixes on the current branch.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
-- [Staging smoke run 49476637876](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49476637876) passed against the canonical alias.
+- [Staging smoke run 49478899735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899735) passed against the canonical alias.
+- The protected [staging database verification run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied `db/schema.sql` plus `db/migrations/20261215_inventory_sync.sql` without reseeding or changing existing rows, then verified two inventory reference columns and two reference indexes.
 - Health reports configuredStoreMode=postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
 - Inventory synchronization changes and the repeatable additive migration are recorded in [docs/inventory-synchronization.md](inventory-synchronization.md).
 - Public catalog, business, settings, and looks reads passed. Unauthenticated products and orders returned 401.
 - The Expo client now unwraps documented API envelopes and normalizes staff/customer/launch-answer fields; Register and Products use the authenticated full catalog while the customer Shop remains public-only.
-- The latest retained backup/restore evidence is [run 48710867855](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48710867855) with [artifact 16485726227](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16485726227). Re-run backup/restore after any schema or seed change before pilot approval.
+- The latest retained backup/restore evidence is [run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531) (successful attempt 2) with [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339). Source and restored databases both verified two inventory reference columns and two reference indexes. Re-run backup/restore after any later schema or seed change before pilot approval.
 - Approved staging seed remains 11 products and 81 units. Only the Turquoise Belt is priced at $98.90; ten product prices remain intentionally blank.
 
 ## Release blockers, in order

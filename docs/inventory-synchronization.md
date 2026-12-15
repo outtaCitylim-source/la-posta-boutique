@@ -29,6 +29,12 @@ This makes the durable ledger reconcilable with the in-memory staging path. The 
 5. `api/tests/api.test.ts` verifies a sale movement and its void restore movement retain the same sale reference.
 6. `db/migrations/20261215_inventory_sync.sql` is the repeatable additive migration artifact.
 
+## Current staging evidence
+
+The protected [staging database verification run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied `db/schema.sql` and `db/migrations/20261215_inventory_sync.sql` to the isolated staging database. It reported `STAGING_SEED_SKIPPED` because the approved business already existed, then verified two inventory reference columns and two reference indexes. No sales, customer, payment, or inventory rows were created by the migration.
+
+The successful [backup/restore run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531) attempt 2 retained [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339); both the source and restored databases passed the same schema and seed invariants. The current source and staging smoke gates are [CI run 49478899791](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899791) and [staging smoke run 49478899735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899735).
+
 ## Controlled staging migration
 
 The migration is idempotent. It does not seed, rewrite, or delete sales or inventory.
@@ -42,7 +48,7 @@ DATABASE_URL='the staging Neon connection string from your secret manager' npm r
 
 Do not place the connection string in Git, an ordinary text file, chat, a screenshot, or a workflow log. If the Vercel/Neon integration owns `DATABASE_URL`, the deployed Postgres adapter applies the same additive statements during initialization; the explicit `npm run migrate` path is the auditable operator path when a protected staging credential is available.
 
-After migration, verify only the staging host:
+The migration and backup/restore evidence above are complete for the current staging schema. For any future migration or seed change, verify only the staging host:
 
 1. `GET /api/v1/health` reports `configuredStoreMode=postgres`, `schemaReady=true`, `durableStoreReady=true`, and `missingTableCount=0`.
 2. Authenticated `GET /api/v1/products` reports the approved seed: 11 products, 81 units, Turquoise Belt 9890 cents.
@@ -55,4 +61,4 @@ This migration is staging-only. It does not authorize a production migration, Da
 
 Register sale creation plus its sale movements now run through one Postgres transaction. Full refund and void settlement also write the restore movement and payment/refund state in one transaction. The adapter locks the product variant while checking the ledger balance, so concurrent durable sales cannot oversell the same variant through this path. The public reserve-order path still needs its own end-to-end concurrency evidence before a public launch.
 
-The guarded staging evidence workflow remains required. It must prove the current deployed adapter, the additive migration, duplicate-tap behavior, refund/void cleanup, closeout, and photo persistence. Do not describe the current branch as public-release ready from this migration alone.
+The guarded staging evidence workflow remains required. It must still prove the current deployed adapter through synthetic cash/check sale, duplicate-tap behavior, refund/void cleanup, closeout, and photo persistence, followed by cleanup back to the approved seed. Do not describe the current branch as public-release ready from migration or backup/restore evidence alone.

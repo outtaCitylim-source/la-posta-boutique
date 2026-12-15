@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.8-live-inventory-migration-evidence — 2026-12-15
+
+- Applied `db/migrations/20261215_inventory_sync.sql` to the isolated staging database through protected workflow [49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697); the approved seed was preserved and the live schema now verifies two inventory reference columns and two reference indexes.
+- Re-ran backup/restore after the schema change: [run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531), successful attempt 2, retained [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339); source and restored databases both passed the schema and seed invariants.
+- Current authority is [CI run 49478899791](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899791) and [staging smoke run 49478899735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899735), with 42/42 API tests passed and mobile source validation green.
+- Public release remains NO-GO: guarded synthetic write/photo evidence, physical-device evidence, Dana's business-data/pilot approval, payment authorization, and store/release gates remain open.
+
 ## 0.1.7-inventory-synchronization-and-atomic-register — 2026-12-15
 
 - Fixed the durable Postgres inventory path so refSaleId and refOrderId are written and returned instead of being dropped.

@@ -5,10 +5,11 @@ The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dan
 ## Current staging build state
 
 - Branch: codex/staging-native-final.
-- Application hardening baseline: [07f3434](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07f3434bad6ae40328d2863c9c8ff0142d806307). Later commits on this branch are documentation/workflow refreshes unless stated otherwise.
+- Current branch head: [1f1b5c2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1f1b5c273d363f45045f2a59af3b1125dda9f3e0), including the durable inventory-reference migration and staging workflow hardening.
 - API: https://la-posta-boutique-staging.vercel.app.
-- Current source baseline: [CI run 49476637851](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49476637851), 42/42 API tests passed, typecheck/config/export validation passed.
-- Current staging smoke: [run 49476637876](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49476637876), Postgres/schema/durable-store ready, 11 products / 81 units, public reads passed, admin guards protected.
+- Current source baseline: [CI run 49478899791](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899791), 42/42 API tests passed, typecheck/config/export validation passed.
+- Current staging smoke: [run 49478899735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899735), Postgres/schema/durable-store ready, 11 products / 81 units, public reads passed, admin guards protected.
+- Live schema evidence: [migration run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) and successful [backup/restore run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531), artifact [16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339).
 - Expo project: drich710/la-posta-boutique.
 - Bundle/package identity: com.laposta.boutique. Treat it as a staging placeholder until Dana approves the final identity.
 - Existing iOS Simulator development build: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd). Simulator-only; it is not physical-device evidence.

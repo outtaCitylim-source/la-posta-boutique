@@ -5,11 +5,13 @@ This is the required device-testing milestone before the app can be called relea
 ## Current verification baseline
 
 - Canonical branch: codex/staging-native-final.
-- Application hardening baseline: [07f3434](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07f3434bad6ae40328d2863c9c8ff0142d806307). Later commits on this branch are documentation/workflow refreshes unless stated otherwise.
-- Current source gate: [CI run 49476637851](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49476637851), 42/42 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
-- Current staging smoke: [run 49476637876](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49476637876), health/catalog/public reads passed and unauthenticated admin routes returned 401.
+- Current branch head: [1f1b5c2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1f1b5c273d363f45045f2a59af3b1125dda9f3e0), including the durable inventory-reference migration and protected staging verification.
+- Current source gate: [CI run 49478899791](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899791), 42/42 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
+- Current staging smoke: [run 49478899735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899735), health/catalog/public reads passed and unauthenticated admin routes returned 401.
+- Staging schema migration: [run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied the additive inventory-sync migration and verified two reference columns and two indexes.
+- Backup/restore: [run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531) attempt 2 passed with [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339).
 - Canonical API: https://la-posta-boutique-staging.vercel.app.
-- Health contract: Postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0.
+- Health contract: Postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0. The migration run also verified the live reference schema without reseeding.
 - Approved staging seed: 11 products, 81 units, one priced belt at $98.90; ten prices remain blank by design.
 - Existing iOS artifact: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd), simulator-only.
 - Current-code Android rebuild: [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. Do not keep retrying it. Use the manual [Android local Gradle workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) to produce a current debug APK without EAS Android quota, then run the manual [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
