@@ -1,0 +1,56 @@
+# Inventory synchronization: code and migration record
+
+## Current authoritative model
+
+Stock is derived from the append-only `inventory_movements` ledger. A product's balance is the sum of its movement `qty_delta` values. The API uses:
+
+- `sale` with a negative delta when a register sale is created
+- `return` with a positive delta for a full refund or void
+- `hold` and `hold_release` for reserve orders
+- `opening`, `adjustment`, and `correction` for approved inventory changes
+
+The Postgres adapter now preserves both reference fields on every movement:
+
+- `ref_sale_id` identifies a register sale, refund, or void movement
+- `ref_order_id` identifies a reserve-order movement
+
+This makes the durable ledger reconcilable with the in-memory staging path. The exact idempotency lookup for register retries is `orders.idempotency_key`; it is not a text search through receipt JSON.
+
+## Code changes on the staging branch
+
+1. `db/schema.sql` adds nullable `inventory_movements.ref_sale_id`.
+2. `api/_lib/schema.ts` is regenerated from the canonical schema.
+3. `api/_lib/db.ts`:
+   - applies the idempotent inventory-sync migration during Postgres initialization;
+   - writes `ref_sale_id` and `ref_order_id`;
+   - returns both references from movement reads;
+   - uses the unique `orders.idempotency_key` for exact retry lookup.
+4. `scripts/migrate.mjs` applies the canonical schema and the additive migration.
+5. `api/tests/api.test.ts` verifies a sale movement and its void restore movement retain the same sale reference.
+6. `db/migrations/20261215_inventory_sync.sql` is the repeatable additive migration artifact.
+
+## Controlled staging migration
+
+The migration is idempotent. It does not seed, rewrite, or delete sales or inventory.
+
+From a checkout of `codex/staging-native-final`:
+
+```sh
+npm ci
+DATABASE_URL='the staging Neon connection string from your secret manager' npm run migrate
+```
+
+Do not place the connection string in Git, an ordinary text file, chat, a screenshot, or a workflow log. If the Vercel/Neon integration owns `DATABASE_URL`, the deployed Postgres adapter applies the same additive statements during initialization; the explicit `npm run migrate` path is the auditable operator path when a protected staging credential is available.
+
+After migration, verify only the staging host:
+
+1. `GET /api/v1/health` reports `configuredStoreMode=postgres`, `schemaReady=true`, `durableStoreReady=true`, and `missingTableCount=0`.
+2. Authenticated `GET /api/v1/products` reports the approved seed: 11 products, 81 units, Turquoise Belt 9890 cents.
+3. Run the manual guarded staging evidence workflow with its explicit `YES` confirmation and synthetic owner credentials. It must finish with cash/check sale, duplicate-tap, refund, void, closeout, and photo evidence, and its cleanup must restore the original stock.
+4. Inspect the sanitized artifact. It must contain no PIN, bearer token, database URL, payment credential, or customer production data.
+
+## Safety and remaining gate
+
+This migration is staging-only. It does not authorize a production migration, Dana's production PIN, live Stripe/Square/Clover credentials, or App Store/Google Play submission.
+
+The reference fix does not by itself prove that every multi-step sale/order workflow is transactionally atomic under a database/network failure. The guarded staging evidence and a follow-up transaction/concurrency test remain required before public launch. Do not describe the current branch as public-release ready from this migration alone.
