@@ -2,6 +2,16 @@ name: La Posta staging database verification
 
 'on':
   workflow_dispatch:
+  push:
+    branches:
+      - codex/staging-native-final
+    paths:
+      - .github/workflows/staging-db-verify.yml
+      - db/schema.sql
+      - db/migrations/**
+      - scripts/migrate.mjs
+      - scripts/seed-staging.mjs
+      - scripts/verify-staging-db.mjs
 
 permissions:
   contents: read
@@ -91,7 +101,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-# Manual-only. It does not read or write production and does not upload dumps.
+# Manual or migration-change-triggered. It only writes the dedicated staging database after the protected YES confirmation; it does not read or write production and does not upload dumps.
 # Required secrets: STAGING_DATABASE_URL and STAGING_WRITE_CONFIRMATION=YES.
 # Optional restore evidence: STAGING_RESTORE_DATABASE_URL and
 # STAGING_BACKUP_RESTORE=YES.
