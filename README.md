@@ -27,7 +27,7 @@ Post, TX 79356, (806) 495-2648, Mon-Sat 10-5 (holiday hours NEED DANA).
 
 ## Current staging handoff
 
-The authoritative launch status and test count live in [docs/launch-readiness.md](docs/launch-readiness.md). The current verified baseline is [CI run 49467582540](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49467582540): **41/41 API tests passed**, with typecheck, route/isolation guards, Expo config, web export, and mobile validation green. [Staging smoke run 49467582639](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49467582639) is green.
+The authoritative launch status and test count live in [docs/launch-readiness.md](docs/launch-readiness.md). The current verified baseline is [CI run 49469386835](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49469386835): **41/41 API tests passed**, with typecheck, route/isolation guards, Expo config, web export, and mobile validation green. [Staging smoke run 49469386747](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49469386747) is green.
 
 The canonical staging API is deployed at [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). Live health reports Postgres ready, schema ready, durable storage ready, and zero missing tables; the approved seed remains 11 products / 81 units with one priced belt.
 
