@@ -96,6 +96,13 @@ type PoolLike = {
   on?: (event: "error", listener: (error: Error) => void) => void;
 };
 
+const INVENTORY_SYNC_MIGRATION = `
+-- Additive inventory synchronization alignment. Safe on fresh and existing staging DBs.
+ALTER TABLE inventory_movements ADD COLUMN IF NOT EXISTS ref_sale_id BIGINT;
+CREATE INDEX IF NOT EXISTS inventory_movements_sale_ref_idx ON inventory_movements(business_id, ref_sale_id);
+CREATE INDEX IF NOT EXISTS inventory_movements_order_ref_idx ON inventory_movements(business_id, ref_order_id);
+`;
+
 const AUX_SCHEMA = `
 CREATE TABLE IF NOT EXISTS staff_sessions (
   business_id BIGINT NOT NULL REFERENCES businesses(id),
@@ -233,6 +240,7 @@ export class PostgresStore implements Store {
       }
     }
     await this.pool.query(AUX_SCHEMA);
+    await this.pool.query(INVENTORY_SYNC_MIGRATION);
     const existing = await this.pool.query("SELECT id FROM businesses WHERE id = $1", [BUSINESS_ID]);
     if (existing.rows.length > 0) return;
     const seed = SEED_APPROVED as unknown as {
@@ -517,13 +525,13 @@ export class PostgresStore implements Store {
   async listMovements(productId?: number | null): Promise<Movement[]> {
     const rows = productId
       ? await this.q(
-          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.created_by, m.created_at, v.product_id
+          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.ref_sale_id, m.ref_order_id, m.created_by, m.created_at, v.product_id
            FROM inventory_movements m JOIN product_variants v ON v.id=m.variant_id
            WHERE m.business_id=$1 AND v.product_id=$2 ORDER BY m.id DESC`,
           [BUSINESS_ID, productId],
         )
       : await this.q(
-          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.created_by, m.created_at, v.product_id
+          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.ref_sale_id, m.ref_order_id, m.created_by, m.created_at, v.product_id
            FROM inventory_movements m JOIN product_variants v ON v.id=m.variant_id
            WHERE m.business_id=$1 ORDER BY m.id DESC`,
           [BUSINESS_ID],
@@ -535,8 +543,8 @@ export class PostgresStore implements Store {
       kind: toMovementKind(r.kind as string),
       qtyDelta: r.qty_delta as number,
       reason: (r.reason as string | null) ?? null,
-      refSaleId: null,
-      refOrderId: null,
+      refSaleId: r.ref_sale_id == null ? null : Number(r.ref_sale_id),
+      refOrderId: r.ref_order_id == null ? null : Number(r.ref_order_id),
       createdBy: (r.created_by as number | null) ?? null,
       createdAt: new Date(r.created_at as string).toISOString(),
     }));
@@ -545,8 +553,8 @@ export class PostgresStore implements Store {
     const vid = await this.variantIdFor(m.productId);
     if (!vid) throw new Error("PRODUCT_NOT_FOUND");
     const rows = await this.q(
-      "INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason, created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, created_at",
-      [BUSINESS_ID, vid, toDbKind(m.kind), m.qtyDelta, m.reason, m.createdBy],
+      "INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason, ref_order_id, ref_sale_id, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id, created_at",
+      [BUSINESS_ID, vid, toDbKind(m.kind), m.qtyDelta, m.reason, m.refOrderId, m.refSaleId, m.createdBy],
     );
     return {
       ...m,
@@ -721,8 +729,8 @@ export class PostgresStore implements Store {
 
   async findSaleByClientRef(clientRef: string): Promise<Sale | null> {
     const rows = await this.q(
-      "SELECT order_id FROM receipts WHERE business_id=$1 AND receipt_text LIKE $2 ORDER BY id DESC LIMIT 1",
-      [BUSINESS_ID, `%"clientRef":"${clientRef.replace(/"/g, "")}"%`],
+      "SELECT id AS order_id FROM orders WHERE business_id=$1 AND idempotency_key=$2 LIMIT 1",
+      [BUSINESS_ID, clientRef],
     );
     if (!rows.length) return null;
     return this.saleFromOrder(rows[0].order_id as number);
