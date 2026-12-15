@@ -50,6 +50,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           test -s package-lock.json
 
+      - name: Validate mobile source before native build
+        run: npm run validate
+
       - name: Generate Gradle wrapper from isolated project
         working-directory: apps/mobile/android
         run: |
