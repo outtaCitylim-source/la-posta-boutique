@@ -4,7 +4,7 @@ Scope: codex/staging-native-final and the canonical staging alias only. No produ
 
 ## Current verification refresh
 
-- Current staging head: [d4cd277](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d4cd2771f226231c7891948d166365927e4378df).
+- Application hardening baseline: [07f3434](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07f3434bad6ae40328d2863c9c8ff0142d806307). Later commits on this branch are documentation/workflow refreshes unless stated otherwise.
 - [Current staging smoke run 48734383457](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383457): success.
 - [Current staging CI run 48734383451](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383451): success.
 - API job: 41 tests passed, 0 failed; typecheck passed.
