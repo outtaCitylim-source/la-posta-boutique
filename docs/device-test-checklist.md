@@ -5,7 +5,7 @@ This is the required device-testing milestone before the app can be called relea
 ## Current verification baseline
 
 - Canonical branch: codex/staging-native-final.
-- Current branch head: [1f1b5c2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1f1b5c273d363f45045f2a59af3b1125dda9f3e0), including the durable inventory-reference migration and protected staging verification.
+- Current branch head: [2c66202](https://github.com/outtaCitylim-source/la-posta-boutique/commit/2c6620256a95cd561b0583f60afbbd11c981fd09), including the durable inventory-reference migration, mobile build validation guard, and launch-documentation drift guard.
 - Current source gate: [CI run 49478899791](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899791), 42/42 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
 - Current staging smoke: [run 49478899735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899735), health/catalog/public reads passed and unauthenticated admin routes returned 401.
 - Staging schema migration: [run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied the additive inventory-sync migration and verified two reference columns and two indexes.

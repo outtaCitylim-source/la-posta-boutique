@@ -31,6 +31,17 @@ function safeServerMessage(body) {
   return body.message || "request failed";
 }
 
+function approvedCatalogSummary(products, label) {
+  const priced = products.filter((product) => product.priceCents != null);
+  const units = products.reduce((sum, product) => sum + Number(product.stock || 0), 0);
+  expect(products.length === 11, `${label}: expected 11 products, got ${products.length}`);
+  expect(units === 81, `${label}: expected 81 units, got ${units}`);
+  expect(priced.length === 1, `${label}: expected exactly one priced product, got ${priced.length}`);
+  expect(Number(priced[0]?.priceCents) === 9890, `${label}: expected the priced product at 9890 cents`);
+  expect(products.filter((product) => product.priceCents == null).length === 10, `${label}: expected ten unpriced products`);
+  return { productCount: products.length, units, pricedProductCount: priced.length, beltPriceCents: Number(priced[0].priceCents) };
+}
+
 async function call(path, options = {}) {
   const headers = { accept: "application/json" };
   if (options.token) headers.authorization = "Bearer " + options.token;
@@ -97,6 +108,7 @@ try {
   expect(Number(belt.priceCents) === 9890, "Turquoise Belt is not priced at 9890 cents in staging.");
   const beforeStock = Number(belt.stock);
   expect(Number.isFinite(beforeStock) && beforeStock > 0, "Turquoise Belt has no available staging stock.");
+  evidence.catalogBefore = approvedCatalogSummary(products, "catalog before synthetic writes");
   const item = {
     productId: Number(belt.id),
     productName: belt.name,
@@ -215,6 +227,9 @@ try {
 
   const closeout = await call("/api/v1/closeout/today", { token });
   evidence.closeout = closeout.body;
+
+  const finalCatalogResponse = await call("/api/v1/products", { token });
+  evidence.catalogAfter = approvedCatalogSummary(finalCatalogResponse.body.products || [], "catalog after synthetic cleanup");
   console.log(JSON.stringify(evidence, null, 2));
 } finally {
   if (token && cashSaleId && !cashVoided) {
