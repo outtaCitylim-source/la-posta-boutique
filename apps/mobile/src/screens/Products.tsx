@@ -10,7 +10,7 @@ import { colors, money, s, type } from '../theme';
 import { Loading, PrimaryButton, ScrollScreen, SecondaryButton } from '../components/ui';
 
 export default function Products() {
-  const { products, refreshCatalog, staff } = useApp();
+  const { staffProducts: products, refreshStaffCatalog: refreshCatalog, staff } = useApp();
   const [editing, setEditing] = useState<Product | null>(null);
   const [price, setPrice] = useState('');
   const [adjustQty, setAdjustQty] = useState('');
