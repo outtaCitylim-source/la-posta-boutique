@@ -12,7 +12,7 @@ This is the required device-testing milestone before the app can be called relea
 - Health contract: Postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0.
 - Approved staging seed: 11 products, 81 units, one priced belt at $98.90; ten prices remain blank by design.
 - Existing iOS artifact: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd), simulator-only.
-- Current-code Android rebuild: [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. Do not keep retrying it.
+- Current-code Android rebuild: [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. Do not keep retrying it. Use the manual [Android local Gradle workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) to produce a current debug APK without EAS Android quota, then run the manual [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
 - Exact physical iPhone/iPad preparation: [docs/ios-development-handoff.md](ios-development-handoff.md).
 
 ## 0. Build and environment gates
@@ -20,7 +20,7 @@ This is the required device-testing milestone before the app can be called relea
 - [x] CI source/config gate is green: 41/41 API tests and mobile validation.
 - [x] Canonical staging API is reachable and schema-ready.
 - [x] EAS workflow refuses a non-canonical API URL before a native build.
-- [ ] Current-code Android development APK is built after quota is available or an approved Expo capacity change is made.
+- [ ] Current-code Android development APK is built by the manual Gradle workflow or after an approved Expo capacity change.
 - [ ] Apple Developer membership is active for the signing account.
 - [ ] iPhone and iPad are registered for the internal development profile.
 - [ ] Expo-managed iOS development credentials are created or confirmed.
