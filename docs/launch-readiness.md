@@ -8,7 +8,7 @@ This document is the single current source of truth for launch status and the au
 
 ## Authoritative automated count
 
-- **41 API tests passed, 0 failed** in [CI run 48734383451](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383451) from the current canonical staging branch.
+- **41 API tests passed, 0 failed** in [CI run 49467582540](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49467582540) from the current canonical staging branch.
 - The same run passed API typecheck, staging-isolation, health-route, payment-route, public-storefront guards, Expo config validation, web export, and mobile TypeScript validation.
 - **Use 41/41 as the current count.** The 23 in older README text, 29/29 in the Dec. 7 changelog entry, 37/37 in the Dec. 10 handoff, and older 36-test notes are historical or stale references.
 
@@ -17,7 +17,7 @@ This document is the single current source of truth for launch status and the au
 - Branch: codex/staging-native-final.
 - Application hardening baseline: [07f3434](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07f3434bad6ae40328d2863c9c8ff0142d806307). Later commits on this branch are documentation/workflow refreshes unless stated otherwise.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
-- [Staging smoke run 48734383457](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383457) passed against the canonical alias.
+- [Staging smoke run 49467582639](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49467582639) passed against the canonical alias.
 - Health reports configuredStoreMode=postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
 - Public catalog, business, settings, and looks reads passed. Unauthenticated products and orders returned 401.
 - The latest retained backup/restore evidence is [run 48710867855](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48710867855) with [artifact 16485726227](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16485726227). Re-run backup/restore after any schema or seed change before pilot approval.
