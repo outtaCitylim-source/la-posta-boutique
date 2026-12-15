@@ -21,6 +21,8 @@ jobs:
       EXPO_PUBLIC_ENVIRONMENT: staging
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: codex/staging-native-final
 
       - uses: actions/setup-node@v5
         with:

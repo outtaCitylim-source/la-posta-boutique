@@ -16,7 +16,9 @@ jobs:
       CONFIRM_STAGING_WRITE: ${{ secrets.STAGING_WRITE_CONFIRMATION }}
       BACKUP_RESTORE: ${{ secrets.STAGING_BACKUP_RESTORE }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          ref: codex/staging-native-final
 
       - name: Require explicit staging-only inputs
         run: |
@@ -39,7 +41,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -82,7 +84,7 @@ jobs:
 
       - name: Upload database verification evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: la-posta-staging-database-${{ github.run_id }}
           path: /tmp/la-posta-*.json

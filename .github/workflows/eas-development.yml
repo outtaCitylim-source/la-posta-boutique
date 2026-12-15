@@ -38,6 +38,8 @@ jobs:
       EXPO_PUBLIC_ENVIRONMENT: staging
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: codex/staging-native-final
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -70,9 +72,9 @@ jobs:
           else
             echo "This is a staging-only multi-platform request."
           fi
-      - name: Install mobile dependencies and create EAS lockfile
+      - name: Install mobile dependencies from the committed lockfile
         run: |
-          npm install --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           test -s package-lock.json
       - name: Validate mobile source before native build
         run: |

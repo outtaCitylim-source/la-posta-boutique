@@ -26,6 +26,8 @@ jobs:
       EXPO_PUBLIC_ENVIRONMENT: staging
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: codex/staging-native-final
 
       - uses: actions/setup-node@v5
         with:
@@ -37,9 +39,9 @@ jobs:
           test -n "$EXPO_TOKEN"
           test "$EXPO_PUBLIC_API_BASE_URL" = "https://la-posta-boutique-staging.vercel.app"
 
-      - name: Install mobile dependencies and create EAS lockfile
+      - name: Install mobile dependencies from the committed lockfile
         run: |
-          npm install --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           test -s package-lock.json
 
       - name: Generate Gradle wrapper jar for the EAS upload

@@ -19,9 +19,11 @@ jobs:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          ref: codex/staging-native-final
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -31,11 +33,16 @@ jobs:
           test -n "$EXPO_TOKEN"
           test "$EXPO_PUBLIC_API_BASE_URL" = "https://la-posta-boutique-staging.vercel.app"
 
-      - name: Install mobile dependencies and create EAS lockfile
+      - name: Install mobile dependencies from the committed lockfile
         run: |
           set -euo pipefail
-          npm install --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           test -s package-lock.json
+
+      - name: Validate mobile source before native build
+        run: |
+          node scripts/assert-staging-env.mjs
+          npm run validate
 
       - name: Initialize or link the Expo project
         run: npx eas-cli@latest init --account drich710 --force --non-interactive
@@ -118,7 +125,7 @@ jobs:
 
       - name: Upload iOS EAS evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: la-posta-eas-ios-device-evidence-${{ github.run_id }}
           path: |
