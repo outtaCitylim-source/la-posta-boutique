@@ -498,19 +498,24 @@ export class ApiClient {
   }
 
   // ---- auth & staff ----
-  claimStaff(staffId: number, pin: string): Promise<{ token: string; staff: StaffPlace }> {
-    return this.request('/auth/staff/claim', { method: 'POST', body: { staffId, pin }, auth: false });
+  async claimStaff(staffId: number, pin: string): Promise<{ token: string; staff: StaffPlace }> {
+    const data = await this.request<{ token: string; staff: unknown }>(
+      '/auth/staff/claim',
+      { method: 'POST', body: { staffId, pin }, auth: false },
+    );
+    return { token: data.token, staff: normalizeStaffPlace(data.staff) };
   }
-  loginStaff(
+  async loginStaff(
     staffId: number,
     pin: string,
     deviceLabel?: string,
   ): Promise<{ token: string; staff: StaffPlace }> {
-    return this.request('/auth/staff/login', {
+    const data = await this.request<{ token: string; staff: unknown }>('/auth/staff/login', {
       method: 'POST',
       body: { staffId, pin, deviceLabel, platform: 'expo', appVersion: '0.1.0' },
       auth: false,
     });
+    return { token: data.token, staff: normalizeStaffPlace(data.staff) };
   }
   logoutStaff(): Promise<void> {
     return this.request('/auth/staff/logout', { method: 'POST' });
