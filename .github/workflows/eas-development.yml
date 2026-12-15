@@ -6,7 +6,7 @@ name: La Posta EAS development build
       platform:
         description: Build platform
         required: true
-        default: all
+        default: ios
         type: choice
         options:
           - all
@@ -21,6 +21,9 @@ name: La Posta EAS development build
           - development
           - development-simulator
 
+permissions:
+  contents: read
+
 jobs:
   development-build:
     name: EAS development build (staging only)
@@ -30,12 +33,12 @@ jobs:
       run:
         working-directory: apps/mobile
     env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+      EXPO_TOKEN: \${{ secrets.EXPO_TOKEN }}
+      EXPO_PUBLIC_API_BASE_URL: \${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Check staging build prerequisites
@@ -51,6 +54,21 @@ jobs:
           if [ "$EXPO_PUBLIC_API_BASE_URL" != "https://la-posta-boutique-staging.vercel.app" ]; then
             echo "Refusing to build: EXPO_PUBLIC_API_BASE_URL must be the verified staging domain."
             exit 1
+          fi
+      - name: Report selected staging target
+        run: |
+          platform="\${{ inputs.platform || 'ios' }}"
+          profile="\${{ inputs.profile || 'development' }}"
+          echo "Requested platform: $platform"
+          echo "Requested profile: $profile"
+          if [ "$platform" = "ios" ] && [ "$profile" = "development" ]; then
+            echo "This is the physical iPhone/iPad internal-development path."
+          elif [ "$platform" = "ios" ] && [ "$profile" = "development-simulator" ]; then
+            echo "This is the iOS Simulator path; it is not physical-device evidence."
+          elif [ "$platform" = "android" ]; then
+            echo "This is the Android staging path; Expo Android quota must be available."
+          else
+            echo "This is a staging-only multi-platform request."
           fi
       - name: Install mobile dependencies and create EAS lockfile
         run: |
@@ -68,8 +86,8 @@ jobs:
         run: |
           set +e
           npx eas-cli@latest build \
-            --profile "${{ inputs.profile || 'development-simulator' }}" \
-            --platform "${{ inputs.platform || 'ios' }}" \
+            --profile "\${{ inputs.profile || 'development' }}" \
+            --platform "\${{ inputs.platform || 'ios' }}" \
             --wait \
             --non-interactive \
             --json > eas-build-result.json 2> eas-build-cli-error.log
@@ -77,7 +95,7 @@ jobs:
           echo "exit_code=$status" >> "$GITHUB_OUTPUT"
           exit "$status"
       - name: Print sanitized EAS result
-        if: ${{ always() }}
+        if: \${{ always() }}
         run: |
           if [ -s eas-build-result.json ]; then
             echo "EAS result summary:"
@@ -125,7 +143,7 @@ jobs:
                 if [ -s eas-build.log ]; then
                   echo "Redacting EAS build log before export."
                   sed -E \
-                    -e 's#https?://[^[:space:]<>"]+#[URL_REDACTED]#g' \
+                    -e 's#https?://[^[:space:]<>\"]+#[URL_REDACTED]#g' \
                     -e 's#((bearer|authorization|cookie)[[:space:]]*[:=][[:space:]]*)[^[:space:]]+#\1[REDACTED]#Ig' \
                     -e 's#(([A-Za-z0-9_]*(token|secret|password|passwd|api[_-]?key|database[_-]?url)[A-Za-z0-9_]*)[[:space:]]*[:=][[:space:]]*)[^[:space:]]+#\1[REDACTED]#Ig' \
                     -e 's#[A-Za-z0-9+/=_-]{48,}#[LONG_CREDENTIAL_REDACTED]#g' \
@@ -149,10 +167,10 @@ jobs:
             fi
           fi
       - name: Upload EAS build evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        if: \${{ always() }}
+        uses: actions/upload-artifact@v5
         with:
-          name: la-posta-eas-build-result-${{ inputs.profile || 'development-simulator' }}-${{ inputs.platform || 'ios' }}
+          name: la-posta-eas-build-result-\${{ inputs.profile || 'development' }}-\${{ inputs.platform || 'ios' }}
           path: |
             apps/mobile/eas-build-result.json
             apps/mobile/eas-build-cli-error.log
@@ -165,7 +183,7 @@ jobs:
       - name: Fail workflow when EAS build failed
         if: steps.eas-build.outputs.exit_code != '0'
         run: |
-          echo "EAS build command exited with code ${{ steps.eas-build.outputs.exit_code }}"
+          echo "EAS build command exited with code \${{ steps.eas-build.outputs.exit_code }}"
           exit 1
 
 
