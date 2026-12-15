@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.10-atomic-reservations-and-native-review-fixes — 2026-12-15
+- Made public and staff reservations atomic with their stock holds, with a concurrency regression test proving that simultaneous requests cannot oversell the same inventory.
+- Fixed the EAS pre-install wrapper newline, storefront rendering for supported captured-photo data URIs, numeric product IDs in public reservations, and responsive catalog remounting when the column count changes.
+- Validation: [CI run 49485680615](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49485680615) passed **43/43 API tests**, 0 failures, typecheck, route/isolation guards, Expo config, web export, and mobile validation; [staging smoke run 49485680621](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49485680621) passed Postgres health/schema, 11 products, 81 units, public reads, and protected admin routes.
+
+
 ## 0.1.9-mobile-offline-queue-hardening — 2026-12-15
 
 - Moved offline cash/check retry ownership to the app-level provider so a queued sale can retry after staff returns to the app on any screen, not only while Register is mounted.
