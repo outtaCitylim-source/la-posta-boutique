@@ -5,7 +5,7 @@ This is the required device-testing milestone before the app can be called relea
 ## Current verification baseline
 
 - Canonical branch: codex/staging-native-final.
-- Current head: [07f3434](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07f3434bad6ae40328d2863c9c8ff0142d806307).
+- Current head: [d4cd277](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d4cd2771f226231c7891948d166365927e4378df).
 - Current source gate: [CI run 48734383451](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383451), 41/41 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
 - Current staging smoke: [run 48734383457](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48734383457), health/catalog/public reads passed and unauthenticated admin routes returned 401.
 - Canonical API: https://la-posta-boutique-staging.vercel.app.
