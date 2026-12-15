@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.9-mobile-offline-queue-hardening — 2026-12-15
+
+- Moved offline cash/check retry ownership to the app-level provider so a queued sale can retry after staff returns to the app on any screen, not only while Register is mounted.
+- Serialized concurrent queue sync runs, preserved the clientRef on every retry, treated an already-accepted 409 as safe idempotent completion, and left status-0 network failures queued for the next reconnect.
+- Validation for the code change passed in [CI run 49484273436](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49484273436) with 42/42 API tests, typecheck, route guards, Expo config, web export, and mobile validation; [staging smoke run 49484273614](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49484273614) passed.
+
 ## 0.1.8-live-inventory-migration-evidence — 2026-12-15
 
 - Applied `db/migrations/20261215_inventory_sync.sql` to the isolated staging database through protected workflow [49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697); the approved seed was preserved and the live schema now verifies two inventory reference columns and two reference indexes.
