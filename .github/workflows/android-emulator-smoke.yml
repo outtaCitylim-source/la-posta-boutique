@@ -17,8 +17,8 @@ jobs:
     name: Android staging emulator launch and evidence
     # Linux hosted runners expose no usable KVM in this repository, which makes the
     # Android framework/package services too slow for reliable UI evidence. Use the
-    # Intel macOS runner so the emulator can use native host acceleration.
-    runs-on: macos-13
+    # current Intel macOS runner so the emulator can use native host acceleration.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     defaults:
       run:
