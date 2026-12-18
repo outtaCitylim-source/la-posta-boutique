@@ -30,34 +30,38 @@ while [ "$install_attempt" -le 12 ]; do
 done
 test "$installed" -eq 1
 
+# Software-emulated Android can report boot complete before the activity/package
+# services are responsive. Let them settle, then start the known launcher activity
+# directly instead of relying on monkey's diagnostic services.
+sleep 20
 launch_attempt=1
 launched=0
-while [ "$launch_attempt" -le 6 ]; do
-  if adb shell am force-stop com.laposta.boutique && adb shell monkey -p com.laposta.boutique 1; then
+while [ "$launch_attempt" -le 8 ]; do
+  if adb shell am force-stop com.laposta.boutique && adb shell am start -W -n com.laposta.boutique/.MainActivity; then
     launched=1
     break
   fi
   adb reconnect || true
-  sleep 10
+  sleep 15
   launch_attempt=$((launch_attempt + 1))
 done
 test "$launched" -eq 1
 
-sleep 8
+sleep 15
 
 dump_attempt=1
 dumped=0
-while [ "$dump_attempt" -le 6 ]; do
-  if adb shell uiautomator dump /sdcard/window.xml; then
-    dumped=1
-    break
+while [ "$dump_attempt" -le 12 ]; do
+  if adb shell uiautomator dump --compressed /sdcard/window.xml >/tmp/la-posta-uiautomator.log 2>&1; then
+    if adb pull /sdcard/window.xml "$WINDOW" >/dev/null 2>&1 && grep -q "La Posta" "$WINDOW"; then
+      dumped=1
+      break
+    fi
   fi
   adb reconnect || true
-  sleep 10
+  sleep 15
   dump_attempt=$((dump_attempt + 1))
 done
 test "$dumped" -eq 1
 
-adb pull /sdcard/window.xml "$WINDOW"
 adb exec-out screencap -p > "$SCREEN"
-grep -q "La Posta" "$WINDOW"
