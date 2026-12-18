@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-APK="apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk"
+APK="apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
 WINDOW="artifacts/android-window.xml"
 SCREEN="artifacts/android-home.png"
 
@@ -65,7 +65,7 @@ while [ "$install_attempt" -le 8 ]; do
 done
 test "$installed" -eq 1
 
-sleep 10
+sleep 15
 launch_attempt=1
 launched=0
 while [ "$launch_attempt" -le 8 ]; do
@@ -79,11 +79,11 @@ while [ "$launch_attempt" -le 8 ]; do
 done
 test "$launched" -eq 1
 
-sleep 10
+sleep 30
 
 dump_attempt=1
 dumped=0
-while [ "$dump_attempt" -le 10 ]; do
+while [ "$dump_attempt" -le 18 ]; do
   if adb shell uiautomator dump --compressed /sdcard/window.xml >/tmp/la-posta-uiautomator.log 2>&1; then
     if adb pull /sdcard/window.xml "$WINDOW" >/dev/null 2>&1 && grep -q "La Posta" "$WINDOW"; then
       dumped=1
