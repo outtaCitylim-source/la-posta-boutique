@@ -19,7 +19,7 @@ jobs:
     # Android framework/package services too slow for reliable UI evidence. Use the
     # current Intel macOS runner so the emulator can use native host acceleration.
     runs-on: macos-15-intel
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: apps/mobile
@@ -102,7 +102,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          # Google Play services are not required for this UI smoke; the default image boots faster and is smaller.
+          target: default
           arch: x86_64
           profile: pixel_2
           force-avd-creation: true
@@ -112,7 +113,7 @@ jobs:
           ram-size: 3072M
           heap-size: 768M
           disk-size: 4G
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 900
           script: |
             # Helper v3: framework readiness, explicit MainActivity launch, and failure diagnostics live in one shell process.
             sh scripts/android-emulator-inspect.sh
@@ -121,7 +122,7 @@ jobs:
         if: ${{ always() }}
         working-directory: .
         run: |
-          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 34 Google APIs x86_64 Pixel 2",apk:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
+          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 34 default x86_64 Pixel 2",apk:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
 
       - name: Upload Android emulator evidence
         if: ${{ always() }}
