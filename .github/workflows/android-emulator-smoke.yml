@@ -15,8 +15,10 @@ permissions:
 jobs:
   smoke:
     name: Android staging emulator launch and evidence
-    # Ubuntu 24.04 never exposed emulator-5554; use Ubuntu 22.04 and let the hosted runner provide KVM acceleration.
-    runs-on: ubuntu-22.04
+    # Linux hosted runners expose no usable KVM in this repository, which makes the
+    # Android framework/package services too slow for reliable UI evidence. Use the
+    # Intel macOS runner so the emulator can use native host acceleration.
+    runs-on: macos-13
     timeout-minutes: 45
     defaults:
       run:
@@ -24,7 +26,7 @@ jobs:
     env:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
-      # GitHub's hosted Ubuntu runner has no KVM; allow the emulator's TCG software fallback.
+      # Kept harmlessly for action compatibility; macOS uses native host acceleration.
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - uses: actions/checkout@v5
@@ -103,13 +105,13 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data
           disable-animations: true
-          cores: 2
-          ram-size: 2048M
-          heap-size: 512M
+          cores: 4
+          ram-size: 3072M
+          heap-size: 768M
           disk-size: 4G
-          emulator-boot-timeout: 900
+          emulator-boot-timeout: 600
           script: |
-            # Helper v2: explicit MainActivity launch and UI readiness retries live in one shell process.
+            # Helper v3: framework readiness, explicit MainActivity launch, and failure diagnostics live in one shell process.
             sh scripts/android-emulator-inspect.sh
 
       - name: Write emulator evidence manifest
