@@ -9,7 +9,7 @@ no multi-client SaaS, no live Stripe, no public launch, no production writes.
 ```bash
 npm install
 npm run dev        # http://localhost:3000/api/v1/health
-npm test           # node:test suite (29 API tests)
+npm test           # node:test suite (37 API tests in the integrated local run)
 # bun test         # 37 aggregate tests across 3 files (29 API + 8 server)
 npm run typecheck  # tsc --noEmit
 ```
@@ -68,8 +68,8 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 | `GET /products`, `POST /products` | Catalog incl. hidden; `priceCents: null` = unpriced |
 | `DELETE /products/:id` | Owner/consultant only |
 | `POST /products/:id/photo`, `DELETE /products/:id/photo` | `imageKey` only — no binary upload |
-| `POST /inventory/adjust` | Signed delta + reason (`receiving`/`damage`/`correction`/`recount`) |
-| `POST /inventory/receive` | Stock receiving |
+| `POST /inventory/adjust` | Signed delta + reason (`damage`/`correction`/`recount`) |
+| `POST /inventory/receive` | Stock receiving with positive `qty`; optional `clientRef` makes retries return the original movement |
 | `GET /inventory/movements?productId=` | Ledger, newest first; balances to stock |
 | `POST /sales` | Idempotent on `clientRef` per business (repeat → 200, same sale) |
 | `GET /sales` | Receipts `LP-xxxx` |
@@ -110,7 +110,7 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
   `pay_in_store` → `pending`.
 - Stock changes go through the inventory ledger only: sale decrements,
   full refund / void / order cancel restores, holds reserve.
-- Duplicate-tap guard: `clientRef` unique per business on sales.
+- Duplicate-tap guard: `clientRef` is unique per business on sales and receiving. A repeated receiving reference returns the existing movement and does not add stock again.
 
 ## Files
 

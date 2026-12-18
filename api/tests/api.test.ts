@@ -99,12 +99,220 @@ describe("catalog (seed truth)", () => {
     assert.equal(priced[0].stock, 9);
   });
 
+  test("owner can save, read, and remove a captured photo data URI", async () => {
+    const { call, ownerToken } = await setup();
+    const imageKey = "data:image/jpeg;base64,ZmFrZQ==";
+    const saved = await call("POST", "/products/8/photo", { imageKey }, ownerToken);
+    assert.equal(saved.status, 200);
+    assert.equal((saved.body as { product: { imageUrl: string } }).product.imageUrl, imageKey);
+
+    const listed = await call("GET", "/products", undefined, ownerToken);
+    const belt = (listed.body as { products: { id: number; imageUrl: string | null }[] }).products.find((p) => p.id === 8);
+    assert.equal(belt?.imageUrl, imageKey);
+
+    const removed = await call("DELETE", "/products/8/photo", undefined, ownerToken);
+    assert.equal(removed.status, 200);
+    const after = await call("GET", "/products", undefined, ownerToken);
+    const cleared = (after.body as { products: { id: number; imageUrl: string | null }[] }).products.find((p) => p.id === 8);
+    assert.equal(cleared?.imageUrl, null);
+  });
+
+  test("GET /catalog is public and returns the approved storefront catalog", async () => {
+    const { call } = await setup();
+    const res = await call("GET", "/catalog");
+    assert.equal(res.status, 200);
+    const products = (res.body as { products: { id: number; priceCents: number | null; stock: number }[] }).products;
+    assert.equal(products.length, 11);
+    assert.equal(products.reduce((s, p) => s + p.stock, 0), 81);
+    assert.equal(products.filter((p) => p.priceCents !== null).length, 1);
+  });
+
+  test("public business, settings, and looks reads are available", async () => {
+    const { call } = await setup();
+    assert.equal((await call("GET", "/business")).status, 200);
+    assert.equal((await call("GET", "/settings")).status, 200);
+    assert.equal((await call("GET", "/looks")).status, 200);
+  });
+
   test("health reports business 1 in memory mode", async () => {
     const { call } = await setup();
     const res = await call("GET", "/health");
     assert.equal(res.status, 200);
     assert.equal((res.body as { businessId: number }).businessId, 1);
     assert.equal((res.body as { mode: string }).mode, "memory");
+  });
+});
+
+describe("public reserve orders", () => {
+  test("customer can reserve a priced item without a staff token and duplicate taps do not double-hold", async () => {
+    const { call, ownerToken } = await setup();
+    const payload = {
+      clientRef: "reserve-duplicate-test",
+      customerName: "Staging Customer",
+      customerPhone: "8065550100",
+      items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }],
+    };
+    const res = await call("POST", "/orders", payload);
+    assert.equal(res.status, 201);
+    const order = (res.body as { order: { id: number; customerPhone?: string | null; paymentStatus: string; totalCents: number } }).order;
+    assert.equal(order.customerPhone, "8065550100");
+    assert.equal(order.paymentStatus, "pending");
+    assert.equal(order.totalCents, 10706);
+    const duplicate = await call("POST", "/orders", payload);
+    assert.equal(duplicate.status, 200);
+    const duplicateBody = duplicate.body as { duplicate: boolean; order: { id: number } };
+    assert.equal(duplicateBody.duplicate, true);
+    assert.equal(duplicateBody.order.id, order.id);
+    const customers = await call("GET", "/customers", undefined, ownerToken);
+    const customer = (customers.body as { customers: { phone?: string | null }[] }).customers.find((item) => item.phone === "8065550100");
+    assert.ok(customer);
+    const products = await call("GET", "/products", undefined, ownerToken);
+    const belt = (products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)!;
+    assert.equal(belt.stock, 8);
+  });
+
+  test("public reserve ignores customer-supplied discounts", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/orders", {
+      clientRef: "reserve-discount-ignored",
+      discountPct: 100,
+      items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }],
+    });
+    assert.equal(res.status, 201);
+    const order = (res.body as { order: { discountCents: number; totalCents: number } }).order;
+    assert.equal(order.discountCents, 0);
+    assert.equal(order.totalCents, 10706);
+  });
+
+  test("public reserve ignores an arbitrary internal customer id", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/orders", {
+      clientRef: "reserve-customer-id-ignored",
+      customerId: 1,
+      items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }],
+    });
+    assert.equal(res.status, 201);
+    const order = (res.body as {
+      order: { customerId: number | null; customerName: string | null; customerPhone?: string | null };
+    }).order;
+    assert.equal(order.customerId, null);
+    assert.equal(order.customerName, null);
+    assert.equal(order.customerPhone, null);
+  });
+
+  test("concurrent public duplicate taps create one reservation hold", async () => {
+    const { call, ownerToken } = await setup();
+    const payload = {
+      clientRef: "reserve-race-test",
+      items: [{ productId: 8, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }],
+    };
+    const [first, second] = await Promise.all([
+      call("POST", "/orders", payload),
+      call("POST", "/orders", payload),
+    ]);
+    assert.deepEqual([first.status, second.status].sort((a, b) => a - b), [200, 201]);
+    assert.equal([first, second].filter((res) => (res.body as { duplicate?: boolean }).duplicate === true).length, 1);
+    const products = await call("GET", "/products", undefined, ownerToken);
+    const belt = (products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)!;
+    assert.equal(belt.stock, 8);
+  });
+
+  test("public reserve cannot invent a price for an unpriced item", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/orders", {
+      customerName: "Staging Customer",
+      items: [{ productId: 1, productName: "Embroidered Jeans", size: "6", qty: 1, priceCents: 5000 }],
+    });
+    assert.equal(res.status, 422);
+    assert.equal((res.body as { error: { code: string } }).error.code, "UNPRICED_PRODUCT");
+  });
+});
+
+describe("inventory receiving API", () => {
+  test("requires staff authentication", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/inventory/receive", { productId: 8, qty: 2 });
+    assert.equal(res.status, 401);
+  });
+
+  test("validates product, positive integer quantity, and product existence", async () => {
+    const { call, ownerToken } = await setup();
+    const cases = [
+      [{ productId: 8 }, "BAD_FIELD"],
+      [{ productId: 8, qty: 0 }, "BAD_QTY"],
+      [{ productId: 8, qty: -1 }, "BAD_QTY"],
+      [{ productId: 8, qty: 1.5 }, "BAD_FIELD"],
+      [{ productId: 999, qty: 1 }, "PRODUCT_NOT_FOUND"],
+    ] as const;
+    for (const [body, code] of cases) {
+      const res = await call("POST", "/inventory/receive", body, ownerToken);
+      assert.equal(res.status, code === "PRODUCT_NOT_FOUND" ? 404 : 400, JSON.stringify(body));
+      assert.equal((res.body as { error: { code: string } }).error.code, code, JSON.stringify(body));
+    }
+  });
+
+  test("writes a first-class receiving movement and reconciles the ledger", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call(
+      "POST",
+      "/inventory/receive",
+      { productId: 8, qty: 3, reason: "Approved shipment LP-SHIP-001", clientRef: "receive-001" },
+      ownerToken,
+    );
+    assert.equal(res.status, 200);
+    const body = res.body as { movement: { kind: string; qtyDelta: number; reason: string; clientRef: string }; balanceAfter: number; duplicate?: boolean };
+    assert.equal(body.duplicate, false);
+    assert.equal(body.movement.kind, "receiving");
+    assert.equal(body.movement.qtyDelta, 3);
+    assert.equal(body.movement.reason, "Approved shipment LP-SHIP-001");
+    assert.equal(body.movement.clientRef, "receive-001");
+    assert.equal(body.balanceAfter, 12);
+
+    const ledger = await call("GET", "/inventory/movements", undefined, ownerToken, { productId: "8" });
+    const rows = (ledger.body as { movements: { kind: string; qtyDelta: number; clientRef?: string | null }[] }).movements;
+    assert.equal(rows[0].kind, "receiving");
+    assert.equal(rows[0].clientRef, "receive-001");
+    assert.equal(rows.reduce((sum, row) => sum + row.qtyDelta, 0), 12);
+  });
+
+  test("uses a safe default reason when reason is omitted or null", async () => {
+    const { call, ownerToken } = await setup();
+    for (const clientRef of ["receive-default-1", "receive-default-2"]) {
+      const res = await call("POST", "/inventory/receive", { productId: 8, qty: 1, reason: null, clientRef }, ownerToken);
+      assert.equal(res.status, 200);
+      assert.equal((res.body as { movement: { reason: string } }).movement.reason, "Stock received");
+    }
+  });
+
+  test("replaying a client reference returns the original movement and does not add stock twice", async () => {
+    const { call, ownerToken } = await setup();
+    const request = { productId: 8, qty: 2, reason: "Invoice 44", clientRef: "receive-replay-001" };
+    const first = await call("POST", "/inventory/receive", request, ownerToken);
+    const second = await call("POST", "/inventory/receive", request, ownerToken);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+    const firstBody = first.body as { movement: { id: number }; balanceAfter: number; duplicate?: boolean };
+    const secondBody = second.body as { movement: { id: number }; balanceAfter: number; duplicate?: boolean };
+    assert.equal(secondBody.duplicate, true);
+    assert.equal(secondBody.movement.id, firstBody.movement.id);
+    assert.equal(secondBody.balanceAfter, 11);
+    const products = await call("GET", "/products", undefined, ownerToken);
+    assert.equal((products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)?.stock, 11);
+  });
+
+  test("concurrent receiving retries create one movement", async () => {
+    const { call, ownerToken } = await setup();
+    const request = { productId: 8, qty: 2, reason: "Concurrent delivery retry", clientRef: "receive-race-001" };
+    const [first, second] = await Promise.all([
+      call("POST", "/inventory/receive", request, ownerToken),
+      call("POST", "/inventory/receive", request, ownerToken),
+    ]);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+    assert.equal([first, second].filter((res) => (res.body as { duplicate?: boolean }).duplicate === true).length, 1);
+    const ledger = await call("GET", "/inventory/movements", undefined, ownerToken, { productId: "8" });
+    const rows = (ledger.body as { movements: { clientRef?: string | null }[] }).movements.filter((row) => row.clientRef === "receive-race-001");
+    assert.equal(rows.length, 1);
   });
 });
 
@@ -188,6 +396,20 @@ describe("idempotency + ledger", () => {
     assert.equal(belt.stock, 8); // 9 - 1, not 9 - 2
   });
 
+  test("concurrent duplicate sale retries create one sale and one stock decrement", async () => {
+    const { call, ownerToken } = await setup();
+    const body = saleBody({ clientRef: "sale-race-test" });
+    const [first, second] = await Promise.all([
+      call("POST", "/sales", body, ownerToken),
+      call("POST", "/sales", body, ownerToken),
+    ]);
+    assert.deepEqual([first.status, second.status].sort((a, b) => a - b), [200, 201]);
+    assert.equal([first, second].filter((res) => (res.body as { duplicate?: boolean }).duplicate === true).length, 1);
+    const products = await call("GET", "/products", undefined, ownerToken);
+    const belt = (products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)!;
+    assert.equal(belt.stock, 8);
+  });
+
   test("ledger balances to stock after sale, refund, and void", async () => {
     const { call, ownerToken } = await setup();
     const saleRes = await call("POST", "/sales", saleBody({ clientRef: "led-1" }), ownerToken);
@@ -252,10 +474,12 @@ describe("roles", () => {
     assert.equal(allowed.status, 200);
   });
 
-  test("unauthenticated requests are rejected", async () => {
+  test("unauthenticated requests protect admin products but allow the storefront catalog", async () => {
     const { call } = await setup();
-    const res = await call("GET", "/products");
-    assert.equal(res.status, 401);
+    const admin = await call("GET", "/products");
+    assert.equal(admin.status, 401);
+    const storefront = await call("GET", "/catalog");
+    assert.equal(storefront.status, 200);
   });
 
   test("claiming an already-claimed place returns 409", async () => {
@@ -354,6 +578,21 @@ describe("launch + payments truth", () => {
     }
   });
 
+  test("looks match PostgreSQL string product IDs to numeric look IDs", async () => {
+    const { store, call } = await setup();
+    const listProducts = store.listProducts.bind(store);
+    store.listProducts = async () => (await listProducts()).map((product) => ({
+      ...product,
+      id: String(product.id) as unknown as number,
+    }));
+    const res = await call("GET", "/looks");
+    const looks = (res.body as { looks: { productIds: number[]; products: { id: string }[] }[] }).looks;
+    assert.equal(res.status, 200);
+    for (const look of looks) {
+      assert.deepEqual(look.products.map((product) => product.id), look.productIds.map(String));
+    }
+  });
+
   test("closeout excludes voided sales; books returns CSVs", async () => {
     const { call, ownerToken } = await setup();
     await call("POST", "/sales", saleBody({ clientRef: "co-1" }), ownerToken);
@@ -393,7 +632,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
       if (text.includes("to_regclass")) {
         return { rows: [{ t: this.migrated || this.schemaApplied ? "businesses" : null }] };
       }
-      if (text.includes("CREATE TABLE businesses")) {
+      if (text.includes("CREATE TABLE IF NOT EXISTS businesses")) {
         if (this.schemaError) throw this.schemaError;
         this.schemaApplied = true;
         return { rows: [] };
@@ -438,9 +677,9 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
   test("embedded schema matches db/schema.sql", () => {
     const sql = readFileSync(new URL("../../db/schema.sql", import.meta.url), "utf8").trim();
     assert.equal(CORE_SCHEMA_SQL.trim(), sql);
-    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE businesses"));
-    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE products"));
-    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE inventory_movements"));
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE IF NOT EXISTS businesses"));
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE IF NOT EXISTS products"));
+    assert.ok(CORE_SCHEMA_SQL.includes("CREATE TABLE IF NOT EXISTS inventory_movements"));
   });
 
   test("empty database: core schema is applied once, then the seed runs", async () => {
@@ -448,7 +687,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     const store = new PostgresStore(pool as never);
     const products = await store.listProducts();
     assert.deepEqual(products, []);
-    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length;
+    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE IF NOT EXISTS businesses")).length;
     assert.equal(schemaApplies, 1);
     // Seed ran after the bootstrap: 11 products inserted, belt priced 9890.
     const inserts = pool.queries.filter((q) => q.includes("INSERT INTO products"));
@@ -463,7 +702,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     await first.listProducts();
     const second = new PostgresStore(pool as never);
     await second.listProducts();
-    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length;
+    const schemaApplies = pool.queries.filter((q) => q.includes("CREATE TABLE IF NOT EXISTS businesses")).length;
     assert.equal(schemaApplies, 1);
     // And the second init skipped the seed (businesses row already present).
     const businessInserts = pool.queries.filter((q) => q.startsWith("INSERT INTO businesses ")).length;
@@ -474,7 +713,7 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
     const pool = new FakePool(true);
     const store = new PostgresStore(pool as never);
     await store.listProducts();
-    assert.equal(pool.queries.filter((q) => q.includes("CREATE TABLE businesses")).length, 0);
+    assert.equal(pool.queries.filter((q) => q.includes("CREATE TABLE IF NOT EXISTS businesses")).length, 0);
     assert.equal(pool.queries.filter((q) => q.includes("INSERT INTO products")).length, 0);
   });
 
@@ -492,5 +731,93 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
       () => store.listProducts(),
       (e: unknown) => (e as { code?: string }).code === "28P01",
     );
+  });
+});
+
+describe("inventory store consistency", () => {
+  class MovementPool {
+    movement: Record<string, unknown> | null = null;
+    async query(text: string, params: unknown[] = []): Promise<{ rows: Record<string, unknown>[] }> {
+      if (text.includes("to_regclass")) return { rows: [{ t: "businesses" }] };
+      if (text.startsWith("SELECT id FROM businesses")) return { rows: [{ id: 1 }] };
+      if (text.startsWith("SELECT id FROM product_variants")) return { rows: [{ id: 80 }] };
+      if (text.includes("INSERT INTO inventory_movements")) {
+        const clientRef = params[6] as string;
+        if (this.movement?.idempotency_key === clientRef && text.includes("ON CONFLICT")) return { rows: [] };
+        this.movement = {
+          id: 501,
+          kind: params[2],
+          qty_delta: params[3],
+          reason: params[4],
+          idempotency_key: clientRef,
+          created_by: params[5],
+          created_at: "2026-12-17T00:00:00.000Z",
+          product_id: 8,
+        };
+        return { rows: [{ id: 501, created_at: "2026-12-17T00:00:00.000Z" }] };
+      }
+      if (text.includes("FROM inventory_movements m JOIN product_variants")) {
+        return { rows: this.movement ? [this.movement] : [] };
+      }
+      return { rows: [] };
+    }
+    async end(): Promise<void> {}
+  }
+
+  test("Postgres stores receiving exactly as the memory store does and replays by client reference", async () => {
+    const pool = new MovementPool();
+    const store = new PostgresStore(pool as never);
+    const input = {
+      productId: 8,
+      kind: "receiving" as const,
+      qtyDelta: 3,
+      reason: "Store consistency test",
+      clientRef: "store-consistency-001",
+      refSaleId: null,
+      refOrderId: null,
+      createdBy: 2,
+    };
+    const first = await store.createMovementIfNew(input);
+    const second = await store.createMovementIfNew(input);
+    assert.equal(first.created, true);
+    assert.equal(first.movement.kind, "receiving");
+    assert.equal(second.created, false);
+    assert.equal(second.movement.kind, "receiving");
+    assert.equal(second.movement.id, first.movement.id);
+  });
+});
+
+describe("postgres session durability", () => {
+  test("a session survives a new PostgresStore instance and revokes by token hash", async () => {
+    class SessionPool {
+      session: { user_id: number; expires_at: string } | null = null;
+      async query(text: string, params: unknown[] = []): Promise<{ rows: Record<string, unknown>[] }> {
+        if (text.includes("to_regclass")) return { rows: [{ t: "businesses" }] };
+        if (text.startsWith("SELECT id FROM businesses")) return { rows: [{ id: 1 }] };
+        if (text.startsWith("INSERT INTO staff_sessions")) {
+          this.session = { user_id: Number(params[2]), expires_at: String(params[3]) };
+          assert.notEqual(params[1], params[2]);
+          assert.equal(String(params[1]).length, 64);
+          return { rows: [] };
+        }
+        if (text.startsWith("SELECT user_id, expires_at FROM staff_sessions")) {
+          return { rows: this.session ? [this.session] : [] };
+        }
+        if (text.startsWith("DELETE FROM staff_sessions")) {
+          this.session = null;
+          return { rows: [] };
+        }
+        return { rows: [] };
+      }
+      async end(): Promise<void> {}
+    }
+
+    const pool = new SessionPool();
+    const first = new PostgresStore(pool as never);
+    const created = await first.createSession(1);
+    const second = new PostgresStore(pool as never);
+    assert.deepEqual(await second.getSession(created.token), created);
+    await second.revokeSession(created.token);
+    assert.equal(await first.getSession(created.token), null);
   });
 });

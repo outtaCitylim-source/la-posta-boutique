@@ -1,0 +1,393 @@
+
+> la-posta-boutique@0.1.0 pilot:verify
+> node scripts/pilot-verify.mjs
+
+La Posta internal-pilot verification
+Mode: local checks only
+Writes, migrations, payment actions, and owner-account actions are never run by this command.
+
+PASS  Root tar override — 8.0.2
+PASS  Mobile tar override — 8.0.2
+PASS  Root lockfile tar — 8.0.2
+PASS  Mobile lockfile tar — 8.0.2
+PASS  Root lockfile
+PASS  Mobile lockfile
+PASS  Workflow android-emulator-smoke.yml — no store submission or production deploy command
+PASS  Workflow android-local-development.yml — no store submission or production deploy command
+PASS  Workflow eas-development.yml — no store submission or production deploy command
+PASS  Expo app configuration
+PASS  EAS staging URLs — https://la-posta-boutique-staging.vercel.app
+
+> la-posta-boutique@0.1.0 typecheck
+> tsc --noEmit
+
+PASS  Root typecheck
+
+> la-posta-boutique@0.1.0 test
+> node --test api/tests/api.test.ts
+
+TAP version 13
+# Subtest: catalog (seed truth)
+    # Subtest: BIGINT IDs normalize without numeric precision loss
+    ok 1 - BIGINT IDs normalize without numeric precision loss
+      ---
+      duration_ms: 1.168163
+      type: 'test'
+      ...
+    # Subtest: GET /products: 11 products, 81 units, only the belt priced
+    ok 2 - GET /products: 11 products, 81 units, only the belt priced
+      ---
+      duration_ms: 93.849424
+      type: 'test'
+      ...
+    # Subtest: owner can save, read, and remove a captured photo data URI
+    ok 3 - owner can save, read, and remove a captured photo data URI
+      ---
+      duration_ms: 88.789359
+      type: 'test'
+      ...
+    # Subtest: GET /catalog is public and returns the approved storefront catalog
+    ok 4 - GET /catalog is public and returns the approved storefront catalog
+      ---
+      duration_ms: 87.527021
+      type: 'test'
+      ...
+    # Subtest: public business, settings, and looks reads are available
+    ok 5 - public business, settings, and looks reads are available
+      ---
+      duration_ms: 88.145714
+      type: 'test'
+      ...
+    # Subtest: health reports business 1 in memory mode
+    ok 6 - health reports business 1 in memory mode
+      ---
+      duration_ms: 87.960088
+      type: 'test'
+      ...
+    1..6
+ok 1 - catalog (seed truth)
+  ---
+  duration_ms: 449.260558
+  type: 'suite'
+  ...
+# Subtest: public reserve orders
+    # Subtest: customer can reserve a priced item without a staff token and duplicate taps do not double-hold
+    ok 1 - customer can reserve a priced item without a staff token and duplicate taps do not double-hold
+      ---
+      duration_ms: 89.360866
+      type: 'test'
+      ...
+    # Subtest: public reserve ignores customer-supplied discounts
+    ok 2 - public reserve ignores customer-supplied discounts
+      ---
+      duration_ms: 89.069381
+      type: 'test'
+      ...
+    # Subtest: public reserve ignores an arbitrary internal customer id
+    ok 3 - public reserve ignores an arbitrary internal customer id
+      ---
+      duration_ms: 87.68923
+      type: 'test'
+      ...
+    # Subtest: concurrent public duplicate taps create one reservation hold
+    ok 4 - concurrent public duplicate taps create one reservation hold
+      ---
+      duration_ms: 90.209745
+      type: 'test'
+      ...
+    # Subtest: public reserve cannot invent a price for an unpriced item
+    ok 5 - public reserve cannot invent a price for an unpriced item
+      ---
+      duration_ms: 87.636154
+      type: 'test'
+      ...
+    1..5
+ok 2 - public reserve orders
+  ---
+  duration_ms: 444.872518
+  type: 'suite'
+  ...
+# Subtest: money rules
+    # Subtest: belt $98.90 + 8.25% tax = $107.06
+    ok 1 - belt $98.90 + 8.25% tax = $107.06
+      ---
+      duration_ms: 88.286312
+      type: 'test'
+      ...
+    # Subtest: change is $2.94 on $110 tender for the belt
+    ok 2 - change is $2.94 on $110 tender for the belt
+      ---
+      duration_ms: 87.638746
+      type: 'test'
+      ...
+    # Subtest: check sale stays pending and requires a check number
+    ok 3 - check sale stays pending and requires a check number
+      ---
+      duration_ms: 89.952507
+      type: 'test'
+      ...
+    # Subtest: card-terminal is recorded, never paid
+    ok 4 - card-terminal is recorded, never paid
+      ---
+      duration_ms: 87.204301
+      type: 'test'
+      ...
+    # Subtest: cash sale is succeeded
+    ok 5 - cash sale is succeeded
+      ---
+      duration_ms: 86.735337
+      type: 'test'
+      ...
+    1..5
+ok 3 - money rules
+  ---
+  duration_ms: 440.269273
+  type: 'suite'
+  ...
+# Subtest: idempotency + ledger
+    # Subtest: duplicate clientRef returns the same sale with 200 and never double-decrements
+    ok 1 - duplicate clientRef returns the same sale with 200 and never double-decrements
+      ---
+      duration_ms: 87.419685
+      type: 'test'
+      ...
+    # Subtest: concurrent duplicate sale retries create one sale and one stock decrement
+    ok 2 - concurrent duplicate sale retries create one sale and one stock decrement
+      ---
+      duration_ms: 87.25677
+      type: 'test'
+      ...
+    # Subtest: ledger balances to stock after sale, refund, and void
+    ok 3 - ledger balances to stock after sale, refund, and void
+      ---
+      duration_ms: 94.967906
+      type: 'test'
+      ...
+    # Subtest: unpriced product cannot be sold at a made-up price
+    ok 4 - unpriced product cannot be sold at a made-up price
+      ---
+      duration_ms: 90.625337
+      type: 'test'
+      ...
+    # Subtest: a body price that disagrees with the register price is rejected
+    ok 5 - a body price that disagrees with the register price is rejected
+      ---
+      duration_ms: 86.619312
+      type: 'test'
+      ...
+    1..5
+ok 4 - idempotency + ledger
+  ---
+  duration_ms: 447.378075
+  type: 'suite'
+  ...
+# Subtest: roles
+    # Subtest: staff cannot refund (owner/consultant only)
+    ok 1 - staff cannot refund (owner/consultant only)
+      ---
+      duration_ms: 87.204571
+      type: 'test'
+      ...
+    # Subtest: staff cannot delete a product; owner can
+    ok 2 - staff cannot delete a product; owner can
+      ---
+      duration_ms: 86.797686
+      type: 'test'
+      ...
+    # Subtest: unauthenticated requests protect admin products but allow the storefront catalog
+    ok 3 - unauthenticated requests protect admin products but allow the storefront catalog
+      ---
+      duration_ms: 86.631964
+      type: 'test'
+      ...
+    # Subtest: claiming an already-claimed place returns 409
+    ok 4 - claiming an already-claimed place returns 409
+      ---
+      duration_ms: 86.580906
+      type: 'test'
+      ...
+    # Subtest: wrong PIN login returns 401
+    ok 5 - wrong PIN login returns 401
+      ---
+      duration_ms: 129.412323
+      type: 'test'
+      ...
+    1..5
+ok 5 - roles
+  ---
+  duration_ms: 477.261822
+  type: 'suite'
+  ...
+# Subtest: signups + consent
+    # Subtest: signup stores marketing consent text, timestamp, and channel
+    ok 1 - signup stores marketing consent text, timestamp, and channel
+      ---
+      duration_ms: 86.918215
+      type: 'test'
+      ...
+    # Subtest: signup without consent is rejected
+    ok 2 - signup without consent is rejected
+      ---
+      duration_ms: 86.465029
+      type: 'test'
+      ...
+    1..2
+ok 6 - signups + consent
+  ---
+  duration_ms: 173.591975
+  type: 'suite'
+  ...
+# Subtest: launch + payments truth
+    # Subtest: payments/connections are all not_connected
+    ok 1 - payments/connections are all not_connected
+      ---
+      duration_ms: 86.512288
+      type: 'test'
+      ...
+    # Subtest: launch-readiness lists real blockers (unpriced, photos, answers, payments)
+    ok 2 - launch-readiness lists real blockers (unpriced, photos, answers, payments)
+      ---
+      duration_ms: 87.44791
+      type: 'test'
+      ...
+    # Subtest: launch-answers rejects non-https URLs
+    ok 3 - launch-answers rejects non-https URLs
+      ---
+      duration_ms: 87.501602
+      type: 'test'
+      ...
+    # Subtest: looks: exactly the 4 verified looks, referencing seed ids
+    ok 4 - looks: exactly the 4 verified looks, referencing seed ids
+      ---
+      duration_ms: 86.931875
+      type: 'test'
+      ...
+    # Subtest: looks match PostgreSQL string product IDs to numeric look IDs
+    ok 5 - looks match PostgreSQL string product IDs to numeric look IDs
+      ---
+      duration_ms: 87.127733
+      type: 'test'
+      ...
+    # Subtest: closeout excludes voided sales; books returns CSVs
+    ok 6 - closeout excludes voided sales; books returns CSVs
+      ---
+      duration_ms: 87.664206
+      type: 'test'
+      ...
+    1..6
+ok 7 - launch + payments truth
+  ---
+  duration_ms: 523.635961
+  type: 'suite'
+  ...
+# Subtest: postgres bootstrap (in-runtime schema, Dec 7)
+    # Subtest: embedded schema matches db/schema.sql
+    ok 1 - embedded schema matches db/schema.sql
+      ---
+      duration_ms: 1.012419
+      type: 'test'
+      ...
+    # Subtest: empty database: core schema is applied once, then the seed runs
+    ok 2 - empty database: core schema is applied once, then the seed runs
+      ---
+      duration_ms: 1.457211
+      type: 'test'
+      ...
+    # Subtest: second store on the same database does not re-apply the schema
+    ok 3 - second store on the same database does not re-apply the schema
+      ---
+      duration_ms: 1.106987
+      type: 'test'
+      ...
+    # Subtest: migrated database: bootstrap is skipped entirely
+    ok 4 - migrated database: bootstrap is skipped entirely
+      ---
+      duration_ms: 0.240188
+      type: 'test'
+      ...
+    # Subtest: a concurrent apply racing this one (42P07) is tolerated
+    ok 5 - a concurrent apply racing this one (42P07) is tolerated
+      ---
+      duration_ms: 0.747509
+      type: 'test'
+      ...
+    # Subtest: any other schema error still fails init
+    ok 6 - any other schema error still fails init
+      ---
+      duration_ms: 0.629942
+      type: 'test'
+      ...
+    1..6
+ok 8 - postgres bootstrap (in-runtime schema, Dec 7)
+  ---
+  duration_ms: 5.513981
+  type: 'suite'
+  ...
+# Subtest: postgres session durability
+    # Subtest: a session survives a new PostgresStore instance and revokes by token hash
+    ok 1 - a session survives a new PostgresStore instance and revokes by token hash
+      ---
+      duration_ms: 1.104394
+      type: 'test'
+      ...
+    1..1
+ok 9 - postgres session durability
+  ---
+  duration_ms: 1.204444
+  type: 'suite'
+  ...
+1..9
+# tests 41
+# suites 9
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3229.767621
+PASS  API tests
+Vercel API packaging complete: 7 internal modules prepared.
+PASS  Vercel packaging
+Health-route guard passed:
+- health imports the compiled db module form
+- health imports the compiled store type module form
+- health clears a rejected warm-lambda store promise
+- health has no Vercel runtime import ending in .ts
+- health does not open a second pg module/pool
+- the Postgres pool has an idle-client error listener
+PASS  Health route guard
+dedicated payment route guard passed
+PASS  Payment route guard
+{"ok":true,"file":"public/index.html","inlineScripts":1,"requiredMarkers":14,"stagingOnly":true,"storeSubmission":false}
+PASS  Public storefront guard
+{
+  "ok": true,
+  "canonicalStagingUrl": "https://la-posta-boutique-staging.vercel.app",
+  "checkedFiles": [
+    ".github/workflows/android-emulator-smoke.yml",
+    ".github/workflows/android-local-development.yml",
+    ".github/workflows/ci.yml",
+    ".github/workflows/eas-android-nonblocking.yml",
+    ".github/workflows/eas-android-retry.yml",
+    ".github/workflows/eas-development.yml",
+    ".github/workflows/eas-ios-device.yml",
+    ".github/workflows/staging-backup-restore.yml",
+    ".github/workflows/staging-db-verify.yml",
+    ".github/workflows/staging-photo-evidence.yml",
+    ".github/workflows/staging-smoke.yml",
+    ".github/workflows/staging-verification.yml",
+    ".github/workflows/staging-write-evidence.yml",
+    "apps/mobile/eas.json",
+    "apps/mobile/app.json"
+  ],
+  "forbiddenMatches": []
+}
+PASS  Staging isolation guard
+
+> la-posta-mobile@0.1.0 typecheck
+> tsc --noEmit
+
+PASS  Mobile typecheck
+{"name":"La Posta Boutique","slug":"la-posta-boutique","version":"0.1.0","orientation":"default","scheme":"laposta","icon":"./assets/icon.png","splash":{"image":"./assets/splash.png","backgroundColor":"#fffcfd"},"ios":{"bundleIdentifier":"com.laposta.boutique","supportsTablet":true,"requireFullScreen":false,"infoPlist":{"NSCameraUsageDescription":"La Posta uses the camera to add and manage product photos.","ITSAppUsesNonExemptEncryption":false}},"android":{"package":"com.laposta.boutique","permissions":["android.permission.CAMERA"]},"plugins":["expo-router","expo-secure-store",["expo-camera",{"cameraPermission":"Allow $(PRODUCT_NAME) to access the camera to add product photos.","recordAudioAndroid":false}]],"extra":{"router":{"origin":false},"eas":{"projectId":"3e1f9a1a-17d5-4a25-bf43-ffecef500213"}},"owner":"drich710","_internal":{"isDebug":false,"projectRoot":"/home/ubuntu/la-posta-pr5-integration/apps/mobile","dynamicConfigPath":{},"staticConfigPath":"/home/ubuntu/la-posta-pr5-integration/apps/mobile/app.json","packageJsonPath":"/home/ubuntu/la-posta-pr5-integration/apps/mobile/package.json","pluginHistory":{"expo-secure-store":{"name":"expo-secure-store","version":"14.0.1"},"expo-camera":{"name":"expo-camera","version":"16.0.18"}}},"sdkVersion":"52.0.0","platforms":["ios","android","web"]}PASS  Expo config validation
+
+RESULT: SOURCE READY — complete staging, device, Dana, and sign-off gates before the internal pilot.

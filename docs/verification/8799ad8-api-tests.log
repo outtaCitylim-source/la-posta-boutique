@@ -1,0 +1,323 @@
+
+> la-posta-boutique@0.1.0 test
+> node --test api/tests/api.test.ts
+
+TAP version 13
+# Subtest: catalog (seed truth)
+    # Subtest: BIGINT IDs normalize without numeric precision loss
+    ok 1 - BIGINT IDs normalize without numeric precision loss
+      ---
+      duration_ms: 1.149119
+      type: 'test'
+      ...
+    # Subtest: GET /products: 11 products, 81 units, only the belt priced
+    ok 2 - GET /products: 11 products, 81 units, only the belt priced
+      ---
+      duration_ms: 98.731755
+      type: 'test'
+      ...
+    # Subtest: owner can save, read, and remove a captured photo data URI
+    ok 3 - owner can save, read, and remove a captured photo data URI
+      ---
+      duration_ms: 90.934593
+      type: 'test'
+      ...
+    # Subtest: GET /catalog is public and returns the approved storefront catalog
+    ok 4 - GET /catalog is public and returns the approved storefront catalog
+      ---
+      duration_ms: 89.884153
+      type: 'test'
+      ...
+    # Subtest: public business, settings, and looks reads are available
+    ok 5 - public business, settings, and looks reads are available
+      ---
+      duration_ms: 89.743834
+      type: 'test'
+      ...
+    # Subtest: health reports business 1 in memory mode
+    ok 6 - health reports business 1 in memory mode
+      ---
+      duration_ms: 89.608709
+      type: 'test'
+      ...
+    1..6
+ok 1 - catalog (seed truth)
+  ---
+  duration_ms: 461.880307
+  type: 'suite'
+  ...
+# Subtest: public reserve orders
+    # Subtest: customer can reserve a priced item without a staff token and duplicate taps do not double-hold
+    ok 1 - customer can reserve a priced item without a staff token and duplicate taps do not double-hold
+      ---
+      duration_ms: 89.092322
+      type: 'test'
+      ...
+    # Subtest: public reserve ignores customer-supplied discounts
+    ok 2 - public reserve ignores customer-supplied discounts
+      ---
+      duration_ms: 87.851169
+      type: 'test'
+      ...
+    # Subtest: public reserve ignores an arbitrary internal customer id
+    ok 3 - public reserve ignores an arbitrary internal customer id
+      ---
+      duration_ms: 87.093314
+      type: 'test'
+      ...
+    # Subtest: concurrent public duplicate taps create one reservation hold
+    ok 4 - concurrent public duplicate taps create one reservation hold
+      ---
+      duration_ms: 89.390411
+      type: 'test'
+      ...
+    # Subtest: public reserve cannot invent a price for an unpriced item
+    ok 5 - public reserve cannot invent a price for an unpriced item
+      ---
+      duration_ms: 86.818428
+      type: 'test'
+      ...
+    1..5
+ok 2 - public reserve orders
+  ---
+  duration_ms: 441.102565
+  type: 'suite'
+  ...
+# Subtest: money rules
+    # Subtest: belt $98.90 + 8.25% tax = $107.06
+    ok 1 - belt $98.90 + 8.25% tax = $107.06
+      ---
+      duration_ms: 87.49759
+      type: 'test'
+      ...
+    # Subtest: change is $2.94 on $110 tender for the belt
+    ok 2 - change is $2.94 on $110 tender for the belt
+      ---
+      duration_ms: 87.075082
+      type: 'test'
+      ...
+    # Subtest: check sale stays pending and requires a check number
+    ok 3 - check sale stays pending and requires a check number
+      ---
+      duration_ms: 89.561687
+      type: 'test'
+      ...
+    # Subtest: card-terminal is recorded, never paid
+    ok 4 - card-terminal is recorded, never paid
+      ---
+      duration_ms: 86.94895
+      type: 'test'
+      ...
+    # Subtest: cash sale is succeeded
+    ok 5 - cash sale is succeeded
+      ---
+      duration_ms: 86.733565
+      type: 'test'
+      ...
+    1..5
+ok 3 - money rules
+  ---
+  duration_ms: 438.276288
+  type: 'suite'
+  ...
+# Subtest: idempotency + ledger
+    # Subtest: duplicate clientRef returns the same sale with 200 and never double-decrements
+    ok 1 - duplicate clientRef returns the same sale with 200 and never double-decrements
+      ---
+      duration_ms: 87.189319
+      type: 'test'
+      ...
+    # Subtest: concurrent duplicate sale retries create one sale and one stock decrement
+    ok 2 - concurrent duplicate sale retries create one sale and one stock decrement
+      ---
+      duration_ms: 86.985076
+      type: 'test'
+      ...
+    # Subtest: ledger balances to stock after sale, refund, and void
+    ok 3 - ledger balances to stock after sale, refund, and void
+      ---
+      duration_ms: 88.801616
+      type: 'test'
+      ...
+    # Subtest: unpriced product cannot be sold at a made-up price
+    ok 4 - unpriced product cannot be sold at a made-up price
+      ---
+      duration_ms: 86.790901
+      type: 'test'
+      ...
+    # Subtest: a body price that disagrees with the register price is rejected
+    ok 5 - a body price that disagrees with the register price is rejected
+      ---
+      duration_ms: 86.736518
+      type: 'test'
+      ...
+    1..5
+ok 4 - idempotency + ledger
+  ---
+  duration_ms: 436.948165
+  type: 'suite'
+  ...
+# Subtest: roles
+    # Subtest: staff cannot refund (owner/consultant only)
+    ok 1 - staff cannot refund (owner/consultant only)
+      ---
+      duration_ms: 86.97761
+      type: 'test'
+      ...
+    # Subtest: staff cannot delete a product; owner can
+    ok 2 - staff cannot delete a product; owner can
+      ---
+      duration_ms: 88.240513
+      type: 'test'
+      ...
+    # Subtest: unauthenticated requests protect admin products but allow the storefront catalog
+    ok 3 - unauthenticated requests protect admin products but allow the storefront catalog
+      ---
+      duration_ms: 87.78256
+      type: 'test'
+      ...
+    # Subtest: claiming an already-claimed place returns 409
+    ok 4 - claiming an already-claimed place returns 409
+      ---
+      duration_ms: 86.78149
+      type: 'test'
+      ...
+    # Subtest: wrong PIN login returns 401
+    ok 5 - wrong PIN login returns 401
+      ---
+      duration_ms: 129.539416
+      type: 'test'
+      ...
+    1..5
+ok 5 - roles
+  ---
+  duration_ms: 479.994467
+  type: 'suite'
+  ...
+# Subtest: signups + consent
+    # Subtest: signup stores marketing consent text, timestamp, and channel
+    ok 1 - signup stores marketing consent text, timestamp, and channel
+      ---
+      duration_ms: 86.616638
+      type: 'test'
+      ...
+    # Subtest: signup without consent is rejected
+    ok 2 - signup without consent is rejected
+      ---
+      duration_ms: 86.301696
+      type: 'test'
+      ...
+    1..2
+ok 6 - signups + consent
+  ---
+  duration_ms: 173.125366
+  type: 'suite'
+  ...
+# Subtest: launch + payments truth
+    # Subtest: payments/connections are all not_connected
+    ok 1 - payments/connections are all not_connected
+      ---
+      duration_ms: 86.322224
+      type: 'test'
+      ...
+    # Subtest: launch-readiness lists real blockers (unpriced, photos, answers, payments)
+    ok 2 - launch-readiness lists real blockers (unpriced, photos, answers, payments)
+      ---
+      duration_ms: 87.021112
+      type: 'test'
+      ...
+    # Subtest: launch-answers rejects non-https URLs
+    ok 3 - launch-answers rejects non-https URLs
+      ---
+      duration_ms: 87.385053
+      type: 'test'
+      ...
+    # Subtest: looks: exactly the 4 verified looks, referencing seed ids
+    ok 4 - looks: exactly the 4 verified looks, referencing seed ids
+      ---
+      duration_ms: 86.502902
+      type: 'test'
+      ...
+    # Subtest: looks match PostgreSQL string product IDs to numeric look IDs
+    ok 5 - looks match PostgreSQL string product IDs to numeric look IDs
+      ---
+      duration_ms: 86.790999
+      type: 'test'
+      ...
+    # Subtest: closeout excludes voided sales; books returns CSVs
+    ok 6 - closeout excludes voided sales; books returns CSVs
+      ---
+      duration_ms: 87.046464
+      type: 'test'
+      ...
+    1..6
+ok 7 - launch + payments truth
+  ---
+  duration_ms: 521.506966
+  type: 'suite'
+  ...
+# Subtest: postgres bootstrap (in-runtime schema, Dec 7)
+    # Subtest: embedded schema matches db/schema.sql
+    ok 1 - embedded schema matches db/schema.sql
+      ---
+      duration_ms: 0.864403
+      type: 'test'
+      ...
+    # Subtest: empty database: core schema is applied once, then the seed runs
+    ok 2 - empty database: core schema is applied once, then the seed runs
+      ---
+      duration_ms: 1.38692
+      type: 'test'
+      ...
+    # Subtest: second store on the same database does not re-apply the schema
+    ok 3 - second store on the same database does not re-apply the schema
+      ---
+      duration_ms: 1.038912
+      type: 'test'
+      ...
+    # Subtest: migrated database: bootstrap is skipped entirely
+    ok 4 - migrated database: bootstrap is skipped entirely
+      ---
+      duration_ms: 0.232172
+      type: 'test'
+      ...
+    # Subtest: a concurrent apply racing this one (42P07) is tolerated
+    ok 5 - a concurrent apply racing this one (42P07) is tolerated
+      ---
+      duration_ms: 0.713878
+      type: 'test'
+      ...
+    # Subtest: any other schema error still fails init
+    ok 6 - any other schema error still fails init
+      ---
+      duration_ms: 1.725057
+      type: 'test'
+      ...
+    1..6
+ok 8 - postgres bootstrap (in-runtime schema, Dec 7)
+  ---
+  duration_ms: 6.257593
+  type: 'suite'
+  ...
+# Subtest: postgres session durability
+    # Subtest: a session survives a new PostgresStore instance and revokes by token hash
+    ok 1 - a session survives a new PostgresStore instance and revokes by token hash
+      ---
+      duration_ms: 1.099742
+      type: 'test'
+      ...
+    1..1
+ok 9 - postgres session durability
+  ---
+  duration_ms: 1.197946
+  type: 'suite'
+  ...
+1..9
+# tests 41
+# suites 9
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3228.941964

@@ -15,7 +15,7 @@
 //   hashed with node:crypto scrypt — never stored, returned, or logged.
 
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { SEED_APPROVED } from "./seed.ts";
+import { SEED_APPROVED } from "./seed.js";
 
 export const BUSINESS_ID = 1;
 export const TAX_RATE_PCT = 8.25;
@@ -115,10 +115,16 @@ export interface Movement {
   kind: MovementKind;
   qtyDelta: number;
   reason: string | null;
+  clientRef?: string | null;
   refSaleId: number | null;
   refOrderId: number | null;
   createdBy: number | null;
   createdAt: string;
+}
+
+export interface MovementCreateResult {
+  movement: Movement;
+  created: boolean;
 }
 
 export interface SaleItem {
@@ -153,6 +159,13 @@ export interface Sale {
   createdAt: string;
 }
 
+export type NewSale = Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">;
+
+export interface SaleCreateResult {
+  sale: Sale;
+  created: boolean;
+}
+
 export type OrderStatus =
   | "new"
   | "preparing"
@@ -164,8 +177,10 @@ export type OrderStatus =
 export interface Order {
   id: number;
   businessId: number;
+  clientRef?: string | null;
   customerId: number | null;
   customerName: string | null;
+  customerPhone?: string | null;
   status: OrderStatus;
   fulfillment: "pickup" | "delivery" | "shipping";
   method: SaleMethod | null;
@@ -176,6 +191,13 @@ export interface Order {
   totalCents: number;
   items: SaleItem[];
   createdAt: string;
+}
+
+export type NewOrder = Omit<Order, "id" | "businessId" | "createdAt">;
+
+export interface OrderCreateResult {
+  order: Order;
+  created: boolean;
 }
 
 export interface Customer {
@@ -383,7 +405,9 @@ export interface Store {
 
   stockOf(productId: number): Promise<number>;
   listMovements(productId?: number | null): Promise<Movement[]>;
+  findMovementByClientRef(clientRef: string): Promise<Movement | null>;
   addMovement(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<Movement>;
+  createMovementIfNew(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<MovementCreateResult>;
 
   listStaff(): Promise<StaffPlace[]>;
   getStaff(id: number): Promise<StaffPlace | null>;
@@ -398,12 +422,15 @@ export interface Store {
   registerDevice(staffId: number, d: { label?: string | null; platform?: string | null; appVersion?: string | null }): Promise<Device>;
 
   findSaleByClientRef(clientRef: string): Promise<Sale | null>;
-  createSale(s: Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">): Promise<Sale>;
+  createSaleIfNew(s: NewSale): Promise<SaleCreateResult>;
+  createSale(s: NewSale): Promise<Sale>;
   getSale(id: number): Promise<Sale | null>;
   listSales(): Promise<Sale[]>;
   updateSale(id: number, patch: Partial<Sale>): Promise<Sale | null>;
 
-  createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order>;
+  findOrderByClientRef(clientRef: string): Promise<Order | null>;
+  createOrderIfNew(o: NewOrder): Promise<OrderCreateResult>;
+  createOrder(o: NewOrder): Promise<Order>;
   getOrder(id: number): Promise<Order | null>;
   listOrders(): Promise<Order[]>;
   updateOrder(id: number, patch: Partial<Order>): Promise<Order | null>;
@@ -631,6 +658,10 @@ export class MemoryStore implements Store {
       : this.movements;
     return [...rows].reverse().map((m) => ({ ...m }));
   }
+  async findMovementByClientRef(clientRef: string): Promise<Movement | null> {
+    const row = this.movements.find((m) => m.clientRef === clientRef);
+    return row ? { ...row } : null;
+  }
   async addMovement(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<Movement> {
     const row: Movement = {
       ...m,
@@ -640,6 +671,15 @@ export class MemoryStore implements Store {
     };
     this.movements.push(row);
     return { ...row };
+  }
+  async createMovementIfNew(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<MovementCreateResult> {
+    // No await occurs between this check and the insert, so same-tick retries
+    // cannot create two receiving movements in the memory store.
+    if (m.clientRef) {
+      const existing = this.movements.find((item) => item.clientRef === m.clientRef);
+      if (existing) return { movement: { ...existing }, created: false };
+    }
+    return { movement: await this.addMovement(m), created: true };
   }
 
   // -- staff / sessions / devices -------------------------------------------
@@ -727,7 +767,15 @@ export class MemoryStore implements Store {
     const s = this.sales.find((x) => x.clientRef === clientRef);
     return s ? { ...s, items: s.items.map((i) => ({ ...i })) } : null;
   }
-  async createSale(s: Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">): Promise<Sale> {
+  async createSaleIfNew(s: NewSale): Promise<SaleCreateResult> {
+    // Keep the duplicate check and insert synchronous in memory so two
+    // same-tick offline retries cannot both create a sale.
+    if (s.clientRef) {
+      const existing = this.sales.find((item) => item.clientRef === s.clientRef);
+      if (existing) {
+        return { sale: { ...existing, items: existing.items.map((i) => ({ ...i })) }, created: false };
+      }
+    }
     const id = nextId(this.sales);
     const row: Sale = {
       ...s,
@@ -738,7 +786,11 @@ export class MemoryStore implements Store {
       createdAt: nowIso(),
     };
     this.sales.push(row);
-    return { ...row, items: row.items.map((i) => ({ ...i })) };
+    return { sale: { ...row, items: row.items.map((i) => ({ ...i })) }, created: true };
+  }
+
+  async createSale(s: NewSale): Promise<Sale> {
+    return (await this.createSaleIfNew(s)).sale;
   }
   async getSale(id: number): Promise<Sale | null> {
     const s = this.sales.find((x) => x.id === id);
@@ -755,7 +807,19 @@ export class MemoryStore implements Store {
   }
 
   // -- orders -----------------------------------------------------------------
-  async createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order> {
+  async findOrderByClientRef(clientRef: string): Promise<Order | null> {
+    const row = this.orders.find((o) => o.clientRef === clientRef);
+    return row ? { ...row, items: row.items.map((i) => ({ ...i })) } : null;
+  }
+  async createOrderIfNew(o: NewOrder): Promise<OrderCreateResult> {
+    // Keep the check-and-insert synchronous in memory. There must be no await
+    // between the duplicate check and push, or two same-tick taps can both win.
+    if (o.clientRef) {
+      const existing = this.orders.find((item) => item.clientRef === o.clientRef);
+      if (existing) {
+        return { order: { ...existing, items: existing.items.map((i) => ({ ...i })) }, created: false };
+      }
+    }
     const row: Order = {
       ...o,
       id: nextId(this.orders),
@@ -764,8 +828,13 @@ export class MemoryStore implements Store {
       createdAt: nowIso(),
     };
     this.orders.push(row);
-    return { ...row, items: row.items.map((i) => ({ ...i })) };
+    return { order: { ...row, items: row.items.map((i) => ({ ...i })) }, created: true };
   }
+
+  async createOrder(o: NewOrder): Promise<Order> {
+    return (await this.createOrderIfNew(o)).order;
+  }
+
   async getOrder(id: number): Promise<Order | null> {
     const o = this.orders.find((x) => x.id === id);
     return o ? { ...o, items: o.items.map((i) => ({ ...i })) } : null;
@@ -966,4 +1035,3 @@ export function publicStaff(s: StaffPlace) {
     createdAt: s.createdAt,
   };
 }
-

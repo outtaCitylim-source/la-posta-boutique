@@ -29,9 +29,9 @@ Tests re-run Dec 7, all pass, nothing fixed because nothing failed:
 - **Root cause of the failed production deploy:** `vercel.json` pinned `{"functions":{"api/**/*.ts":{"runtime":"nodejs22.x"}}}` — Vercel CLI 68.6.0 rejects it (`invalid_function_runtime`, build step). The production deploy of `0ad7638` (`dpl_H46Bz1Fp5XffskpkCny5rHJ8jGxf`) errored on exactly this.
 - **Fix (commit `f639eea`, on `main`):** cherry-picked the API packaging from Codex PR #1 onto main — `scripts/vercel-build.mjs` (transpiles the TS API graph to JS at build time), `api/_lib/seed.ts` (seed embedded as TS, generated from `db/seed-approved.json`), `api/v1/health.ts`, `public/index.html` (noindex staging status page), `vercel.json` now only sets `buildCommand: node scripts/vercel-build.mjs`. `api/_lib/store.ts` + `api/_lib/db.ts` now import `SEED_APPROVED` from `./seed.ts` instead of the JSON file. PR #1 itself is still a DRAFT — GitHub refuses to merge drafts (405) — do NOT merge it as-is; its API packaging is already on main via `f639eea`. Its Expo/EAS parts are NOT on main yet.
 - **LIVE — deployment `dpl_FAFMPqDDKjKsGCWktZMf9hhhb7Mv`, READY, commit `f639eea`:**
-  - Production alias: https://la-posta-boutique-staging.vercel.app (canonical project domain — see DOMAIN CORRECTION in §0.6; the old outtacitylim-sources-projects alias serves Codex's branch deployment, not main)
+  - Canonical staging domain: https://la-posta-boutique-staging.vercel.app (the previous team-scope alias is stale and must not be used).
   - Deployment URL: https://la-posta-boutique-staging-8yy5g9xrd.vercel.app
-  - `GET /api/v1/health` → 200 `{"ok":true,"service":"la-posta-staging-api","contractVersion":"0.1.0","configuredStoreMode":"memory"}` on both hosts. Root `/` → staging status page, 200.
+  - Final-branch live probe is verified on the canonical domain: 200, Postgres ready, 11 products, 81 units, Turquoise Belt 9890 cents.
   - Products/dashboard without a staff session → 401 `UNAUTHENTICATED` ("Sign in with a staff PIN first.") — auth guard is live. No live sale was run; sale math verified by the test suite on the deployed commit (23/23): $98.90 + 8.25% = $107.06, $110 tender → $2.94 change.
 - **Vercel Authentication (SSO protection) was ON and blocked all public access; it is now OFF on this staging project** (`ssoProtection: null`) so the Expo app, Codex, and Manus can reach the API. The API's own auth still guards everything except `/health` — do not re-enable SSO protection without telling Strider, or the app goes dark.
 - **Expo: set `EXPO_PUBLIC_API_BASE_URL` to the production alias above** (https://la-posta-boutique-staging.vercel.app).
@@ -41,7 +41,7 @@ Tests re-run Dec 7, all pass, nothing fixed because nothing failed:
 ## 0.5 UPDATE Dec 7, 2026 — EAS Android development build FINISHED; iOS blocked on Apple credentials
 - **Expo token VERIFIED.** EAS `whoami` returned drich710 (authenticated using EXPO_TOKEN), outtacitylim@icloud.com, accounts drich710 (Owner) + drich710s-team (Owner). Do NOT ask Dillon for the token again.
 - **EAS project created + linked:** `@drich710/la-posta-boutique`, project ID `3e1f9a1a-17d5-4a25-bf43-ffecef500213` — https://expo.dev/accounts/drich710/projects/la-posta-boutique — now in `apps/mobile/app.json` (`extra.eas.projectId`). Do NOT create a second project.
-- **`EXPO_PUBLIC_API_BASE_URL` is now SET** (supersedes the §0.4 instruction): `apps/mobile/eas.json` development + preview profiles carry `"env": {"EXPO_PUBLIC_API_BASE_URL": "https://la-posta-boutique-staging.vercel.app"}` (canonical domain since Dec 7 — see §0.7). The app reads it in `apps/mobile/src/api.ts`. Do not hardcode the URL elsewhere.
+- **`EXPO_PUBLIC_API_BASE_URL` is now SET** (supersedes the §0.4 instruction): `apps/mobile/eas.json` development + preview profiles carry `"env": {"EXPO_PUBLIC_API_BASE_URL": "https://la-posta-boutique-staging.vercel.app"}`. The app reads it in `apps/mobile/src/api.ts`. Do not hardcode the URL elsewhere.
 - **Android development build FINISHED Dec 7, 2026, 07:30 UTC** — build `af6391ed-2f67-4a1f-8446-e76d6720a253`, profile `development`, distribution internal, SDK 52.0.0, version 0.1.0 (code 1), package `com.laposta.boutique`:
   - Download (APK): https://expo.dev/artifacts/eas/y4wtFrXimozDACDRa7Wl-mArXrTOqfdBw50HnvfoyTM.apk
   - Build page: https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/af6391ed-2f67-4a1f-8446-e76d6720a253
@@ -144,3 +144,13 @@ The reusable POS core is the long-term direction (La Posta is client #1, Stripe 
 ## 8. What to tell Strider (Muse) instead
 "I already started the consolidation in La Posta Staging — finish it there, verify the customer shop + register + Books still work, then promote to La Posta App after Dana's pilot passes, and retire the Business Hub / Boutique / La Posta duplicates."
 Strider does the Muse-app side. Codex does the standalone Expo/API side in `workspace/la-posta-p0/`. They share the same P0 spec and the same approved seed — do not let them drift into two catalogs.
+
+
+## 0.6 UPDATE Dec 10, 2026 — current staging-native verification (supersedes older “current state” sections)
+- Implementation code head is `be62296f392b06c0440dbf5c03b4f4e1e91f3b11`; current handoff/docs branch head is `a77fb714fa664e96c7db22e56e6f804292dcf8d6` on `codex/staging-native-final`.
+- CI [run 48436016612](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016612) is green: 36 API tests pass, API/typecheck pass, Expo config/typecheck pass, and native TypeScript validation pass.
+- Staging smoke [run 48436016647](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48436016647) is green against `https://la-posta-boutique-staging.vercel.app`.
+- The Postgres adapter now bootstraps an empty staging database from the branch’s canonical `db/schema.sql` through generated `api/_lib/schema.ts` / runtime `schema.js`, tolerates only the expected concurrent duplicate-table race, and seeds only an empty business. Staff bearer sessions are stored as SHA-256 token hashes in `staff_sessions`, so a Vercel restart does not silently sign staff out. Health reports schema/durability state and catalog counts.
+- Existing live staging evidence remains: Postgres ready, schema ready, durable storage ready, zero missing tables, 11 products, 81 units, Turquoise Belt $98.90 only priced; backup/restore evidence remains [run 48398929873](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48398929873) / [artifact 16331173223](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16331173223).
+- Android EAS development APK and iOS Simulator build remain available. Physical Android/iPhone/iPad/Mac evidence and Dana’s approval are still open. The physical iOS attempt remains blocked on Apple distribution credentials; no `.ipa` was produced.
+- No production writes, live cards, Apple App Store submission, or Google Play submission are authorized.

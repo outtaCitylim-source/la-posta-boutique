@@ -1,6 +1,6 @@
 // La Posta API client — typed fetch wrapper for /api/v1 (docs/api-spec.md,
 // docs/api-contract.yaml). Base URL comes from EXPO_PUBLIC_API_BASE_URL;
-// empty string = same-origin staging placeholder (no live server yet).
+// empty string = intentionally unavailable; the app surfaces a configuration error.
 // Staff token lives ONLY in expo-secure-store. No hardcoded API URL,
 // no token/PIN values anywhere in this file.
 import * as SecureStore from 'expo-secure-store';
@@ -191,6 +191,19 @@ export interface LaunchReadiness {
   ledgerBalanced: boolean;
 }
 
+export interface ApiHealth {
+  ok: boolean;
+  service: string;
+  contractVersion: string;
+  storeMode?: "memory" | "postgres";
+  configuredStoreMode?: "memory" | "postgres";
+  storeStatus?: "memory" | "ready" | "schema_missing" | "unavailable";
+  schemaReady?: boolean;
+  durableStoreReady?: boolean;
+  missingTableCount?: number;
+  businessName?: string;
+}
+
 export interface PaymentConnection {
   provider: 'stripe' | 'square' | 'clover';
   status: 'not_connected' | 'connected';
@@ -213,12 +226,19 @@ export interface FaireOrder {
 export interface InventoryMovement {
   id: number;
   productId: number;
-  productName: string;
+  productName?: string;
   kind: string;
   qtyDelta: number;
-  balanceAfter: number;
-  reason: string;
+  balanceAfter?: number;
+  reason: string | null;
+  clientRef?: string | null;
   createdAt: string;
+}
+
+export interface InventoryWriteResult {
+  movement: InventoryMovement;
+  balanceAfter: number;
+  duplicate?: boolean;
 }
 
 export interface AuditEvent {
@@ -235,6 +255,20 @@ export interface DeviceInfo {
   platform?: string | null;
   appVersion?: string | null;
   lastActivityAt?: string | null;
+}
+
+export interface CreateSaleInput {
+  method: PaymentMethod;
+  items: SaleItem[];
+  discountPct: number;
+  checkNumber?: string | null;
+  tenderedCents?: number | null;
+  customerId?: number | null;
+  customerName?: string | null;
+  signupId?: number | null;
+  useLoyaltyReward?: boolean;
+  orderId?: number | null;
+  clientRef?: string | null;
 }
 
 export class ApiError extends Error {
@@ -292,7 +326,7 @@ export const SHOP_THE_LOOK: { name: string; productNames: string[] }[] = [
 
 // ---------------------------------------------------------------- client ---
 
-function newClientRef(): string {
+export function newClientRef(): string {
   // Idempotency key for sales/orders: unique per business, repeat-safe.
   return `lp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -411,7 +445,8 @@ export class ApiClient {
 
   // ---- catalog & inventory ----
   getProducts(): Promise<Product[]> {
-    return this.request('/products', { auth: false });
+    // Customer-facing catalog route; staff admin uses /products directly.
+    return this.request('/catalog', { auth: false });
   }
   saveProduct(product: Partial<Product> & { id?: number | null }): Promise<Product> {
     return this.request('/products', { method: 'POST', body: product });
@@ -419,31 +454,40 @@ export class ApiClient {
   deleteProduct(id: number): Promise<void> {
     return this.request(`/products/${id}`, { method: 'DELETE' });
   }
-  adjustInventory(productId: number, qtyDelta: number, kind: string, reason: string): Promise<InventoryMovement> {
+  setProductPhoto(id: number, imageKey: string): Promise<{ product: Product }> {
+    return this.request(`/products/${id}/photo`, { method: 'POST', body: { imageKey } });
+  }
+  removeProductPhoto(id: number): Promise<{ product: Product }> {
+    return this.request(`/products/${id}/photo`, { method: 'DELETE' });
+  }
+  async adjustInventory(productId: number, qtyDelta: number, kind: string, reason: string): Promise<InventoryWriteResult> {
     return this.request('/inventory/adjust', { method: 'POST', body: { productId, qtyDelta, kind, reason } });
   }
-  getInventoryMovements(productId?: number): Promise<InventoryMovement[]> {
-    return this.request(`/inventory/movements${productId ? `?productId=${productId}` : ''}`);
+  async receiveInventory(productId: number, qty: number, reason?: string, clientRef?: string): Promise<InventoryWriteResult> {
+    return this.request('/inventory/receive', {
+      method: 'POST',
+      body: {
+        productId,
+        qty,
+        reason: reason ?? null,
+        clientRef: clientRef ?? newClientRef(),
+      },
+    });
+  }
+  async getInventoryMovements(productId?: number): Promise<InventoryMovement[]> {
+    const result = await this.request<{ movements: InventoryMovement[] }>(
+      `/inventory/movements${productId ? `?productId=${productId}` : ''}`,
+    );
+    return result.movements;
   }
   getLooks(): Promise<Look[]> {
     return this.request('/looks', { auth: false });
   }
 
   // ---- sales & orders ----
-  createSale(body: {
-    method: PaymentMethod;
-    items: SaleItem[];
-    discountPct: number;
-    checkNumber?: string | null;
-    tenderedCents?: number | null;
-    customerId?: number | null;
-    customerName?: string | null;
-    signupId?: number | null;
-    useLoyaltyReward?: boolean;
-    orderId?: number | null;
-  }): Promise<Sale> {
-    // Idempotency: every sale carries a fresh clientRef (duplicate-tap guard).
-    return this.request('/sales', { method: 'POST', body: { ...body, clientRef: newClientRef() } });
+  createSale(body: CreateSaleInput): Promise<Sale> {
+    // The screen supplies a stable key across a network retry; direct callers get a safe fallback.
+    return this.request('/sales', { method: 'POST', body: { ...body, clientRef: body.clientRef ?? newClientRef() } });
   }
   getSales(): Promise<Sale[]> {
     return this.request('/sales');
@@ -458,8 +502,9 @@ export class ApiClient {
     customerName: string;
     customerPhone: string;
     items: SaleItem[];
+    clientRef?: string | null;
   }): Promise<Order> {
-    return this.request('/orders', { method: 'POST', body: { ...body, clientRef: newClientRef() }, auth: false });
+    return this.request('/orders', { method: 'POST', body: { ...body, clientRef: body.clientRef ?? newClientRef() }, auth: false });
   }
   getOrders(): Promise<Order[]> {
     return this.request('/orders');
@@ -478,6 +523,10 @@ export class ApiClient {
   getBooks(start: string, end: string): Promise<{ summary: BooksSummary; salesCsv: string; expensesCsv: string; summaryCsv: string }> {
     return this.request(`/books?start=${start}&end=${end}`);
   }
+  getHealth(): Promise<ApiHealth> {
+    return this.request("/health", { auth: false });
+  }
+
   getPaymentsConnections(): Promise<PaymentConnection[]> {
     return this.request('/payments/connections');
   }

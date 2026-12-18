@@ -23,6 +23,7 @@ import Faire from './src/screens/Faire';
 import Payments from './src/screens/Payments';
 import Guide from './src/screens/Guide';
 import { PrimaryButton, ScrollScreen, SecondaryButton } from './src/components/ui';
+import { APP_ENVIRONMENT, APP_ENVIRONMENT_LABEL } from './src/environment';
 
 const TABS: { id: StaffTab; label: string }[] = [
   { id: 'today', label: 'Today' },
@@ -36,6 +37,19 @@ const TABS: { id: StaffTab; label: string }[] = [
   { id: 'payments', label: 'Payments' },
   { id: 'guide', label: 'Guide' },
 ];
+
+function EnvironmentBanner() {
+  const { apiConnection } = useApp();
+  const apiLabel = apiConnection === 'checking' ? 'Checking API…' : apiConnection === 'live' ? 'API connected' : apiConnection === 'seed-fallback' ? 'Seed preview' : apiConnection === 'schema-missing' ? 'Database setup required' : 'API unavailable';
+  const warning = APP_ENVIRONMENT === 'production' || apiConnection === 'unavailable' || apiConnection === 'schema-missing';
+  return (
+    <View accessibilityRole="text" style={{ backgroundColor: warning ? colors.danger : colors.warning, paddingVertical: 4, alignItems: 'center' }}>
+      <Text style={{ color: colors.white, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>
+        {APP_ENVIRONMENT_LABEL} · {APP_ENVIRONMENT === 'production' ? 'Store build' : 'Development build'} · {apiLabel}
+      </Text>
+    </View>
+  );
+}
 
 function OrderPlaced({ orderId }: { orderId: number }) {
   const { navigate, business } = useApp();
@@ -208,6 +222,7 @@ function Root() {
   const { staff, route } = useApp();
   return (
     <SafeAreaView style={s.screen}>
+      <EnvironmentBanner />
       {staff ? (
         <StaffShell />
       ) : (
