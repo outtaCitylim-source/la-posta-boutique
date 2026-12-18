@@ -1,7 +1,7 @@
 // Product detail — size picker is required before reserving.
 // Stock line is truthful; unpriced items reserve for pay-in-store.
 import React, { useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
 import { PrimaryButton, ScrollScreen, ScreenHeader, SeedBanner, SecondaryButton } from '../components/ui';
@@ -36,19 +36,27 @@ export default function ProductDetail({ productId }: { productId: number }) {
   return (
     <ScrollScreen header={<ScreenHeader title={product.category} />}>
       <SeedBanner />
-      <View
-        style={{
-          height: 260,
-          backgroundColor: colors.blush,
-          borderRadius: 18,
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: 16,
-        }}
-      >
-        <Text style={{ fontSize: 64 }}>👗</Text>
-        <Text style={[type.caption, { marginTop: 8 }]}>Photo coming soon — Dana is photographing the shop</Text>
-      </View>
+      {product.imageUrl ? (
+        <Image
+          source={{ uri: product.imageUrl }}
+          style={{ width: '100%', height: 260, borderRadius: 18, backgroundColor: colors.blush, marginBottom: 16 }}
+          resizeMode="cover"
+        />
+      ) : (
+        <View
+          style={{
+            height: 260,
+            backgroundColor: colors.blush,
+            borderRadius: 18,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: 16,
+          }}
+        >
+          <Text style={{ fontSize: 64 }}>👗</Text>
+          <Text style={[type.caption, { marginTop: 8 }]}>No photo has been added yet. Dana can add one from the staff Products screen.</Text>
+        </View>
+      )}
 
       <Text style={type.h1}>{product.name}</Text>
       <Text style={[type.caption, { marginTop: 4 }]}>{product.category}</Text>

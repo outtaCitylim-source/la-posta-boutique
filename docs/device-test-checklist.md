@@ -1,60 +1,135 @@
-# La Posta Device-Test Checklist (updated Dec. 10, 2026)
+# La Posta Device-Test Checklist
 
-**Status: Android development builds exist; NO physical-device test evidence
-has been recorded yet.** Bundle export, CI, and simulator results never count
-for camera, secure storage, push, payments, or physical-device readiness.
+This is the required device-testing milestone before the app can be called release-ready. It is staging-only and uses synthetic test data. A green CI job, simulator build, hosted emulator compile, or design preview is not physical-device proof.
 
-## 0. Build state and blockers (checked Dec. 10, 2026)
-- Expo SDK 52. Android EAS development builds have been produced, including
-  `af6391ed-2f67-4a1f-8446-e76d6720a253` and canonical-API build
-  `d39668e0-2ec1-45fd-8345-fa8e0de98d91` for `com.laposta.boutique`.
-- A signed physical-device iOS development build remains blocked on the Apple
-  Developer account ($99/year), Apple ID sign-in, and provisioning.
-- Internal Android development builds can be installed without Google Play;
-  store submission remains unauthorized.
-- Bundle ID/package `com.laposta.boutique` still requires owner confirmation
-  before any future store upload.
-- Canonical staging health is Postgres/schema ready with 11 products / 81
-  units and only the Turquoise Belt priced.
+## Current verification baseline
 
-## 1. Install & update (Apple first: iPhone + iPad + Mac browser, then Android)
-- [ ] Dev build installs clean; app name/icon correct; opens to Login
-- [ ] Update over previous build keeps login + local queue
-- [ ] Uninstall/reinstall: no stale session; PIN required again
+- Canonical branch: codex/staging-native-final.
+- Canonical branch: codex/staging-native-final. The branch includes the durable inventory-reference migration, mobile build validation guard, launch-documentation drift guard, and post-evidence approved-catalog assertions.
+- Current source gate: [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150), 43/43 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
+- Current staging smoke: [run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719), health/catalog/public reads passed and unauthenticated admin routes returned 401.
+- Staging schema migration: [run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied the additive inventory-sync migration and verified two reference columns and two indexes.
+- Backup/restore: [run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531) attempt 2 passed with [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339).
+- Canonical API: https://la-posta-boutique-staging.vercel.app.
+- Health contract: Postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0. The migration run also verified the live reference schema without reseeding.
+- Approved staging seed: 11 products, 81 units, one priced belt at $98.90; ten prices remain blank by design.
+- Existing iOS artifact: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd), simulator-only.
+- Current-code Android rebuild: [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. Do not keep retrying it. Use the manual [Android local Gradle workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) to produce a current debug APK without EAS Android quota, then run the manual [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
+- Exact physical iPhone/iPad preparation: [docs/ios-development-handoff.md](ios-development-handoff.md).
 
-## 2. Auth & session
-- [ ] Claim Test Owner place with PIN on device; wrong PIN refused with plain words
-- [ ] Login persists across app restart; token stored in secure storage (Keychain/Keystore), not plain prefs
-- [ ] Staff role: refund/void/settings/delete/connect refused on device with same messages as web
-- [ ] Deactivated staff place is signed out everywhere
+## 0. Build and environment gates
 
-## 3. Catalog & stock
-- [ ] 11 products / 81 units match staging manifest; belt $98.90 only priced
-- [ ] Camera: take product photo → uploads → shows in Shop + Register
-- [ ] Stock adjustment (damage −1) writes signed ledger line; counts match web staging
+- [x] CI source/config gate is green: 43/43 API tests and mobile validation.
+- [x] Canonical staging API is reachable and schema-ready.
+- [x] EAS workflow refuses a non-canonical API URL before a native build.
+- [ ] Current-code Android development APK is built by the manual Gradle workflow or after an approved Expo capacity change.
+- [ ] Apple Developer membership is active for the signing account.
+- [ ] iPhone and iPad are registered for the internal development profile.
+- [ ] Expo-managed iOS development credentials are created or confirmed.
+- [ ] Physical iOS development build is created with platform ios and profile development.
+- [ ] Physical-device evidence is captured for iPhone and iPad.
+- [ ] Mac browser evidence is captured against staging.
+- [ ] Dana-approved icon, splash, bundle identity, and support/privacy metadata are supplied before any preview or store build.
 
-## 4. Register (cash/check pilot scope)
-- [ ] Cash sale belt: $107.06 total, $2.94 change on $110, receipt LP-xxxx
-- [ ] Duplicate tap / double-submit rings once (clientRef dedupe)
-- [ ] Check sale with number → pending, never "paid"
-- [ ] Refund + void (owner) restore stock; closeout reconciles to counted cash
-- [ ] Restart app mid-sale: no duplicate, no lost sale
-- [ ] Airplane mode: cash/check queue locally with visible "waiting to send"; card attempt refused with plain words; reconnect syncs once, conflicts shown not hidden
+## 0.1 Physical iOS/iPadOS handoff
 
-## 5. Customer flows
-- [ ] Signup phone-only (5%) and phone+email (10%); consent yes/no stored; reward found by phone at register
-- [ ] Reserve order → appears in Orders → status flow → pickup
+Complete the full sequence in [docs/ios-development-handoff.md](ios-development-handoff.md).
 
-## 6. Payments (future gate only)
-Payment integrations are disconnected in P0. Do not run this section until
-Dana completes Stripe signup herself and explicitly approves test-mode work.
-- [ ] Terminal pairing, tap, chip, decline, refund, reader restart mid-sale, webhook delay
-- [ ] Recorded vs succeeded wording correct on every screen
+1. Activate Apple Developer membership. An individual team requires the Account Holder. An organization team requires the Account Holder, Admin, or the appropriate certificate/profile permission.
+2. Connect each iPhone/iPad to the Mac, trust the Mac, and enable Developer Mode under Settings > Privacy & Security > Developer Mode.
+3. From a local checkout of codex/staging-native-final, run:
 
-## 7. Dana usability pass (with Dana, her taps)
-- [ ] Two-tap rule: every screen reaches the next clear action in ≤2 taps
-- [ ] Big buttons / readable type at arm's length; plain words everywhere
-- [ ] She completes the 10-step pilot run sheet on the phone unaided
+       cd apps/mobile
+       npm ci
+       npm run validate
 
-## 8. Record
-For each box: device model + OS version, build ID/number, date, tester, pass/fail, screenshot or receipt ID. File with goal files before any store submission. **The app is not release-ready until §§1–5 + 7 pass on physical devices and Dana approves. No store submission without separate explicit authorization.**
+4. Register each device with Expo/EAS:
+
+       npx eas-cli@latest device:create
+       npx eas-cli@latest device:list
+
+5. Complete the one-time interactive iOS credential setup:
+
+       npx eas-cli@latest credentials -p ios
+
+   Keep the Apple login and credential prompts in the terminal. Do not paste Apple passwords, certificates, private keys, or Expo tokens into chat or source.
+6. Build locally or run the GitHub workflow:
+
+       npx eas-cli@latest build --platform ios --profile development --wait
+
+   In GitHub Actions, choose branch codex/staging-native-final, platform ios, profile development. Do not choose development-simulator for physical-device evidence.
+7. Install the internal .ipa from the EAS build page using its Install/QR flow or Expo Orbit. No App Store or Google Play submission is involved.
+
+## 1. Install and environment
+
+For each device, record device model, OS version, build ID, tester, date/time, and evidence location.
+
+- [ ] App installs cleanly and opens as La Posta Boutique.
+- [ ] Visible label says STAGING and Development build.
+- [ ] App uses https://la-posta-boutique-staging.vercel.app, not localhost or production.
+- [ ] Shop/catalog opens without an API error.
+- [ ] Reopen after force quit keeps the app usable.
+- [ ] Uninstall/reinstall removes the local session and requires PIN again.
+- [ ] iPad wide layout, rotation, keyboard-safe register, and split-width behavior are usable.
+- [ ] Mac browser responsive storefront and business workflow are usable.
+
+## 2. Authentication and session
+
+Use a synthetic staging owner/staff account. Never use Dana's production PIN.
+
+- [ ] Claim a staging test owner place with a test PIN.
+- [ ] Wrong PIN is refused with plain words.
+- [ ] Login persists across an app restart using SecureStore/Keychain/Keystore.
+- [ ] Staff without the required role cannot refund, void, change settings, delete, or connect a provider.
+- [ ] Owner can reach the approved staging settings and closeout actions.
+- [ ] Deactivated staff access is rejected after the session is refreshed.
+- [ ] No secret, PIN, token, or production identifier appears in screenshots or artifacts.
+
+## 3. Catalog, photos, and stock
+
+- [ ] Catalog reads exactly 11 products and 81 units from staging.
+- [ ] Only the Turquoise Belt is priced at $98.90; unpriced products cannot be sold or reserved.
+- [ ] iPhone camera capture saves a synthetic product photo to staging.
+- [ ] iPad camera capture saves a synthetic product photo to staging.
+- [ ] Photo reload after app restart shows the saved photo.
+- [ ] Photo removal restores the original/empty state and does not change product count.
+- [ ] Stock adjustment writes a ledger line and the visible count matches web staging.
+- [ ] Refresh/restart does not invent, duplicate, or lose stock.
+
+## 4. Register: approved cash/check pilot
+
+- [ ] Cash sale for the priced belt totals $107.06 after 8.25% tax.
+- [ ] Tendering $110 calculates $2.94 change.
+- [ ] Receipt ID is shown and can be found in the staff history.
+- [ ] Duplicate tap or double-submit rings once using the same clientRef.
+- [ ] Check sale with a check number remains pending, never paid.
+- [ ] Owner refund restores the expected stock and records the reason.
+- [ ] Owner void restores the expected stock and records the reason.
+- [ ] Daily closeout reconciles counted cash with the synthetic sale.
+- [ ] Restarting mid-sale does not create a second sale or silently lose a completed one.
+- [ ] Airplane mode queues cash/check work visibly as waiting to send.
+- [ ] Reconnecting/foregrounding syncs the queued item once.
+- [ ] Card attempt is refused or recorded truthfully; it never displays a successful processor payment.
+
+## 5. Customer and public flows
+
+- [ ] Customer registration phone-only stores the 5% consent/reward choice correctly.
+- [ ] Customer registration phone plus email stores the 10% consent/reward choice correctly.
+- [ ] Reward lookup by phone works at the register.
+- [ ] Public reservation appears in staff Orders with the correct status transition.
+- [ ] Two concurrent synthetic reservations cannot oversell the same staging stock, and the successful reservation cancels cleanly.
+- [ ] Caller-supplied discount and arbitrary internal customer ID are ignored by the public route.
+- [ ] No customer, staff, reservation, sale, or photo write touches production.
+
+## 6. Evidence and closeout
+
+- [ ] Capture screenshots for install, login, catalog, register total, receipt, photo persistence, offline queue, and closeout.
+- [ ] Record build ID, platform, profile, device model, OS, tester, timestamp, pass/fail, and receipt IDs.
+- [ ] Retain only sanitized evidence. Do not upload credentials, raw tokens, PINs, or private Apple files.
+- [ ] Link the completed record from the release checklist and the active staging handoff.
+- [ ] Confirm the staging database is back to the approved seed/invariant state after synthetic tests.
+- [ ] Confirm no production write, real card, App Store submission, or Google Play submission occurred.
+
+## Release rule
+
+No internal Dana pilot is called ready until the source gate, schema-ready staging, backup/restore evidence, physical device evidence, guarded staging write/photo evidence, and Dana's approved pilot scope pass. No public card-payment or store release is called ready until the separate provider matrix, business data, metadata, and final approval gates pass.

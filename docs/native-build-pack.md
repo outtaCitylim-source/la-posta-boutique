@@ -1,49 +1,78 @@
-# La Posta Native Build Pack (Dec 3, 2026)
+# La Posta Native Build Pack
 
-Goal: turn the proven Muse-space system (la-posta-app v11 + staging-verified P0) into **real native iPhone + Android apps** from one Expo/React Native codebase. This pack is preparation only — **no build has been run, no account created, no store submission made.** Pilot in the Muse app continues in parallel and is not blocked by this.
+**Current handoff:** December 15, 2026  
+**Scope:** canonical staging only; no store submission.
 
-## What already exists (verified Dec 3, 2026)
-- Expo scaffold `apps/mobile/` (Expo SDK 52, expo-router, expo-secure-store, expo-camera; 10 screen scaffolds: Catalog, ProductDetail, Reserve, Account, Loyalty, Register, Orders, People, Closeout, Login).
-- `app.json`: name "La Posta Boutique", slug `la-posta-boutique`, scheme `laposta`, bundle/package `com.laposta.boutique` (**PLACEHOLDER — Dana must confirm**; changing it after store creation is painful, decide before first submission).
-- `eas.json`: development (dev client, internal), preview (internal), production (autoIncrement) profiles; submit.production empty (needs store credentials at submit time).
-- Canonical Postgres schema `db/schema.sql` (business_id on every business-owned record, inventory ledger, payment states, audit events, device registrations) + `db/seed-approved.json` (11 products / 81 units / belt 9890¢ only).
-- Server logic modules `server/src/` (money, ledger, permissions, offline queue contract) with 8 passing unit tests.
-- `.env.example` names only: DATABASE_URL, API_BASE_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PUBLISHABLE_KEY, EXPO_PUBLIC_API_BASE_URL. **No secret values exist anywhere in this pack.**
+This is the active operator handoff for building and testing the native clients. The current status and test count remain authoritative in [docs/launch-readiness.md](launch-readiness.md).
 
-## The one missing piece: a hosted backend API
-The Muse space's server actions cannot be called by a native app. The native app needs a public HTTPS API implementing `docs/api-spec.md` against the Postgres schema. Checked options (Dillon/Dana pick; no account created by the builder):
-1. **Node/Express + Postgres on Render** (matches Dillon's existing Render history + repos `outtacitylimits-api`) — most control, moderate ops.
-2. **Supabase** (Postgres + auth + storage) — fastest to stand up; auth model must be adapted to PIN/staff roles.
-3. **Vercel serverless + Neon/Postgres** — fits Dillon's Next.js/Vercel history; watch cold starts for register use.
-Recommendation: Option 1 or 2; decide before API build. Whichever is chosen: server-side Stripe only, webhooks + idempotency keys, no raw card storage, tax rate snapshotted onto each order, business_id enforced server-side.
+## Canonical targets
 
-## Build runbook (when accounts exist)
-Prereqs (Dana's hands): Apple Developer ($99/yr) + Google Play Console ($25) in her name; Expo account (Dillon or Dana — decide; EAS builds run under it); bundle ID confirmed; privacy + support URLs live.
-```
-cd workspace/la-posta-p0/apps/mobile
-npm install
-npx eas login
-npx eas build --profile development --platform android   # dev client for device testing
-npx eas build --profile development --platform ios
-npx eas build --profile preview --platform all           # internal test builds
-npx eas build --profile production --platform all        # store builds (after gates)
-npx eas submit --platform android   # only after Dana's recorded approval
-npx eas submit --platform ios       # only after Dana's recorded approval
-```
-Android Studio note: Expo generates the native Android project (`npx expo prebuild`); it can be opened in Android Studio if ever needed, but day-to-day builds run through EAS. Pure-Kotlin Android Studio was rejected: iOS would need a second Swift codebase.
+- Branch: codex/staging-native-final
+- API: https://la-posta-boutique-staging.vercel.app
+- Expo project: drich710/la-posta-boutique
+- Package/bundle placeholder: com.laposta.boutique
+- Environment: staging
+- API/source authority: [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150) records 43/43 API tests passed; latest post-hardening validation is [49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150).
+- Authority smoke: [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719); latest smoke: [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719).
 
-## Data migration plan (Hatch → Postgres)
-1. Freeze: production backup + counts (11/81/0 sales today; re-count at cutover).
-2. Export: products, settings, business, staff places, customers, ledger via Books CSVs + action reads.
-3. Import into Postgres via schema + seed; verify counts, ledger balance, priced-only value 89,010¢.
-4. Parallel run: native app against new API in staging mode; re-run P0-01..12 evidence against the API.
-5. Cutover only after Dana pilot acceptance + device tests; Muse space stays as fallback until native closeout reconciles for ≥1 week.
+## Source gate
 
-## Device test checklist (physical devices only)
-Install/update · PIN login + persistence · secure storage · camera → product photo upload · barcode/QR if added · offline cash/check queue + conflict display · restart mid-sale · duplicate tap · receipt share/print · Stripe Terminal pairing/tap/decline/refund (after Stripe matrix) · slow/no-network · accessibility pass with Dana (big buttons, two-tap rule).
+From apps/mobile:
 
-## Gates before any store submission
-Dana pilot accepted (Muse app) · backend API live + P0 evidence re-run against it · device checklist passed · Stripe test matrix passed · privacy/support URLs live · store listings approved by Dana (drafts: `docs/store-listings-draft.md`) · Dana's recorded submission approval. **No app-availability claims anywhere until store approvals actually land.**
+    npm ci --ignore-scripts --no-audit --no-fund
+    npm run validate
 
-## Decisions needed (from audit D1–D10, still open)
-D1 mobile foundation (Expo recommended — scaffold assumes it) · D2 backend/hosting (above) · D4 reader hardware (M2 vs S700/S710) · D9 store-account budget/owner · bundle ID confirmation. D3 catalog lock = 11 canonical (settled). D5 gift cards, D6 AI scope, D7 shipping, D8 public voice, D10 cut-list lock — defaults already taken Dec 1 stand until Dana says otherwise.
+The EAS, Android local, and Android emulator workflows run the staging URL guard and the source validation gate before building. A passing source gate is not physical-device evidence.
+
+## Android path
+
+The current-code EAS Android attempt is blocked by the Expo Free-plan quota until January 1, 2027. Do not retry EAS Android while the quota is exhausted.
+
+Run the current-code local APK workflow instead:
+
+[Android local development](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml)
+
+Then run:
+
+[Android emulator smoke](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml)
+
+The local workflow creates an ephemeral debug signing key, builds assembleDebug, writes a staging manifest and SHA-256, and uploads the APK. It does not submit to Google Play. A real Android install is still required for device evidence.
+
+## iOS path
+
+The existing [iOS Simulator build](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) is simulator-only.
+
+After Apple Developer access is active:
+
+    cd apps/mobile
+    npm ci
+    npm run validate
+    npx eas-cli@latest device:create
+    npx eas-cli@latest device:list
+    npx eas-cli@latest credentials -p ios
+    npx eas-cli@latest build --platform ios --profile development --wait
+
+For GitHub Actions choose the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) with:
+
+    Branch: codex/staging-native-final
+    Platform: ios
+    Profile: development
+
+Do not choose development-simulator for physical-device evidence. Apple passwords, certificates, private keys, UDIDs, and Expo tokens stay in secure prompts or secrets.
+
+## Evidence to retain
+
+For each build record:
+
+- Build ID and URL.
+- Commit/branch.
+- Platform and profile.
+- Staging API host.
+- Package/bundle identifier.
+- Device model and OS for physical tests.
+- Tester, timestamp, screenshots, receipt IDs, and pass/fail.
+- Sanitized artifact only.
+
+## Release boundary
+
+A native build proves packaging, not pilot readiness. The guarded staging write/photo workflows, physical-device checklist, Dana's business-data/pilot approval, payment matrix, and final release metadata remain open. No App Store Connect or Google Play submission is part of this handoff.

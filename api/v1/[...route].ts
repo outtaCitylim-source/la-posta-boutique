@@ -3,8 +3,9 @@
 // DATABASE_URL is set, otherwise the seed-backed memory store), and hands
 // off to the framework-free router in api/_lib/router.ts.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { handleRequest, type ApiRequest } from "../_lib/router.ts";
-import { getStore } from "../_lib/db.ts";
+import { handleRequest } from "../_lib/router.js";
+import type { ApiRequest } from "../_lib/router.ts";
+import { getStore } from "../_lib/db.js";
 import type { Store } from "../_lib/store.ts";
 
 let storePromise: Promise<Store> | null = null;

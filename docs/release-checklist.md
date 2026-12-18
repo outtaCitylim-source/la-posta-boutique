@@ -1,60 +1,52 @@
-# Release Checklist — authoritative gates (Dec. 10, 2026)
+# La Posta Release Checklist
 
-Current decision: **CONDITIONAL-GO for the internal cash/check pilot;
-NO-GO for public launch.** See `docs/launch-readiness.md` for the evidence and
-test-count authority.
+This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is the authoritative current status and test-count source. This file records gates; it does not authorize production writes, card activation, or store submission.
 
-## P0 / internal pilot gates — current scope
+## Current gate state
 
-- [x] Canonical staging API is live on Neon Postgres with schema ready.
-- [x] Catalog seed is 11 products / 81 units; only the Turquoise Belt is priced.
-- [x] GitHub Actions secret names are present (values not opened).
-- [ ] Record the final staging database verification conclusion and evidence.
-- [ ] Dana claims her owner PIN herself.
-- [ ] Dana supplies the 10 missing prices and approves stock counts.
-- [ ] Dana supplies or approves real product photos.
-- [ ] Dana completes Launch Answers and approves return/hold/shipping policies
-      in plain words.
-- [ ] Staff invites are issued and permission behavior is verified in staging.
-- [ ] Cash and check sale, receipt, refund, void, and closeout pass in the
-      pilot environment. Check remains pending; card-recorded is never paid.
-- [ ] Export/restore evidence is recorded for the current staging database.
-- [ ] Dana rings the pilot sale unaided and records pilot acceptance.
-- [ ] Operating SOP is refreshed from pilot evidence.
+- [x] **API and source CI:** [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150) passed **43/43 API tests**, 0 failures, API typecheck, route guards, staging isolation, Expo config, web export, and mobile TypeScript validation.
+- [x] **Canonical staging smoke:** [smoke run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) passed against the canonical Vercel staging host.
+- [x] **Mobile API contract boundary:** the Expo client unwraps API envelopes and normalizes server field names; authenticated staff Register/Products use the full staff catalog, while the public Shop remains limited to public catalog data.
+- [x] **Durable staging storage:** health reports Postgres/schema/durable-store ready with zero missing tables; catalog remains 11 products / 81 units.
+- [x] **Schema, seed, invariants, backup/restore:** protected [staging migration run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied the canonical schema plus the additive inventory-sync migration without reseeding; [backup/restore run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531) attempt 2 retained [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339) and verified the same two inventory reference columns and two indexes in both source and restored databases. Re-run after any later schema or seed change.
+- [ ] **Current-code Android EAS development build:** [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) passed its source prerequisites but Expo refused to queue the Android build because the Free-plan monthly Android quota is exhausted until January 1, 2027. The prior staging Android artifact [workflow 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065) remains available as historical packaging evidence, not proof of a post-hardening current-code binary. Use the quota-independent manual [Android local Gradle workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) for the current APK, then run the manual [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml) for hosted launch evidence.
+- [ ] **Physical iOS/iPadOS development build:** the prior iOS Simulator artifact [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd) is simulator-only. Activate Apple Developer access, register the test devices, establish EAS-managed iOS credentials, and run the development profile using [docs/ios-development-handoff.md](ios-development-handoff.md).
+- [ ] **Physical-device milestone:** Android install/evidence when a current APK is available, signed physical iPhone/iPad install/evidence, and Mac browser evidence.
+- [ ] **Product-data milestone:** Dana supplies and approves ten missing prices, real photos, policies, and launch answers.
+- [ ] **Guarded staging write evidence:** run the manual [guarded staging evidence workflow](../actions/workflows/staging-write-evidence.yml) with synthetic owner credentials and an explicit `YES`; it covers cash/check sale math, receipt, duplicate tap, concurrent reservation oversell protection, full refund, void cleanup, closeout, and synthetic photo persist/reload/restore. Confirm the post-run seed invariants before pilot approval.
+- [ ] **Guarded photo evidence:** synthetic photo write/reload/remove workflow plus separate physical camera capture/reload/remove evidence.
+- [ ] **Dana pilot approval:** Dana claims her test owner place/PIN herself and completes the approved cash/check run sheet.
+- [x] **P0 payment truth:** provider connections remain intentionally not_connected; cash/check behavior is implemented and card-terminal recording cannot report a successful processor payment.
+- [ ] **Public card-payment gate:** only after Dana/provider explicitly authorizes test mode, add staging test credentials through the secret manager and run the Stripe matrix for terminal pairing, tap/chip, decline, refund, reader restart, webhook delay, and recorded-versus-succeeded wording. This is not part of the approved P0 pilot.
+- [ ] **Store/release approval:** confirm package/bundle identity, icon/splash, privacy/support metadata, Apple signing, store accounts, and final release approval.
 
-## Device gates — required before release-ready
+## Mobile source validation
 
-- [x] Android EAS development builds have been produced on Expo SDK 52.
-- [ ] Signed physical-device iOS development build exists. Blocked on Apple
-      Developer account, Apple ID sign-in, and provisioning.
-- [ ] Physical iPhone and iPad tests pass.
-- [ ] Physical Android tests pass.
-- [ ] Mac-browser business-side checks pass.
-- [ ] Device model, OS, build, date, tester, screenshots, and receipt IDs are
-      recorded in `docs/device-test-checklist.md`.
+From the repository root:
 
-## Future payment gate — conditional, not P0
+    cd apps/mobile
+    npm install --no-audit --no-fund
+    npm run validate
 
-Payment integrations are disconnected in P0 and `/payments/connections`
-truthfully reports Stripe/Square/Clover as `not_connected`.
+npm run validate is the repeatable source gate: TypeScript typecheck, Expo config validation, and web export. It does not claim a physical-device test.
 
-- [ ] Dana completes Stripe signup herself in the shop's name.
-- [ ] Dana explicitly approves Stripe test-mode work.
-- [ ] Stripe test-mode matrix passes, including decline, refund, webhook delay,
-      and reader restart cases if a reader is in scope.
-- [ ] A small live transaction and refund are separately approved and recorded.
+## Physical iPhone/iPad build path
 
-Do not treat missing payment credentials as a blocker for the internal
-cash/check pilot. They are a blocker for public card-payment launch.
+Use the manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) on branch codex/staging-native-final with:
 
-## Public launch gates — later
+    Platform: ios
+    Profile: development
 
-- [ ] Dana gives recorded public-launch approval.
-- [ ] Bundle ID/package identity is confirmed.
-- [ ] Store accounts, privacy details, support/privacy URLs, screenshots, icons,
-      age rating, and release notes are complete.
-- [ ] Production promotion is explicitly authorized.
-- [ ] App Store / Google Play submission is explicitly authorized.
+Before the first non-interactive CI build, complete the one-time Apple/EAS steps in [docs/ios-development-handoff.md](ios-development-handoff.md): active Apple Developer membership, device registration, Developer Mode, and Expo-managed iOS credentials. Never put Apple credentials, private keys, or Expo tokens in source or chat. The workflow validates the staging API URL and never submits to either store.
 
-Until every applicable gate above passes: no production writes, no live
-payment activation, and no store submission.
+## Payment scope
+
+The P0 approval is cash/check-first. The API contract intentionally reports Stripe, Square, and Clover as not_connected. Do not turn an API route, a manually recorded card tender, or a stored secret into a claim that card payments are live. Card credentials and Stripe testing are a later, separately authorized public-launch gate.
+
+## Safety rules
+
+- No production writes.
+- No live customer data, Dana's production PIN, or live payment credentials.
+- No App Store or Google Play submission in this workstream.
+- Keep every workflow and build pointed at the canonical staging host.
+- Record the device model, OS, build ID, tester, timestamp, pass/fail, and retained evidence for every closed gate.
