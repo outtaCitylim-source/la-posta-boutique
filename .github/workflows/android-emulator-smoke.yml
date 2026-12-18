@@ -24,6 +24,8 @@ jobs:
     env:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
+      # GitHub's hosted Ubuntu runner has no KVM; allow the emulator's TCG software fallback.
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - uses: actions/checkout@v5
         with:
