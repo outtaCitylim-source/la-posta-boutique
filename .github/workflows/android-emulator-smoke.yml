@@ -84,16 +84,19 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US"
           test -s android/app/debug.keystore
 
-      - name: Build debug APK
+      - name: Build staging APK with embedded JavaScript bundle
         run: |
           set -euo pipefail
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Prepare emulator evidence directory
         working-directory: .
-        run: mkdir -p artifacts
+        run: |
+          mkdir -p artifacts
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk artifacts/la-posta-staging-release.apk
+          shasum -a 256 artifacts/la-posta-staging-release.apk | tee artifacts/la-posta-staging-release.apk.sha256
 
       - name: Launch and inspect Android emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -118,7 +121,7 @@ jobs:
         if: ${{ always() }}
         working-directory: .
         run: |
-          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 34 Google APIs x86_64 Pixel 2",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
+          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 34 Google APIs x86_64 Pixel 2",apk:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
 
       - name: Upload Android emulator evidence
         if: ${{ always() }}
