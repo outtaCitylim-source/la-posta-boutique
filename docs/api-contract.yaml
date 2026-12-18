@@ -124,9 +124,9 @@ paths:
               properties:
                 productId: { type: integer }
                 qtyDelta: { type: integer }
-                kind: { type: string, enum: [receiving, damage, correction, recount] }
+                kind: { type: string, enum: [damage, correction, recount] }
                 reason: { type: string, maxLength: 300 }
-              responses: { '200': { description: Movement written; balanceAfter returned } }
+      responses: { '200': { description: Movement written; balanceAfter returned } }
   /inventory/receive:
     post:
       summary: Receive approved stock (receiveinventory; any signed-in staff)
@@ -141,6 +141,7 @@ paths:
                 productId: { type: integer }
                 qty: { type: integer, minimum: 1 }
                 reason: { type: [string, 'null'], maxLength: 300 }
+                clientRef: { type: [string, 'null'], maxLength: 80, description: 'Stable retry reference; replay returns the original movement' }
       responses: { '200': { description: Receiving movement written; balanceAfter returned } }
   /inventory/movements:
     get:

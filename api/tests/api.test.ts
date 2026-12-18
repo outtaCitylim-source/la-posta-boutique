@@ -228,6 +228,94 @@ describe("public reserve orders", () => {
   });
 });
 
+describe("inventory receiving API", () => {
+  test("requires staff authentication", async () => {
+    const { call } = await setup();
+    const res = await call("POST", "/inventory/receive", { productId: 8, qty: 2 });
+    assert.equal(res.status, 401);
+  });
+
+  test("validates product, positive integer quantity, and product existence", async () => {
+    const { call, ownerToken } = await setup();
+    const cases = [
+      [{ productId: 8 }, "BAD_FIELD"],
+      [{ productId: 8, qty: 0 }, "BAD_QTY"],
+      [{ productId: 8, qty: -1 }, "BAD_QTY"],
+      [{ productId: 8, qty: 1.5 }, "BAD_FIELD"],
+      [{ productId: 999, qty: 1 }, "PRODUCT_NOT_FOUND"],
+    ] as const;
+    for (const [body, code] of cases) {
+      const res = await call("POST", "/inventory/receive", body, ownerToken);
+      assert.equal(res.status, code === "PRODUCT_NOT_FOUND" ? 404 : 400, JSON.stringify(body));
+      assert.equal((res.body as { error: { code: string } }).error.code, code, JSON.stringify(body));
+    }
+  });
+
+  test("writes a first-class receiving movement and reconciles the ledger", async () => {
+    const { call, ownerToken } = await setup();
+    const res = await call(
+      "POST",
+      "/inventory/receive",
+      { productId: 8, qty: 3, reason: "Approved shipment LP-SHIP-001", clientRef: "receive-001" },
+      ownerToken,
+    );
+    assert.equal(res.status, 200);
+    const body = res.body as { movement: { kind: string; qtyDelta: number; reason: string; clientRef: string }; balanceAfter: number; duplicate?: boolean };
+    assert.equal(body.duplicate, false);
+    assert.equal(body.movement.kind, "receiving");
+    assert.equal(body.movement.qtyDelta, 3);
+    assert.equal(body.movement.reason, "Approved shipment LP-SHIP-001");
+    assert.equal(body.movement.clientRef, "receive-001");
+    assert.equal(body.balanceAfter, 12);
+
+    const ledger = await call("GET", "/inventory/movements", undefined, ownerToken, { productId: "8" });
+    const rows = (ledger.body as { movements: { kind: string; qtyDelta: number; clientRef?: string | null }[] }).movements;
+    assert.equal(rows[0].kind, "receiving");
+    assert.equal(rows[0].clientRef, "receive-001");
+    assert.equal(rows.reduce((sum, row) => sum + row.qtyDelta, 0), 12);
+  });
+
+  test("uses a safe default reason when reason is omitted or null", async () => {
+    const { call, ownerToken } = await setup();
+    for (const clientRef of ["receive-default-1", "receive-default-2"]) {
+      const res = await call("POST", "/inventory/receive", { productId: 8, qty: 1, reason: null, clientRef }, ownerToken);
+      assert.equal(res.status, 200);
+      assert.equal((res.body as { movement: { reason: string } }).movement.reason, "Stock received");
+    }
+  });
+
+  test("replaying a client reference returns the original movement and does not add stock twice", async () => {
+    const { call, ownerToken } = await setup();
+    const request = { productId: 8, qty: 2, reason: "Invoice 44", clientRef: "receive-replay-001" };
+    const first = await call("POST", "/inventory/receive", request, ownerToken);
+    const second = await call("POST", "/inventory/receive", request, ownerToken);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+    const firstBody = first.body as { movement: { id: number }; balanceAfter: number; duplicate?: boolean };
+    const secondBody = second.body as { movement: { id: number }; balanceAfter: number; duplicate?: boolean };
+    assert.equal(secondBody.duplicate, true);
+    assert.equal(secondBody.movement.id, firstBody.movement.id);
+    assert.equal(secondBody.balanceAfter, 11);
+    const products = await call("GET", "/products", undefined, ownerToken);
+    assert.equal((products.body as { products: { id: number; stock: number }[] }).products.find((p) => p.id === 8)?.stock, 11);
+  });
+
+  test("concurrent receiving retries create one movement", async () => {
+    const { call, ownerToken } = await setup();
+    const request = { productId: 8, qty: 2, reason: "Concurrent delivery retry", clientRef: "receive-race-001" };
+    const [first, second] = await Promise.all([
+      call("POST", "/inventory/receive", request, ownerToken),
+      call("POST", "/inventory/receive", request, ownerToken),
+    ]);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+    assert.equal([first, second].filter((res) => (res.body as { duplicate?: boolean }).duplicate === true).length, 1);
+    const ledger = await call("GET", "/inventory/movements", undefined, ownerToken, { productId: "8" });
+    const rows = (ledger.body as { movements: { clientRef?: string | null }[] }).movements.filter((row) => row.clientRef === "receive-race-001");
+    assert.equal(rows.length, 1);
+  });
+});
+
 describe("money rules", () => {
   test("belt $98.90 + 8.25% tax = $107.06", async () => {
     const { call, ownerToken } = await setup();
@@ -643,6 +731,59 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
       () => store.listProducts(),
       (e: unknown) => (e as { code?: string }).code === "28P01",
     );
+  });
+});
+
+describe("inventory store consistency", () => {
+  class MovementPool {
+    movement: Record<string, unknown> | null = null;
+    async query(text: string, params: unknown[] = []): Promise<{ rows: Record<string, unknown>[] }> {
+      if (text.includes("to_regclass")) return { rows: [{ t: "businesses" }] };
+      if (text.startsWith("SELECT id FROM businesses")) return { rows: [{ id: 1 }] };
+      if (text.startsWith("SELECT id FROM product_variants")) return { rows: [{ id: 80 }] };
+      if (text.includes("INSERT INTO inventory_movements")) {
+        const clientRef = params[6] as string;
+        if (this.movement?.idempotency_key === clientRef && text.includes("ON CONFLICT")) return { rows: [] };
+        this.movement = {
+          id: 501,
+          kind: params[2],
+          qty_delta: params[3],
+          reason: params[4],
+          idempotency_key: clientRef,
+          created_by: params[5],
+          created_at: "2026-12-17T00:00:00.000Z",
+          product_id: 8,
+        };
+        return { rows: [{ id: 501, created_at: "2026-12-17T00:00:00.000Z" }] };
+      }
+      if (text.includes("FROM inventory_movements m JOIN product_variants")) {
+        return { rows: this.movement ? [this.movement] : [] };
+      }
+      return { rows: [] };
+    }
+    async end(): Promise<void> {}
+  }
+
+  test("Postgres stores receiving exactly as the memory store does and replays by client reference", async () => {
+    const pool = new MovementPool();
+    const store = new PostgresStore(pool as never);
+    const input = {
+      productId: 8,
+      kind: "receiving" as const,
+      qtyDelta: 3,
+      reason: "Store consistency test",
+      clientRef: "store-consistency-001",
+      refSaleId: null,
+      refOrderId: null,
+      createdBy: 2,
+    };
+    const first = await store.createMovementIfNew(input);
+    const second = await store.createMovementIfNew(input);
+    assert.equal(first.created, true);
+    assert.equal(first.movement.kind, "receiving");
+    assert.equal(second.created, false);
+    assert.equal(second.movement.kind, "receiving");
+    assert.equal(second.movement.id, first.movement.id);
   });
 });
 

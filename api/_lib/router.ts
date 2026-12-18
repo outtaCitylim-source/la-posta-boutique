@@ -613,18 +613,25 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         if (qty < 1) throw err(400, "BAD_QTY", "qty must be at least 1.");
         const product = await store.getProduct(productId);
         if (!product) throw err(404, "PRODUCT_NOT_FOUND", "No such product.");
-        const before = await store.stockOf(productId);
-        const movement = await store.addMovement({
+        const clientRef = optStr(b.clientRef, 80);
+        const result = await store.createMovementIfNew({
           productId,
           kind: "receiving",
           qtyDelta: qty,
           reason: typeof b.reason === "string" ? b.reason : "Stock received",
+          clientRef,
           refSaleId: null,
           refOrderId: null,
           createdBy: staff.id,
         });
-        await audit(store, staff, "inventory.receive", { productId, qty });
-        return ok(200, { movement, balanceAfter: before + qty });
+        if (result.created) {
+          await audit(store, staff, "inventory.receive", { productId, qty, clientRef });
+        }
+        return ok(200, {
+          movement: result.movement,
+          balanceAfter: await store.stockOf(productId),
+          duplicate: !result.created,
+        });
       }
       if (method === "GET" && segments[1] === "movements") {
         const productId = queryStr(req, "productId");

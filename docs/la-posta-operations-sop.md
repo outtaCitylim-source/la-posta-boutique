@@ -529,10 +529,10 @@ Never copy a price from an old screenshot, legacy HTML page, or memory.
 
 1. Open `Products`.
 2. Open the correct product.
-3. In `Adjust stock`, enter a whole-number change such as `3` or `-2`.
-4. Enter a reason. A reason is required for every stock change.
-5. Choose the correct movement type: `receiving`, `damage`, `correction`, or `recount`.
-6. Tap the movement type once.
+3. For approved incoming stock, use `Receive approved stock` and enter a positive whole-number quantity.
+4. For damage, correction, or recount, use `Adjust stock` with a signed whole-number change.
+5. Enter a clear reason. A reason is required for every stock change.
+6. Tap the selected action once.
 7. Wait for the `Stock updated` confirmation.
 8. Check the ledger.
 9. Confirm the balance after the movement.
@@ -545,7 +545,7 @@ Do not use a stock adjustment to hide a sale, refund, or void. Those actions mus
 La Posta does not use a separate background inventory-sync button. The inventory ledger is the source of truth. The latest API adds a dedicated receiving route and keeps ledger reads separate from stock changes:
 
 - `POST /inventory/receive` adds received units.
-- `POST /inventory/adjust` records damage, correction, recount, or an explicitly typed receiving adjustment.
+- `POST /inventory/adjust` records damage, correction, or recount corrections.
 - `GET /inventory/movements?productId=` reads the movement ledger newest first.
 - Sales, full refunds, voids, order holds, and cancelled order holds write their own ledger movements. Do not recreate those movements with a manual adjustment.
 
@@ -553,9 +553,9 @@ Use this reconciliation walkthrough whenever stock arrives, a count changes, or 
 
 1. Open `Products` and identify the exact product.
 2. Note the displayed stock before making a change.
-3. For new stock received from an approved source, use the receiving workflow. The API request is `POST /inventory/receive` with `productId`, a positive whole-number `qty`, and an optional reason.
+3. For new stock received from an approved source, use the receiving workflow. The API request is `POST /inventory/receive` with `productId`, a positive whole-number `qty`, and an optional reason. Supply one stable `clientRef` for the receiving document or scan; retrying that same reference returns the original movement instead of adding stock again.
 4. For damage, correction, or recount, use `POST /inventory/adjust` with `productId`, signed `qtyDelta`, `kind`, and a clear reason.
-5. Submit the movement once and wait for `balanceAfter` or the app’s `Stock updated` confirmation.
+5. Submit the movement once and wait for `balanceAfter` or the app’s `Stock updated` confirmation. If the network result is unclear, retry with the same `clientRef`; do not create a new reference for the same receiving event.
 6. Read `GET /inventory/movements?productId=` and confirm the new movement is present.
 7. Compare the ledger balance with the product’s displayed stock.
 8. Keep the receiving document, count sheet, or approved source record with the evidence.

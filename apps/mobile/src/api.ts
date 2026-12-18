@@ -226,12 +226,19 @@ export interface FaireOrder {
 export interface InventoryMovement {
   id: number;
   productId: number;
-  productName: string;
+  productName?: string;
   kind: string;
   qtyDelta: number;
-  balanceAfter: number;
-  reason: string;
+  balanceAfter?: number;
+  reason: string | null;
+  clientRef?: string | null;
   createdAt: string;
+}
+
+export interface InventoryWriteResult {
+  movement: InventoryMovement;
+  balanceAfter: number;
+  duplicate?: boolean;
 }
 
 export interface AuditEvent {
@@ -453,11 +460,25 @@ export class ApiClient {
   removeProductPhoto(id: number): Promise<{ product: Product }> {
     return this.request(`/products/${id}/photo`, { method: 'DELETE' });
   }
-  adjustInventory(productId: number, qtyDelta: number, kind: string, reason: string): Promise<InventoryMovement> {
+  async adjustInventory(productId: number, qtyDelta: number, kind: string, reason: string): Promise<InventoryWriteResult> {
     return this.request('/inventory/adjust', { method: 'POST', body: { productId, qtyDelta, kind, reason } });
   }
-  getInventoryMovements(productId?: number): Promise<InventoryMovement[]> {
-    return this.request(`/inventory/movements${productId ? `?productId=${productId}` : ''}`);
+  async receiveInventory(productId: number, qty: number, reason?: string, clientRef?: string): Promise<InventoryWriteResult> {
+    return this.request('/inventory/receive', {
+      method: 'POST',
+      body: {
+        productId,
+        qty,
+        reason: reason ?? null,
+        clientRef: clientRef ?? newClientRef(),
+      },
+    });
+  }
+  async getInventoryMovements(productId?: number): Promise<InventoryMovement[]> {
+    const result = await this.request<{ movements: InventoryMovement[] }>(
+      `/inventory/movements${productId ? `?productId=${productId}` : ''}`,
+    );
+    return result.movements;
   }
   getLooks(): Promise<Look[]> {
     return this.request('/looks', { auth: false });

@@ -115,10 +115,16 @@ export interface Movement {
   kind: MovementKind;
   qtyDelta: number;
   reason: string | null;
+  clientRef?: string | null;
   refSaleId: number | null;
   refOrderId: number | null;
   createdBy: number | null;
   createdAt: string;
+}
+
+export interface MovementCreateResult {
+  movement: Movement;
+  created: boolean;
 }
 
 export interface SaleItem {
@@ -399,7 +405,9 @@ export interface Store {
 
   stockOf(productId: number): Promise<number>;
   listMovements(productId?: number | null): Promise<Movement[]>;
+  findMovementByClientRef(clientRef: string): Promise<Movement | null>;
   addMovement(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<Movement>;
+  createMovementIfNew(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<MovementCreateResult>;
 
   listStaff(): Promise<StaffPlace[]>;
   getStaff(id: number): Promise<StaffPlace | null>;
@@ -650,6 +658,10 @@ export class MemoryStore implements Store {
       : this.movements;
     return [...rows].reverse().map((m) => ({ ...m }));
   }
+  async findMovementByClientRef(clientRef: string): Promise<Movement | null> {
+    const row = this.movements.find((m) => m.clientRef === clientRef);
+    return row ? { ...row } : null;
+  }
   async addMovement(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<Movement> {
     const row: Movement = {
       ...m,
@@ -659,6 +671,15 @@ export class MemoryStore implements Store {
     };
     this.movements.push(row);
     return { ...row };
+  }
+  async createMovementIfNew(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<MovementCreateResult> {
+    // No await occurs between this check and the insert, so same-tick retries
+    // cannot create two receiving movements in the memory store.
+    if (m.clientRef) {
+      const existing = this.movements.find((item) => item.clientRef === m.clientRef);
+      if (existing) return { movement: { ...existing }, created: false };
+    }
+    return { movement: await this.addMovement(m), created: true };
   }
 
   // -- staff / sessions / devices -------------------------------------------

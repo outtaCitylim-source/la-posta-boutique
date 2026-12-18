@@ -1,10 +1,10 @@
-// Products — staff catalog management: price/stock edits, inventory
-// adjustments (signed, reason required), product delete (owner/consultant).
+// Products — staff catalog management: price/stock edits, dedicated receiving,
+// corrective inventory adjustments, and product delete (owner/consultant).
 // Prices are never invented — a blank price stays "PRICE IN STORE".
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Alert, Image, Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { api, ApiError, InventoryMovement, Product } from '../api';
+import { api, ApiError, InventoryMovement, newClientRef, Product } from '../api';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
 import { Loading, PrimaryButton, ScrollScreen, SecondaryButton } from '../components/ui';
@@ -13,6 +13,8 @@ export default function Products() {
   const { products, refreshCatalog, staff } = useApp();
   const [editing, setEditing] = useState<Product | null>(null);
   const [price, setPrice] = useState('');
+  const [receiveQty, setReceiveQty] = useState('');
+  const [receiveReason, setReceiveReason] = useState('');
   const [adjustQty, setAdjustQty] = useState('');
   const [adjustReason, setAdjustReason] = useState('');
   const [movements, setMovements] = useState<InventoryMovement[]>([]);
@@ -23,6 +25,7 @@ export default function Products() {
   const [cameraReady, setCameraReady] = useState(false);
   const [error, setError] = useState('');
   const cameraRef = useRef<CameraView | null>(null);
+  const receiveClientRef = useRef<string | null>(null);
   const [permission, requestPermission] = useCameraPermissions();
 
   const canDelete = staff?.role === 'owner' || staff?.role === 'consultant';
@@ -30,6 +33,9 @@ export default function Products() {
   const openEdit = (p: Product) => {
     setEditing(p);
     setPrice(p.priceCents !== null ? (p.priceCents / 100).toFixed(2) : '');
+    setReceiveQty('');
+    setReceiveReason('');
+    receiveClientRef.current = null;
     setAdjustQty('');
     setAdjustReason('');
     setError('');
@@ -101,7 +107,7 @@ export default function Products() {
     }
   };
 
-  const adjust = async (kind: 'receiving' | 'damage' | 'correction' | 'recount') => {
+  const adjust = async (kind: 'damage' | 'correction' | 'recount') => {
     if (!editing) return;
     const delta = Number(adjustQty);
     if (!Number.isInteger(delta) || delta === 0) {
@@ -122,6 +128,39 @@ export default function Products() {
       Alert.alert('Stock updated', 'Movement written to the ledger.');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not adjust stock.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const receive = async () => {
+    if (!editing) return;
+    const qty = Number(receiveQty);
+    if (!Number.isInteger(qty) || qty < 1) {
+      setError('Enter a positive whole number of units received.');
+      return;
+    }
+    if (!receiveReason.trim()) {
+      setError('Add the shipment, invoice, or approved receiving reference.');
+      return;
+    }
+    setBusy(true);
+    const clientRef = receiveClientRef.current ?? newClientRef();
+    receiveClientRef.current = clientRef;
+    try {
+      const result = await api.receiveInventory(editing.id, qty, receiveReason.trim(), clientRef);
+      await refreshCatalog();
+      setReceiveQty('');
+      setReceiveReason('');
+      receiveClientRef.current = null;
+      setError('');
+      Alert.alert(
+        result.duplicate ? 'Receiving already recorded' : 'Stock received',
+        `${result.movement.qtyDelta} unit${result.movement.qtyDelta === 1 ? '' : 's'} recorded. Balance: ${result.balanceAfter}.`,
+      );
+      await showMovements(editing.id);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Could not record received stock.');
     } finally {
       setBusy(false);
     }
@@ -202,7 +241,32 @@ export default function Products() {
           />
           <PrimaryButton label={busy ? 'Saving…' : 'Save price'} onPress={() => void savePrice()} disabled={busy} />
 
-          <Text style={[type.h3, { marginTop: 20 }]}>Adjust stock</Text>
+          <Text style={[type.h3, { marginTop: 20 }]}>Receive approved stock</Text>
+          <Text style={[type.small, { marginTop: 4 }]}>Use this for a new shipment or approved stock receipt. The request is retry-safe.</Text>
+          <TextInput
+            style={[s.input, { marginTop: 8 }]}
+            value={receiveQty}
+            onChangeText={(v) => {
+              receiveClientRef.current = null;
+              setReceiveQty(v.replace(/[^0-9]/g, ''));
+            }}
+            placeholder="Units received, e.g. 3"
+            placeholderTextColor={colors.muted}
+            keyboardType="number-pad"
+          />
+          <TextInput
+            style={[s.input, { marginTop: 8 }]}
+            value={receiveReason}
+            onChangeText={(v) => {
+              receiveClientRef.current = null;
+              setReceiveReason(v);
+            }}
+            placeholder="Shipment / invoice reference"
+            placeholderTextColor={colors.muted}
+          />
+          <PrimaryButton label={busy ? 'Recording…' : 'Record received stock'} onPress={() => void receive()} disabled={busy} />
+
+          <Text style={[type.h3, { marginTop: 20 }]}>Corrective adjustment</Text>
           <TextInput
             style={[s.input, { marginTop: 8 }]}
             value={adjustQty}
@@ -219,7 +283,7 @@ export default function Products() {
             placeholderTextColor={colors.muted}
           />
           <View style={[s.row, { flexWrap: 'wrap', marginTop: 8 }]}>
-            {(['receiving', 'damage', 'correction', 'recount'] as const).map((k) => (
+            {(['damage', 'correction', 'recount'] as const).map((k) => (
               <TouchableOpacity key={k} onPress={() => void adjust(k)} style={[s.pill, { marginBottom: 4 }]}>
                 <Text style={s.pillText}>{k}</Text>
               </TouchableOpacity>

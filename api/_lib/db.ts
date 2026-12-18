@@ -25,9 +25,9 @@
 // tolerated (duplicate-table 42P07 is swallowed). Seeding still runs only
 // when the businesses row is absent, so it can never double-seed.
 //
-// Mapping notes (schema kinds are narrower than the API):
-// - Movement kinds receiving/recount do not exist in the schema enum, so
-//   they are stored as adjustment/correction. Reads return the stored kind.
+// Mapping notes:
+// - Inventory movement kinds are stored exactly as the API sends them. The
+//   inventory migration adds first-class receiving/recount values and a retry key.
 // - Sale methods card_terminal/square/clover/la_posta_payments map to the
 //   schema tender card_external; payment status stays truthful (recorded).
 // - A register sale is stored as an orders row + a payments row + a
@@ -50,6 +50,7 @@ import {
   type LaunchAnswers,
   type Product,
   type Movement,
+  type MovementCreateResult,
   type MovementKind,
   type StaffPlace,
   type Role,
@@ -174,14 +175,10 @@ const LAUNCH_DB_KEY: Record<keyof LaunchAnswers, string> = {
 };
 
 function toMovementKind(dbKind: string): MovementKind {
-  // adjustment/correction may have been written from receiving/recount;
-  // the stored kind is what reads return (see mapping note above).
   return dbKind as MovementKind;
 }
 
 function toDbKind(kind: MovementKind): string {
-  if (kind === "receiving") return "adjustment";
-  if (kind === "recount") return "correction";
   return kind;
 }
 
@@ -517,13 +514,13 @@ export class PostgresStore implements Store {
   async listMovements(productId?: number | null): Promise<Movement[]> {
     const rows = productId
       ? await this.q(
-          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.created_by, m.created_at, v.product_id
+          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.idempotency_key, m.created_by, m.created_at, v.product_id
            FROM inventory_movements m JOIN product_variants v ON v.id=m.variant_id
            WHERE m.business_id=$1 AND v.product_id=$2 ORDER BY m.id DESC`,
           [BUSINESS_ID, productId],
         )
       : await this.q(
-          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.created_by, m.created_at, v.product_id
+          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.idempotency_key, m.created_by, m.created_at, v.product_id
            FROM inventory_movements m JOIN product_variants v ON v.id=m.variant_id
            WHERE m.business_id=$1 ORDER BY m.id DESC`,
           [BUSINESS_ID],
@@ -535,24 +532,75 @@ export class PostgresStore implements Store {
       kind: toMovementKind(r.kind as string),
       qtyDelta: r.qty_delta as number,
       reason: (r.reason as string | null) ?? null,
+      clientRef: (r.idempotency_key as string | null) ?? null,
       refSaleId: null,
       refOrderId: null,
       createdBy: (r.created_by as number | null) ?? null,
       createdAt: new Date(r.created_at as string).toISOString(),
     }));
   }
+  async findMovementByClientRef(clientRef: string): Promise<Movement | null> {
+    const rows = await this.q(
+      `SELECT m.id, m.kind, m.qty_delta, m.reason, m.idempotency_key, m.created_by, m.created_at, v.product_id
+       FROM inventory_movements m JOIN product_variants v ON v.id=m.variant_id
+       WHERE m.business_id=$1 AND m.idempotency_key=$2 LIMIT 1`,
+      [BUSINESS_ID, clientRef],
+    );
+    if (!rows.length) return null;
+    const r = rows[0];
+    return {
+      id: r.id as number,
+      businessId: BUSINESS_ID,
+      productId: r.product_id as number,
+      kind: toMovementKind(r.kind as string),
+      qtyDelta: r.qty_delta as number,
+      reason: (r.reason as string | null) ?? null,
+      clientRef: (r.idempotency_key as string | null) ?? null,
+      refSaleId: null,
+      refOrderId: null,
+      createdBy: (r.created_by as number | null) ?? null,
+      createdAt: new Date(r.created_at as string).toISOString(),
+    };
+  }
   async addMovement(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<Movement> {
     const vid = await this.variantIdFor(m.productId);
     if (!vid) throw new Error("PRODUCT_NOT_FOUND");
     const rows = await this.q(
-      "INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason, created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, created_at",
-      [BUSINESS_ID, vid, toDbKind(m.kind), m.qtyDelta, m.reason, m.createdBy],
+      "INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason, created_by, idempotency_key) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id, created_at",
+      [BUSINESS_ID, vid, toDbKind(m.kind), m.qtyDelta, m.reason, m.createdBy, m.clientRef ?? null],
     );
     return {
       ...m,
       id: rows[0].id as number,
       businessId: BUSINESS_ID,
       createdAt: new Date(rows[0].created_at as string).toISOString(),
+    };
+  }
+  async createMovementIfNew(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<MovementCreateResult> {
+    if (!m.clientRef) return { movement: await this.addMovement(m), created: true };
+    const vid = await this.variantIdFor(m.productId);
+    if (!vid) throw new Error("PRODUCT_NOT_FOUND");
+    const rows = await this.q(
+      `INSERT INTO inventory_movements
+        (business_id, variant_id, kind, qty_delta, reason, created_by, idempotency_key)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)
+       ON CONFLICT (business_id, idempotency_key) WHERE idempotency_key IS NOT NULL
+       DO NOTHING RETURNING id, created_at`,
+      [BUSINESS_ID, vid, toDbKind(m.kind), m.qtyDelta, m.reason, m.createdBy, m.clientRef],
+    );
+    if (!rows.length) {
+      const existing = await this.findMovementByClientRef(m.clientRef);
+      if (existing) return { movement: existing, created: false };
+      throw new Error("INVENTORY_IDEMPOTENCY_CONFLICT");
+    }
+    return {
+      movement: {
+        ...m,
+        id: rows[0].id as number,
+        businessId: BUSINESS_ID,
+        createdAt: new Date(rows[0].created_at as string).toISOString(),
+      },
+      created: true,
     };
   }
 
