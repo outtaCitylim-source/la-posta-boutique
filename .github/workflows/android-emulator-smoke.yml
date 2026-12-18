@@ -109,7 +109,8 @@ jobs:
           disk-size: 4G
           emulator-boot-timeout: 900
           script: |
-            set -euo pipefail
+            # The emulator action runs this block with /bin/sh, so keep it POSIX-compatible.
+            set -eu
             adb install -r apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am force-stop com.laposta.boutique || true
             adb shell monkey -p com.laposta.boutique 1
