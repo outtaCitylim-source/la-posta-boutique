@@ -109,7 +109,7 @@ jobs:
           disk-size: 4G
           emulator-boot-timeout: 900
           script: |
-            # This action executes each line separately; keep retry logic in one shell helper.
+            # Helper v2: explicit MainActivity launch and UI readiness retries live in one shell process.
             sh scripts/android-emulator-inspect.sh
 
       - name: Write emulator evidence manifest
