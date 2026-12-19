@@ -51,6 +51,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+
+      - name: Cache Gradle dependencies and wrapper
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-laposta-gradle-${{ hashFiles('apps/mobile/android/**/*.gradle*', 'apps/mobile/android/**/gradle-wrapper.properties', 'apps/mobile/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-laposta-gradle-
       - name: Check canonical staging target
         run: |
           set -euo pipefail
