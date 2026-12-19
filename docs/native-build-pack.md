@@ -12,7 +12,7 @@ This is the active operator handoff for building and testing the native clients.
 - Expo project: drich710/la-posta-boutique
 - Package/bundle placeholder: com.laposta.boutique
 - Environment: staging
-- API/source authority: [CI run 50432246608](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50432246608) records 43/43 API tests passed; latest post-hardening validation is [50432246608](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50432246608).
+- API/source authority: [CI run 50439013987](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50439013987) records 43/43 API tests passed; latest post-hardening validation is [run 989](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50439013987).
 - Authority smoke: [50432246769](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50432246769); latest smoke: [50432246769](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50432246769).
 
 ## Source gate
@@ -26,7 +26,7 @@ The EAS, Android local, and Android emulator workflows run the staging URL guard
 
 ## Android path
 
-The current-code EAS Android attempt is blocked by the Expo Free-plan quota until January 1, 2027. Do not retry EAS Android while the quota is exhausted. The quota-independent [Android local development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) produced a current-source staging APK in [run 8](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50434604538), retained in [artifact 17288315410](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17288315410). It is debug-development signed and still needs physical installation. The older local run 6 and hosted emulator run 23 remain historical. Run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml) for hosted diagnostics.
+The current-code EAS Android attempt is blocked by the Expo Free-plan quota until January 1, 2027. Do not retry EAS Android while the quota is exhausted. The quota-independent [Android local development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) produced a current-source staging APK in [run 8](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50434604538), retained in [artifact 17288315410](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17288315410). It is debug-development signed and still needs physical installation. The older local run 6 and hosted emulator runs 23 and 25 remain historical/partial; current hosted evidence is run 26 with hardened diagnostics. Run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml) for hosted diagnostics.
 
 Run the current-code local APK workflow instead:
 
@@ -36,7 +36,7 @@ Then run:
 
 [Android emulator smoke](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml)
 
-The local workflow creates an ephemeral debug signing key, builds assembleDebug, writes a staging manifest and SHA-256, and uploads the APK. The hosted emulator lane additionally built an embedded-JavaScript assembleRelease APK, recovered from an install-verification timeout, launched the app, then lost the emulator connection during UI instrumentation. These workflows do not submit to Google Play.
+The local workflow creates an ephemeral debug signing key, builds assembleDebug, writes a staging manifest and SHA-256, and uploads the APK. Hosted emulator run 25 built an embedded-JavaScript assembleRelease APK, recovered from an install-verification timeout, launched the app, then lost the emulator connection during UI instrumentation. Run 26 is the current re-run with diagnostic capture and a strict La Posta UI marker check. These workflows do not submit to Google Play.
 
 ## iOS path
 
