@@ -3,7 +3,7 @@
 **Current snapshot:** December 15, 2026  
 **Scope:** staging only; no production writes and no store submission.
 
-Current status and the authoritative test count live in [docs/launch-readiness.md](launch-readiness.md). The authoritative source run is [CI 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150), with 43/43 tests passed; the latest post-hardening validation is [CI 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150). The authoritative smoke is [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719); the latest smoke is [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719).
+Current status and the authoritative test count live in [docs/launch-readiness.md](launch-readiness.md). The authoritative source run is [CI 50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956), with 43/43 tests passed; the latest post-hardening validation is [CI 50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956). The authoritative smoke is [50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889); the latest smoke is [50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889).
 
 ## Build sequence
 
@@ -13,7 +13,7 @@ Current status and the authoritative test count live in [docs/launch-readiness.m
 2. Click **Run workflow**. It is pinned to codex/staging-native-final and the canonical staging API.
 3. Retain the APK, SHA-256, staging manifest, workflow URL, and artifact URL.
 4. Run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
-5. The current embedded-JavaScript staging APK is retained in [Android run 22](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50388540443), artifact 17269792893. The hosted emulator installed and launched it but captured Android's System UI not responding, so do not mark the UI gate passed.
+5. The current local staging APK is retained in [local Gradle run 6](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990898), artifact [17281355127](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17281355127), SHA-256 `1d0bf996c9b7ecd1170afa16dd4780e942f6c6caa54196f761b1e8fe28e75a2`. Hosted emulator run [23](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417991152) built and launched the release APK but lost UI instrumentation before a La Posta UI dump, so do not mark the UI gate passed.
 6. Install the retained APK on a real Android device and complete the Android section of [docs/device-test-checklist.md](device-test-checklist.md).
 
 EAS Android is currently blocked by the Expo Free-plan quota. Do not retry it until capacity is available.

@@ -12,8 +12,8 @@ This is the active operator handoff for building and testing the native clients.
 - Expo project: drich710/la-posta-boutique
 - Package/bundle placeholder: com.laposta.boutique
 - Environment: staging
-- API/source authority: [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150) records 43/43 API tests passed; latest post-hardening validation is [49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150).
-- Authority smoke: [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719); latest smoke: [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719).
+- API/source authority: [CI run 50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956) records 43/43 API tests passed; latest post-hardening validation is [50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956).
+- Authority smoke: [50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889); latest smoke: [50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889).
 
 ## Source gate
 
@@ -26,7 +26,7 @@ The EAS, Android local, and Android emulator workflows run the staging URL guard
 
 ## Android path
 
-The current-code EAS Android attempt is blocked by the Expo Free-plan quota until January 1, 2027. Do not retry EAS Android while the quota is exhausted. A current staging APK was nevertheless built through [Android run 22](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50388540443) and retained in [artifact 17269792893](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17269792893) with embedded JavaScript and SHA-256 `8630521b1d0fffe361796772ccb3a0c9577c4f7837ed825f1f652c2001482372`.
+The current-code EAS Android attempt is blocked by the Expo Free-plan quota until January 1, 2027. Do not retry EAS Android while the quota is exhausted. A current staging APK was built through [local Gradle run 6](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990898) and retained in [artifact 17281355127](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17281355127) with embedded JavaScript and SHA-256 `1d0bf996c9b7ecd1170afa16dd4780e942f6c6caa54196f761b1e8fe28e75a2`. Hosted emulator run [23](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417991152) also built and launched the APK but lost UI instrumentation before a La Posta UI dump; this is not a UI pass.
 
 Run the current-code local APK workflow instead:
 
@@ -36,7 +36,7 @@ Then run:
 
 [Android emulator smoke](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml)
 
-The local workflow creates an ephemeral debug signing key, builds assembleDebug, writes a staging manifest and SHA-256, and uploads the APK. The hosted run-22 lane additionally built an embedded-JavaScript assembleRelease APK; its emulator installed and launched the app but the UI capture recorded Android's System UI not responding, so physical Android verification is still required. These workflows do not submit to Google Play.
+The local workflow creates an ephemeral debug signing key, builds assembleDebug, writes a staging manifest and SHA-256, and uploads the APK. The hosted emulator lane additionally built an embedded-JavaScript assembleRelease APK, recovered from an install-verification timeout, launched the app, then lost the emulator connection during UI instrumentation. These workflows do not submit to Google Play.
 
 ## iOS path
 

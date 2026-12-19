@@ -6,15 +6,15 @@ This is the required device-testing milestone before the app can be called relea
 
 - Canonical branch: codex/staging-native-final.
 - Canonical branch: codex/staging-native-final. The branch includes the durable inventory-reference migration, mobile build validation guard, launch-documentation drift guard, and post-evidence approved-catalog assertions.
-- Current source gate: [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150), 43/43 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
-- Current staging smoke: [run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719), health/catalog/public reads passed and unauthenticated admin routes returned 401.
-- Staging schema migration: [run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied the additive inventory-sync migration and verified two reference columns and two indexes.
-- Backup/restore: [run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531) attempt 2 passed with [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339).
+- Current source gate: [CI run 50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956), 43/43 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
+- Current staging smoke: [run 50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889), health/catalog/public reads passed and unauthenticated admin routes returned 401.
+- Staging schema migration: [run 50417990922](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922) applied the additive inventory-sync migration and verified two reference columns and two indexes.
+- Backup/restore: [run 50417990932](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932) attempt 2 passed with [artifact 17280695411](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17280695411).
 - Canonical API: https://la-posta-boutique-staging.vercel.app.
 - Health contract: Postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0. The migration run also verified the live reference schema without reseeding.
 - Approved staging seed: 11 products, 81 units, one priced belt at $98.90; ten prices remain blank by design.
 - Existing iOS artifact: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd), simulator-only.
-- Android EAS remains blocked by the Expo Free-plan quota until January 1, 2027; do not retry it while exhausted. [Android run 22](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50388540443) built the current embedded-JavaScript staging APK and retained [artifact 17269792893](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17269792893), SHA-256 `8630521b1d0fffe361796772ccb3a0c9577c4f7837ed825f1f652c2001482372`. The hosted emulator installed and launched the APK, but its captured UI tree showed `System UI isn't responding`; this does not close the device-evidence gate.
+- Android EAS remains blocked by the Expo Free-plan quota until January 1, 2027; do not retry it while exhausted. The current physical-install candidate is the local development APK from [run 6](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990898), [artifact 17281355127](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17281355127), SHA-256 `1d0bf996c9b7ecd1170afa16dd4780e942f6c6caa54196f761b1e8fe28e75a2`. Hosted emulator [run 23](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417991152) launched `MainActivity` but lost its UI-instrumentation connection before a La Posta UI dump; this does not close the device-evidence gate.
 - Exact physical iPhone/iPad preparation: [docs/ios-development-handoff.md](ios-development-handoff.md).
 
 ## 0. Build and environment gates
@@ -22,7 +22,7 @@ This is the required device-testing milestone before the app can be called relea
 - [x] CI source/config gate is green: 43/43 API tests and mobile validation.
 - [x] Canonical staging API is reachable and schema-ready.
 - [x] EAS workflow refuses a non-canonical API URL before a native build.
-- [x] Current-code Android staging APK is built and retained in artifact 17269792893.
+- [x] Current-code Android staging APK is built and retained in [artifact 17281355127](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17281355127), SHA-256 `1d0bf996c9b7ecd1170afa16dd4780e942f6c6caa54196f761b1e8fe28e75a2`.
 - [ ] Hosted emulator UI evidence passes with a La Posta screen.
 - [ ] Physical Android install/evidence passes on a real device.
 - [ ] Apple Developer membership is active for the signing account.
