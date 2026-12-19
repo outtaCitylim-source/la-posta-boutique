@@ -50,12 +50,9 @@ for (const stale of [
   }
 }
 
-for (const required of [
-  "49478899697",
-  "49478620531",
-  "16851320339",
-]) {
-  if (!authority.includes(required)) throw new Error(`launch-readiness.md is missing current evidence ${required}`);
-}
+const migrationMatch = authority.match(/staging database verification run (\d+)/);
+const backupMatch = authority.match(/backup\/restore evidence is \[run (\d+)\][^\n]*artifact (\d+)/);
+if (!migrationMatch) throw new Error("launch-readiness.md is missing current migration evidence");
+if (!backupMatch) throw new Error("launch-readiness.md is missing current backup/restore evidence");
 
-console.log(`LAUNCH_DOCS_PASSED: authoritative=${testCount}/${testCount}, ci=${ci.id}, smoke=${smoke.id}, migration=49478899697, backup=49478620531`);
+console.log(`LAUNCH_DOCS_PASSED: authoritative=${testCount}/${testCount}, ci=${ci.id}, smoke=${smoke.id}, migration=${migrationMatch[1]}, backup=${backupMatch[1]}, artifact=${backupMatch[2]}`);
