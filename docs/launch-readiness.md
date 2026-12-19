@@ -15,7 +15,7 @@ This document is the single current source of truth for launch status and the au
 ## Verified staging state
 
 - Branch: codex/staging-native-final.
-- Current branch head: [7717fff](https://github.com/outtaCitylim-source/la-posta-boutique/commit/7717fff832fc3b9f229f2600c87ba49e6f9cdd8b), the current staging-only workflow hardening head; production is not the target of these checks.
+- Current branch head: [25e3943](https://github.com/outtaCitylim-source/la-posta-boutique/commit/25e39432fd96f9f9ee3565a17ff21c4f799a9bcb), a staging-only documentation reconciliation on top of the tested code head [7717fff](https://github.com/outtaCitylim-source/la-posta-boutique/commit/7717fff832fc3b9f229f2600c87ba49e6f9cdd8b); production is not the target of these checks.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
 - [Staging smoke run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) passed against the canonical alias.
 - The current staging head also passed [CI run 967](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50388540464) and [staging smoke run 734](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50388540571).
