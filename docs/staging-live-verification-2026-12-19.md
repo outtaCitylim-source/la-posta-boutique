@@ -6,10 +6,10 @@ This is a read-only runtime check against the canonical La Posta staging alias. 
 
 - Canonical API: https://la-posta-boutique-staging.vercel.app
 - Environment: staging only
-- Verification time: 2026-12-19 20:14 UTC
+- Verification date: 2026-12-19
 - Source branch: codex/staging-native-final
-- Latest source CI: [run 975](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430032709)
-- Latest staging smoke: [run 742](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430032779)
+- Latest source CI: [run 976](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195)
+- Latest staging smoke: [run 743](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109)
 
 ## Read-only endpoint results
 
