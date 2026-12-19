@@ -1,13 +1,15 @@
 #!/bin/sh
 set -eu
 
-APK="apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
-WINDOW="artifacts/android-window.xml"
-SCREEN="artifacts/android-home.png"
-UIA_LOG="artifacts/android-uiautomator.log"
-DUMP_DIAGNOSTICS="artifacts/android-uiautomator-diagnostics.txt"
+ROOT="${GITHUB_WORKSPACE:-$(pwd)}"
+ARTIFACT_DIR="$ROOT/artifacts"
+APK="$ROOT/apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
+WINDOW="$ARTIFACT_DIR/android-window.xml"
+SCREEN="$ARTIFACT_DIR/android-home.png"
+UIA_LOG="$ARTIFACT_DIR/android-uiautomator.log"
+DUMP_DIAGNOSTICS="$ARTIFACT_DIR/android-uiautomator-diagnostics.txt"
 
-mkdir -p artifacts
+mkdir -p "$ARTIFACT_DIR"
 : > "$UIA_LOG"
 : > "$DUMP_DIAGNOSTICS"
 

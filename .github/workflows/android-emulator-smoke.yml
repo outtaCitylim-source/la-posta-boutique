@@ -141,6 +141,9 @@ jobs:
         if: ${{ always() }}
         run: |
           set +e
+          echo "workspace=${GITHUB_WORKSPACE:-unknown}"
+          pwd
+          find "${GITHUB_WORKSPACE:-.}" -maxdepth 4 -type f -path "*/artifacts/*" -print 2>/dev/null || true
           for file in artifacts/android-uiautomator.log artifacts/android-uiautomator-diagnostics.txt artifacts/android-emulator-diagnostics.txt artifacts/android-logcat.txt; do
             if [ -f "$file" ]; then
               echo "===== $file ====="
