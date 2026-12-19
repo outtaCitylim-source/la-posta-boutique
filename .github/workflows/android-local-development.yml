@@ -9,7 +9,12 @@ name: La Posta Android local development build
       - codex/staging-native-final
     paths:
       - .github/workflows/android-local-development.yml
-      - apps/mobile/**
+            - apps/mobile/src/**
+      - apps/mobile/app.json
+      - apps/mobile/eas.json
+      - apps/mobile/package.json
+      - apps/mobile/package-lock.json
+      - apps/mobile/android/**
       - scripts/verify-eas-staging-config.mjs
 
 permissions:
