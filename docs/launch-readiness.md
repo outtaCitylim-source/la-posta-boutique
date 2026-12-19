@@ -1,6 +1,6 @@
 # Launch Readiness
 
-## Authority and current decision — December 15, 2026
+## Authority and current decision — December 18, 2026
 
 This document is the single current source of truth for launch status and the automated API test count. README files, the changelog, the release checklist, and dated evidence snapshots summarize or link here. Older Dec. 3, Dec. 7, and Dec. 10 snapshots are historical evidence and do not override this document.
 
@@ -15,9 +15,10 @@ This document is the single current source of truth for launch status and the au
 ## Verified staging state
 
 - Branch: codex/staging-native-final.
-- Current branch head: [b1320a3](https://github.com/outtaCitylim-source/la-posta-boutique/commit/b1320a38a8575a5e8f67a12f2198c5bfd4a07f82), a staging-only reconciliation with `main` as the second parent; the native/API hardening and inventory-sync changes are included.
+- Current branch head: [7717fff](https://github.com/outtaCitylim-source/la-posta-boutique/commit/7717fff832fc3b9f229f2600c87ba49e6f9cdd8b), the current staging-only workflow hardening head; production is not the target of these checks.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
 - [Staging smoke run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) passed against the canonical alias.
+- The current staging head also passed [CI run 967](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50388540464) and [staging smoke run 734](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50388540571).
 - The protected [staging database verification run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied `db/schema.sql` plus `db/migrations/20261215_inventory_sync.sql` without reseeding or changing existing rows, then verified two inventory reference columns and two reference indexes.
 - Health reports configuredStoreMode=postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
 - Inventory synchronization changes and the repeatable additive migration are recorded in [docs/inventory-synchronization.md](inventory-synchronization.md).
@@ -30,7 +31,7 @@ This document is the single current source of truth for launch status and the au
 ## Release blockers, in order
 
 1. **Mobile source gate:** keep the current CI run green with npm run validate. This is a source/config/export gate, not device evidence.
-2. **Current-code native build gate:** produce a physical iOS/iPadOS internal development build from the canonical branch using the development profile. The prior iOS Simulator artifact is simulator-only. The prior Android EAS artifact is from an earlier staging build cycle; a current-code Android rebuild is blocked by the Expo Free-plan quota in [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559), which reports reset on January 1, 2027. Do not keep retrying Android EAS until the quota resets or the plan changes. A quota-independent fallback is the manual [Android local Gradle workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml), followed by the manual [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml); those remain open until a run produces a current APK and retained evidence.
+2. **Current-code native build gate:** the current staging branch produced a current Android bundle in [Android emulator run 22](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50388540443). The retained [artifact 17269792893](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17269792893) contains the `assembleRelease` APK with embedded JavaScript and SHA-256 `8630521b1d0fffe361796772ccb3a0c9577c4f7837ed825f1f652c2001482372`. Android booted, installed the APK, and launched `MainActivity`; the hosted UI gate remains open because the captured UI tree showed Android's `System UI isn't responding` dialog, not the La Posta screen. This is retained infrastructure-failure evidence, not a device pass. The prior iOS Simulator artifact is simulator-only, and a physical iOS/iPadOS development build remains open. Android EAS remains blocked by the Expo Free-plan quota in [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559); do not retry it until capacity resets or the plan changes.
 3. **Device-testing milestone:** install and test on Dana's iPhone/iPad, an Android device when a current APK is available, and the Mac browser. A green CI job, simulator build, hosted emulator compile, or design preview is not physical-device proof. Use [docs/device-test-checklist.md](device-test-checklist.md) and the exact [iOS development handoff](ios-development-handoff.md).
 4. **Guarded staging evidence:** run the manual [guarded staging evidence workflow](../actions/workflows/staging-write-evidence.yml) with explicit `YES` and synthetic owner credentials. It exercises cash/check, receipt, duplicate-tap, concurrent reservation oversell protection, full refund, void cleanup, closeout, and synthetic photo persist/reload/restore, then retains sanitized artifacts. These workflows remain staging-only and are not authorized by this document alone.
 5. **Dana business-data and pilot:** Dana supplies and approves the ten missing prices, real product photos, policies, launch answers, staff/PIN setup, and the cash/check pilot. No business data is invented to make a checklist green.

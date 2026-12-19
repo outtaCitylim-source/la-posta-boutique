@@ -26,7 +26,7 @@ The EAS, Android local, and Android emulator workflows run the staging URL guard
 
 ## Android path
 
-The current-code EAS Android attempt is blocked by the Expo Free-plan quota until January 1, 2027. Do not retry EAS Android while the quota is exhausted.
+The current-code EAS Android attempt is blocked by the Expo Free-plan quota until January 1, 2027. Do not retry EAS Android while the quota is exhausted. A current staging APK was nevertheless built through [Android run 22](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50388540443) and retained in [artifact 17269792893](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17269792893) with embedded JavaScript and SHA-256 `8630521b1d0fffe361796772ccb3a0c9577c4f7837ed825f1f652c2001482372`.
 
 Run the current-code local APK workflow instead:
 
@@ -36,7 +36,7 @@ Then run:
 
 [Android emulator smoke](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml)
 
-The local workflow creates an ephemeral debug signing key, builds assembleDebug, writes a staging manifest and SHA-256, and uploads the APK. It does not submit to Google Play. A real Android install is still required for device evidence.
+The local workflow creates an ephemeral debug signing key, builds assembleDebug, writes a staging manifest and SHA-256, and uploads the APK. The hosted run-22 lane additionally built an embedded-JavaScript assembleRelease APK; its emulator installed and launched the app but the UI capture recorded Android's System UI not responding, so physical Android verification is still required. These workflows do not submit to Google Play.
 
 ## iOS path
 

@@ -13,7 +13,8 @@ Current status and the authoritative test count live in [docs/launch-readiness.m
 2. Click **Run workflow**. It is pinned to codex/staging-native-final and the canonical staging API.
 3. Retain the APK, SHA-256, staging manifest, workflow URL, and artifact URL.
 4. Run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
-5. Install the current APK on a real Android device and complete the Android section of [docs/device-test-checklist.md](device-test-checklist.md).
+5. The current embedded-JavaScript staging APK is retained in [Android run 22](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50388540443), artifact 17269792893. The hosted emulator installed and launched it but captured Android's System UI not responding, so do not mark the UI gate passed.
+6. Install the retained APK on a real Android device and complete the Android section of [docs/device-test-checklist.md](device-test-checklist.md).
 
 EAS Android is currently blocked by the Expo Free-plan quota. Do not retry it until capacity is available.
 
@@ -47,7 +48,7 @@ Record model, OS, build ID, profile, tester, timestamp, screenshots, receipt IDs
 - Android.
 - Mac browser.
 
-A successful CI, simulator build, hosted emulator compile, or design preview does not replace physical-device evidence.
+A successful CI, simulator build, APK artifact, hosted emulator compile, or hosted UI failure record does not replace physical-device evidence.
 
 ## Release boundary
 

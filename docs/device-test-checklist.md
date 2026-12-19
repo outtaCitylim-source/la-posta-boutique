@@ -14,7 +14,7 @@ This is the required device-testing milestone before the app can be called relea
 - Health contract: Postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0. The migration run also verified the live reference schema without reseeding.
 - Approved staging seed: 11 products, 81 units, one priced belt at $98.90; ten prices remain blank by design.
 - Existing iOS artifact: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd), simulator-only.
-- Current-code Android rebuild: [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. Do not keep retrying it. Use the manual [Android local Gradle workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) to produce a current debug APK without EAS Android quota, then run the manual [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
+- Android EAS remains blocked by the Expo Free-plan quota until January 1, 2027; do not retry it while exhausted. [Android run 22](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50388540443) built the current embedded-JavaScript staging APK and retained [artifact 17269792893](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17269792893), SHA-256 `8630521b1d0fffe361796772ccb3a0c9577c4f7837ed825f1f652c2001482372`. The hosted emulator installed and launched the APK, but its captured UI tree showed `System UI isn't responding`; this does not close the device-evidence gate.
 - Exact physical iPhone/iPad preparation: [docs/ios-development-handoff.md](ios-development-handoff.md).
 
 ## 0. Build and environment gates
@@ -22,7 +22,9 @@ This is the required device-testing milestone before the app can be called relea
 - [x] CI source/config gate is green: 43/43 API tests and mobile validation.
 - [x] Canonical staging API is reachable and schema-ready.
 - [x] EAS workflow refuses a non-canonical API URL before a native build.
-- [ ] Current-code Android development APK is built by the manual Gradle workflow or after an approved Expo capacity change.
+- [x] Current-code Android staging APK is built and retained in artifact 17269792893.
+- [ ] Hosted emulator UI evidence passes with a La Posta screen.
+- [ ] Physical Android install/evidence passes on a real device.
 - [ ] Apple Developer membership is active for the signing account.
 - [ ] iPhone and iPad are registered for the internal development profile.
 - [ ] Expo-managed iOS development credentials are created or confirmed.
