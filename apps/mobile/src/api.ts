@@ -331,6 +331,14 @@ function asRecord(value: unknown): Record<string, unknown> {
     : {};
 }
 
+function apiErrorMessage(value: unknown, status: number): string {
+  const raw = asRecord(value);
+  if (typeof raw.message === 'string' && raw.message.length > 0) return raw.message;
+  const nested = asRecord(raw.error);
+  if (typeof nested.message === 'string' && nested.message.length > 0) return nested.message;
+  return `Request failed (${status})`;
+}
+
 function stringOrNull(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
@@ -509,11 +517,7 @@ export class ApiClient {
       }
     }
     if (!res.ok) {
-      const message =
-        data && typeof data === 'object' && 'message' in data && typeof data.message === 'string'
-          ? data.message
-          : `Request failed (${res.status})`;
-      throw new ApiError(res.status, message);
+      throw new ApiError(res.status, apiErrorMessage(data, res.status));
     }
     return data as T;
   }
