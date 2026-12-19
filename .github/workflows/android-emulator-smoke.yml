@@ -137,6 +137,28 @@ jobs:
             # Helper v3: framework readiness, explicit MainActivity launch, and failure diagnostics live in one shell process.
             sh scripts/android-emulator-inspect.sh
 
+      - name: Report emulator evidence diagnostics
+        if: ${{ always() }}
+        run: |
+          set +e
+          for file in artifacts/android-uiautomator.log artifacts/android-uiautomator-diagnostics.txt artifacts/android-emulator-diagnostics.txt artifacts/android-logcat.txt; do
+            if [ -f "$file" ]; then
+              echo "===== $file ====="
+              tail -n 160 "$file"
+            else
+              echo "===== $file (missing) ====="
+            fi
+          done
+          if [ -f artifacts/android-window.xml ]; then
+            echo "===== artifacts/android-window.xml (first 8000 bytes) ====="
+            head -c 8000 artifacts/android-window.xml
+            echo
+          fi
+          if [ -f artifacts/android-home.png ]; then
+            file artifacts/android-home.png || true
+            wc -c artifacts/android-home.png || true
+          fi
+
       - name: Write emulator evidence manifest
         if: ${{ always() }}
         working-directory: .
