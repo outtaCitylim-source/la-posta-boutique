@@ -1,6 +1,6 @@
 # La Posta Native Build Pack
 
-**Current handoff:** December 15, 2026  
+**Current handoff:** December 19, 2026  
 **Scope:** canonical staging only; no store submission.
 
 This is the active operator handoff for building and testing the native clients. The current status and test count remain authoritative in [docs/launch-readiness.md](launch-readiness.md).
@@ -12,8 +12,8 @@ This is the active operator handoff for building and testing the native clients.
 - Expo project: drich710/la-posta-boutique
 - Package/bundle placeholder: com.laposta.boutique
 - Environment: staging
-- API/source authority: [CI run 50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956) records 43/43 API tests passed; latest post-hardening validation is [50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956).
-- Authority smoke: [50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889); latest smoke: [50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889).
+- API/source authority: [CI run 50430411195](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195) records 43/43 API tests passed; latest post-hardening validation is [50430411195](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195).
+- Authority smoke: [50430411109](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109); latest smoke: [50430411109](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109).
 
 ## Source gate
 

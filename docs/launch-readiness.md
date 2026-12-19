@@ -1,6 +1,6 @@
 # Launch Readiness
 
-## Authority and current decision — December 18, 2026
+## Authority and current decision — December 19, 2026
 
 This document is the single current source of truth for launch status and the automated API test count. README files, the changelog, the release checklist, and dated evidence snapshots summarize or link here. Older Dec. 3, Dec. 7, and Dec. 10 snapshots are historical evidence and do not override this document.
 
@@ -8,17 +8,17 @@ This document is the single current source of truth for launch status and the au
 
 ## Authoritative automated count
 
-- **43 API tests passed, 0 failed** in [CI run 50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956) from the current canonical staging branch.
+- **43 API tests passed, 0 failed** in [CI run 50430411195](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195) from the current canonical staging branch.
 - The same run passed API typecheck, the EAS staging-config guard, staging-isolation, health-route, payment-route, public-storefront guards, Expo config validation, web export, and mobile TypeScript validation.
 - **Use 43/43 as the current count.** The 23 in older README text, 29/29 in the Dec. 7 changelog entry, 37/37 in the Dec. 10 handoff, 42/42 in the prior Dec. 15 baseline, and older 36-test notes are historical or superseded.
 
 ## Verified staging state
 
 - Branch: codex/staging-native-final.
-- Repository baseline: [01260e1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01260e1f41493478cc9f52cbd3da5a189ef06fe2), a staging-only tree restoration that preserves the tested code and reconciled documentation; the tested code baseline remains [7717fff](https://github.com/outtaCitylim-source/la-posta-boutique/commit/7717fff832fc3b9f229f2600c87ba49e6f9cdd8b). Production is not the target of these checks.
+- Repository baseline: [f14148e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/f14148ec51a3d05bc366bcf0edd7c8a975929781), the current canonical staging branch head used by CI 976 and smoke 743. Production is not the target of these checks.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
-- [Staging smoke run 50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889) passed against the canonical alias.
-- Fresh push-triggered checks at this branch head also passed [CI run 968](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956), [staging smoke run 735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889), [database verification run 12](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922), and [backup/restore run 5](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932).
+- [Staging smoke run 50430411109](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109) passed against the canonical alias.
+- Fresh push-triggered checks at this branch head also passed [CI run 976](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195), [staging smoke run 743](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109), [database verification run 12](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922), and [backup/restore run 5](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932).
 - The protected [staging database verification run 50417990922](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922) applied `db/schema.sql` plus `db/migrations/20261215_inventory_sync.sql` without reseeding or changing existing rows, then verified two inventory reference columns and two reference indexes.
 - Health reports configuredStoreMode=postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
 - Inventory synchronization changes and the repeatable additive migration are recorded in [docs/inventory-synchronization.md](inventory-synchronization.md).

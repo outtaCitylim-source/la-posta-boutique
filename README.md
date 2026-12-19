@@ -1,4 +1,4 @@
-# La Posta P0 Launch System (staging handoff — December 15, 2026)
+# La Posta P0 Launch System (staging handoff — December 19, 2026)
 
 P0 only: shared catalog, customer registration, staff registration (invite-only),
 product management, inventory movement ledger, cash/check register,
@@ -27,7 +27,7 @@ Post, TX 79356, (806) 495-2648, Mon-Sat 10-5 (holiday hours NEED DANA).
 
 ## Current staging handoff
 
-The authoritative launch status and test count live in [docs/launch-readiness.md](docs/launch-readiness.md). The current verified baseline is [CI run 50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956): **43/43 API tests passed**, with typecheck, route/isolation guards, Expo config, web export, and mobile validation green. [Staging smoke run 50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889) is green.
+The authoritative launch status and test count live in [docs/launch-readiness.md](docs/launch-readiness.md). The current verified baseline is [CI run 50430411195](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195): **43/43 API tests passed**, with typecheck, route/isolation guards, Expo config, web export, and mobile validation green. [Staging smoke run 50430411109](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109) is green.
 
 The canonical staging API is deployed at [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). Live health reports Postgres ready, schema ready, durable storage ready, and zero missing tables; the approved seed remains 11 products / 81 units with one priced belt. The protected [staging migration run 50417990922](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922) applied the inventory-sync migration without reseeding, and [backup/restore run 50417990932](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932) attempt 2 retained artifact [17280695411](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17280695411) with the same schema evidence.
 

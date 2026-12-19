@@ -1,6 +1,6 @@
 # La Posta Internal Pilot Readiness
 
-**As of:** December 15, 2026  
+**As of:** December 19, 2026  
 **Environment:** canonical staging only  
 **Decision:** internal pilot is **not yet approved**; public launch and store submission remain out of scope.
 
@@ -10,9 +10,9 @@ The authoritative current decision and test count are in [docs/launch-readiness.
 
 | Gate | Status | Evidence |
 |---|---|---|
-| API/source contract | PASS | The authoritative baseline is [CI run 50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956), with **43/43 API tests passed**. The latest post-hardening validation is [CI run 50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956). |
+| API/source contract | PASS | The authoritative baseline is [CI run 50430411195](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195), with **43/43 API tests passed**. The latest post-hardening validation is [CI run 50430411195](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195). |
 | Expo/mobile source validation | PASS | npm run validate passed in the current CI runs, including TypeScript, Expo config, and web export. |
-| Canonical staging API | PASS | [Staging smoke run 50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889) and the latest [smoke run 50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889) passed health, catalog, public-read, and protected-route checks. |
+| Canonical staging API | PASS | [Staging smoke run 50430411109](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109) and the latest [smoke run 50430411109](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109) passed health, catalog, public-read, and protected-route checks. |
 | Durable Postgres staging | PASS | Live health reports Postgres mode, schema ready, durable storage ready, zero missing tables, 11 products, and 81 units. |
 | Inventory synchronization | PASS | [Protected migration run 50417990922](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922) applied the additive migration without reseeding. It verified two inventory reference columns and two indexes. |
 | Backup/restore | PASS | [Run 50417990932](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932), successful attempt 2, retained [artifact 17280695411](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17280695411). Source and restored databases passed the same schema and seed invariants. |

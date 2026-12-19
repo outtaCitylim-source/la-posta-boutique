@@ -1,6 +1,6 @@
 # La Posta Release Evidence Index
 
-**Current snapshot:** December 15, 2026  
+**Current snapshot:** December 19, 2026  
 **Environment:** canonical staging only  
 **Decision:** **NO-GO** for public release and internal Dana pilot until the open gates below are closed.
 
@@ -10,8 +10,8 @@ Use [docs/launch-readiness.md](launch-readiness.md) as the single authority for 
 
 | Area | Evidence | Status |
 |---|---|---|
-| API/source CI | [Authority run 50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956); latest post-hardening validation [50417990956](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956) | PASS: 43/43 API tests, typecheck, route/isolation guards, Expo config, web export, and mobile validation |
-| Canonical staging smoke | [Authority smoke 50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889); latest smoke [50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889) | PASS: Postgres health, 11 products, 81 units, public reads, protected admin routes |
+| API/source CI | [Authority run 50430411195](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195); latest post-hardening validation [50430411195](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195) | PASS: 43/43 API tests, typecheck, route/isolation guards, Expo config, web export, and mobile validation |
+| Canonical staging smoke | [Authority smoke 50430411109](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109); latest smoke [50430411109](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109) | PASS: Postgres health, 11 products, 81 units, public reads, protected admin routes |
 | Live durable storage | [Canonical health endpoint](https://la-posta-boutique-staging.vercel.app/api/v1/health) | PASS: Postgres/schema/durable-store ready, zero missing tables |
 | Inventory migration | [Protected run 50417990922](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922) | PASS: additive inventory-sync migration applied without reseeding; two reference columns and two indexes verified |
 | Backup and restore | [Run 50417990932](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932), [artifact 17280695411](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17280695411) | PASS: source and restored databases passed schema and approved-seed invariants |
