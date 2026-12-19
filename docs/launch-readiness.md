@@ -15,7 +15,7 @@ This document is the single current source of truth for launch status and the au
 ## Verified staging state
 
 - Branch: codex/staging-native-final.
-- Current branch head: [01260e1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01260e1f41493478cc9f52cbd3da5a189ef06fe2), a staging-only tree restoration that preserves the tested code and reconciled documentation; the tested code baseline remains [7717fff](https://github.com/outtaCitylim-source/la-posta-boutique/commit/7717fff832fc3b9f229f2600c87ba49e6f9cdd8b); production is not the target of these checks.
+- Repository baseline: [01260e1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01260e1f41493478cc9f52cbd3da5a189ef06fe2), a staging-only tree restoration that preserves the tested code and reconciled documentation; the tested code baseline remains [7717fff](https://github.com/outtaCitylim-source/la-posta-boutique/commit/7717fff832fc3b9f229f2600c87ba49e6f9cdd8b). Production is not the target of these checks.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
 - [Staging smoke run 50417990889](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) passed against the canonical alias.
 - Fresh push-triggered checks at this branch head also passed [CI run 968](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990956), [staging smoke run 735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990889), [database verification run 12](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922), and [backup/restore run 5](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932).
