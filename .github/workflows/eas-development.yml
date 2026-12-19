@@ -63,6 +63,10 @@ jobs:
           profile="${{ inputs.profile || 'development' }}"
           echo "Requested platform: $platform"
           echo "Requested profile: $profile"
+          if [ "$profile" = "development-simulator" ] && [ "$platform" != "ios" ]; then
+            echo "Refusing invalid combination: development-simulator is only valid with platform ios."
+            exit 1
+          fi
           if [ "$platform" = "ios" ] && [ "$profile" = "development" ]; then
             echo "This is the physical iPhone/iPad internal-development path."
           elif [ "$platform" = "ios" ] && [ "$profile" = "development-simulator" ]; then
