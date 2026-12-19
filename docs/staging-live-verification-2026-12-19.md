@@ -8,8 +8,8 @@ This is a read-only runtime check against the canonical La Posta staging alias. 
 - Environment: staging only
 - Verification date: 2026-12-19
 - Source branch: codex/staging-native-final
-- Latest source CI: [run 976](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195)
-- Latest staging smoke: [run 743](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109)
+- Latest source CI: [run 976](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50432246608)
+- Latest staging smoke: [run 743](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50432246769)
 
 ## Read-only endpoint results
 
