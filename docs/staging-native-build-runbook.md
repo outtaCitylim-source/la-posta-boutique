@@ -13,7 +13,7 @@ Current status and the authoritative test count live in [docs/launch-readiness.m
 2. Click **Run workflow**. It is pinned to codex/staging-native-final and the canonical staging API.
 3. Retain the APK, SHA-256, staging manifest, workflow URL, and artifact URL.
 4. Run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
-5. The current local staging APK is retained in [local Gradle run 6](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990898), artifact [17281355127](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17281355127), SHA-256 `1d0bf996c9b7ecd1170afa16dd4780e942f6c6caa54196f761b1e8fe28e75a2`. Hosted emulator run [23](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417991152) built and launched the release APK but lost UI instrumentation before a La Posta UI dump, so do not mark the UI gate passed.
+5. Historical run 6 and emulator run 23 were built from older commit `01260e1f41493478cc9f52cbd3da5a189ef06fe2`; their APK artifacts are not current-code proof. Rerun the local Gradle workflow from `codex/staging-native-final`, retain the fresh APK/SHA-256/staging manifest, then run the emulator smoke workflow. Do not mark the UI gate passed without a La Posta UI dump.
 6. Install the retained APK on a real Android device and complete the Android section of [docs/device-test-checklist.md](device-test-checklist.md).
 
 EAS Android is currently blocked by the Expo Free-plan quota. Do not retry it until capacity is available.

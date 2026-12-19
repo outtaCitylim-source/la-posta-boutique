@@ -14,7 +14,7 @@ This is the required device-testing milestone before the app can be called relea
 - Health contract: Postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0. The migration run also verified the live reference schema without reseeding.
 - Approved staging seed: 11 products, 81 units, one priced belt at $98.90; ten prices remain blank by design.
 - Existing iOS artifact: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd), simulator-only.
-- Android EAS remains blocked by the Expo Free-plan quota until January 1, 2027; do not retry it while exhausted. The current physical-install candidate is the local development APK from [run 6](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990898), [artifact 17281355127](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17281355127), SHA-256 `1d0bf996c9b7ecd1170afa16dd4780e942f6c6caa54196f761b1e8fe28e75a2`. Hosted emulator [run 23](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417991152) launched `MainActivity` but lost its UI-instrumentation connection before a La Posta UI dump; this does not close the device-evidence gate.
+- Android EAS remains blocked by the Expo Free-plan quota until January 1, 2027; do not retry it while exhausted. Local Gradle run 6 and hosted emulator run 23 were built from older commit `01260e1f41493478cc9f52cbd3da5a189ef06fe2`, so their APKs are historical and do not close the current-code build gate. Rerun the local Gradle workflow from `codex/staging-native-final` before physical installation.
 - Exact physical iPhone/iPad preparation: [docs/ios-development-handoff.md](ios-development-handoff.md).
 
 ## 0. Build and environment gates
@@ -22,7 +22,7 @@ This is the required device-testing milestone before the app can be called relea
 - [x] CI source/config gate is green: 43/43 API tests and mobile validation.
 - [x] Canonical staging API is reachable and schema-ready.
 - [x] EAS workflow refuses a non-canonical API URL before a native build.
-- [x] Current-code Android staging APK is built and retained in [artifact 17281355127](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17281355127), SHA-256 `1d0bf996c9b7ecd1170afa16dd4780e942f6c6caa54196f761b1e8fe28e75a2`.
+- [ ] Current-branch Android staging APK is built and retained from the latest `codex/staging-native-final` commit; older artifacts 17281355127 and 17283097978 are historical because they were built from commit `01260e1f41493478cc9f52cbd3da5a189ef06fe2`.
 - [ ] Hosted emulator UI evidence passes with a La Posta screen.
 - [ ] Physical Android install/evidence passes on a real device.
 - [ ] Apple Developer membership is active for the signing account.

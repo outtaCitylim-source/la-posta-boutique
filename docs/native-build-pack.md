@@ -26,7 +26,7 @@ The EAS, Android local, and Android emulator workflows run the staging URL guard
 
 ## Android path
 
-The current-code EAS Android attempt is blocked by the Expo Free-plan quota until January 1, 2027. Do not retry EAS Android while the quota is exhausted. A current staging APK was built through [local Gradle run 6](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990898) and retained in [artifact 17281355127](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17281355127) with embedded JavaScript and SHA-256 `1d0bf996c9b7ecd1170afa16dd4780e942f6c6caa54196f761b1e8fe28e75a2`. Hosted emulator run [23](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417991152) also built and launched the APK but lost UI instrumentation before a La Posta UI dump; this is not a UI pass.
+The current-code EAS Android attempt is blocked by the Expo Free-plan quota until January 1, 2027. Do not retry EAS Android while the quota is exhausted. Local Gradle run 6 and hosted emulator run 23 were built from older commit `01260e1f41493478cc9f52cbd3da5a189ef06fe2`, so their APKs are historical packaging evidence only. Rerun the [Android local development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) from `codex/staging-native-final` to produce current-branch evidence, then run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
 
 Run the current-code local APK workflow instead:
 

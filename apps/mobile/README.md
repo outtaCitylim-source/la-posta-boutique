@@ -14,7 +14,7 @@ The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dan
 - Bundle/package identity: com.laposta.boutique. Treat it as a staging placeholder until Dana approves the final identity.
 - Existing iOS Simulator development build: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd). Simulator-only; it is not physical-device evidence.
 - Current-code Android EAS rebuild: [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. Do not retry it while the quota is exhausted.
-- Current-code Android staging bundle: hosted emulator [run 23](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417991152) built the embedded-JavaScript `assembleRelease` APK and retained [artifact 17283097978](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17283097978), SHA-256 `a4ae7ea3073ecd02c8ee48d28653eca229759e3fcfafc32b32d5fa5ccacd96a7`. It recovered from an install-verification timeout and launched `MainActivity`, but UI instrumentation lost the emulator connection before a La Posta UI dump; this is not a hosted UI pass. The physical-install candidate remains the local Gradle APK in artifact 17281355127, and physical Android verification remains open.
+- Historical Android packaging: hosted emulator [run 23](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417991152) and local Gradle [run 6](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990898) were built from older commit `01260e1f41493478cc9f52cbd3da5a189ef06fe2`, not the current branch source. Run 23 launched `MainActivity` but lost UI instrumentation before a La Posta UI dump. Artifacts [17283097978](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17283097978) and [17281355127](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17281355127) remain useful historical evidence only; the current-branch Android APK gate is open.
 - No App Store Connect or Google Play submission has been made. Production remains untouched.
 
 ## Repeatable source validation
@@ -42,7 +42,7 @@ These commands are staging development builds only and require the Expo token in
     npx eas-cli@latest build --platform ios --profile development-simulator --wait
     npx eas-cli@latest build --platform android --profile development --wait
 
-Use development for a physical iPhone/iPad internal build. Use development-simulator only for an iOS Simulator. Android EAS development is currently blocked by the Expo Free-plan quota; the current staging APK is available through local Gradle run 6 and artifact 17281355127, but it still needs physical-device verification.
+Use development for a physical iPhone/iPad internal build. Use development-simulator only for an iOS Simulator. Android EAS development is currently blocked by the Expo Free-plan quota; the retained local Gradle APK is historical because it was built from an older commit, so rerun the local Gradle workflow from the current branch before treating an APK as current-code evidence.
 
 ## Apple-first physical-device path
 
