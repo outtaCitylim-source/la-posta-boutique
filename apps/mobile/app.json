@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "La Posta Boutique",
+    "slug": "la-posta-boutique",
+    "version": "0.1.0",
+    "orientation": "default",
+    "scheme": "laposta",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "backgroundColor": "#fffcfd"
+    },
+    "ios": {
+      "bundleIdentifier": "com.laposta.boutique",
+      "supportsTablet": true,
+      "requireFullScreen": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "La Posta uses the camera to add and manage product photos.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.laposta.boutique",
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access the camera to add product photos.",
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "3e1f9a1a-17d5-4a25-bf43-ffecef500213"
+      }
+    },
+    "owner": "drich710"
+  }
+}
