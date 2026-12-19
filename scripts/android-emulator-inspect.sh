@@ -10,6 +10,19 @@ UIA_LOG="$ARTIFACT_DIR/android-uiautomator.log"
 DUMP_DIAGNOSTICS="$ARTIFACT_DIR/android-uiautomator-diagnostics.txt"
 
 mkdir -p "$ARTIFACT_DIR"
+
+run_deadline() {
+  seconds="$1"
+  shift
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "$seconds" "$@"
+  elif command -v perl >/dev/null 2>&1; then
+    perl -e 'alarm shift; exec @ARGV' "$seconds" "$@"
+  else
+    "$@"
+  fi
+}
+
 : > "$UIA_LOG"
 : > "$DUMP_DIAGNOSTICS"
 
@@ -55,7 +68,7 @@ finish() {
   status="$?"
   trap - EXIT
   # Preserve a screenshot even when UIAutomator cannot produce a hierarchy.
-  adb exec-out screencap -p > "$SCREEN" 2>>"$UIA_LOG" || true
+  run_deadline 30 adb exec-out screencap -p > "$SCREEN" 2>>"$UIA_LOG" || true
   if [ "$status" -ne 0 ]; then
     diagnose "$status"
   fi
@@ -63,7 +76,7 @@ finish() {
 }
 trap finish EXIT
 
-adb wait-for-device
+run_deadline 60 adb wait-for-device
 
 # Boot-complete alone is not enough on software-emulated or cold-started images.
 # Wait until Android's package service answers a real query before installing.
@@ -85,7 +98,7 @@ test "$framework_ready" -eq 1
 install_attempt=1
 installed=0
 while [ "$install_attempt" -le 8 ]; do
-  if adb install -r "$APK"; then
+  if run_deadline 60 adb install -r "$APK"; then
     installed=1
     break
   fi
@@ -99,7 +112,7 @@ sleep 15
 launch_attempt=1
 launched=0
 while [ "$launch_attempt" -le 8 ]; do
-  if adb shell am force-stop com.laposta.boutique && adb shell am start -W -n com.laposta.boutique/.MainActivity; then
+  if run_deadline 30 adb shell am force-stop com.laposta.boutique && run_deadline 60 adb shell am start -W -n com.laposta.boutique/.MainActivity; then
     launched=1
     break
   fi
@@ -118,9 +131,9 @@ while [ "$dump_attempt" -le 18 ]; do
   log_uia "attempt=$dump_attempt adb_state=$state"
   if [ "$state" = "device" ]; then
     attempt_log="/tmp/la-posta-uiautomator-$dump_attempt.log"
-    if adb shell uiautomator dump --compressed /sdcard/window.xml >"$attempt_log" 2>&1; then
+    if run_deadline 25 adb shell uiautomator dump --compressed /sdcard/window.xml >"$attempt_log" 2>&1; then
       cat "$attempt_log" >> "$UIA_LOG"
-      if adb pull /sdcard/window.xml "$WINDOW" >>"$UIA_LOG" 2>&1; then
+      if run_deadline 25 adb pull /sdcard/window.xml "$WINDOW" >>"$UIA_LOG" 2>&1; then
         if grep -Eiq "La Posta|B O U T I Q U E|Shop the Look|Staff sign-in|PRICE IN STORE" "$WINDOW"; then
           dumped=1
           break
@@ -138,9 +151,9 @@ while [ "$dump_attempt" -le 18 ]; do
   else
     log_uia "attempt=$dump_attempt device was not online"
   fi
-  adb shell dumpsys activity activities >>"$DUMP_DIAGNOSTICS" 2>&1 || true
-  adb shell dumpsys window windows >>"$DUMP_DIAGNOSTICS" 2>&1 || true
-  adb reconnect offline >>"$UIA_LOG" 2>&1 || true
+  run_deadline 15 adb shell dumpsys activity activities >>"$DUMP_DIAGNOSTICS" 2>&1 || true
+  run_deadline 15 adb shell dumpsys window windows >>"$DUMP_DIAGNOSTICS" 2>&1 || true
+  run_deadline 15 adb reconnect offline >>"$UIA_LOG" 2>&1 || true
   sleep 10
   dump_attempt=$((dump_attempt + 1))
 done
