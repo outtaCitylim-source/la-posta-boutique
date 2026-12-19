@@ -15,7 +15,7 @@ This document is the single current source of truth for launch status and the au
 ## Verified staging state
 
 - Branch: codex/staging-native-final.
-- Repository source baseline: [8be6791](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8be679169fe7ca78598ee5909cd522463c86bbad), the current canonical branch head validated by CI 989 and smoke 756. It adds hardened Android UI-evidence diagnostics; production is not the target of these checks.
+- Repository source baseline: [8be6791](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8be679169fe7ca78598ee5909cd522463c86bbad), the latest validated code commit for CI 989 and smoke 756. Documentation-only follow-up commit [1327002](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1327002d209556c40e796c2ee69e1c19d5f0202c) reconciles the evidence references; production is not the target of these checks.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
 - [Staging smoke run 50439013950](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50439013950) passed against the canonical alias.
 - Fresh push-triggered checks at this branch head also passed [CI run 989](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50439013987), [staging smoke run 756](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50439013950), [database verification run 12](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922), and [backup/restore run 5](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932).
