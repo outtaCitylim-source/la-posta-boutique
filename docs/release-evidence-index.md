@@ -44,3 +44,8 @@ For every closed gate, retain:
 - Confirmation that production and stores were untouched.
 
 Never retain a database dump, token, PIN, Apple private key, certificate, private UDID record, or payment credential in the evidence artifact.
+
+
+## Current live runtime evidence
+
+- [Read-only live staging verification — December 19, 2026](staging-live-verification-2026-12-19.md) confirms the canonical health, catalog, authentication, and payment-connection route behavior without performing a write.
