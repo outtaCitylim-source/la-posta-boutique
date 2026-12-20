@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This handoff is the gate before staff use the current staging fix. It is staging-only. It does not authorize production writes, real card payments, or store submission.
+This handoff is the gate before staff use the current staging fix. It is staging-only. It does not authorize production writes, real card payments, or store submission. Record each surface with the [physical-device test record template](physical-device-test-record-template.md); a checklist without device/build/evidence metadata is not a pass.
 
 ## Current evidence
 
