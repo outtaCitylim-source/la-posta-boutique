@@ -42,7 +42,7 @@ These commands are staging development builds only and require the Expo token in
     npx eas-cli@latest build --platform ios --profile development-simulator --wait
     npx eas-cli@latest build --platform android --profile development --wait
 
-Use development for a physical iPhone/iPad internal build. Use development-simulator only for an iOS Simulator. Android EAS development is currently blocked by the Expo Free-plan quota; the quota-independent local Gradle workflow has now produced a current-branch staging APK in run 8, but it still needs physical-device verification.
+Use development for a physical iPhone/iPad internal build. Use development-simulator only for an iOS Simulator. Android EAS development is currently blocked by the Expo Free-plan quota; the quota-independent local Gradle workflow produced the current-source staging APK in [run 9](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50659253176), retained in [artifact 17379304935](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17379304935), SHA-256 `5991792d574ed8a256063cb594441371d15d5d575c0a258126f15fa58ea4b1e7`. It still needs physical-device verification.
 
 ## Apple-first physical-device path
 
