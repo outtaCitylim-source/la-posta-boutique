@@ -4,29 +4,29 @@
 import { StyleSheet } from 'react-native';
 
 export const colors = {
-  hotPink: '#e91e63',
-  hotPinkDark: '#c2185b',
-  blush: '#fdeef2',
-  background: '#fffcfd',
-  ink: '#141114',
-  inkSoft: '#5c4f56',
-  muted: '#8a7a82',
-  teal: '#0b7c6e',
+  hotPink: '#c9185b',
+  hotPinkDark: '#8d1042',
+  blush: '#fff1f6',
+  background: '#fffaf7',
+  ink: '#20131a',
+  inkSoft: '#715e68',
+  muted: '#8c7480',
+  teal: '#0c726e',
   tealBright: '#43e0cb',
   white: '#ffffff',
   card: '#ffffff',
-  border: '#f3d3de',
-  danger: '#b3261e',
+  border: '#ead8e0',
+  danger: '#a32635',
   success: '#0b7c6e',
-  warning: '#8a6d00',
+  warning: '#bd7c18',
   chipBg: '#fdeef2',
-  overlay: 'rgba(20,17,20,0.45)',
+  overlay: 'rgba(32,19,26,0.45)',
 } as const;
 
 export const radius = {
-  card: 18,
+  card: 24,
   pill: 999,
-  button: 14,
+  button: 999,
 } as const;
 
 export const spacing = {
@@ -46,7 +46,7 @@ export const fonts = {
 } as const;
 
 export const type = {
-  wordmark: { fontFamily: fonts.script, fontSize: 44, color: colors.hotPinkDark },
+  wordmark: { fontFamily: fonts.script, fontSize: 44, fontStyle: 'italic' as const, fontWeight: '700' as const, color: colors.hotPinkDark },
   h1: { fontSize: 26, fontWeight: '700' as const, color: colors.ink },
   h2: { fontSize: 20, fontWeight: '700' as const, color: colors.ink },
   h3: { fontSize: 17, fontWeight: '700' as const, color: colors.ink },
