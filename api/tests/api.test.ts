@@ -336,6 +336,15 @@ describe("money rules", () => {
 });
 
 describe("idempotency + ledger", () => {
+  test("receiving through the legacy adjustment endpoint is rejected without changing stock", async () => {
+    const { call, staffToken, store } = await setup();
+    const result = await call("POST", "/inventory/adjust", {
+      productId: 8, qtyDelta: 3, kind: "receiving", reason: "Shipment",
+    }, staffToken);
+    assert.equal(result.status, 400);
+    assert.equal(await store.stockOf(8), 9);
+  });
+
   test("receiving is retry-safe, audited once, and rejects reference conflicts", async () => {
     const { call, staffToken, store } = await setup();
     const body = { productId: 8, qty: 3, reason: "Approved shipment", clientRef: "receive-1" };

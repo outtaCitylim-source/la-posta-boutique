@@ -2,7 +2,9 @@
 
 Stock receipts are retained on the device until the API confirms them, so
 retries reuse the same reference. Apply the receiving migration and deploy the
-updated API before using this flow on staging.
+updated API before using this flow on staging. If a receipt cannot be retried,
+reconcile its reference and stock against the ledger before explicitly clearing
+it; clearing an unconfirmed receipt can permit duplicate stock if re-entered.
 
 The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dana's primary business surface is Apple-first: iPad/iPhone layout and physical-device verification are the release priority, while Android uses the same API, permissions, catalog, register, inventory, and offline cash/check behavior.
 

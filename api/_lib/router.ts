@@ -571,8 +571,8 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         const productId = reqInt(b.productId, "productId");
         const qtyDelta = reqInt(b.qtyDelta, "qtyDelta");
         const kind = b.kind as string;
-        if (!["receiving", "damage", "correction", "recount"].includes(kind)) {
-          throw err(400, "BAD_KIND", "kind must be receiving, damage, correction, or recount.");
+        if (!["damage", "correction", "recount"].includes(kind)) {
+          throw err(400, "BAD_KIND", "kind must be damage, correction, or recount; use /inventory/receive for receiving.");
         }
         const reason = reqStr(b.reason, "reason", 300);
         const product = await store.getProduct(productId);
@@ -584,7 +584,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         }
         const movement = await store.addMovement({
           productId,
-          kind: kind as "receiving" | "damage" | "correction" | "recount",
+          kind: kind as "damage" | "correction" | "recount",
           qtyDelta,
           reason,
           refSaleId: null,

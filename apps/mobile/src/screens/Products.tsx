@@ -5,8 +5,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Alert, Image, Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import {
-  api, API_BASE_URL, ApiError, clearPendingReceipt, getPendingReceipt,
-  InventoryMovement, newClientRef, PendingReceipt, Product, savePendingReceipt,
+  api, API_BASE_URL, ApiError, discardPendingReceipt, getPendingReceipt,
+  InventoryMovement, newClientRef, PendingReceipt, Product, submitPendingReceipt,
 } from '../api';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
@@ -28,6 +28,7 @@ export default function Products() {
   const [pending, setPending] = useState<PendingReceipt | null>(null);
   const [pendingLoading, setPendingLoading] = useState(true);
   const [pendingError, setPendingError] = useState('');
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const receiving = useRef(false);
   const cameraRef = useRef<CameraView | null>(null);
   const [permission, requestPermission] = useCameraPermissions();
@@ -157,16 +158,24 @@ export default function Products() {
     setPending(receipt);
     setPendingError('');
     try {
-      await savePendingReceipt(receipt);
-      const result = await api.receiveInventory(receipt);
-      await clearPendingReceipt();
+      const result = await submitPendingReceipt(receipt, (item) => api.receiveInventory(item));
       setPending(null);
       setEditing(null);
       setAdjustQty('');
       setAdjustReason('');
-      await refreshCatalog();
-      Alert.alert(result.duplicate ? 'Receipt already recorded' : 'Stock received', `Current stock balance: ${result.balanceAfter}.`);
+      try {
+        await refreshCatalog();
+        Alert.alert(result.duplicate ? 'Receipt already recorded' : 'Stock received', `Current stock balance: ${result.balanceAfter}.`);
+      } catch {
+        Alert.alert('Receipt recorded', `Current stock balance: ${result.balanceAfter}. The catalog could not be refreshed; refresh it before another stock change.`);
+      }
     } catch (e) {
+      try {
+        setPending(await getPendingReceipt());
+      } catch {
+        setPendingError('Could not read the pending receipt. Reconcile inventory before recording more stock.');
+        return;
+      }
       setPendingError(
         e instanceof ApiError && e.status === 409
           ? 'This receipt reference conflicts with another receipt. Reconcile the ledger before continuing.'
@@ -174,6 +183,20 @@ export default function Products() {
       );
     } finally {
       receiving.current = false;
+      setBusy(false);
+    }
+  };
+
+  const discardReceipt = async () => {
+    setBusy(true);
+    try {
+      await discardPendingReceipt(pending);
+      setPending(null);
+      setPendingError('');
+      setConfirmDiscard(false);
+    } catch {
+      setPendingError('Could not clear the receipt. Check that no receipt is being processed, then try again.');
+    } finally {
       setBusy(false);
     }
   };
@@ -242,10 +265,24 @@ export default function Products() {
             Product #{pending.productId} · {pending.qty} units · {pending.reason}
           </Text>
           <Text style={type.small}>Retry this receipt before recording another stock change.</Text>
+          <Text style={type.small}>Reference: {pending.clientRef}</Text>
           <PrimaryButton label={busy ? 'Checking receipt…' : 'Retry receipt'} onPress={() => void submitReceipt(pending)} disabled={busy} />
         </View>
       ) : null}
       {pendingError ? <Text style={{ color: colors.danger, marginBottom: 12 }}>{pendingError}</Text> : null}
+      {(pending || pendingError) && !pendingLoading ? (
+        <View style={s.card}>
+          {confirmDiscard ? (
+            <>
+              <Text style={type.body}>First check the inventory ledger and reconcile this receipt. Clearing it loses the retry reference and entering it again could duplicate stock.</Text>
+              <PrimaryButton label="I reconciled it — clear receipt" onPress={() => void discardReceipt()} disabled={busy} danger />
+              <SecondaryButton label="Keep receipt" onPress={() => setConfirmDiscard(false)} disabled={busy} />
+            </>
+          ) : (
+            <SecondaryButton label="Reconcile and clear receipt" onPress={() => setConfirmDiscard(true)} disabled={busy} />
+          )}
+        </View>
+      ) : null}
 
       {editing ? (
         <View style={s.card}>
