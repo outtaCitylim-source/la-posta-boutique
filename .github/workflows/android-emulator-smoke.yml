@@ -120,18 +120,18 @@ jobs:
       - name: Launch and inspect Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          # Google Play services are not required for this UI smoke; the default image boots faster and is smaller.
-          target: default
+          api-level: 35
+          # Use a current Google APIs image; it is more reliable on the hosted Intel macOS runner than the API 34 default image.
+          target: google_apis
           arch: x86_64
-          profile: pixel_2
+          profile: pixel_7
           force-avd-creation: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-camera -camera-back none -camera-front none -wipe-data
           disable-animations: true
           cores: 4
-          ram-size: 3072M
-          heap-size: 768M
-          disk-size: 4G
+          ram-size: 4096M
+          heap-size: 1024M
+          disk-size: 8G
           emulator-boot-timeout: 900
           script: |
             # Helper v3: framework readiness, explicit MainActivity launch, and failure diagnostics live in one shell process.
