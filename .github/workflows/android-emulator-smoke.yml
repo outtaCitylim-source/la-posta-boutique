@@ -123,7 +123,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           force-avd-creation: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-camera -wipe-data
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data
           disable-animations: true
           cores: 4
           ram-size: 3072M
@@ -131,16 +131,17 @@ jobs:
           disk-size: 4G
           emulator-boot-timeout: 900
           pre-emulator-launch-script: |
-            set -eu
-            root="${GITHUB_WORKSPACE:-$PWD}"
-            mkdir -p "$root/artifacts"
+            # The action's pre-launch shell does not always inherit GITHUB_WORKSPACE.
+            # Write diagnostics to RUNNER_TEMP and copy them into the artifact afterward.
+            set +e
+            preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"
             {
               echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
               echo "--- host ---"
               uname -a
               sw_vers || true
               sysctl -n hw.model hw.ncpu hw.memsize 2>/dev/null || true
-              df -h "$root" || true
+              df -h "$PWD" || true
               echo "--- emulator binary ---"
               command -v emulator || true
               emulator -version || true
@@ -148,7 +149,8 @@ jobs:
               avdmanager list avd || true
               echo "--- AVD config ---"
               cat "$HOME/.android/avd/test.avd/config.ini" || true
-            } > "$root/artifacts/android-emulator-preflight.txt" 2>&1
+            } > "$preflight" 2>&1
+            echo "preflight=$preflight"
           script: |
             # Helper v3: framework readiness, explicit MainActivity launch, and failure diagnostics live in one shell process.
             sh scripts/android-emulator-inspect.sh
@@ -158,6 +160,10 @@ jobs:
         working-directory: .
         run: |
           set +e
+          preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"
+          if [ -f "$preflight" ]; then
+            cp "$preflight" artifacts/android-emulator-preflight.txt
+          fi
           echo "workspace=${GITHUB_WORKSPACE:-unknown}"
           pwd
           find "${GITHUB_WORKSPACE:-.}" -maxdepth 4 -type f -path "*/artifacts/*" -print 2>/dev/null || true
