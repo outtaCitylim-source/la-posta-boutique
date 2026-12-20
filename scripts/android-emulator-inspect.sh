@@ -98,10 +98,23 @@ test "$framework_ready" -eq 1
 install_attempt=1
 installed=0
 while [ "$install_attempt" -le 8 ]; do
-  if run_deadline 60 adb install -r "$APK"; then
+  if run_deadline 90 adb install -r "$APK"; then
     installed=1
     break
   fi
+
+  # On the hosted macOS image, adb can time out after package installation has
+  # already completed. Treat a package-service hit as success so we can launch
+  # and inspect the installed app instead of reinstalling the same APK forever.
+  installed_path="$(run_deadline 20 adb shell cmd package path com.laposta.boutique 2>/dev/null || true)"
+  case "$installed_path" in
+    package:*)
+      log_uia "adb install timed out but com.laposta.boutique is installed; continuing"
+      installed=1
+      break
+      ;;
+  esac
+
   adb reconnect offline || true
   sleep 15
   install_attempt=$((install_attempt + 1))
