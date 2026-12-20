@@ -17,13 +17,17 @@ if (!url) {
 const { default: pg } = await import("pg");
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sql = readFileSync(join(root, "db", "schema.sql"), "utf8");
+const receivingSql = readFileSync(join(root, "db", "migrations", "001_inventory_receiving.sql"), "utf8");
 const inventorySyncSql = readFileSync(join(root, "db", "migrations", "20261215_inventory_sync.sql"), "utf8");
 
 const pool = new pg.Pool({ connectionString: url });
 try {
+  const existing = await pool.query("SELECT to_regclass('public.inventory_movements') AS inventory_movements");
+  if (existing.rows[0].inventory_movements) await pool.query(receivingSql);
   await pool.query(sql);
   await pool.query(inventorySyncSql);
   console.log("db/schema.sql applied successfully.");
+  console.log("Existing inventory tables were upgraded before applying the schema.");
   console.log("db/migrations/20261215_inventory_sync.sql applied successfully.");
   console.log("Auxiliary tables (tasks, signups, faire, holds, alerts, expenses) are created by the API on first use.");
 } finally {

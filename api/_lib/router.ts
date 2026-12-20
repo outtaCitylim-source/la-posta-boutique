@@ -571,8 +571,8 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         const productId = reqInt(b.productId, "productId");
         const qtyDelta = reqInt(b.qtyDelta, "qtyDelta");
         const kind = b.kind as string;
-        if (!["receiving", "damage", "correction", "recount"].includes(kind)) {
-          throw err(400, "BAD_KIND", "kind must be receiving, damage, correction, or recount.");
+        if (!["damage", "correction", "recount"].includes(kind)) {
+          throw err(400, "BAD_KIND", "kind must be damage, correction, or recount; use /inventory/receive for receiving.");
         }
         const reason = reqStr(b.reason, "reason", 300);
         const product = await store.getProduct(productId);
@@ -584,7 +584,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         }
         const movement = await store.addMovement({
           productId,
-          kind: kind as "receiving" | "damage" | "correction" | "recount",
+          kind: kind as "damage" | "correction" | "recount",
           qtyDelta,
           reason,
           refSaleId: null,
@@ -598,21 +598,17 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         const b = bodyObj(req);
         const productId = reqInt(b.productId, "productId");
         const qty = reqInt(b.qty, "qty");
-        if (qty < 1) throw err(400, "BAD_QTY", "qty must be at least 1.");
+        if (!Number.isSafeInteger(productId) || productId < 1) throw err(400, "BAD_FIELD", "productId must be a positive safe integer.");
+        if (!Number.isSafeInteger(qty) || qty < 1 || qty > 2147483647) throw err(400, "BAD_QTY", "qty must be between 1 and 2147483647.");
+        const clientRef = reqStr(b.clientRef, "clientRef", 80);
+        const reason = b.reason == null ? "Stock received" : reqStr(b.reason, "reason", 300);
         const product = await store.getProduct(productId);
         if (!product) throw err(404, "PRODUCT_NOT_FOUND", "No such product.");
-        const before = await store.stockOf(productId);
-        const movement = await store.addMovement({
-          productId,
-          kind: "receiving",
-          qtyDelta: qty,
-          reason: typeof b.reason === "string" ? b.reason : "Stock received",
-          refSaleId: null,
-          refOrderId: null,
-          createdBy: staff.id,
+        const result = await store.receiveInventory({ productId, qty, reason, clientRef, staff });
+        if (result.conflict) throw err(409, "IDEMPOTENCY_CONFLICT", "clientRef was already used for a different receipt.");
+        return ok(result.duplicate ? 200 : 201, {
+          movement: result.movement, duplicate: result.duplicate, balanceAfter: await store.stockOf(productId),
         });
-        await audit(store, staff, "inventory.receive", { productId, qty });
-        return ok(200, { movement, balanceAfter: before + qty });
       }
       if (method === "GET" && segments[1] === "movements") {
         const productId = queryStr(req, "productId");
@@ -1088,7 +1084,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           movements.map((m) => ({
             variantId: m.productId,
             // server/src/ledger.ts has no receiving/recount kinds; they map
-            // to adjustment/correction there (same as the Postgres adapter).
+            // to adjustment/correction for that legacy ledger calculation.
             kind: (m.kind === "receiving" ? "adjustment" : m.kind === "recount" ? "correction" : m.kind) as
               | "opening"
               | "sale"

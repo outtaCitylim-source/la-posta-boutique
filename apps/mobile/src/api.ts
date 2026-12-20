@@ -4,6 +4,10 @@
 // Staff token lives ONLY in expo-secure-store. No hardcoded API URL,
 // no token/PIN values anywhere in this file.
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
+import { createReceiptCoordinator, normalizeStaffId, validateReceiptResponse } from './receipt';
+import type { PendingReceipt } from './receipt';
+export type { PendingReceipt } from './receipt';
 
 export const API_BASE_URL: string =
   (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').replace(/\/$/, '');
@@ -228,13 +232,29 @@ export interface FaireOrder {
 export interface InventoryMovement {
   id: number;
   productId: number;
-  productName: string;
   kind: string;
   qtyDelta: number;
-  balanceAfter: number;
-  reason: string;
+  reason: string | null;
   createdAt: string;
 }
+
+const PENDING_RECEIPT_KEY = 'laposta.pendingInventoryReceipt';
+const receiptCoordinator = createReceiptCoordinator({
+  read: async () => Platform.OS === 'web'
+    ? globalThis.localStorage.getItem(PENDING_RECEIPT_KEY)
+    : SecureStore.getItemAsync(PENDING_RECEIPT_KEY),
+  write: async (value) => {
+    if (Platform.OS === 'web') globalThis.localStorage.setItem(PENDING_RECEIPT_KEY, value);
+    else await SecureStore.setItemAsync(PENDING_RECEIPT_KEY, value);
+  },
+  remove: async () => {
+    if (Platform.OS === 'web') globalThis.localStorage.removeItem(PENDING_RECEIPT_KEY);
+    else await SecureStore.deleteItemAsync(PENDING_RECEIPT_KEY);
+  },
+});
+export const getPendingReceipt = receiptCoordinator.read;
+export const discardPendingReceipt = receiptCoordinator.discard;
+export const submitPendingReceipt = receiptCoordinator.submit;
 
 export interface AuditEvent {
   id: number;
@@ -470,9 +490,11 @@ export class ApiClient {
     ]);
     if (!token || !raw) return null;
     try {
-      const summary = JSON.parse(raw) as { staffId: number; name: string; role: Role };
+      const summary = JSON.parse(raw) as { staffId: unknown; name: string; role: Role };
+      const staffId = normalizeStaffId(summary.staffId);
+      if (staffId === null) return null;
       this.token = token;
-      return { ...summary, token };
+      return { ...summary, staffId, token };
     } catch {
       return null;
     }
@@ -564,6 +586,7 @@ export class ApiClient {
   // ---- catalog & inventory ----
   async getProducts(): Promise<Product[]> {
     const data = await this.request<{ products: Product[] }>('/catalog', { auth: false });
+    if (!Array.isArray(data?.products)) throw new ApiError(0, 'The catalog response was invalid.');
     return data.products.map(normalizeProduct);
   }
   async getAdminProducts(): Promise<Product[]> {
@@ -591,6 +614,13 @@ export class ApiClient {
     );
     return { product: normalizeProduct(data.product) };
   }
+  async receiveInventory(receipt: PendingReceipt): Promise<{ movement: InventoryMovement; balanceAfter: number; duplicate: boolean }> {
+    const { productId, qty, reason, clientRef } = receipt;
+    const result = await this.request<{ movement: InventoryMovement; balanceAfter: number; duplicate: boolean }>(
+      '/inventory/receive', { method: 'POST', body: { productId, qty, reason, clientRef } },
+    );
+    return validateReceiptResponse(result, receipt);
+  }
   async adjustInventory(productId: number, qtyDelta: number, kind: string, reason: string): Promise<InventoryMovement> {
     const data = await this.request<{ movement: InventoryMovement }>(
       '/inventory/adjust',
@@ -601,6 +631,7 @@ export class ApiClient {
   async getInventoryMovements(productId?: number): Promise<InventoryMovement[]> {
     const path = '/inventory/movements' + (productId ? '?productId=' + productId : '');
     const data = await this.request<{ movements: InventoryMovement[] }>(path);
+    if (!Array.isArray(data?.movements)) throw new ApiError(0, 'The inventory ledger response was invalid.');
     return data.movements;
   }
   async getLooks(): Promise<Look[]> {

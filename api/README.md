@@ -68,8 +68,8 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 | `GET /products`, `POST /products` | Catalog incl. hidden; `priceCents: null` = unpriced |
 | `DELETE /products/:id` | Owner/consultant only |
 | `POST /products/:id/photo`, `DELETE /products/:id/photo` | `imageKey` accepts an HTTPS URL or a bounded `data:image/jpeg|png;base64,...` value; writes `media_assets` |
-| `POST /inventory/adjust` | Signed delta + reason (`receiving`/`damage`/`correction`/`recount`) |
-| `POST /inventory/receive` | Stock receiving |
+| `POST /inventory/adjust` | Signed delta + reason (`damage`/`correction`/`recount`); receiving must use `/inventory/receive` |
+| `POST /inventory/receive` | Stock receiving; required `clientRef` makes retries safe |
 | `GET /inventory/movements?productId=` | Ledger, newest first; balances to stock |
 | `POST /sales` | Idempotent on `clientRef` per business (repeat → 200, same sale) |
 | `GET /sales` | Receipts `LP-xxxx` |
@@ -112,6 +112,32 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
   full refund / void / order cancel restores, holds reserve.
 - Duplicate-tap guard: `clientRef` unique per business on sales.
 
+## Receiving migration and retries
+
+Before deploying the receiving update to an existing database, back it up and
+verify a restore. Apply `db/migrations/001_inventory_receiving.sql` first to a
+disposable copy and then, with approval, staging. For example, with the
+staging URL already in the environment, run `psql "$DATABASE_URL" -v
+ON_ERROR_STOP=1 -f db/migrations/001_inventory_receiving.sql`. Confirm the
+target before running it. The migration preserves historical movement kinds;
+old adjustment rows must not be relabeled without supporting evidence.
+Deploy the updated API only after the migration. New databases use the
+updated canonical schema. `npm run migrate` also applies this migration before
+the schema when the inventory table already exists; the same backup, disposable
+restore, and approval requirements apply.
+
+Receiving requires `productId`, a positive integer `qty`, and a nonempty
+`clientRef` of at most 80 characters. `reason` defaults to "Stock received".
+Persist the same reference and request fields before sending and reuse them
+after a timeout, restart, or lost response. A new receipt returns 201; a
+matching retry returns 200 with `duplicate: true`; changing the request with
+the same reference returns 409. `balanceAfter` is the current ledger balance
+at the subsequent read, not a historical snapshot, and may include other
+concurrent movements. This change requires existing API clients to supply a
+reference; older clients must be updated before deployment.
+Older clients that send `receiving` to `/inventory/adjust` must also switch to
+the retry-safe receiving endpoint.
+
 ## Files
 
 - `api/_lib/store.ts` — seed-backed memory store + `Store` interface + scrypt PIN hashing
@@ -119,5 +145,5 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 - `api/_lib/router.ts` — framework-free router over the `Store` interface
 - `api/v1/[...route].ts` — Vercel catch-all adapter
 - `api/tests/api.test.ts` — 37 node:test API tests
-- `scripts/migrate.mjs` — applies `db/schema.sql` via `DATABASE_URL`
+- `scripts/migrate.mjs` — upgrades existing inventory tables and applies `db/schema.sql` via `DATABASE_URL`
 - `scripts/dev.mjs` — local dev server
