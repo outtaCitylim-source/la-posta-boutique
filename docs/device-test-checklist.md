@@ -24,7 +24,8 @@ Current operator handoff: [[physical-device handoff](physical-device-handoff-202
 - [x] CI source/config gate is green: 43/43 API tests and mobile validation.
 - [x] Canonical staging API is reachable and schema-ready.
 - [x] EAS workflow refuses a non-canonical API URL before a native build.
-- [x] Current-branch Android staging APK is built and retained in [run 8](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50434604538), [artifact 17288315410](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17288315410), from app-equivalent commit `5886ea40e2a520b65e2026f59afeb29abad0a090`; it is staging-only and debug-development signed.
+- [x] Android staging APK packaging is proven for the app-equivalent source in [run 8](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50434604538) with [artifact 17288315410](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17288315410); it is staging-only and debug-development signed.
+- [ ] Current-source Android staging APK: run [33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968) must finish and produce the replacement artifact before physical testing.
 - [ ] Hosted emulator UI evidence passes with a La Posta screen.
 - [ ] Physical Android install/evidence passes on a real device.
 - [ ] Apple Developer membership is active for the signing account.
