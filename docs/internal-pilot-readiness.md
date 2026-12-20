@@ -10,12 +10,12 @@ The authoritative current decision and test count are in [docs/launch-readiness.
 
 | Gate | Status | Evidence |
 |---|---|---|
-| API/source contract | PASS | The authoritative baseline is [CI run 50660935778](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50660935778), with **43/43 API tests passed**. The latest post-hardening validation is the same run. |
+| API/source contract | PASS | The authoritative baseline is [CI run 50664237808](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237808), with **43/43 API tests passed**. The latest post-hardening validation is the same run. |
 | Expo/mobile source validation | PASS | npm run validate passed in the current CI runs, including TypeScript, Expo config, and web export. |
-| Canonical staging API | PASS | [Staging smoke run 50660935835](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50660935835) passed health, catalog, public-read, and protected-route checks. |
+| Canonical staging API | PASS | [Staging smoke run 50664237747](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237747) passed health, catalog, public-read, and protected-route checks. |
 | Durable Postgres staging | PASS | Live health reports Postgres mode, schema ready, durable storage ready, zero missing tables, 11 products, and 81 units. |
-| Inventory synchronization | PASS | [Protected migration run 50417990922](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922) applied the additive migration without reseeding. It verified two inventory reference columns and two indexes. |
-| Backup/restore | PASS | [Run 50417990932](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932), successful attempt 2, retained [artifact 17280695411](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17280695411). Source and restored databases passed the same schema and seed invariants. |
+| Inventory synchronization | PASS | [Protected migration run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive migration without reseeding. It verified two inventory reference columns and two indexes. |
+| Backup/restore | PASS | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), successful attempt 2, retained [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926). Source and restored databases passed the same schema and seed invariants. |
 | Payment truth | PASS for P0 | Cash/check behavior is implemented; Stripe, Square, and Clover remain not_connected; no live card payment is approved. |
 | Offline cash/check queue | IMPLEMENTED; DEVICE EVIDENCE PENDING | SecureStore preserves the sale idempotency key and cash/check queue state. Card/processor tenders are never queued. |
 
@@ -23,7 +23,7 @@ The authoritative current decision and test count are in [docs/launch-readiness.
 
 | Gate | Status | What is required |
 |---|---|---|
-| Android development APK | PASS for current source | [Android local run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50661835999) retained [artifact 17380786507](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17380786507); SHA-256 `2fb1223fd38e68120a655c4b77498af52b61484f587ef2e942339415ec4dcbac`; staging-only/debug-development signed. Physical installation remains open. |
+| Android development APK | PASS for current source | [Android local run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237786) retained [artifact 17381512841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381512841); SHA-256 `dc302970ff677dc2d0eae900c38e6ca71c8a5b2401d9f73e00e4a544f69aea2c`; staging-only/debug-development signed. Physical installation remains open. |
 | Android emulator evidence | IN PROGRESS | Current-source [hosted Android run 33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968) built the APK and is inspecting the emulator. No hosted UI pass is claimed until terminal evidence is uploaded; physical Android testing remains required. |
 | Physical iOS/iPadOS build | OPEN | The existing [iOS Simulator build](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) is simulator-only. Apple Developer membership, device registration, EAS iOS credentials, and a development iOS build are still required. |
 | Physical-device evidence | OPEN | Install and test the current staging build on Dana's iPhone/iPad, an Android device, and the Mac browser. Record build ID, device/OS, tester, timestamp, screenshots, receipt IDs, and pass/fail. |
