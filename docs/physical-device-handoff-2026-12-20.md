@@ -10,17 +10,17 @@ This handoff is the gate before staff use the current staging fix. It is staging
 - Canonical staging API: https://la-posta-boutique-staging.vercel.app
 - Current source/config CI: [run 50651933719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50651933719) passed.
 - Current staging smoke: [run 50651933633](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50651933633) passed.
-- Current Android package workflow: [run 33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968), still in progress on the latest mobile source.
+- Current Android package workflow: [local development run 9](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50659253176) passed and retained the current-source APK.
 - Android APK build: passed.
-- Current Android APK artifact: NOT AVAILABLE YET. The previous [artifact 17378645797](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17378645797) came from run 31 before the latest visual-token alignment and is historical only.
-- Hosted Android emulator: not passed. The runner timed out waiting for `sys.boot_completed` and reported TCP port 5554 connection refused before the app could be inspected. This is infrastructure evidence, not proof of an app crash.
+- Current Android APK artifact: [artifact 17379304935](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17379304935). SHA-256: `5991792d574ed8a256063cb594441371d15d5d575c0a258126f15fa58ea4b1e7`.
+- Hosted Android emulator: [run 33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968) built the APK and is still inspecting the emulator; no hosted UI pass is claimed yet.
 - Database migration: [staging verification run 50417990922](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922) passed.
 - Database backup/restore: [run 50417990932](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932) passed with [artifact 17280695411](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17280695411).
 - No database schema or migration file changed after the successful migration/backup commit, so no new migration is required for the current mobile/CI fix. If a future change touches `db/schema.sql` or `db/migrations/*`, repeat the backup/migration/restore gate before staff use.
 
 ## Android physical-device test
 
-1. Wait for [run 33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968) to complete, then download its new Android artifact. Do not use the historical [artifact 17378645797](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17378645797) as the final current-source package.
+1. Download [artifact 17379304935](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17379304935) and unzip it. This is the current-source staging APK from local run 9.
 2. Use only the staging APK from the artifact.
 3. On the Android device, enable Developer options and USB debugging.
 4. Connect the device to the Mac and accept the device trust/debugging prompt.
