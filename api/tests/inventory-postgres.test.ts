@@ -1,0 +1,94 @@
+// Set TEST_DATABASE_URL only to an empty, disposable PostgreSQL database.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { randomInt } from "node:crypto";
+import pg from "pg";
+import { PostgresStore } from "../_lib/db.ts";
+import { handleRequest } from "../_lib/router.ts";
+import type { StaffPlace } from "../_lib/store.ts";
+
+test("inventory migration and concurrent receiving on PostgreSQL", { skip: !process.env.TEST_DATABASE_URL }, async () => {
+  const pool = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL });
+  try {
+    const probe = await pool.query(
+      "SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','S','f')",
+    );
+    assert.equal(probe.rows[0].n, 0, "TEST_DATABASE_URL must point to an empty disposable database");
+    const store = new PostgresStore({
+      query: async (text, params) => pool.query(text, params),
+      end: async () => pool.end(),
+    });
+    await store.listProducts();
+    await pool.query(`
+      ALTER TABLE inventory_movements DROP CONSTRAINT inventory_movements_kind_check;
+      ALTER TABLE inventory_movements ADD CONSTRAINT legacy_kind_check
+        CHECK (kind IN ('opening','sale','return','adjustment','damage','correction','hold','hold_release'));
+      ALTER TABLE inventory_movements DROP COLUMN idempotency_key;
+      INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason)
+        SELECT 1, id, 'adjustment', 2, 'historical' FROM product_variants WHERE product_id=8;
+    `);
+    const migration = readFileSync(new URL("../../db/migrations/001_inventory_receiving.sql", import.meta.url), "utf8");
+    await pool.query(`
+      ALTER TABLE inventory_movements DROP CONSTRAINT legacy_kind_check;
+      ALTER TABLE inventory_movements ADD CONSTRAINT unexpected_kind_check
+        CHECK (kind IN ('opening','sale','return','adjustment','damage','correction','hold','hold_release') AND length(kind) > 0);
+    `);
+    const client = await pool.connect();
+    try {
+      await assert.rejects(client.query(migration), /Unexpected inventory movement kind check/);
+      await client.query("ROLLBACK");
+    } finally {
+      client.release();
+    }
+    await pool.query(`
+      ALTER TABLE inventory_movements DROP CONSTRAINT unexpected_kind_check;
+      ALTER TABLE inventory_movements ADD CONSTRAINT legacy_kind_check
+        CHECK (kind IN ('opening','sale','return','adjustment','damage','correction','hold','hold_release'));
+    `);
+    await pool.query(migration);
+    await pool.query(migration);
+    assert.equal((await pool.query("SELECT kind FROM inventory_movements WHERE reason='historical'")).rows[0].kind, "adjustment");
+    assert.equal(await store.stockOf(8), 11);
+
+    const staff: StaffPlace = {
+      id: 2, businessId: 1, name: "Test staff", role: "staff", isActive: true,
+      pinHash: null, lastLoginAt: null, createdAt: new Date().toISOString(),
+    };
+    const input = { productId: 8, qty: 3, reason: "Test shipment", clientRef: "test-receive", staff };
+    const results = await Promise.all(Array.from({ length: 8 }, () => store.receiveInventory(input)));
+    assert.equal(results.filter((r) => !r.conflict && !r.duplicate).length, 1);
+    assert.equal(results.filter((r) => !r.conflict && r.duplicate).length, 7);
+    assert.equal((await store.receiveInventory({ ...input, qty: 4 })).conflict, true);
+    assert.equal(await store.stockOf(8), 14);
+    assert.equal((await store.listMovements(8)).filter((m) => m.kind === "receiving").length, 1);
+    assert.equal((await pool.query("SELECT count(*)::int AS n FROM audit_events WHERE action='inventory.receive'")).rows[0].n, 1);
+
+    await pool.query("ALTER TABLE audit_events ADD CONSTRAINT test_audit_failure CHECK (action <> 'inventory.receive') NOT VALID");
+    await assert.rejects(store.receiveInventory({ ...input, clientRef: "failed-audit" }));
+    assert.equal((await pool.query("SELECT count(*)::int AS n FROM inventory_movements WHERE idempotency_key='failed-audit'")).rows[0].n, 0);
+    await pool.query("ALTER TABLE audit_events DROP CONSTRAINT test_audit_failure");
+    assert.equal((await store.receiveInventory({ ...input, clientRef: "failed-audit" })).conflict, false);
+    assert.equal(await store.stockOf(8), 17);
+
+    const call = (method: string, path: string, body?: unknown, token?: string) =>
+      handleRequest(store, { method, path, body, query: {}, headers: token ? { authorization: `Bearer ${token}` } : {} });
+    const claim = await call("POST", "/auth/staff/claim", { staffId: 2, pin: String(randomInt(1000, 10000)) });
+    assert.equal(claim.status, 200);
+    const session = claim.body as { token: string; staff: { id: number } };
+    assert.equal(session.staff.id, 2);
+    const products = await call("GET", "/products", undefined, session.token);
+    const belt = (products.body as { products: { id: number }[] }).products.find((p) => p.id === 8);
+    assert.ok(belt, "Postgres product IDs must be JSON numbers accepted by the receiving route");
+    const receipt = await call("POST", "/inventory/receive", {
+      productId: belt.id, qty: 1, clientRef: "route-receipt",
+    }, session.token);
+    assert.equal(receipt.status, 201);
+    const movement = (receipt.body as { movement: { id: number; productId: number; createdBy: number } }).movement;
+    assert.equal(typeof movement.id, "number");
+    assert.equal(movement.productId, 8);
+    assert.equal(movement.createdBy, 2);
+  } finally {
+    await pool.end();
+  }
+});

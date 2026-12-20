@@ -25,9 +25,7 @@
 // tolerated (duplicate-table 42P07 is swallowed). Seeding still runs only
 // when the businesses row is absent, so it can never double-seed.
 //
-// Mapping notes (schema kinds are narrower than the API):
-// - Movement kinds receiving/recount do not exist in the schema enum, so
-//   they are stored as adjustment/correction. Reads return the stored kind.
+// Mapping notes:
 // - Sale methods card_terminal/square/clover/la_posta_payments map to the
 //   schema tender card_external; payment status stays truthful (recorded).
 // - A register sale is stored as an orders row + a payments row + a
@@ -50,6 +48,8 @@ import {
   type Product,
   type Movement,
   type MovementKind,
+  type ReceiveInventoryInput,
+  type ReceiveInventoryResult,
   type StaffPlace,
   type Role,
   type Session,
@@ -82,6 +82,16 @@ export function sameId(left: DbId | null | undefined, right: DbId | null | undef
   const leftId = idString(left);
   const rightId = idString(right);
   return leftId !== null && rightId !== null && leftId === rightId;
+}
+
+function apiId(value: unknown): number {
+  if ((typeof value !== "string" && typeof value !== "number" && typeof value !== "bigint") ||
+      !/^[1-9]\d*$/.test(String(value))) {
+    throw new Error("Invalid database identifier");
+  }
+  const id = Number(value);
+  if (!Number.isSafeInteger(id)) throw new Error("Database identifier exceeds the API's safe integer range");
+  return id;
 }
 
 type PoolLike = {
@@ -160,15 +170,9 @@ const LAUNCH_DB_KEY: Record<keyof LaunchAnswers, string> = {
 };
 
 function toMovementKind(dbKind: string): MovementKind {
-  // adjustment/correction may have been written from receiving/recount;
-  // the stored kind is what reads return (see mapping note above).
+  const kinds: MovementKind[] = ["opening", "sale", "return", "receiving", "adjustment", "damage", "correction", "recount", "hold", "hold_release"];
+  if (!kinds.includes(dbKind as MovementKind)) throw new Error(`Unknown inventory movement kind: ${dbKind}`);
   return dbKind as MovementKind;
-}
-
-function toDbKind(kind: MovementKind): string {
-  if (kind === "receiving") return "adjustment";
-  if (kind === "recount") return "correction";
-  return kind;
 }
 
 function toDbTender(method: string): string {
@@ -308,7 +312,7 @@ export class PostgresStore implements Store {
     const r = rows[0];
     const roleName = r.role_name as string;
     return {
-      id: r.id as number,
+      id: apiId(r.id),
       businessId: BUSINESS_ID,
       name: await this.staffName(r.id as number),
       role: (roleName === "consultant_admin" ? "consultant" : roleName) as Role,
@@ -336,7 +340,7 @@ export class PostgresStore implements Store {
     const r = rows[0];
     const sizesRaw = await this.getSetting(`product.${id}.sizes`);
     return {
-      id: r.id as number,
+      id: apiId(r.id),
       businessId: BUSINESS_ID,
       name: r.name as string,
       category: r.category as string,
@@ -512,15 +516,15 @@ export class PostgresStore implements Store {
           [BUSINESS_ID],
         );
     return rows.map((r) => ({
-      id: r.id as number,
+      id: apiId(r.id),
       businessId: BUSINESS_ID,
-      productId: r.product_id as number,
+      productId: apiId(r.product_id),
       kind: toMovementKind(r.kind as string),
       qtyDelta: r.qty_delta as number,
       reason: (r.reason as string | null) ?? null,
       refSaleId: null,
       refOrderId: null,
-      createdBy: (r.created_by as number | null) ?? null,
+      createdBy: r.created_by == null ? null : apiId(r.created_by),
       createdAt: new Date(r.created_at as string).toISOString(),
     }));
   }
@@ -529,13 +533,54 @@ export class PostgresStore implements Store {
     if (!vid) throw new Error("PRODUCT_NOT_FOUND");
     const rows = await this.q(
       "INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason, created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, created_at",
-      [BUSINESS_ID, vid, toDbKind(m.kind), m.qtyDelta, m.reason, m.createdBy],
+      [BUSINESS_ID, vid, m.kind, m.qtyDelta, m.reason, m.createdBy],
     );
     return {
       ...m,
-      id: rows[0].id as number,
+      id: apiId(rows[0].id),
       businessId: BUSINESS_ID,
       createdAt: new Date(rows[0].created_at as string).toISOString(),
+    };
+  }
+  async receiveInventory(input: ReceiveInventoryInput): Promise<ReceiveInventoryResult> {
+    const vid = await this.variantIdFor(input.productId);
+    if (!vid) throw new Error("PRODUCT_NOT_FOUND");
+    const rows = await this.q(
+      `WITH inserted AS (
+         INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason, created_by, idempotency_key)
+         VALUES ($1,$2,'receiving',$3,$4,$5,$6)
+         ON CONFLICT (business_id, idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
+         RETURNING id, kind, qty_delta, reason, created_by, created_at
+       ), audited AS (
+         INSERT INTO audit_events (business_id, actor_user_id, action, detail)
+         SELECT $1,$5,'inventory.receive',jsonb_build_object('productId',$7::bigint,'qty',$3::int,'movementId',id)
+         FROM inserted
+       )
+       SELECT *, $7::bigint AS product_id FROM inserted`,
+      [BUSINESS_ID, vid, input.qty, input.reason, input.staff.id, input.clientRef, input.productId],
+    );
+    const duplicate = rows.length === 0;
+    const found = duplicate
+      ? await this.q(
+          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.created_by, m.created_at, v.product_id
+           FROM inventory_movements m JOIN product_variants v ON v.id=m.variant_id
+           WHERE m.business_id=$1 AND m.idempotency_key=$2`,
+          [BUSINESS_ID, input.clientRef],
+        )
+      : rows;
+    if (found.length !== 1) throw new Error("Inventory receipt could not be retrieved");
+    const r = found[0];
+    if (!sameId(r.product_id as DbId, input.productId) || r.qty_delta !== input.qty || r.reason !== input.reason || r.kind !== "receiving") {
+      return { conflict: true };
+    }
+    return {
+      conflict: false, duplicate,
+      movement: {
+        id: apiId(r.id), businessId: BUSINESS_ID, productId: input.productId,
+        kind: toMovementKind(r.kind as string), qtyDelta: r.qty_delta as number,
+        reason: r.reason as string, refSaleId: null, refOrderId: null,
+        createdBy: r.created_by == null ? null : apiId(r.created_by), createdAt: new Date(r.created_at as string).toISOString(),
+      },
     };
   }
 

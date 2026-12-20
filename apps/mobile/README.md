@@ -19,9 +19,8 @@ white "BOOTS, DENIM & TURQUOISE — STRAIGHT FROM POST, TEXAS" headline,
 rewards band, visit/FAQ, and dark "You're shopping" + Staff sign-in
 bottom bar. Palette: black `#0a0a0c`, blush `#fdeef2`, pink `#e91e63`,
 deep `#c2185b`, hot `#ff2e7e`, teal `#0b7c6e`/`#095c51`, turquoise
-`#43e0cb`, ink `#141114`, radius 18. Hero uses the real shop-table photo
-extracted Dec. 10, 2026 from `La_Posta_Boutique.html`
-(`assets/shop-table-hero.jpg`, 1672×941). Staff screens and data/API behavior are unchanged.
+`#43e0cb`, ink `#141114`, radius 18. The hero shows a labelled placeholder
+until an approved shop photo is included in the repository.
 Only the Turquoise Belt is priced ($98.90); other products say "Price in
 store" and show a labelled photo placeholder until Dana supplies prices
 and real photos.
@@ -55,9 +54,9 @@ CI=1 npx expo export --platform ios --output-dir /tmp/la-posta-mobile-export-ios
 CI=1 npx expo export --platform android --output-dir /tmp/la-posta-mobile-export-android
 ```
 
-The root `.github/workflows/ci.yml` runs the API tests/typecheck plus mobile
-typecheck, Expo config, and iOS/Android bundle exports. Basic CI does not need
-`EXPO_TOKEN` and does not create a native store build.
+The inventory receiving flow retains an unconfirmed receipt on the device so
+staff can retry it with the same reference. The API and database migration
+must be deployed before that flow can be used on staging.
 
 Native EAS builds remain a separate manual workflow
 (`.github/workflows/eas-development.yml`) because they need Expo/Apple/Google

@@ -126,7 +126,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setStaff(session);
     setStaffTab('today');
     setHistory([{ name: 'catalog' }]);
-  }, []);
+    await refreshCatalog();
+  }, [refreshCatalog]);
 
   const signOut = useCallback(async () => {
     try {
@@ -138,6 +139,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setStaff(null);
     setStaffTab('today');
     setHistory([{ name: 'catalog' }]);
+    setProducts(SEED_PRODUCTS);
+    setUsingSeedFallback(true);
+    setBusiness(SEED_BUSINESS);
+    setSettings(SEED_SETTINGS);
   }, []);
 
   const navigate = useCallback((route: Route) => {

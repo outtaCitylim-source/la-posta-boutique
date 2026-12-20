@@ -213,12 +213,53 @@ export interface FaireOrder {
 export interface InventoryMovement {
   id: number;
   productId: number;
-  productName: string;
   kind: string;
   qtyDelta: number;
-  balanceAfter: number;
-  reason: string;
+  reason: string | null;
   createdAt: string;
+}
+
+export interface PendingReceipt {
+  apiBaseUrl: string;
+  staffId: number;
+  productId: number;
+  qty: number;
+  reason: string;
+  clientRef: string;
+}
+
+const PENDING_RECEIPT_KEY = 'laposta.pendingInventoryReceipt';
+let pendingReceiptWrite: Promise<void> | null = null;
+
+export async function getPendingReceipt(): Promise<PendingReceipt | null> {
+  if (pendingReceiptWrite) await pendingReceiptWrite;
+  const raw = await SecureStore.getItemAsync(PENDING_RECEIPT_KEY);
+  if (raw === null) return null;
+  const value: unknown = JSON.parse(raw);
+  if (!value || typeof value !== 'object' ||
+      !('apiBaseUrl' in value) || typeof value.apiBaseUrl !== 'string' ||
+      !('staffId' in value) || typeof value.staffId !== 'number' ||
+      !('productId' in value) || typeof value.productId !== 'number' ||
+      !('qty' in value) || typeof value.qty !== 'number' ||
+      !('reason' in value) || typeof value.reason !== 'string' ||
+      !('clientRef' in value) || typeof value.clientRef !== 'string') {
+    throw new Error('Pending receipt data is invalid. Do not create another receipt until it is reconciled.');
+  }
+  return value as PendingReceipt;
+}
+
+export async function savePendingReceipt(receipt: PendingReceipt): Promise<void> {
+  const write = SecureStore.setItemAsync(PENDING_RECEIPT_KEY, JSON.stringify(receipt));
+  pendingReceiptWrite = write;
+  try {
+    await write;
+  } finally {
+    if (pendingReceiptWrite === write) pendingReceiptWrite = null;
+  }
+}
+
+export function clearPendingReceipt(): Promise<void> {
+  return SecureStore.deleteItemAsync(PENDING_RECEIPT_KEY);
 }
 
 export interface AuditEvent {
@@ -292,7 +333,7 @@ export const SHOP_THE_LOOK: { name: string; productNames: string[] }[] = [
 
 // ---------------------------------------------------------------- client ---
 
-function newClientRef(): string {
+export function newClientRef(): string {
   // Idempotency key for sales/orders: unique per business, repeat-safe.
   return `lp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -373,8 +414,10 @@ export class ApiClient {
     }
     if (!res.ok) {
       const message =
-        data && typeof data === 'object' && 'message' in data && typeof data.message === 'string'
-          ? data.message
+        data && typeof data === 'object' && 'error' in data &&
+        data.error && typeof data.error === 'object' &&
+        'message' in data.error && typeof data.error.message === 'string'
+          ? data.error.message
           : `Request failed (${res.status})`;
       throw new ApiError(res.status, message);
     }
@@ -399,8 +442,9 @@ export class ApiClient {
   logoutStaff(): Promise<void> {
     return this.request('/auth/staff/logout', { method: 'POST' });
   }
-  getStaff(): Promise<StaffPlace[]> {
-    return this.request('/staff');
+  async getStaff(): Promise<StaffPlace[]> {
+    const result = await this.request<{ staff: (Omit<StaffPlace, 'active'> & { isActive: boolean })[] }>('/staff');
+    return result.staff.map(({ isActive, ...place }) => ({ ...place, active: isActive }));
   }
   inviteStaff(name: string, role: Role): Promise<StaffPlace> {
     return this.request('/staff', { method: 'POST', body: { name, role } });
@@ -410,11 +454,14 @@ export class ApiClient {
   }
 
   // ---- catalog & inventory ----
-  getProducts(): Promise<Product[]> {
-    return this.request('/products', { auth: false });
+  async getProducts(): Promise<Product[]> {
+    const result = await this.request<{ products: Product[] }>('/products');
+    if (!Array.isArray(result?.products)) throw new ApiError(0, 'The catalog response was invalid.');
+    return result.products;
   }
-  saveProduct(product: Partial<Product> & { id?: number | null }): Promise<Product> {
-    return this.request('/products', { method: 'POST', body: product });
+  async saveProduct(product: Partial<Product> & { id?: number | null }): Promise<Product> {
+    const result = await this.request<{ product: Product }>('/products', { method: 'POST', body: product });
+    return result.product;
   }
   deleteProduct(id: number): Promise<void> {
     return this.request(`/products/${id}`, { method: 'DELETE' });
@@ -422,8 +469,14 @@ export class ApiClient {
   adjustInventory(productId: number, qtyDelta: number, kind: string, reason: string): Promise<InventoryMovement> {
     return this.request('/inventory/adjust', { method: 'POST', body: { productId, qtyDelta, kind, reason } });
   }
-  getInventoryMovements(productId?: number): Promise<InventoryMovement[]> {
-    return this.request(`/inventory/movements${productId ? `?productId=${productId}` : ''}`);
+  async getInventoryMovements(productId?: number): Promise<InventoryMovement[]> {
+    const result = await this.request<{ movements: InventoryMovement[] }>(`/inventory/movements${productId ? `?productId=${productId}` : ''}`);
+    if (!Array.isArray(result?.movements)) throw new ApiError(0, 'The inventory ledger response was invalid.');
+    return result.movements;
+  }
+  receiveInventory(receipt: PendingReceipt): Promise<{ movement: InventoryMovement; balanceAfter: number; duplicate: boolean }> {
+    const { productId, qty, reason, clientRef } = receipt;
+    return this.request('/inventory/receive', { method: 'POST', body: { productId, qty, reason, clientRef } });
   }
   getLooks(): Promise<Look[]> {
     return this.request('/looks', { auth: false });
@@ -497,11 +550,13 @@ export class ApiClient {
   }
 
   // ---- business, settings, launch ----
-  getBusiness(): Promise<Business> {
-    return this.request('/business', { auth: false });
+  async getBusiness(): Promise<Business> {
+    const result = await this.request<{ business: Business }>('/business');
+    return result.business;
   }
-  getSettings(): Promise<Settings> {
-    return this.request('/settings', { auth: false });
+  async getSettings(): Promise<Settings> {
+    const result = await this.request<{ settings: Settings }>('/settings');
+    return result.settings;
   }
   putSettings(settings: Partial<Settings>): Promise<Settings> {
     return this.request('/settings', { method: 'PUT', body: settings });

@@ -59,6 +59,7 @@ export type MovementKind =
   | "sale"
   | "return"
   | "receiving"
+  | "adjustment"
   | "damage"
   | "correction"
   | "recount"
@@ -120,6 +121,18 @@ export interface Movement {
   createdBy: number | null;
   createdAt: string;
 }
+
+export interface ReceiveInventoryInput {
+  productId: number;
+  qty: number;
+  reason: string;
+  clientRef: string;
+  staff: StaffPlace;
+}
+
+export type ReceiveInventoryResult =
+  | { conflict: true }
+  | { conflict: false; duplicate: boolean; movement: Movement };
 
 export interface SaleItem {
   productId: number | null;
@@ -384,6 +397,7 @@ export interface Store {
   stockOf(productId: number): Promise<number>;
   listMovements(productId?: number | null): Promise<Movement[]>;
   addMovement(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<Movement>;
+  receiveInventory(input: ReceiveInventoryInput): Promise<ReceiveInventoryResult>;
 
   listStaff(): Promise<StaffPlace[]>;
   getStaff(id: number): Promise<StaffPlace | null>;
@@ -456,6 +470,7 @@ export class MemoryStore implements Store {
   private signups: Signup[] = [];
   private customers: Customer[] = [];
   private auditEvents: AuditEvent[] = [];
+  private receivedRefs = new Map<string, { movement: Movement; qty: number; reason: string }>();
   private tasks: TaskItem[] = [];
   private faireOrders: FaireOrder[] = [];
   private holds: Hold[] = [];
@@ -640,6 +655,29 @@ export class MemoryStore implements Store {
     };
     this.movements.push(row);
     return { ...row };
+  }
+  async receiveInventory(input: ReceiveInventoryInput): Promise<ReceiveInventoryResult> {
+    const previous = this.receivedRefs.get(input.clientRef);
+    if (previous) {
+      if (previous.movement.productId !== input.productId || previous.qty !== input.qty || previous.reason !== input.reason) {
+        return { conflict: true };
+      }
+      return { conflict: false, duplicate: true, movement: { ...previous.movement } };
+    }
+    const movement: Movement = {
+      id: nextId(this.movements), businessId: BUSINESS_ID, productId: input.productId,
+      kind: "receiving", qtyDelta: input.qty, reason: input.reason,
+      refSaleId: null, refOrderId: null, createdBy: input.staff.id, createdAt: nowIso(),
+    };
+    this.movements.push(movement);
+    this.receivedRefs.set(input.clientRef, { movement, qty: input.qty, reason: input.reason });
+    this.auditEvents.push({
+      id: nextId(this.auditEvents), businessId: BUSINESS_ID, actorStaffId: input.staff.id,
+      actorName: input.staff.name, action: "inventory.receive",
+      detail: { productId: input.productId, qty: input.qty, movementId: movement.id },
+      createdAt: nowIso(),
+    });
+    return { conflict: false, duplicate: false, movement: { ...movement } };
   }
 
   // -- staff / sessions / devices -------------------------------------------

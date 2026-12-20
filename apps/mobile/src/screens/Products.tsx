@@ -1,9 +1,12 @@
 // Products — staff catalog management: price/stock edits, inventory
 // adjustments (signed, reason required), product delete (owner/consultant).
 // Prices are never invented — a blank price stays "PRICE IN STORE".
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { api, ApiError, InventoryMovement, Product } from '../api';
+import {
+  api, API_BASE_URL, ApiError, clearPendingReceipt, getPendingReceipt,
+  InventoryMovement, newClientRef, PendingReceipt, Product, savePendingReceipt,
+} from '../api';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
 import { Loading, PrimaryButton, ScrollScreen, SecondaryButton } from '../components/ui';
@@ -18,6 +21,10 @@ export default function Products() {
   const [movementsFor, setMovementsFor] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [pending, setPending] = useState<PendingReceipt | null>(null);
+  const [pendingLoading, setPendingLoading] = useState(true);
+  const [pendingError, setPendingError] = useState('');
+  const receiving = useRef(false);
 
   const canDelete = staff?.role === 'owner' || staff?.role === 'consultant';
 
@@ -48,7 +55,7 @@ export default function Products() {
     }
   };
 
-  const adjust = async (kind: 'receiving' | 'damage' | 'correction' | 'recount') => {
+  const adjust = async (kind: 'damage' | 'correction' | 'recount') => {
     if (!editing) return;
     const delta = Number(adjustQty);
     if (!Number.isInteger(delta) || delta === 0) {
@@ -72,6 +79,66 @@ export default function Products() {
     } finally {
       setBusy(false);
     }
+  };
+
+  useEffect(() => {
+    let active = true;
+    void getPendingReceipt().then((receipt) => {
+      if (active) setPending(receipt);
+    }).catch(() => {
+      if (active) setPendingError('Could not read the pending receipt. Reconcile inventory before recording more stock.');
+    }).finally(() => {
+      if (active) setPendingLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const submitReceipt = async (receipt: PendingReceipt) => {
+    if (receiving.current) return;
+    if (!staff || receipt.staffId !== staff.staffId || receipt.apiBaseUrl !== API_BASE_URL) {
+      setPendingError('Sign in with the original staff account and API to retry this receipt.');
+      return;
+    }
+    receiving.current = true;
+    setBusy(true);
+    setPending(receipt);
+    setPendingError('');
+    try {
+      await savePendingReceipt(receipt);
+      const result = await api.receiveInventory(receipt);
+      await clearPendingReceipt();
+      setPending(null);
+      setEditing(null);
+      setAdjustQty('');
+      setAdjustReason('');
+      await refreshCatalog();
+      Alert.alert(result.duplicate ? 'Receipt already recorded' : 'Stock received', `Current stock balance: ${result.balanceAfter}.`);
+    } catch (e) {
+      setPendingError(
+        e instanceof ApiError && e.status === 409
+          ? 'This receipt reference conflicts with another receipt. Reconcile the ledger before continuing.'
+          : 'Receipt not confirmed. Retry this same receipt after checking your connection; do not enter it again.',
+      );
+    } finally {
+      receiving.current = false;
+      setBusy(false);
+    }
+  };
+
+  const receive = () => {
+    if (!editing || !staff || pending || pendingLoading || pendingError || receiving.current) return;
+    const qty = Number(adjustQty);
+    const reason = adjustReason.trim();
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > 2147483647) {
+      setError('Enter a positive whole number of units received.');
+      return;
+    }
+    if (!reason || reason.length > 300) {
+      setError('Enter a reason of up to 300 characters.');
+      return;
+    }
+    setError('');
+    void submitReceipt({ apiBaseUrl: API_BASE_URL, staffId: staff.staffId, productId: editing.id, qty, reason, clientRef: newClientRef() });
   };
 
   const remove = (p: Product) => {
@@ -114,6 +181,19 @@ export default function Products() {
         {products.filter((p) => p.priceCents === null).length} of {products.length} items still need a price from Dana.
       </Text>
 
+      {pendingLoading ? <Loading label="Checking pending stock receipts…" /> : null}
+      {pending ? (
+        <View style={s.card}>
+          <Text style={type.h3}>Stock receipt awaiting confirmation</Text>
+          <Text style={[type.bodySoft, { marginVertical: 8 }]}>
+            Product #{pending.productId} · {pending.qty} units · {pending.reason}
+          </Text>
+          <Text style={type.small}>Retry this receipt before recording another stock change.</Text>
+          <PrimaryButton label={busy ? 'Checking receipt…' : 'Retry receipt'} onPress={() => void submitReceipt(pending)} disabled={busy} />
+        </View>
+      ) : null}
+      {pendingError ? <Text style={{ color: colors.danger, marginBottom: 12 }}>{pendingError}</Text> : null}
+
       {editing ? (
         <View style={s.card}>
           <Text style={type.h2}>{editing.name}</Text>
@@ -130,7 +210,7 @@ export default function Products() {
           />
           <PrimaryButton label={busy ? 'Saving…' : 'Save price'} onPress={() => void savePrice()} disabled={busy} />
 
-          <Text style={[type.h3, { marginTop: 20 }]}>Adjust stock</Text>
+          <Text style={[type.h3, { marginTop: 20 }]}>Receive or adjust stock</Text>
           <TextInput
             style={[s.input, { marginTop: 8 }]}
             value={adjustQty}
@@ -138,6 +218,7 @@ export default function Products() {
             placeholder="e.g. 3 or -2"
             placeholderTextColor={colors.muted}
             keyboardType="numbers-and-punctuation"
+            editable={!busy && !pending && !pendingLoading && !pendingError}
           />
           <TextInput
             style={[s.input, { marginTop: 8 }]}
@@ -145,10 +226,13 @@ export default function Products() {
             onChangeText={setAdjustReason}
             placeholder="Reason (required)"
             placeholderTextColor={colors.muted}
+            maxLength={300}
+            editable={!busy && !pending && !pendingLoading && !pendingError}
           />
+          <PrimaryButton label={busy ? 'Saving…' : 'Receive stock'} onPress={receive} disabled={busy || !!pending || pendingLoading || !!pendingError} />
           <View style={[s.row, { flexWrap: 'wrap', marginTop: 8 }]}>
-            {(['receiving', 'damage', 'correction', 'recount'] as const).map((k) => (
-              <TouchableOpacity key={k} onPress={() => void adjust(k)} style={[s.pill, { marginBottom: 4 }]}>
+            {(['damage', 'correction', 'recount'] as const).map((k) => (
+              <TouchableOpacity key={k} disabled={busy || !!pending || pendingLoading || !!pendingError} onPress={() => void adjust(k)} style={[s.pill, { marginBottom: 4 }, (busy || !!pending || pendingLoading || !!pendingError) && s.disabledButton]}>
                 <Text style={s.pillText}>{k}</Text>
               </TouchableOpacity>
             ))}
@@ -159,7 +243,7 @@ export default function Products() {
               <Text style={type.h3}>Ledger</Text>
               {movements.slice(0, 5).map((m) => (
                 <Text key={m.id} style={[type.small, { marginTop: 4 }]}>
-                  {m.kind} {m.qtyDelta > 0 ? '+' : ''}{m.qtyDelta} → {m.balanceAfter} · {m.reason}
+                  {m.kind} {m.qtyDelta > 0 ? '+' : ''}{m.qtyDelta} · {m.reason}
                 </Text>
               ))}
             </View>

@@ -69,7 +69,7 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 | `DELETE /products/:id` | Owner/consultant only |
 | `POST /products/:id/photo`, `DELETE /products/:id/photo` | `imageKey` only — no binary upload |
 | `POST /inventory/adjust` | Signed delta + reason (`receiving`/`damage`/`correction`/`recount`) |
-| `POST /inventory/receive` | Stock receiving |
+| `POST /inventory/receive` | Stock receiving; required `clientRef` makes retries safe |
 | `GET /inventory/movements?productId=` | Ledger, newest first; balances to stock |
 | `POST /sales` | Idempotent on `clientRef` per business (repeat → 200, same sale) |
 | `GET /sales` | Receipts `LP-xxxx` |
@@ -111,6 +111,28 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 - Stock changes go through the inventory ledger only: sale decrements,
   full refund / void / order cancel restores, holds reserve.
 - Duplicate-tap guard: `clientRef` unique per business on sales.
+
+## Receiving migration and retries
+
+Before deploying the receiving update to an existing database, back it up and
+verify a restore. Apply `db/migrations/001_inventory_receiving.sql` first to a
+disposable copy and then, with approval, staging. For example, with the
+staging URL already in the environment, run `psql "$DATABASE_URL" -v
+ON_ERROR_STOP=1 -f db/migrations/001_inventory_receiving.sql`. Confirm the
+target before running it. The migration preserves historical movement kinds;
+old adjustment rows must not be relabeled without supporting evidence.
+Deploy the updated API only after the migration. New databases use the
+updated canonical schema.
+
+Receiving requires `productId`, a positive integer `qty`, and a nonempty
+`clientRef` of at most 80 characters. `reason` defaults to "Stock received".
+Persist the same reference and request fields before sending and reuse them
+after a timeout, restart, or lost response. A new receipt returns 201; a
+matching retry returns 200 with `duplicate: true`; changing the request with
+the same reference returns 409. `balanceAfter` is the current ledger balance
+at the subsequent read, not a historical snapshot, and may include other
+concurrent movements. This change requires existing API clients to supply a
+reference; older clients must be updated before deployment.
 
 ## Files
 
