@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { randomInt } from "node:crypto";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import pg from "pg";
 import { PostgresStore } from "../_lib/db.ts";
 import { handleRequest } from "../_lib/router.ts";
@@ -10,11 +12,15 @@ import type { StaffPlace } from "../_lib/store.ts";
 
 test("inventory migration and concurrent receiving on PostgreSQL", { skip: !process.env.TEST_DATABASE_URL }, async () => {
   const pool = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL });
+  const migrate = () => promisify(execFile)(process.execPath, ["scripts/migrate.mjs"], {
+    env: { ...process.env, DATABASE_URL: process.env.TEST_DATABASE_URL },
+  });
   try {
     const probe = await pool.query(
       "SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','S','f')",
     );
     assert.equal(probe.rows[0].n, 0, "TEST_DATABASE_URL must point to an empty disposable database");
+    await migrate();
     const store = new PostgresStore({
       query: async (text, params) => pool.query(text, params),
       end: async () => pool.end(),
@@ -46,8 +52,8 @@ test("inventory migration and concurrent receiving on PostgreSQL", { skip: !proc
       ALTER TABLE inventory_movements ADD CONSTRAINT legacy_kind_check
         CHECK (kind IN ('opening','sale','return','adjustment','damage','correction','hold','hold_release'));
     `);
-    await pool.query(migration);
-    await pool.query(migration);
+    await migrate();
+    await migrate();
     assert.equal((await pool.query("SELECT kind FROM inventory_movements WHERE reason='historical'")).rows[0].kind, "adjustment");
     assert.equal(await store.stockOf(8), 11);
 

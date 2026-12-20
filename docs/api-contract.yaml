@@ -124,7 +124,7 @@ paths:
               properties:
                 productId: { type: integer }
                 qtyDelta: { type: integer }
-                kind: { type: string, enum: [receiving, damage, correction, recount] }
+                kind: { type: string, enum: [damage, correction, recount] }
                 reason: { type: string, maxLength: 300 }
       responses: { '200': { description: Movement written; balanceAfter returned } }
   /inventory/receive:

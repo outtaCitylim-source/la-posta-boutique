@@ -5,6 +5,9 @@
 // no token/PIN values anywhere in this file.
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import { createReceiptCoordinator, normalizeStaffId, validateReceiptResponse } from './receipt';
+import type { PendingReceipt } from './receipt';
+export type { PendingReceipt } from './receipt';
 
 export const API_BASE_URL: string =
   (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').replace(/\/$/, '');
@@ -235,56 +238,23 @@ export interface InventoryMovement {
   createdAt: string;
 }
 
-export interface PendingReceipt {
-  apiBaseUrl: string;
-  staffId: number;
-  productId: number;
-  qty: number;
-  reason: string;
-  clientRef: string;
-}
-
 const PENDING_RECEIPT_KEY = 'laposta.pendingInventoryReceipt';
-let pendingReceiptWrite: Promise<void> | null = null;
-
-export async function getPendingReceipt(): Promise<PendingReceipt | null> {
-  if (pendingReceiptWrite) await pendingReceiptWrite;
-  const raw = Platform.OS === 'web'
+const receiptCoordinator = createReceiptCoordinator({
+  read: async () => Platform.OS === 'web'
     ? globalThis.localStorage.getItem(PENDING_RECEIPT_KEY)
-    : await SecureStore.getItemAsync(PENDING_RECEIPT_KEY);
-  if (raw === null) return null;
-  const value: unknown = JSON.parse(raw);
-  if (!value || typeof value !== 'object' ||
-      !('apiBaseUrl' in value) || typeof value.apiBaseUrl !== 'string' ||
-      !('staffId' in value) || typeof value.staffId !== 'number' ||
-      !('productId' in value) || typeof value.productId !== 'number' ||
-      !('qty' in value) || typeof value.qty !== 'number' ||
-      !('reason' in value) || typeof value.reason !== 'string' ||
-      !('clientRef' in value) || typeof value.clientRef !== 'string') {
-    throw new Error('Pending receipt data is invalid. Do not create another receipt until it is reconciled.');
-  }
-  return value as PendingReceipt;
-}
-
-export async function savePendingReceipt(receipt: PendingReceipt): Promise<void> {
-  const write = Platform.OS === 'web'
-    ? Promise.resolve().then(() => globalThis.localStorage.setItem(PENDING_RECEIPT_KEY, JSON.stringify(receipt)))
-    : SecureStore.setItemAsync(PENDING_RECEIPT_KEY, JSON.stringify(receipt));
-  pendingReceiptWrite = write;
-  try {
-    await write;
-  } finally {
-    if (pendingReceiptWrite === write) pendingReceiptWrite = null;
-  }
-}
-
-export async function clearPendingReceipt(): Promise<void> {
-  if (Platform.OS === 'web') {
-    globalThis.localStorage.removeItem(PENDING_RECEIPT_KEY);
-  } else {
-    await SecureStore.deleteItemAsync(PENDING_RECEIPT_KEY);
-  }
-}
+    : SecureStore.getItemAsync(PENDING_RECEIPT_KEY),
+  write: async (value) => {
+    if (Platform.OS === 'web') globalThis.localStorage.setItem(PENDING_RECEIPT_KEY, value);
+    else await SecureStore.setItemAsync(PENDING_RECEIPT_KEY, value);
+  },
+  remove: async () => {
+    if (Platform.OS === 'web') globalThis.localStorage.removeItem(PENDING_RECEIPT_KEY);
+    else await SecureStore.deleteItemAsync(PENDING_RECEIPT_KEY);
+  },
+});
+export const getPendingReceipt = receiptCoordinator.read;
+export const discardPendingReceipt = receiptCoordinator.discard;
+export const submitPendingReceipt = receiptCoordinator.submit;
 
 export interface AuditEvent {
   id: number;
@@ -491,9 +461,11 @@ export class ApiClient {
     ]);
     if (!token || !raw) return null;
     try {
-      const summary = JSON.parse(raw) as { staffId: number; name: string; role: Role };
+      const summary = JSON.parse(raw) as { staffId: unknown; name: string; role: Role };
+      const staffId = normalizeStaffId(summary.staffId);
+      if (staffId === null) return null;
       this.token = token;
-      return { ...summary, token };
+      return { ...summary, staffId, token };
     } catch {
       return null;
     }
@@ -611,9 +583,12 @@ export class ApiClient {
   async removeProductPhoto(id: number): Promise<{ product: Product }> {
     return this.request('/products/' + id + '/photo', { method: 'DELETE' });
   }
-  receiveInventory(receipt: PendingReceipt): Promise<{ movement: InventoryMovement; balanceAfter: number; duplicate: boolean }> {
+  async receiveInventory(receipt: PendingReceipt): Promise<{ movement: InventoryMovement; balanceAfter: number; duplicate: boolean }> {
     const { productId, qty, reason, clientRef } = receipt;
-    return this.request('/inventory/receive', { method: 'POST', body: { productId, qty, reason, clientRef } });
+    const result = await this.request<{ movement: InventoryMovement; balanceAfter: number; duplicate: boolean }>(
+      '/inventory/receive', { method: 'POST', body: { productId, qty, reason, clientRef } },
+    );
+    return validateReceiptResponse(result, receipt);
   }
   async adjustInventory(productId: number, qtyDelta: number, kind: string, reason: string): Promise<InventoryMovement> {
     const data = await this.request<{ movement: InventoryMovement }>(
