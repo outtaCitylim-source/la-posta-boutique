@@ -52,7 +52,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-
       - name: Cache Gradle dependencies and wrapper
         uses: actions/cache@v4
         with:
@@ -62,6 +61,7 @@ jobs:
           key: ${{ runner.os }}-laposta-gradle-${{ hashFiles('apps/mobile/android/**/*.gradle*', 'apps/mobile/android/**/gradle-wrapper.properties', 'apps/mobile/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-laposta-gradle-
+
       - name: Check canonical staging target
         run: |
           set -euo pipefail
@@ -96,12 +96,7 @@ jobs:
         working-directory: apps/mobile
         run: |
           set -euo pipefail
-          keytool -genkeypair -v -storetype JKS \
-            -keystore android/app/debug.keystore \
-            -storepass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -alias androiddebugkey -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US"
+          keytool -genkeypair -v -storetype JKS             -keystore android/app/debug.keystore             -storepass android             -keyalg RSA -keysize 2048 -validity 10000             -alias androiddebugkey -keypass android             -dname "CN=Android Debug,O=Android,C=US"
           test -s android/app/debug.keystore
 
       - name: Build staging APK with embedded JavaScript bundle
@@ -121,19 +116,39 @@ jobs:
       - name: Launch and inspect Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
-          # Use a current Google APIs image; it is more reliable on the hosted Intel macOS runner than the API 34 default image.
-          target: google_apis
+          # API 34/default is the previously proven hosted configuration for this
+          # repository. Keep the AVD small enough for the Intel macOS runner.
+          api-level: 34
+          target: default
           arch: x86_64
           profile: pixel_7
           force-avd-creation: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-camera -camera-back none -camera-front none -wipe-data
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-camera -wipe-data
           disable-animations: true
           cores: 4
-          ram-size: 4096M
-          heap-size: 1024M
-          disk-size: 8G
+          ram-size: 3072M
+          heap-size: 768M
+          disk-size: 4G
           emulator-boot-timeout: 900
+          pre-emulator-launch-script: |
+            set -eu
+            root="${GITHUB_WORKSPACE:-$PWD}"
+            mkdir -p "$root/artifacts"
+            {
+              echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+              echo "--- host ---"
+              uname -a
+              sw_vers || true
+              sysctl -n hw.model hw.ncpu hw.memsize 2>/dev/null || true
+              df -h "$root" || true
+              echo "--- emulator binary ---"
+              command -v emulator || true
+              emulator -version || true
+              echo "--- AVD list ---"
+              avdmanager list avd || true
+              echo "--- AVD config ---"
+              cat "$HOME/.android/avd/test.avd/config.ini" || true
+            } > "$root/artifacts/android-emulator-preflight.txt" 2>&1
           script: |
             # Helper v3: framework readiness, explicit MainActivity launch, and failure diagnostics live in one shell process.
             sh scripts/android-emulator-inspect.sh
@@ -146,7 +161,7 @@ jobs:
           echo "workspace=${GITHUB_WORKSPACE:-unknown}"
           pwd
           find "${GITHUB_WORKSPACE:-.}" -maxdepth 4 -type f -path "*/artifacts/*" -print 2>/dev/null || true
-          for file in artifacts/android-uiautomator.log artifacts/android-uiautomator-diagnostics.txt artifacts/android-emulator-diagnostics.txt artifacts/android-logcat.txt; do
+          for file in artifacts/android-emulator-preflight.txt artifacts/android-uiautomator.log artifacts/android-uiautomator-diagnostics.txt artifacts/android-emulator-diagnostics.txt artifacts/android-logcat.txt; do
             if [ -f "$file" ]; then
               echo "===== $file ====="
               tail -n 160 "$file"
@@ -168,7 +183,7 @@ jobs:
         if: ${{ always() }}
         working-directory: .
         run: |
-          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 35 Google APIs x86_64 Pixel 7",apk:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
+          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 34 Default x86_64 Pixel 7",apk:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
 
       - name: Upload Android emulator evidence
         if: ${{ always() }}
