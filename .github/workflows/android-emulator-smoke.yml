@@ -131,28 +131,9 @@ jobs:
           disk-size: 4G
           emulator-boot-timeout: 900
           pre-emulator-launch-script: |
-            # The action's pre-launch shell does not always inherit GITHUB_WORKSPACE.
-            # Write diagnostics to RUNNER_TEMP and copy them into the artifact afterward.
-            set +e
-            preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"
-            {
-              echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-              echo "--- host ---"
-              uname -a
-              sw_vers || true
-              sysctl -n hw.model hw.ncpu hw.memsize 2>/dev/null || true
-              df -h "$PWD" || true
-              echo "--- emulator binary ---"
-              command -v emulator || true
-              emulator -version || true
-              echo "--- AVD list ---"
-              avdmanager list avd || true
-              echo "--- AVD config ---"
-              cat "$HOME/.android/avd/test.avd/config.ini" || true
-            } > "$preflight" 2>&1
-            echo "preflight=$preflight"
+            preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"; set +e; { echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "--- host ---"; uname -a; sw_vers || true; sysctl -n hw.model hw.ncpu hw.memsize 2>/dev/null || true; df -h "$PWD" || true; echo "--- emulator binary ---"; command -v emulator || true; emulator -version || true; echo "--- AVD list ---"; avdmanager list avd || true; echo "--- AVD config ---"; cat "$HOME/.android/avd/test.avd/config.ini" || true; } > "$preflight" 2>&1; echo "preflight=$preflight"
           script: |
-            # Helper v3: framework readiness, explicit MainActivity launch, and failure diagnostics live in one shell process.
+            # Helper v4: framework readiness, package-aware install, explicit MainActivity launch, and failure diagnostics live in one shell process.
             sh scripts/android-emulator-inspect.sh
 
       - name: Report emulator evidence diagnostics
