@@ -72,6 +72,9 @@ The workflow never submits to Apple or Google. The Android nonblocking workflow 
 
 ## Device-testing milestone
 
+Use the [physical-device handoff](../../docs/physical-device-handoff-2026-12-20.md) for the current APK artifact, Android installation, and iPhone/iPad evidence order.
+
+
 The app is not release-ready until a tester records real-device/browser evidence:
 
 - Android: install a current APK when Expo capacity allows it; verify staging label/API host, login through SecureStore, camera/photo flow, offline cash/check queue, receipt, restart, and duplicate-tap behavior.
