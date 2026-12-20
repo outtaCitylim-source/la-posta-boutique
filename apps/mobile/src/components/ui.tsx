@@ -17,7 +17,13 @@ export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => 
   const back = onBack ?? goBack;
   return (
     <View style={[s.rowBetween, { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 }]}>
-      <TouchableOpacity onPress={back} style={{ padding: 8, marginLeft: -8 }}>
+      <TouchableOpacity
+        onPress={back}
+        accessibilityRole="button"
+        accessibilityLabel="Go back"
+        hitSlop={8}
+        style={{ padding: 8, marginLeft: -8 }}
+      >
         <Text style={{ fontSize: 17, color: colors.hotPinkDark, fontWeight: '700' }}>‹ Back</Text>
       </TouchableOpacity>
       <Text style={type.h2}>{title}</Text>
@@ -41,6 +47,11 @@ export function PrimaryButton({
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      hitSlop={6}
+      activeOpacity={0.82}
       style={[danger ? s.dangerButton : s.primaryButton, disabled ? s.disabledButton : null, { marginTop: 12 }]}
     >
       <Text style={s.primaryButtonText}>{label}</Text>
@@ -61,6 +72,11 @@ export function SecondaryButton({
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      hitSlop={6}
+      activeOpacity={0.82}
       style={[s.secondaryButton, disabled ? s.disabledButton : null, { marginTop: 12 }]}
     >
       <Text style={s.secondaryButtonText}>{label}</Text>
