@@ -11,7 +11,7 @@ Every endpoint below maps 1:1 to a proven server action in the Muse space (70+ a
 ## Catalog & inventory
 - `GET /products` ← listproducts · `POST /products` ← saveproduct · `DELETE /products/:id` (owner)
 - `POST /products/:id/photo` ← setproductphoto · `DELETE /products/:id/photo`
-- `POST /inventory/adjust` ← adjustinventory (signed, reason required) · `POST /inventory/receive` ← receivestock
+- `POST /inventory/adjust` ← adjustinventory (signed, reason required) · `POST /inventory/receive` ← receivestock (positive quantity and persistent `clientRef` required; retries reuse the same request)
 - `GET /inventory/movements` ← listinventorymovements (ledger; opening/sale/return/receiving/damage/correction)
 
 ## Sales, orders, money

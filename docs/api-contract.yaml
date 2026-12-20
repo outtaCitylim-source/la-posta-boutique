@@ -127,6 +127,32 @@ paths:
                 kind: { type: string, enum: [receiving, damage, correction, recount] }
                 reason: { type: string, maxLength: 300 }
       responses: { '200': { description: Movement written; balanceAfter returned } }
+  /inventory/receive:
+    post:
+      summary: Receive approved stock (signed-in staff)
+      description: >
+        Reuse the same clientRef and request fields for retries. Reusing the
+        reference for different receipt details returns 409. balanceAfter is
+        the current ledger balance when read and can include concurrent changes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId, qty, clientRef]
+              properties:
+                productId: { type: integer, minimum: 1 }
+                qty: { type: integer, minimum: 1, maximum: 2147483647 }
+                reason: { type: string, minLength: 1, maxLength: 300, default: Stock received }
+                clientRef: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '201': { description: Receipt created, with movement, duplicate false and balanceAfter }
+        '200': { description: Existing receipt returned, with duplicate true and current balanceAfter }
+        '400': { description: Invalid request }
+        '401': { description: Staff authentication required }
+        '404': { description: Product not found }
+        '409': { description: Reference already used for a different receipt }
   /inventory/movements:
     get:
       summary: Inventory ledger (listinventorymovements)
