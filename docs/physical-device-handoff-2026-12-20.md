@@ -1,5 +1,12 @@
 # La Posta Physical Device Handoff — December 20, 2026
 
+## Post-merge handoff — December 20, 2026
+
+Use the merged-source Android APK from [artifact 17381512841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381512841), produced by [run 50664237786](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237786). SHA-256: `dc302970ff677dc2d0eae900c38e6ca71c8a5b2401d9f73e00e4a544f69aea2c`. The old run 11 artifact is no longer the current receiving-fix APK.
+
+The backend source is merged at [01ff2cdc](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01ff2cdc29ee1043d01f69932922932de4d4b428), and canonical staging health, smoke, database verification, and backup/restore all passed after the merge. Hosted Android inspection [run 50664237790](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237790) is pending. This handoff still requires physical installation, iOS/iPad build/evidence, and the guarded synthetic receiving test before staff use.
+
+
 ## Purpose
 
 This handoff is the gate before staff use the current staging fix. It is staging-only. It does not authorize production writes, real card payments, or store submission. Record each surface with the [physical-device test record template](physical-device-test-record-template.md); a checklist without device/build/evidence metadata is not a pass.

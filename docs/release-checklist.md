@@ -1,5 +1,18 @@
 # La Posta Release Checklist
 
+## Post-merge evidence update — December 20, 2026
+
+The current release evidence is listed in [docs/launch-readiness.md](launch-readiness.md). The receiving reliability update is merged and source-validated, but this remains an internal staging NO-GO until the guarded live write, physical-device evidence, Dana pilot, payment approval, and release approval are complete.
+
+- [x] Retry-safe receiving source integrated in [PR #16](https://github.com/outtaCitylim-source/la-posta-boutique/pull/16), merged at [01ff2cdc](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01ff2cdc29ee1043d01f69932922932de4d4b428).
+- [x] Post-merge CI, staging smoke, database verification, and backup/restore passed: runs [50664237808](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237808), [50664237747](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237747), [50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764), and [50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861).
+- [x] Merged-source Android development APK retained in [artifact 17381512841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381512841).
+- [ ] Guarded live receiving/idempotency/refund/void/closeout evidence. Requires explicit `YES`; not silently run.
+- [ ] iOS physical development build and iPhone/iPad evidence.
+- [ ] Android physical installation and business-flow evidence.
+- [ ] Dana's pilot, real catalog/photos/policies, payment approval, and final release sign-off.
+
+
 This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is the authoritative current status and test-count source. This file records gates; it does not authorize production writes, card activation, or store submission.
 
 ## Current gate state

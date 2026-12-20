@@ -1,5 +1,12 @@
 # La Posta Device-Test Checklist
 
+## Post-merge device baseline — December 20, 2026
+
+The current app source is [01ff2cdc](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01ff2cdc29ee1043d01f69932922932de4d4b428). The merged-source Android development APK is [artifact 17381512841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381512841), built by [run 50664237786](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237786) with SHA-256 `dc302970ff677dc2d0eae900c38e6ca71c8a5b2401d9f73e00e4a544f69aea2c`. Install that artifact for the current Android test; older run 11 artifacts are superseded for this fix.
+
+The hosted Android UI check is [run 50664237790](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237790) and remains pending. Do not mark Android UI evidence until its inspection step and artifact complete. The iOS simulator artifact is not physical-device proof; the physical iPhone/iPad build and device record remain required.
+
+
 This is the required device-testing milestone before the app can be called release-ready. It is staging-only and uses synthetic test data. A green CI job, simulator build, hosted emulator compile, or design preview is not physical-device proof.
 
 Current operator handoff: [[physical-device handoff](physical-device-handoff-2026-12-20.md)](physical-device-handoff-2026-12-20.md). Use the [physical-device test record template](physical-device-test-record-template.md) for one sanitized record per device or browser surface.

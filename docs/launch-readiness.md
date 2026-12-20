@@ -1,5 +1,17 @@
 # Launch Readiness
 
+## Post-merge staging evidence — December 20, 2026
+
+This section supersedes older current-run references below.
+
+- The retry-safe inventory receiving integration is merged into `codex/staging-native-final` at [commit 01ff2cdc](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01ff2cdc29ee1043d01f69932922932de4d4b428) through [PR #16](https://github.com/outtaCitylim-source/la-posta-boutique/pull/16). It adds `POST /inventory/receive`, idempotent `clientRef` handling, the receiving migration, device-persisted pending receipts, and retry/recovery UI.
+- Canonical staging is live at [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The current alias points to a READY staging deployment built from the integrated source; health is 200 with Postgres/schema/durable-store ready, zero missing tables, 11 products, 81 units, and belt price 9890 cents.
+- Post-merge [CI run 50664237808](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237808), [staging smoke 50664237747](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237747), [database verification 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764), and [backup/restore 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) passed. Current artifacts are database [17381262780](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381262780) and backup/restore [17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
+- The merged-source Android development APK passed [run 50664237786](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237786) and is retained as [artifact 17381512841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381512841), SHA-256 `dc302970ff677dc2d0eae900c38e6ca71c8a5b2401d9f73e00e4a544f69aea2c`. This proves packaging from the merged source, not physical-device installation.
+- Hosted Android emulator inspection [run 50664237790](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237790) is still pending; no hosted UI pass is claimed yet.
+- The guarded live receiving/cash/check evidence workflow has not been run. It requires an explicit `YES` confirmation and the existing staging owner test secrets; production and payment providers remain untouched. iOS physical build/device proof and Dana's pilot remain open gates.
+
+
 ## Authority and current decision — December 20, 2026
 
 This document is the single current source of truth for launch status and the automated API test count. README files, the changelog, the release checklist, and dated evidence snapshots summarize or link here. Older Dec. 3, Dec. 7, and Dec. 10 snapshots are historical evidence and do not override this document.

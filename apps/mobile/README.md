@@ -1,5 +1,12 @@
 # La Posta Mobile (Expo)
 
+## Post-merge receiving build state — December 20, 2026
+
+The retry-safe receiving client and API are merged at [01ff2cdc](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01ff2cdc29ee1043d01f69932922932de4d4b428). The current Android development APK is [artifact 17381512841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381512841), from [run 50664237786](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237786), SHA-256 `dc302970ff677dc2d0eae900c38e6ca71c8a5b2401d9f73e00e4a544f69aea2c`. Hosted emulator inspection is still pending; this APK has not yet been installed on a physical Android device.
+
+The API migration, source checks, staging smoke, database verification, and backup/restore passed after merge. Run the guarded live receiving evidence only after explicit `YES` authorization; production and payment providers remain untouched.
+
+
 Stock receipts are retained on the device until the API confirms them, so
 retries reuse the same reference. Apply the receiving migration and deploy the
 updated API before using this flow on staging. If a receipt cannot be retried,

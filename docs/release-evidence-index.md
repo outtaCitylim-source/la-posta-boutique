@@ -1,5 +1,14 @@
 # La Posta Release Evidence Index
 
+## Post-merge current evidence — December 20, 2026
+
+- Source integration: [PR #16](https://github.com/outtaCitylim-source/la-posta-boutique/pull/16), merged commit [01ff2cdc](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01ff2cdc29ee1043d01f69932922932de4d4b428).
+- Canonical staging: [health](https://la-posta-boutique-staging.vercel.app/api/v1/health) is 200 and reports Postgres/schema/durable-store ready, zero missing tables, 11 products, 81 units, belt price 9890 cents.
+- Post-merge checks: [CI 50664237808](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237808), [smoke 50664237747](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237747), [database 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764), and [backup/restore 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) are PASS.
+- Android merged-source APK: [run 50664237786](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237786), [artifact 17381512841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381512841), SHA-256 `dc302970ff677dc2d0eae900c38e6ca71c8a5b2401d9f73e00e4a544f69aea2c).
+- Open gates: guarded live receiving write, hosted emulator inspection, iOS physical build, Android/iOS/iPad/Mac evidence, Dana pilot, payment approval, and release approval.
+
+
 **Current snapshot:** December 19, 2026  
 **Environment:** canonical staging only  
 **Decision:** **NO-GO** for public release and internal Dana pilot until the open gates below are closed.
