@@ -1,6 +1,6 @@
 # Launch Readiness
 
-## Authority and current decision — December 19, 2026
+## Authority and current decision — December 20, 2026
 
 This document is the single current source of truth for launch status and the automated API test count. README files, the changelog, the release checklist, and dated evidence snapshots summarize or link here. Older Dec. 3, Dec. 7, and Dec. 10 snapshots are historical evidence and do not override this document.
 
@@ -15,7 +15,7 @@ This document is the single current source of truth for launch status and the au
 ## Verified staging state
 
 - Branch: codex/staging-native-final.
-- Repository source baseline: [8be6791](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8be679169fe7ca78598ee5909cd522463c86bbad), the latest backend validation baseline; the current hardened native workflow is running from commit `b2e2c95f5be250b5c9dd8dd38199bb05598af822`. Documentation-only follow-up commit [1327002](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1327002d209556c40e796c2ee69e1c19d5f0202c) reconciles the evidence references; production is not the target of these checks.
+- Repository source baseline: [8be6791](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8be679169fe7ca78598ee5909cd522463c86bbad) remains the backend validation baseline; latest mobile visual-token source is [ef6cb9e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/ef6cb9ee2f88286253889fe8da4aea3fb334a49a), and the current branch head contains documentation/evidence follow-ups. The current-source native workflow is [run 33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968); production is not the target of these checks.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
 - [Staging smoke run 50530837970](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50530837970) passed against the canonical alias.
 - Fresh push-triggered checks at this branch head also passed [CI run 989](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50530837851), [staging smoke run 756](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50530837970), [database verification run 12](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922), and [backup/restore run 5](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932).
