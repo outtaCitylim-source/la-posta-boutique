@@ -26,7 +26,7 @@ This handoff is the gate before staff use the current staging fix. It is staging
 4. Connect the device to the Mac and accept the device trust/debugging prompt.
 5. Install the APK with Android Studio or:
    
-       adb install -r la-posta-staging-release.apk
+       adb install -r la-posta-android-development-local.apk
 
 6. Confirm the app shows STAGING and Development build.
 7. Confirm it uses:
