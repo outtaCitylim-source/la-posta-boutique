@@ -336,6 +336,56 @@ describe("money rules", () => {
 });
 
 describe("idempotency + ledger", () => {
+  test("receiving through the legacy adjustment endpoint is rejected without changing stock", async () => {
+    const { call, staffToken, store } = await setup();
+    const result = await call("POST", "/inventory/adjust", {
+      productId: 8, qtyDelta: 3, kind: "receiving", reason: "Shipment",
+    }, staffToken);
+    assert.equal(result.status, 400);
+    assert.equal(await store.stockOf(8), 9);
+  });
+
+  test("receiving is retry-safe, audited once, and rejects reference conflicts", async () => {
+    const { call, staffToken, store } = await setup();
+    const body = { productId: 8, qty: 3, reason: "Approved shipment", clientRef: "receive-1" };
+    const [a, b] = await Promise.all([
+      call("POST", "/inventory/receive", body, staffToken),
+      call("POST", "/inventory/receive", body, staffToken),
+    ]);
+    assert.deepEqual([a.status, b.status].sort(), [200, 201]);
+    const first = a.body as { movement: { id: number; kind: string; reason: string }; balanceAfter: number };
+    const second = b.body as typeof first;
+    assert.equal(first.movement.id, second.movement.id);
+    assert.equal(first.movement.kind, "receiving");
+    assert.equal(first.movement.reason, "Approved shipment");
+    assert.equal(await store.stockOf(8), 12);
+    assert.equal((await store.listMovements(8)).filter((m) => m.kind === "receiving").length, 1);
+    assert.equal((await store.listAuditEvents()).filter((e) => e.action === "inventory.receive").length, 1);
+    const conflict = await call("POST", "/inventory/receive", { ...body, qty: 4 }, staffToken);
+    assert.equal(conflict.status, 409);
+    assert.equal(await store.stockOf(8), 12);
+  });
+
+  test("receiving validates inputs and requires a staff session", async () => {
+    const { call, staffToken, store } = await setup();
+    const good = { productId: 8, qty: 1, clientRef: "receive-default" };
+    assert.equal((await call("POST", "/inventory/receive", good)).status, 401);
+    for (const body of [
+      { ...good, qty: 0 }, { ...good, qty: -1 }, { ...good, qty: 1.5 },
+      { ...good, qty: 2147483648 }, { ...good, qty: undefined },
+      { ...good, productId: undefined }, { ...good, clientRef: "" },
+      { ...good, reason: "" },
+    ]) {
+      assert.equal((await call("POST", "/inventory/receive", body, staffToken)).status, 400);
+    }
+    assert.equal((await call("POST", "/inventory/receive", { ...good, productId: 9999 }, staffToken)).status, 404);
+    const result = await call("POST", "/inventory/receive", good, staffToken);
+    assert.equal(result.status, 201);
+    assert.equal((result.body as { movement: { reason: string }; balanceAfter: number }).movement.reason, "Stock received");
+    assert.equal((result.body as { balanceAfter: number }).balanceAfter, 10);
+    assert.equal(await store.stockOf(8), 10);
+  });
+
   test("duplicate clientRef returns the same sale with 200 and never double-decrements", async () => {
     const { call, ownerToken } = await setup();
     const body = saleBody({ clientRef: "dup-001" });
