@@ -1,19 +1,17 @@
-// La Posta Boutique — brand tokens, matched to Dillon's dark webapp
-// screenshot: black ground, white script, pink/deep/hot, turquoise,
-// blush cards, radius 18. Presentation only — never invent data.
-import { Platform, StyleSheet } from 'react-native';
+// La Posta Boutique — brand tokens (P0).
+// Palette: blush pink + hot pink, turquoise/teal accent, near-black ink.
+// Never invent prices/photos/policies: these tokens are presentation only.
+import { StyleSheet } from 'react-native';
 
 export const colors = {
   hotPink: '#e91e63',
   hotPinkDark: '#c2185b',
-  hot: '#ff2e7e',
   blush: '#fdeef2',
   background: '#fffcfd',
   ink: '#141114',
   inkSoft: '#5c4f56',
   muted: '#8a7a82',
   teal: '#0b7c6e',
-  tealDark: '#095c51',
   tealBright: '#43e0cb',
   white: '#ffffff',
   card: '#ffffff',
@@ -23,11 +21,6 @@ export const colors = {
   warning: '#8a6d00',
   chipBg: '#fdeef2',
   overlay: 'rgba(20,17,20,0.45)',
-  dark: '#0a0a0c',
-  darkPanel: '#171217',
-  darkCard: '#1d161d',
-  greyText: '#b8aeb4',
-  pinkSoft: '#ff7eb0',
 } as const;
 
 export const radius = {
@@ -44,27 +37,16 @@ export const spacing = {
   xl: 32,
 } as const;
 
-// Webapp uses Pinyon Script / Great Vibes / Anton / Archivo. No font files
-// are bundled in the mobile app yet, so use each platform's script face
-// (Apple-first polish, Android equally usable) and heavy system type for
-// the Anton-style display headings. Body is system.
+// Script-style wordmark stack: Expo has no bundled script font, so use the
+// platform script fallbacks first, then a serif fallback. Body is system.
 export const fonts = {
-  script: Platform.select({ ios: 'Snell Roundhand', android: 'cursive', default: 'Georgia' }) as string,
+  script: 'Snell Roundhand, Bradley Hand, cursive, Georgia, serif',
   body: 'System',
   bodyBold: 'System',
 } as const;
 
 export const type = {
-  wordmark: { fontFamily: fonts.script, fontSize: 68, lineHeight: 76, color: colors.white, textShadowColor: 'rgba(255,46,126,0.55)', textShadowRadius: 20, textShadowOffset: { width: 0, height: 0 } },
-  sectionScript: { fontFamily: fonts.script, fontSize: 40, lineHeight: 46, color: colors.hot, textShadowColor: 'rgba(255,46,126,0.4)', textShadowRadius: 14, textShadowOffset: { width: 0, height: 0 } },
-  scriptName: { fontFamily: fonts.script },
-  display: {
-    fontSize: 34,
-    lineHeight: 38,
-    fontWeight: '800' as const,
-    letterSpacing: 0.5,
-    color: colors.ink,
-  },
+  wordmark: { fontFamily: fonts.script, fontSize: 44, color: colors.hotPinkDark },
   h1: { fontSize: 26, fontWeight: '700' as const, color: colors.ink },
   h2: { fontSize: 20, fontWeight: '700' as const, color: colors.ink },
   h3: { fontSize: 17, fontWeight: '700' as const, color: colors.ink },

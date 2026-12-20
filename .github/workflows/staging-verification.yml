@@ -37,10 +37,10 @@ jobs:
       CANONICAL_STAGING_DOMAIN: https://la-posta-boutique-staging.vercel.app
     steps:
       - name: Check out the tested commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -124,7 +124,7 @@ jobs:
 
       - name: Upload backup and verification evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: la-posta-staging-backup-verification-${{ github.run_id }}
           path: artifacts/

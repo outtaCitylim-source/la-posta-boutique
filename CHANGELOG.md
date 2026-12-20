@@ -1,22 +1,83 @@
 # Changelog
-## 0.1.3-docs-ci-reconciliation — 2026-12-10
-- Made docs/launch-readiness.md the authoritative Dec. 10 status for main: CONDITIONAL-GO internal cash/check pilot, NO-GO public launch. The Dec. 3 NO-GO report is historical only and is not a repo authority.
-- Reconciled test counts: npm test = 29 API tests; bun test = 37 aggregate tests across 3 files (29 API + 8 server).
-- Aligned release checklist with P0 reality: payment integrations remain disconnected; Stripe testing is a future conditional gate after Dana signup and explicit approval.
-- Recorded Android EAS development build evidence, iOS physical-build blocker, and the physical-device milestone.
-- Added secret-free CI for API tests/typecheck and mobile typecheck/config/iOS+Android bundle exports. Native EAS builds remain manual.
+
+## 0.1.10-atomic-reservations-and-native-review-fixes — 2026-12-15
+- Made public and staff reservations atomic with their stock holds, with a concurrency regression test proving that simultaneous requests cannot oversell the same inventory.
+- Fixed the EAS pre-install wrapper newline, storefront rendering for supported captured-photo data URIs, numeric product IDs in public reservations, and responsive catalog remounting when the column count changes.
+- Validation: [CI run 49485680615](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49485680615) passed **43/43 API tests**, 0 failures, typecheck, route/isolation guards, Expo config, web export, and mobile validation; [staging smoke run 49485680621](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49485680621) passed Postgres health/schema, 11 products, 81 units, public reads, and protected admin routes.
+
+
+## 0.1.9-mobile-offline-queue-hardening — 2026-12-15
+
+- Moved offline cash/check retry ownership to the app-level provider so a queued sale can retry after staff returns to the app on any screen, not only while Register is mounted.
+- Serialized concurrent queue sync runs, preserved the clientRef on every retry, treated an already-accepted 409 as safe idempotent completion, and left status-0 network failures queued for the next reconnect.
+- Validation for the code change passed in [CI run 49484273436](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49484273436) with 42/42 API tests, typecheck, route guards, Expo config, web export, and mobile validation; [staging smoke run 49484273614](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49484273614) passed.
+
+## 0.1.8-live-inventory-migration-evidence — 2026-12-15
+
+- Applied `db/migrations/20261215_inventory_sync.sql` to the isolated staging database through protected workflow [49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697); the approved seed was preserved and the live schema now verifies two inventory reference columns and two reference indexes.
+- Re-ran backup/restore after the schema change: [run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531), successful attempt 2, retained [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339); source and restored databases both passed the schema and seed invariants.
+- Current authority is [CI run 49478899791](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899791) and [staging smoke run 49478899735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899735), with 42/42 API tests passed and mobile source validation green.
+- Public release remains NO-GO: guarded synthetic write/photo evidence, physical-device evidence, Dana's business-data/pilot approval, payment authorization, and store/release gates remain open.
+
+## 0.1.7-inventory-synchronization-and-atomic-register — 2026-12-15
+
+- Fixed the durable Postgres inventory path so refSaleId and refOrderId are written and returned instead of being dropped.
+- Added the idempotent db/migrations/20261215_inventory_sync.sql migration and documented the exact staging-only migration and verification sequence in docs/inventory-synchronization.md.
+- Made register sale creation plus sale movements, and full refund/void settlement plus restore movements, commit through one Postgres transaction with variant locking against oversell.
+- Added a movement-reference regression test. The new authoritative source run CI 49476637851 passed 42/42 API tests, typecheck, route/isolation guards, Expo config, web export, and mobile validation; staging smoke run 49476637876 passed.
+- Public release remains NO-GO: no production writes, real payment data, App Store submission, or Google Play submission.
+
+## 0.1.6-staging-evidence-and-auth-normalization — 2026-12-15
+
+- Normalized the Expo staff claim/login responses to the mobile `active`/session model instead of exposing the API's `isActive` field directly.
+- Extended the guarded staging evidence verifier to cover a synthetic full refund in addition to cash/check sale math, duplicate-tap idempotency, void cleanup, stock restoration, and closeout.
+- Upgraded the manual-only staging evidence workflow to include synthetic photo persist/reload/restore evidence, serialized runs, explicit `YES` authorization, and sanitized evidence manifests.
+- Recorded the current verification baseline: [CI run 49474801192](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49474801192) and [staging smoke run 49474801237](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49474801237) both passed; the source suite remains 41/41 with 0 failures.
+- Public release remains NO-GO: no production writes, real payment data, App Store submission, or Google Play submission.
+
+
+## 0.1.5-mobile-contract-hardening — 2026-12-15
+
+- Corrected the Expo client to unwrap the server's documented response envelopes for catalog, staff, products, sales, orders, people, books, dashboard, payments, and launch-readiness data.
+- Added normalization for the server's staff/customer/launch-answer field names so Dana's People, Rewards, Money, Today, and Launch Answers screens use the same contract as the API.
+- Separated the public storefront catalog from the authenticated staff catalog. Register and Products now load the full staff catalog, including hidden/draft items, without exposing those items to customers.
+- Current validation is green: [CI run 49471973438](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49471973438) passed API tests, typechecks, EAS/staging guards, Expo config, web export, and mobile TypeScript validation; [staging smoke run 49471973353](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49471973353) passed.
+- Public release remains NO-GO: no production writes, real payment data, App Store submission, or Google Play submission.
+
+## 0.1.4-staging-hardening-refresh — 2026-12-14
+
+- Promoted the canonical current status to [docs/launch-readiness.md](docs/launch-readiness.md).
+- Made the current automated total **41/41 API tests passed, 0 failed** in [CI run 49469386835](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49469386835). Older 23, 29/29, and 37/37 snapshots remain historical.
+- Reconciled the release and device checklists to [staging smoke run 49469386747](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49469386747), the application hardening baseline 07f3434, and the durable Postgres health contract.
+- Added [docs/ios-development-handoff.md](docs/ios-development-handoff.md) with the exact Apple Developer, device-registration, EAS credentials, physical iPhone/iPad build, install, and evidence sequence.
+- Clarified that the prior iOS artifact is Simulator-only and the prior Android artifact is historical packaging evidence; the current-code Android rebuild is blocked by the Expo Free-plan quota until January 1, 2027.
+- Updated the manual EAS workflow default to iOS so a physical-device preparation run does not accidentally request another Android build while that quota is exhausted.
+- Kept all gates staging-only: no production writes, real payment data, App Store submission, or Google Play submission.
+
+## 0.1.3-launch-doc-reconciliation — 2026-12-10
+
+- Made docs/launch-readiness.md the single current authority for launch status and test count.
+- Recorded the then-current CI result as 37/37 API tests passed, 0 failed in [CI run 48490691847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490691847); the canonical staging smoke was [run 48490691874](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48490691874).
+- Clarified that the Dec. 7 29/29 number and older README/API/device counts were historical snapshots, not the current total.
+- Clarified the release gates: P0 is cash/check-first, provider connections remain not_connected, and Stripe testing requires separate Dana/provider test-mode authorization.
+- Added repeatable Expo validate, Android staging-build, and iOS simulator-build commands; CI runs the same mobile validation command before release-readiness claims.
+
 ## 0.1.2-postgres-bootstrap — 2026-12-07
+
 - In-runtime schema bootstrap: PostgresStore applies db/schema.sql on first init when the core tables are missing (api/_lib/schema.ts, generated by scripts/gen-schema-ts.mjs). Idempotent; 42P07 race tolerated; seed still runs only when the business row is absent.
-- /api/v1/health now carries a public read-only `db` probe (products, units, belt price) proving the database is migrated — no PIN needed to verify.
-- Neon la-posta-neon (Free) linked to la-posta-boutique-staging; DATABASE_URL set by the integration. API tests 29/29 (6 new bootstrap tests), bun test 37 aggregate pass across 3 files (29 API + 8 server), typechecks clean.
+- /api/v1/health now carries a public read-only db probe (products, units, belt price) proving the database is migrated — no PIN needed to verify.
+- Neon la-posta-neon (Free) linked to la-posta-boutique-staging; DATABASE_URL set by the integration. Historical snapshot: API tests 29/29 (6 bootstrap tests at that time); superseded current total: 41/41 API tests in the Dec. 14 CI authority.
+
 ## 0.1.0-p0-scaffold — 2026-12-03
-- Scaffold created from Dec 3 ecosystem audit (approved). P0 scope only.
+
+- Scaffold created from Dec. 3 ecosystem audit (approved). P0 scope only.
 - Canonical schema with business_id, roles, consent, inventory ledger, payments.
 - Approved seed: 11 products / 81 units; belt 9890c; 10 prices NULL (blocker).
 - Expo mobile scaffold with placeholder bundle/package IDs (owner to confirm).
 - No AI platform, SaaS layer, full accounting, or offline sync in this release.
+
 ## 0.1.1-spec-alignment — 2026-12-03
-- Added categories + staff_invitations tables; business onboarding keys documented.
-- Added content/extracted.json (stable IDs, source, destination, conflicts).
-- Added offline cash/check queue contract (design only) + tests. Total 8 tests pass.
-- Uploads verified: finish-plan PDF matches MD (80%/offline claims superseded by Manus reconciliation); readiness PDF renders Dec 3 NO-GO report.
+
+- Added categories + staff_invitations tables; added content/extracted.json (stable IDs, source, destination, conflicts).
+- Added offline cash/check queue contract (design only) + tests. Historical snapshot: total 8 tests pass.
+- Uploads verified: finish-plan PDF matches MD (80%/offline claims superseded by Manus reconciliation); readiness PDF renders the Dec. 3 NO-GO report.

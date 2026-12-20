@@ -7,8 +7,9 @@
 // "succeeded". business_id is always 1, server-side — never from the body.
 
 import { randomBytes } from "node:crypto";
-import { taxCents, saleTotal, changeDue } from "../../server/src/money.ts";
-import { balance, assertCanSell } from "../../server/src/ledger.ts";
+import { taxCents, saleTotal, changeDue } from "../../server/src/money.js";
+import { balance, assertCanSell } from "../../server/src/ledger.js";
+import { idString } from "./db.js";
 import {
   BUSINESS_ID,
   CONSENT_TEXT_V1,
@@ -23,8 +24,7 @@ import {
   type PaymentStatus,
   type SaleItem,
   type OrderStatus,
-} from "./store.ts";
-import { idString } from "./db.ts";
+} from "./store.js";
 
 export interface ApiRequest {
   method: string;
@@ -380,6 +380,88 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
       return ok(201, { signup });
     }
 
+    // -- public storefront reads / reserve order -----------------------------
+    // Customer-facing mobile screens intentionally do not carry a staff token.
+    // Keep admin catalog mutation, register, inventory, money, and settings
+    // behind auth; expose only read-only storefront data and reserve creation.
+    if (method === "GET" && segments.length === 1 && segments[0] === "catalog") {
+      const products = await store.listProducts();
+      const withStock = [];
+      for (const p of products) {
+        withStock.push({ ...p, stock: await store.stockOf(p.id) });
+      }
+      return ok(200, { products: withStock.filter((p) => !p.hidden) });
+    }
+
+    if (method === "GET" && segments.length === 1 && segments[0] === "business") {
+      return ok(200, { business: await store.getBusiness() });
+    }
+
+    if (method === "GET" && segments.length === 1 && segments[0] === "settings") {
+      return ok(200, { settings: await store.getSettings(), launchAnswers: await store.getLaunchAnswers() });
+    }
+
+    if (method === "GET" && segments.length === 1 && segments[0] === "looks") {
+      const looks = await store.listLooks();
+      const products = await store.listProducts();
+      const byId = new Map(products.map((p) => [idString(p.id), p]));
+      return ok(200, {
+        looks: looks.map((l) => ({
+          ...l,
+          products: l.productIds.map((id) => byId.get(idString(id))).filter(Boolean),
+        })),
+      });
+    }
+
+    if (method === "POST" && segments.length === 1 && segments[0] === "orders") {
+      const b = bodyObj(req);
+      const clientRef = optStr(b.clientRef, 200);
+      if (clientRef) {
+        const existing = await store.findOrderByClientRef(clientRef);
+        if (existing) return ok(200, { order: existing, duplicate: true });
+      }
+      const { items, subtotalCents } = await validateItems(store, b.items);
+      const settings = await store.getSettings();
+      // Public customers cannot apply internal discounts. Discounts require a
+      // staff-controlled, validated eligibility path and are never accepted from
+      // the unauthenticated request body.
+      const discountPct = 0;
+      const discountCents = Math.min(Math.round((subtotalCents * discountPct) / 100), subtotalCents);
+      const { taxCents: tax, totalCents } = saleTotal(subtotalCents, discountCents, settings.taxRatePct);
+      const fulfillment = b.fulfillment === "delivery" || b.fulfillment === "shipping" ? b.fulfillment : "pickup";
+      const customerName = optStr(b.customerName, 120);
+      const customerPhone = optStr(b.customerPhone, 40);
+      // Never trust an internal customerId from an unauthenticated public
+      // reservation. A phone lookup/create below is the only public association.
+      let customerId: number | null = null;
+      if (customerPhone) {
+        const existingCustomer = await store.findCustomerByPhone(customerPhone);
+        const customer = existingCustomer ?? await store.saveCustomer({ name: customerName ?? "Customer", phone: customerPhone });
+        customerId = customer.id;
+      }
+      const created = await store.createOrderIfNew({
+        clientRef,
+        customerId,
+        customerName,
+        customerPhone,
+        status: "new",
+        fulfillment,
+        method: "pay_in_store",
+        paymentStatus: "pending",
+        subtotalCents,
+        discountCents,
+        taxCents: tax,
+        totalCents,
+        items,
+      });
+      if (!created.created) {
+        return ok(200, { order: created.order, duplicate: true });
+      }
+      const order = created.order;
+      await audit(store, null, "order.place", { orderId: order.id, totalCents });
+      return ok(201, { order, duplicate: false });
+    }
+
     // -- everything below requires a staff session ----------------------------
     const staff = await authStaff(req, store);
 
@@ -457,8 +539,17 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         const id = asId(segments[1]);
         if (method === "POST") {
           const b = bodyObj(req);
-          // Accept imageKey only — no binary upload in P0.
-          const imageKey = reqStr(b.imageKey, "imageKey", 500);
+          // P0 media is intentionally bounded and database-backed: the
+          // client sends a compressed JPEG data URI, which is persisted in
+          // media_assets. HTTPS image URLs remain accepted for later storage
+          // adapters, but arbitrary strings are rejected.
+          const imageKey = reqStr(b.imageKey, "imageKey", 2_000_000);
+          if (
+            !imageKey.startsWith("https://") &&
+            !/^data:image\/(jpeg|jpg|png);base64,[A-Za-z0-9+/=]+$/.test(imageKey)
+          ) {
+            throw err(400, "BAD_IMAGE", "Photo must be an HTTPS URL or a base64 image data URI.");
+          }
           const updated = await store.setProductPhoto(id, imageKey);
           if (!updated) throw err(404, "PRODUCT_NOT_FOUND", "No such product.");
           await audit(store, staff, "product.photo_set", { productId: id });
@@ -574,7 +665,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
             throw err(400, "INSUFFICIENT_TENDER", "Tendered amount is less than the total.");
           }
         }
-        const sale = await store.createSale({
+        const created = await store.createSaleWithInventory({
           clientRef,
           method,
           paymentStatus,
@@ -592,8 +683,11 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           status: "completed",
           refundedCents: 0,
           createdBy: staff.id,
-        });
-        await decrementForSale(store, sale.id, items, staff.id);
+        }, staff.id);
+        if (!created.created) {
+          return ok(200, { sale: created.sale, duplicate: true });
+        }
+        const sale = created.sale;
         await audit(store, staff, "sale.complete", {
           saleId: sale.id,
           receiptNumber: sale.receiptNumber,
@@ -617,15 +711,18 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           throw err(400, "REFUND_TOO_LARGE", `Only ${refundable} cents remain refundable on this sale.`);
         }
         const full = amountCents === sale.totalCents && sale.refundedCents === 0;
-        if (full) {
-          // Full refund restores stock (ledger-only).
-          await restoreForSale(store, sale.id, sale.items, `Full refund of ${sale.receiptNumber}`, staff.id);
-        }
-        const updated = (await store.updateSale(id, {
-          refundedCents: sale.refundedCents + amountCents,
-          status: sale.refundedCents + amountCents >= sale.totalCents ? "refunded" : sale.status,
-          paymentStatus: "refunded" as PaymentStatus,
-        }))!;
+        const updated = (await store.settleSale(
+          id,
+          {
+            refundedCents: sale.refundedCents + amountCents,
+            status: sale.refundedCents + amountCents >= sale.totalCents ? "refunded" : sale.status,
+            paymentStatus: "refunded" as PaymentStatus,
+          },
+          full ? sale.items : [],
+          full,
+          `Full refund of ${sale.receiptNumber}`,
+          staff.id,
+        ))!;
         await audit(store, staff, "sale.refund", {
           saleId: id,
           amountCents,
@@ -642,11 +739,17 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         if (!sale) throw err(404, "SALE_NOT_FOUND", "No such sale.");
         if (sale.status === "voided") throw err(409, "ALREADY_VOIDED", "Sale is already voided.");
         if (sale.status === "refunded") throw err(409, "ALREADY_REFUNDED", "A refunded sale cannot be voided.");
-        await restoreForSale(store, sale.id, sale.items, `Void of ${sale.receiptNumber}`, staff.id);
-        const updated = (await store.updateSale(id, {
-          status: "voided",
-          paymentStatus: "voided" as PaymentStatus,
-        }))!;
+        const updated = (await store.settleSale(
+          id,
+          {
+            status: "voided",
+            paymentStatus: "voided" as PaymentStatus,
+          },
+          sale.items,
+          true,
+          `Void of ${sale.receiptNumber}`,
+          staff.id,
+        ))!;
         await audit(store, staff, "sale.void", { saleId: id, reason: optStr(b.reason, 300) });
         return ok(200, { sale: updated });
       }
@@ -666,7 +769,9 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         const discountCents = Math.min(Math.round((subtotalCents * discountPct) / 100), subtotalCents);
         const { taxCents: tax, totalCents } = saleTotal(subtotalCents, discountCents, settings.taxRatePct);
         const fulfillment = b.fulfillment === "delivery" || b.fulfillment === "shipping" ? b.fulfillment : "pickup";
-        const order = await store.createOrder({
+        const clientRef = optStr(b.clientRef, 200);
+        const created = await store.createOrderIfNew({
+          clientRef,
           customerId: b.customerId == null ? null : reqInt(b.customerId, "customerId"),
           customerName: optStr(b.customerName, 120),
           status: "new",
@@ -678,22 +783,13 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           taxCents: tax,
           totalCents,
           items,
-        });
-        // Reserve stock via hold movements (ledger-only).
-        for (const it of items) {
-          if (it.productId == null) continue;
-          await store.addMovement({
-            productId: it.productId,
-            kind: "hold",
-            qtyDelta: -it.qty,
-            reason: `Order #${order.id} reserve`,
-            refSaleId: null,
-            refOrderId: order.id,
-            createdBy: staff.id,
-          });
+        }, staff.id);
+        if (!created.created) {
+          return ok(200, { order: created.order, duplicate: true });
         }
+        const order = created.order;
         await audit(store, staff, "order.place", { orderId: order.id, totalCents });
-        return ok(201, { order });
+        return ok(201, { order, duplicate: false });
       }
       if (method === "POST" && segments.length === 3 && segments[2] === "status") {
         const id = asId(segments[1]);
@@ -988,7 +1084,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           movements.map((m) => ({
             variantId: m.productId,
             // server/src/ledger.ts has no receiving/recount kinds; they map
-            // to adjustment/correction there (same as the Postgres adapter).
+            // to adjustment/correction for that legacy ledger calculation.
             kind: (m.kind === "receiving" ? "adjustment" : m.kind === "recount" ? "correction" : m.kind) as
               | "opening"
               | "sale"

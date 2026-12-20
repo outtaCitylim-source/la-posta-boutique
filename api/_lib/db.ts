@@ -30,8 +30,9 @@
 //   schema tender card_external; payment status stays truthful (recorded).
 // - A register sale is stored as an orders row + a payments row + a
 //   receipts row (receipt_text holds tendered/change/clientRef as JSON).
-// - Staff sessions (Bearer tokens) stay in memory even in Postgres mode:
-//   a restart signs everyone out. PINs are scrypt hashes in users.password_hash.
+// - Staff sessions (Bearer tokens) are stored as SHA-256 token hashes in
+//   Postgres, so a Vercel instance restart does not silently sign staff out.
+//   Raw tokens are returned only at login and never stored or logged.
 // - One product_variant per product (sku LP-<product id>); stock is the
 //   inventory_movements ledger balance, exactly like the memory store.
 
@@ -55,7 +56,12 @@ import {
   type Session,
   type Device,
   type Sale,
+  type SaleItem,
+  type NewSale,
+  type SaleCreateResult,
   type Order,
+  type NewOrder,
+  type OrderCreateResult,
   type OrderStatus,
   type Customer,
   type Signup,
@@ -66,9 +72,10 @@ import {
   type Hold,
   type Alert,
   type Expense,
-} from "./store.ts";
-import { SEED_APPROVED } from "./seed.ts";
-import { CORE_SCHEMA_SQL } from "./schema.ts";
+} from "./store.js";
+import { SEED_APPROVED } from "./seed.js";
+import { CORE_SCHEMA_SQL } from "./schema.js";
+import { createHash } from "node:crypto";
 
 /** PostgreSQL BIGINT values may arrive from node-postgres as strings. */
 export type DbId = string | number | bigint;
@@ -94,12 +101,34 @@ function apiId(value: unknown): number {
   return id;
 }
 
+type QueryResult = { rows: Record<string, unknown>[] };
+type QueryRunner = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
+type PoolClientLike = {
+  query: (text: string, params?: unknown[]) => Promise<QueryResult>;
+  release: () => void;
+};
 type PoolLike = {
-  query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
+  query: (text: string, params?: unknown[]) => Promise<QueryResult>;
+  connect?: () => Promise<PoolClientLike>;
   end: () => Promise<void>;
+  on?: (event: "error", listener: (error: Error) => void) => void;
 };
 
+const INVENTORY_SYNC_MIGRATION = `
+-- Additive inventory synchronization alignment. Safe on fresh and existing staging DBs.
+ALTER TABLE inventory_movements ADD COLUMN IF NOT EXISTS ref_sale_id BIGINT;
+CREATE INDEX IF NOT EXISTS inventory_movements_sale_ref_idx ON inventory_movements(business_id, ref_sale_id);
+CREATE INDEX IF NOT EXISTS inventory_movements_order_ref_idx ON inventory_movements(business_id, ref_order_id);
+`;
+
 const AUX_SCHEMA = `
+CREATE TABLE IF NOT EXISTS staff_sessions (
+  business_id BIGINT NOT NULL REFERENCES businesses(id),
+  token_hash TEXT PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id),
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS staff_sessions_expiry_idx ON staff_sessions(business_id, expires_at);
 CREATE TABLE IF NOT EXISTS tasks (
   id BIGSERIAL PRIMARY KEY, business_id BIGINT NOT NULL REFERENCES businesses(id),
   title TEXT NOT NULL, done BOOLEAN NOT NULL DEFAULT false,
@@ -187,10 +216,13 @@ function saleMethodFromDb(tender: string, orderMethod: string | null): Sale["met
   return tender as Sale["method"];
 }
 
+function sessionTokenHash(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
 export class PostgresStore implements Store {
   readonly mode = "postgres" as const;
   private pool: PoolLike;
-  private sessions = new Map<string, Session>();
   private ready: Promise<void>;
 
   constructor(pool: PoolLike) {
@@ -204,22 +236,45 @@ export class PostgresStore implements Store {
     return res.rows;
   }
 
-  /** Bootstrap the core schema if missing, create aux tables, and seed business 1 from db/seed-approved.json if empty. */
+  private async withTransaction<T>(fn: (query: QueryRunner) => Promise<T>): Promise<T> {
+    await this.ready;
+    if (!this.pool.connect) throw new Error("TRANSACTIONS_UNAVAILABLE");
+    const client = await this.pool.connect();
+    const query: QueryRunner = async (text, params = []) => (await client.query(text, params)).rows;
+    try {
+      await query("BEGIN");
+      const result = await fn(query);
+      await query("COMMIT");
+      return result;
+    } catch (error) {
+      try {
+        await query("ROLLBACK");
+      } catch {
+        // Preserve the original failure.
+      }
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  /** Bootstrap the core schema if missing, create aux tables, and seed business 1. */
   private async init(): Promise<void> {
-    // In-runtime schema bootstrap: apply db/schema.sql only when the core
-    // tables are absent (fresh Neon database). Never runs on a migrated DB.
+    // Fresh Neon databases may be empty and integration-managed credentials
+    // are not readable outside the runtime. Apply the embedded canonical
+    // schema exactly once when the core table is absent.
     const probe = await this.pool.query("SELECT to_regclass('public.businesses') AS t");
     if (probe.rows[0]?.t == null) {
       try {
         await this.pool.query(CORE_SCHEMA_SQL);
-      } catch (e) {
-        // A concurrent cold start may have applied the schema first; only
-        // tolerate duplicate-table, rethrow anything else.
-        const code = (e as { code?: string })?.code;
-        if (code !== "42P07") throw e;
+      } catch (error) {
+        // Two cold starts can race. Only duplicate-table is safe to ignore.
+        const code = (error as { code?: string })?.code;
+        if (code !== "42P07") throw error;
       }
     }
     await this.pool.query(AUX_SCHEMA);
+    await this.pool.query(INVENTORY_SYNC_MIGRATION);
     const existing = await this.pool.query("SELECT id FROM businesses WHERE id = $1", [BUSINESS_ID]);
     if (existing.rows.length > 0) return;
     const seed = SEED_APPROVED as unknown as {
@@ -504,13 +559,13 @@ export class PostgresStore implements Store {
   async listMovements(productId?: number | null): Promise<Movement[]> {
     const rows = productId
       ? await this.q(
-          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.created_by, m.created_at, v.product_id
+          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.ref_sale_id, m.ref_order_id, m.created_by, m.created_at, v.product_id
            FROM inventory_movements m JOIN product_variants v ON v.id=m.variant_id
            WHERE m.business_id=$1 AND v.product_id=$2 ORDER BY m.id DESC`,
           [BUSINESS_ID, productId],
         )
       : await this.q(
-          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.created_by, m.created_at, v.product_id
+          `SELECT m.id, m.kind, m.qty_delta, m.reason, m.ref_sale_id, m.ref_order_id, m.created_by, m.created_at, v.product_id
            FROM inventory_movements m JOIN product_variants v ON v.id=m.variant_id
            WHERE m.business_id=$1 ORDER BY m.id DESC`,
           [BUSINESS_ID],
@@ -522,18 +577,31 @@ export class PostgresStore implements Store {
       kind: toMovementKind(r.kind as string),
       qtyDelta: r.qty_delta as number,
       reason: (r.reason as string | null) ?? null,
-      refSaleId: null,
-      refOrderId: null,
+      refSaleId: r.ref_sale_id == null ? null : Number(r.ref_sale_id),
+      refOrderId: r.ref_order_id == null ? null : Number(r.ref_order_id),
       createdBy: r.created_by == null ? null : apiId(r.created_by),
       createdAt: new Date(r.created_at as string).toISOString(),
     }));
   }
-  async addMovement(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<Movement> {
-    const vid = await this.variantIdFor(m.productId);
-    if (!vid) throw new Error("PRODUCT_NOT_FOUND");
-    const rows = await this.q(
-      "INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason, created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, created_at",
-      [BUSINESS_ID, vid, m.kind, m.qtyDelta, m.reason, m.createdBy],
+  private async insertMovementWithQuery(
+    query: QueryRunner,
+    m: Omit<Movement, "id" | "businessId" | "createdAt">,
+  ): Promise<Movement> {
+    const variants = await query(
+      "SELECT id FROM product_variants WHERE business_id=$1 AND product_id=$2 ORDER BY id LIMIT 1 FOR UPDATE",
+      [BUSINESS_ID, m.productId],
+    );
+    if (!variants.length) throw new Error("PRODUCT_NOT_FOUND");
+    const vid = variants[0].id as number;
+    const balances = await query(
+      "SELECT COALESCE(SUM(qty_delta),0) AS total FROM inventory_movements WHERE business_id=$1 AND variant_id=$2",
+      [BUSINESS_ID, vid],
+    );
+    const balance = Number(balances[0]?.total ?? 0);
+    if (balance + m.qtyDelta < 0) throw new Error("OUT_OF_STOCK");
+    const rows = await query(
+      "INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason, ref_order_id, ref_sale_id, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id, created_at",
+      [BUSINESS_ID, vid, m.kind, m.qtyDelta, m.reason, m.refOrderId, m.refSaleId, m.createdBy],
     );
     return {
       ...m,
@@ -584,6 +652,10 @@ export class PostgresStore implements Store {
     };
   }
 
+  async addMovement(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<Movement> {
+    return this.withTransaction((query) => this.insertMovementWithQuery(query, m));
+  }
+
   // -- staff / sessions / devices ---------------------------------------------------
   async listStaff(): Promise<StaffPlace[]> {
     const rows = await this.q("SELECT id FROM users WHERE business_id=$1 AND kind='staff' ORDER BY id", [BUSINESS_ID]);
@@ -625,20 +697,35 @@ export class PostgresStore implements Store {
       staffId,
       expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
     };
-    this.sessions.set(session.token, session);
+    await this.q(
+      "INSERT INTO staff_sessions (business_id, token_hash, user_id, expires_at) VALUES ($1,$2,$3,$4)",
+      [BUSINESS_ID, sessionTokenHash(session.token), staffId, session.expiresAt],
+    );
     return { ...session };
   }
   async getSession(token: string): Promise<Session | null> {
-    const s = this.sessions.get(token);
-    if (!s) return null;
-    if (new Date(s.expiresAt).getTime() < Date.now()) {
-      this.sessions.delete(token);
+    const rows = await this.q(
+      "SELECT user_id, expires_at FROM staff_sessions WHERE business_id=$1 AND token_hash=$2 AND expires_at > now() LIMIT 1",
+      [BUSINESS_ID, sessionTokenHash(token)],
+    );
+    if (!rows.length) {
+      await this.q(
+        "DELETE FROM staff_sessions WHERE business_id=$1 AND token_hash=$2",
+        [BUSINESS_ID, sessionTokenHash(token)],
+      );
       return null;
     }
-    return { ...s };
+    return {
+      token,
+      staffId: Number(rows[0].user_id),
+      expiresAt: new Date(rows[0].expires_at as string).toISOString(),
+    };
   }
   async revokeSession(token: string): Promise<void> {
-    this.sessions.delete(token);
+    await this.q(
+      "DELETE FROM staff_sessions WHERE business_id=$1 AND token_hash=$2",
+      [BUSINESS_ID, sessionTokenHash(token)],
+    );
   }
   async listDevices(): Promise<Device[]> {
     const rows = await this.q("SELECT id, user_id, label, platform, app_version, last_activity_at, is_active FROM device_registrations WHERE business_id=$1 ORDER BY id DESC", [BUSINESS_ID]);
@@ -734,18 +821,25 @@ export class PostgresStore implements Store {
 
   async findSaleByClientRef(clientRef: string): Promise<Sale | null> {
     const rows = await this.q(
-      "SELECT order_id FROM receipts WHERE business_id=$1 AND receipt_text LIKE $2 ORDER BY id DESC LIMIT 1",
-      [BUSINESS_ID, `%"clientRef":"${clientRef.replace(/"/g, "")}"%`],
+      "SELECT id AS order_id FROM orders WHERE business_id=$1 AND idempotency_key=$2 LIMIT 1",
+      [BUSINESS_ID, clientRef],
     );
     if (!rows.length) return null;
     return this.saleFromOrder(rows[0].order_id as number);
   }
-  async createSale(s: Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">): Promise<Sale> {
+  async createSaleIfNew(s: NewSale): Promise<SaleCreateResult> {
+    const clientRef = s.clientRef ?? `sale-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
     const orderRows = await this.q(
       `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
-       VALUES ($1,$2,'completed','pickup',$3,$4,$5,$6,$7) RETURNING id, created_at`,
-      [BUSINESS_ID, s.customerId, s.subtotalCents, s.discountCents, s.taxCents, s.totalCents, s.clientRef ?? `sale-${Date.now()}-${Math.floor(Math.random() * 1e6)}`],
+       VALUES ($1,$2,'completed','pickup',$3,$4,$5,$6,$7)
+       ON CONFLICT (business_id,idempotency_key) DO NOTHING RETURNING id, created_at`,
+      [BUSINESS_ID, s.customerId, s.subtotalCents, s.discountCents, s.taxCents, s.totalCents, clientRef],
     );
+    if (!orderRows.length) {
+      const existing = await this.findSaleByClientRef(clientRef);
+      if (existing) return { sale: existing, created: false };
+      throw new Error("SALE_IDEMPOTENCY_CONFLICT");
+    }
     const orderId = orderRows[0].id as number;
     for (const it of s.items) {
       const vid = it.productId == null ? null : await this.variantIdFor(it.productId);
@@ -756,15 +850,80 @@ export class PostgresStore implements Store {
     }
     await this.q(
       "INSERT INTO payments (business_id, order_id, tender, status, amount_cents, check_number, idempotency_key) VALUES ($1,$2,$3,$4,$5,$6,$7)",
-      [BUSINESS_ID, orderId, toDbTender(s.method), s.paymentStatus, s.totalCents, s.checkNumber, s.clientRef ?? `pay-${orderId}`],
+      [BUSINESS_ID, orderId, toDbTender(s.method), s.paymentStatus, s.totalCents, s.checkNumber, clientRef],
     );
     await this.q("INSERT INTO receipts (business_id, order_id, receipt_text) VALUES ($1,$2,$3)", [
       BUSINESS_ID,
       orderId,
-      JSON.stringify({ tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef: s.clientRef, method: s.method }),
+      JSON.stringify({ tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef, method: s.method }),
     ]);
-    return (await this.saleFromOrder(orderId))!;
+    return { sale: (await this.saleFromOrder(orderId))!, created: true };
   }
+
+  async createSaleWithInventory(s: NewSale, actorStaffId: number | null): Promise<SaleCreateResult> {
+    const clientRef = s.clientRef ?? `sale-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+    const outcome = await this.withTransaction(async (query) => {
+      const orderRows = await query(
+        `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
+         VALUES ($1,$2,'completed','pickup',$3,$4,$5,$6,$7)
+         ON CONFLICT (business_id,idempotency_key) DO NOTHING RETURNING id`,
+        [BUSINESS_ID, s.customerId, s.subtotalCents, s.discountCents, s.taxCents, s.totalCents, clientRef],
+      );
+      if (!orderRows.length) {
+        const existingRows = await query(
+          "SELECT id FROM orders WHERE business_id=$1 AND idempotency_key=$2 LIMIT 1",
+          [BUSINESS_ID, clientRef],
+        );
+        if (!existingRows.length) throw new Error("SALE_IDEMPOTENCY_CONFLICT");
+        return { orderId: existingRows[0].id as number, created: false };
+      }
+      const orderId = orderRows[0].id as number;
+      for (const it of s.items) {
+        const variants = it.productId == null
+          ? []
+          : await query(
+              "SELECT id FROM product_variants WHERE business_id=$1 AND product_id=$2 ORDER BY id LIMIT 1",
+              [BUSINESS_ID, it.productId],
+            );
+        const variantId = variants.length ? (variants[0].id as number) : null;
+        await query(
+          "INSERT INTO order_items (business_id, order_id, variant_id, product_name, size, qty, price_cents, tax_rate) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
+          [BUSINESS_ID, orderId, variantId, it.productName, it.size, it.qty, it.priceCents, 0.0825],
+        );
+      }
+      await query(
+        "INSERT INTO payments (business_id, order_id, tender, status, amount_cents, check_number, idempotency_key) VALUES ($1,$2,$3,$4,$5,$6,$7)",
+        [BUSINESS_ID, orderId, toDbTender(s.method), s.paymentStatus, s.totalCents, s.checkNumber, clientRef],
+      );
+      await query(
+        "INSERT INTO receipts (business_id, order_id, receipt_text) VALUES ($1,$2,$3)",
+        [
+          BUSINESS_ID,
+          orderId,
+          JSON.stringify({ tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef, method: s.method }),
+        ],
+      );
+      for (const it of s.items) {
+        if (it.productId == null) continue;
+        await this.insertMovementWithQuery(query, {
+          productId: it.productId,
+          kind: "sale",
+          qtyDelta: -it.qty,
+          reason: `Sale ${orderId}`,
+          refSaleId: orderId,
+          refOrderId: null,
+          createdBy: actorStaffId,
+        });
+      }
+      return { orderId, created: true };
+    });
+    return { sale: (await this.saleFromOrder(outcome.orderId))!, created: outcome.created };
+  }
+
+  async createSale(s: NewSale): Promise<Sale> {
+    return (await this.createSaleIfNew(s)).sale;
+  }
+
   async getSale(id: number): Promise<Sale | null> {
     return this.saleFromOrder(id);
   }
@@ -794,10 +953,67 @@ export class PostgresStore implements Store {
     return this.saleFromOrder(id);
   }
 
+  async settleSale(
+    id: number,
+    patch: Partial<Sale>,
+    items: SaleItem[],
+    restoreInventory: boolean,
+    reason: string,
+    actorStaffId: number | null,
+  ): Promise<Sale | null> {
+    await this.withTransaction(async (query) => {
+      const orderRows = await query(
+        "SELECT id FROM orders WHERE business_id=$1 AND id=$2 FOR UPDATE",
+        [BUSINESS_ID, id],
+      );
+      if (!orderRows.length) throw new Error("SALE_NOT_FOUND");
+      if (restoreInventory) {
+        for (const item of items) {
+          if (item.productId == null) continue;
+          await this.insertMovementWithQuery(query, {
+            productId: item.productId,
+            kind: "return",
+            qtyDelta: item.qty,
+            reason,
+            refSaleId: id,
+            refOrderId: null,
+            createdBy: actorStaffId,
+          });
+        }
+      }
+      if (patch.paymentStatus) {
+        await query(
+          "UPDATE payments SET status=$1 WHERE business_id=$2 AND order_id=$3",
+          [patch.paymentStatus, BUSINESS_ID, id],
+        );
+      }
+      if (patch.refundedCents != null) {
+        const pays = await query(
+          "SELECT id FROM payments WHERE business_id=$1 AND order_id=$2 ORDER BY id LIMIT 1 FOR UPDATE",
+          [BUSINESS_ID, id],
+        );
+        if (pays.length) {
+          const existing = await query(
+            "SELECT COALESCE(SUM(amount_cents),0) AS total FROM refunds WHERE business_id=$1 AND payment_id=$2",
+            [BUSINESS_ID, pays[0].id],
+          );
+          const delta = patch.refundedCents - Number(existing[0].total);
+          if (delta > 0) {
+            await query(
+              "INSERT INTO refunds (business_id, payment_id, amount_cents, reason) VALUES ($1,$2,$3,$4)",
+              [BUSINESS_ID, pays[0].id, delta, "Refund"],
+            );
+          }
+        }
+      }
+    });
+    return this.saleFromOrder(id);
+  }
+
   // -- orders (reserve / pay-in-store) ---------------------------------------------------
   private async orderFromRow(id: number): Promise<Order | null> {
     const rows = await this.q(
-      "SELECT id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, created_at FROM orders WHERE business_id=$1 AND id=$2",
+      "SELECT o.id, o.customer_id, c.name AS customer_name, c.phone AS customer_phone, o.status, o.fulfillment, o.subtotal_cents, o.discount_cents, o.tax_cents, o.total_cents, o.idempotency_key, o.created_at FROM orders o LEFT JOIN customers c ON c.business_id=o.business_id AND c.id=o.customer_id WHERE o.business_id=$1 AND o.id=$2",
       [BUSINESS_ID, id],
     );
     if (!rows.length) return null;
@@ -830,8 +1046,10 @@ export class PostgresStore implements Store {
     return {
       id: o.id as number,
       businessId: BUSINESS_ID,
+      clientRef: (o.idempotency_key as string | null) ?? null,
       customerId: (o.customer_id as number | null) ?? null,
-      customerName: null,
+      customerName: (o.customer_name as string | null) ?? null,
+      customerPhone: (o.customer_phone as string | null) ?? null,
       status: o.status as OrderStatus,
       fulfillment: (o.fulfillment as Order["fulfillment"]) ?? "pickup",
       method: extra.method ? (extra.method as Order["method"]) : pays.length ? saleMethodFromDb(pays[0].tender as string, null) : null,
@@ -844,27 +1062,76 @@ export class PostgresStore implements Store {
       createdAt: new Date(o.created_at as string).toISOString(),
     };
   }
-  async createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order> {
-    const rows = await this.q(
-      `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-      [BUSINESS_ID, o.customerId, o.status, o.fulfillment, o.subtotalCents, o.discountCents, o.taxCents, o.totalCents, `order-${Date.now()}-${Math.floor(Math.random() * 1e6)}`],
-    );
-    const id = rows[0].id as number;
-    for (const it of o.items) {
-      const vid = it.productId == null ? null : await this.variantIdFor(it.productId);
-      await this.q(
-        "INSERT INTO order_items (business_id, order_id, variant_id, product_name, size, qty, price_cents, tax_rate) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
-        [BUSINESS_ID, id, vid, it.productName, it.size, it.qty, it.priceCents, 0.0825],
-      );
-    }
-    await this.q(
-      "INSERT INTO payments (business_id, order_id, tender, status, amount_cents, idempotency_key) VALUES ($1,$2,'pay_in_store','pending',$3,$4)",
-      [BUSINESS_ID, id, o.totalCents, `pay-${id}`],
-    );
-    await this.q("INSERT INTO receipts (business_id, order_id, receipt_text) VALUES ($1,$2,$3)", [BUSINESS_ID, id, JSON.stringify({ method: o.method })]);
-    return (await this.orderFromRow(id))!;
+  async findOrderByClientRef(clientRef: string): Promise<Order | null> {
+    const rows = await this.q("SELECT id FROM orders WHERE business_id=$1 AND idempotency_key=$2 LIMIT 1", [BUSINESS_ID, clientRef]);
+    return rows.length ? this.orderFromRow(rows[0].id as number) : null;
   }
+  async createOrderIfNew(o: NewOrder, actorStaffId: number | null = null): Promise<OrderCreateResult> {
+    const clientRef = o.clientRef ?? `order-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+    const outcome = await this.withTransaction(async (query) => {
+      const rows = await query(
+        `INSERT INTO orders (business_id, customer_id, status, fulfillment, subtotal_cents, discount_cents, tax_cents, total_cents, idempotency_key)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+         ON CONFLICT (business_id,idempotency_key) DO NOTHING RETURNING id`,
+        [BUSINESS_ID, o.customerId, o.status, o.fulfillment, o.subtotalCents, o.discountCents, o.taxCents, o.totalCents, clientRef],
+      );
+      if (!rows.length) {
+        const existing = await query(
+          "SELECT id FROM orders WHERE business_id=$1 AND idempotency_key=$2 LIMIT 1",
+          [BUSINESS_ID, clientRef],
+        );
+        if (existing.length) return { orderId: existing[0].id as number, created: false };
+        throw new Error("ORDER_IDEMPOTENCY_CONFLICT");
+      }
+
+      const id = rows[0].id as number;
+      for (const it of o.items) {
+        const variants = it.productId == null
+          ? []
+          : await query(
+              "SELECT id FROM product_variants WHERE business_id=$1 AND product_id=$2 ORDER BY id LIMIT 1",
+              [BUSINESS_ID, it.productId],
+            );
+        const vid = variants.length ? (variants[0].id as number) : null;
+        await query(
+          "INSERT INTO order_items (business_id, order_id, variant_id, product_name, size, qty, price_cents, tax_rate) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
+          [BUSINESS_ID, id, vid, it.productName, it.size, it.qty, it.priceCents, 0.0825],
+        );
+      }
+      await query(
+        "INSERT INTO payments (business_id, order_id, tender, status, amount_cents, idempotency_key) VALUES ($1,$2,'pay_in_store','pending',$3,$4)",
+        [BUSINESS_ID, id, o.totalCents, `pay-${id}`],
+      );
+      await query(
+        "INSERT INTO receipts (business_id, order_id, receipt_text) VALUES ($1,$2,$3)",
+        [BUSINESS_ID, id, JSON.stringify({ method: o.method })],
+      );
+
+      // Lock each variant in a stable order so concurrent reservations cannot
+      // oversell or deadlock when two requests contain multiple products.
+      const holdItems = o.items
+        .filter((item) => item.productId != null)
+        .sort((left, right) => (left.productId ?? 0) - (right.productId ?? 0));
+      for (const it of holdItems) {
+        await this.insertMovementWithQuery(query, {
+          productId: it.productId!,
+          kind: "hold",
+          qtyDelta: -it.qty,
+          reason: `Order #${id} reserve`,
+          refSaleId: null,
+          refOrderId: id,
+          createdBy: actorStaffId,
+        });
+      }
+      return { orderId: id, created: true };
+    });
+    return { order: (await this.orderFromRow(outcome.orderId))!, created: outcome.created };
+  }
+
+  async createOrder(o: NewOrder): Promise<Order> {
+    return (await this.createOrderIfNew(o)).order;
+  }
+
   async getOrder(id: number): Promise<Order | null> {
     return this.orderFromRow(id);
   }
@@ -1154,7 +1421,7 @@ function defaultSettings(): Settings {
 export async function getStore(): Promise<Store> {
   const url = process.env.DATABASE_URL;
   if (!url) {
-    const { MemoryStore } = await import("./store.ts");
+    const { MemoryStore } = await import("./store.js");
     return new MemoryStore();
   }
   // pg is imported lazily so the memory path never needs the dependency.
@@ -1163,5 +1430,8 @@ export async function getStore(): Promise<Store> {
   };
   const PoolCtor = pg.default?.Pool ?? (pg as unknown as { Pool: new (opts: { connectionString: string }) => PoolLike }).Pool;
   const pool = new PoolCtor({ connectionString: url });
+  // A rejected idle-client error must not terminate a Vercel function
+  // without giving the route a chance to return a truthful 503/health result.
+  pool.on?.("error", () => undefined);
   return new PostgresStore(pool);
 }

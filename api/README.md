@@ -9,8 +9,7 @@ no multi-client SaaS, no live Stripe, no public launch, no production writes.
 ```bash
 npm install
 npm run dev        # http://localhost:3000/api/v1/health
-npm test           # node:test suite (29 API tests)
-# bun test         # 37 aggregate tests across 3 files (29 API + 8 server)
+npm test           # node:test suite (37 API tests)
 npm run typecheck  # tsc --noEmit
 ```
 
@@ -20,17 +19,18 @@ forgotten on restart. **Staging/demo only — never production.**
 
 ## Deploy to Vercel
 
-The canonical staging project already exists:
-https://la-posta-boutique-staging.vercel.app
+The connected staging project is [la-posta-boutique-staging](https://la-posta-boutique-staging.vercel.app). It is the only deployment target for this handoff.
 
-It is linked to Neon Postgres through the managed `DATABASE_URL`. The API can
-bootstrap the canonical core schema on an empty staging database and creates
-auxiliary tables on first use. Manual migration remains available with
-`npm run migrate` when `DATABASE_URL` is supplied through the environment.
-Never point this process at production.
+## Payment scope
 
-Without `DATABASE_URL` a deployment still boots (memory store) but is
-per-instance and loses writes — staging/demo only.
+P0 is cash/check-first. The API deliberately keeps Stripe, Square, and Clover disconnected and returns `not_connected` from `GET /payments/connections`. A manually recorded card-terminal tender is never reported as a successful processor payment. Provider credentials and a Stripe test matrix require separate Dana/provider authorization after the P0 pilot; the presence of payment-ready routes does not mean card payments are implemented or approved.
+
+1. Set the managed Neon `DATABASE_URL` in the staging project environment.
+2. The API can bootstrap the canonical core schema on an empty staging database and creates its auxiliary tables with `CREATE TABLE IF NOT EXISTS`.
+3. Use the manual staging database verification and backup/restore workflows for release evidence.
+4. Keep production credentials, production database URLs, live payments, and store submissions out of this repository and deployment.
+
+Without `DATABASE_URL`, the API uses the seed-backed in-memory store and loses writes between instances. That mode is staging/demo only.
 
 ## Env vars
 
@@ -59,7 +59,7 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 
 | Route | Notes |
 | ----- | ----- |
-| `GET /health` | Public. Postgres/schema readiness plus catalog probe |
+| `GET /health` | Public. `{ok, businessId: 1, mode}` |
 | `POST /auth/staff/claim` | Claim an invited place with a PIN (409 if claimed) |
 | `POST /auth/staff/login` | PIN login + optional device registration |
 | `POST /auth/staff/logout` | Revokes the token |
@@ -67,7 +67,7 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 | `POST /staff/:id/active` | Owner only; last active owner protected |
 | `GET /products`, `POST /products` | Catalog incl. hidden; `priceCents: null` = unpriced |
 | `DELETE /products/:id` | Owner/consultant only |
-| `POST /products/:id/photo`, `DELETE /products/:id/photo` | `imageKey` only — no binary upload |
+| `POST /products/:id/photo`, `DELETE /products/:id/photo` | `imageKey` accepts an HTTPS URL or a bounded `data:image/jpeg|png;base64,...` value; writes `media_assets` |
 | `POST /inventory/adjust` | Signed delta + reason (`receiving`/`damage`/`correction`/`recount`) |
 | `POST /inventory/receive` | Stock receiving; required `clientRef` makes retries safe |
 | `GET /inventory/movements?productId=` | Ledger, newest first; balances to stock |
@@ -140,8 +140,6 @@ reference; older clients must be updated before deployment.
 - `api/_lib/db.ts` — Postgres adapter (`pg` Pool, `db/schema.sql` tables + aux tables)
 - `api/_lib/router.ts` — framework-free router over the `Store` interface
 - `api/v1/[...route].ts` — Vercel catch-all adapter
-- `api/tests/api.test.ts` — 29 node:test API tests
-- `api/_lib/schema.ts` — embedded canonical schema for first-start bootstrap
-- `scripts/gen-schema-ts.mjs` — regenerates the embedded schema
+- `api/tests/api.test.ts` — 37 node:test API tests
 - `scripts/migrate.mjs` — applies `db/schema.sql` via `DATABASE_URL`
 - `scripts/dev.mjs` — local dev server

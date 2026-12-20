@@ -15,7 +15,7 @@
 //   hashed with node:crypto scrypt — never stored, returned, or logged.
 
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { SEED_APPROVED } from "./seed.ts";
+import { SEED_APPROVED } from "./seed.js";
 
 export const BUSINESS_ID = 1;
 export const TAX_RATE_PCT = 8.25;
@@ -166,6 +166,13 @@ export interface Sale {
   createdAt: string;
 }
 
+export type NewSale = Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">;
+
+export interface SaleCreateResult {
+  sale: Sale;
+  created: boolean;
+}
+
 export type OrderStatus =
   | "new"
   | "preparing"
@@ -177,8 +184,10 @@ export type OrderStatus =
 export interface Order {
   id: number;
   businessId: number;
+  clientRef?: string | null;
   customerId: number | null;
   customerName: string | null;
+  customerPhone?: string | null;
   status: OrderStatus;
   fulfillment: "pickup" | "delivery" | "shipping";
   method: SaleMethod | null;
@@ -189,6 +198,13 @@ export interface Order {
   totalCents: number;
   items: SaleItem[];
   createdAt: string;
+}
+
+export type NewOrder = Omit<Order, "id" | "businessId" | "createdAt">;
+
+export interface OrderCreateResult {
+  order: Order;
+  created: boolean;
 }
 
 export interface Customer {
@@ -412,12 +428,24 @@ export interface Store {
   registerDevice(staffId: number, d: { label?: string | null; platform?: string | null; appVersion?: string | null }): Promise<Device>;
 
   findSaleByClientRef(clientRef: string): Promise<Sale | null>;
-  createSale(s: Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">): Promise<Sale>;
+  createSaleIfNew(s: NewSale): Promise<SaleCreateResult>;
+  createSaleWithInventory(s: NewSale, actorStaffId: number | null): Promise<SaleCreateResult>;
+  createSale(s: NewSale): Promise<Sale>;
   getSale(id: number): Promise<Sale | null>;
   listSales(): Promise<Sale[]>;
   updateSale(id: number, patch: Partial<Sale>): Promise<Sale | null>;
+  settleSale(
+    id: number,
+    patch: Partial<Sale>,
+    items: SaleItem[],
+    restoreInventory: boolean,
+    reason: string,
+    actorStaffId: number | null,
+  ): Promise<Sale | null>;
 
-  createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order>;
+  findOrderByClientRef(clientRef: string): Promise<Order | null>;
+  createOrderIfNew(o: NewOrder, actorStaffId?: number | null): Promise<OrderCreateResult>;
+  createOrder(o: NewOrder, actorStaffId?: number | null): Promise<Order>;
   getOrder(id: number): Promise<Order | null>;
   listOrders(): Promise<Order[]>;
   updateOrder(id: number, patch: Partial<Order>): Promise<Order | null>;
@@ -765,7 +793,15 @@ export class MemoryStore implements Store {
     const s = this.sales.find((x) => x.clientRef === clientRef);
     return s ? { ...s, items: s.items.map((i) => ({ ...i })) } : null;
   }
-  async createSale(s: Omit<Sale, "id" | "businessId" | "receiptNumber" | "createdAt">): Promise<Sale> {
+  async createSaleIfNew(s: NewSale): Promise<SaleCreateResult> {
+    // Keep the duplicate check and insert synchronous in memory so two
+    // same-tick offline retries cannot both create a sale.
+    if (s.clientRef) {
+      const existing = this.sales.find((item) => item.clientRef === s.clientRef);
+      if (existing) {
+        return { sale: { ...existing, items: existing.items.map((i) => ({ ...i })) }, created: false };
+      }
+    }
     const id = nextId(this.sales);
     const row: Sale = {
       ...s,
@@ -776,7 +812,29 @@ export class MemoryStore implements Store {
       createdAt: nowIso(),
     };
     this.sales.push(row);
-    return { ...row, items: row.items.map((i) => ({ ...i })) };
+    return { sale: { ...row, items: row.items.map((i) => ({ ...i })) }, created: true };
+  }
+
+  async createSaleWithInventory(s: NewSale, actorStaffId: number | null): Promise<SaleCreateResult> {
+    const result = await this.createSaleIfNew(s);
+    if (!result.created) return result;
+    for (const item of s.items) {
+      if (item.productId == null) continue;
+      await this.addMovement({
+        productId: item.productId,
+        kind: "sale",
+        qtyDelta: -item.qty,
+        reason: `Sale ${result.sale.id}`,
+        refSaleId: result.sale.id,
+        refOrderId: null,
+        createdBy: actorStaffId,
+      });
+    }
+    return { sale: (await this.getSale(result.sale.id))!, created: true };
+  }
+
+  async createSale(s: NewSale): Promise<Sale> {
+    return (await this.createSaleIfNew(s)).sale;
   }
   async getSale(id: number): Promise<Sale | null> {
     const s = this.sales.find((x) => x.id === id);
@@ -792,8 +850,59 @@ export class MemoryStore implements Store {
     return { ...s, items: s.items.map((i) => ({ ...i })) };
   }
 
+  async settleSale(
+    id: number,
+    patch: Partial<Sale>,
+    items: SaleItem[],
+    restoreInventory: boolean,
+    reason: string,
+    actorStaffId: number | null,
+  ): Promise<Sale | null> {
+    if (restoreInventory) {
+      for (const item of items) {
+        if (item.productId == null) continue;
+        await this.addMovement({
+          productId: item.productId,
+          kind: "return",
+          qtyDelta: item.qty,
+          reason,
+          refSaleId: id,
+          refOrderId: null,
+          createdBy: actorStaffId,
+        });
+      }
+    }
+    return this.updateSale(id, patch);
+  }
+
   // -- orders -----------------------------------------------------------------
-  async createOrder(o: Omit<Order, "id" | "businessId" | "createdAt">): Promise<Order> {
+  async findOrderByClientRef(clientRef: string): Promise<Order | null> {
+    const row = this.orders.find((o) => o.clientRef === clientRef);
+    return row ? { ...row, items: row.items.map((i) => ({ ...i })) } : null;
+  }
+  async createOrderIfNew(o: NewOrder, actorStaffId: number | null = null): Promise<OrderCreateResult> {
+    // Keep the duplicate check, stock check, order insert, and hold writes
+    // synchronous in memory. There must be no await between these operations,
+    // or two same-tick requests can both reserve the same stock.
+    if (o.clientRef) {
+      const existing = this.orders.find((item) => item.clientRef === o.clientRef);
+      if (existing) {
+        return { order: { ...existing, items: existing.items.map((i) => ({ ...i })) }, created: false };
+      }
+    }
+
+    const demand = new Map<number, number>();
+    for (const item of o.items) {
+      if (item.productId == null) continue;
+      demand.set(item.productId, (demand.get(item.productId) ?? 0) + item.qty);
+    }
+    for (const [productId, qty] of demand) {
+      const available = this.movements
+        .filter((movement) => movement.productId === productId)
+        .reduce((sum, movement) => sum + movement.qtyDelta, 0);
+      if (available < qty) throw new Error("OUT_OF_STOCK");
+    }
+
     const row: Order = {
       ...o,
       id: nextId(this.orders),
@@ -802,8 +911,27 @@ export class MemoryStore implements Store {
       createdAt: nowIso(),
     };
     this.orders.push(row);
-    return { ...row, items: row.items.map((i) => ({ ...i })) };
+    for (const [productId, qty] of demand) {
+      this.movements.push({
+        id: nextId(this.movements),
+        businessId: BUSINESS_ID,
+        productId,
+        kind: "hold",
+        qtyDelta: -qty,
+        reason: `Order #${row.id} reserve`,
+        refSaleId: null,
+        refOrderId: row.id,
+        createdBy: actorStaffId,
+        createdAt: nowIso(),
+      });
+    }
+    return { order: { ...row, items: row.items.map((i) => ({ ...i })) }, created: true };
   }
+
+  async createOrder(o: NewOrder, actorStaffId: number | null = null): Promise<Order> {
+    return (await this.createOrderIfNew(o, actorStaffId)).order;
+  }
+
   async getOrder(id: number): Promise<Order | null> {
     const o = this.orders.find((x) => x.id === id);
     return o ? { ...o, items: o.items.map((i) => ({ ...i })) } : null;
@@ -1004,4 +1132,3 @@ export function publicStaff(s: StaffPlace) {
     createdAt: s.createdAt,
   };
 }
-

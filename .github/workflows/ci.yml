@@ -1,14 +1,12 @@
-name: API and mobile checks
+name: La Posta CI
 
-on:
+'on':
   push:
   pull_request:
 
-permissions:
-  contents: read
-
 jobs:
   api:
+    name: API tests and typecheck
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -25,32 +23,45 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run typecheck
+      - run: npm ci
+      - run: node scripts/verify-launch-docs.mjs
       - run: npm test
         env:
           TEST_DATABASE_URL: postgresql://postgres:localtest@127.0.0.1:5432/inventory_test
+      - run: npm run typecheck
+      - run: node scripts/verify-eas-staging-config.mjs
+      - run: node --check scripts/verify-staging-writes.mjs
+      - run: node --check scripts/verify-staging-photo.mjs
+      - run: node --check scripts/verify-staging-isolation.mjs
+      - run: node scripts/verify-staging-isolation.mjs
+      - run: node --check scripts/verify-health-route.mjs
+      - run: node scripts/verify-health-route.mjs
+      - run: node --check scripts/verify-payment-route.mjs
+      - run: node scripts/verify-payment-route.mjs
+      - run: node --check scripts/verify-public-storefront.mjs
+      - run: node scripts/verify-public-storefront.mjs
 
   mobile:
+    name: Expo config and TypeScript
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/mobile
-    env:
-      CI: "1"
-      EXPO_NO_TELEMETRY: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile --ignore-scripts
-      - run: npm run typecheck
-      - run: npx expo export --platform ios --output-dir /tmp/la-posta-ios
-      - run: npx expo export --platform android --output-dir /tmp/la-posta-android
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test scripts/eas-build-pre-install.test.mjs
+      - run: npm run validate
+      - name: Verify staging build guard
+        run: node scripts/assert-staging-env.mjs
+        env:
+          EXPO_PUBLIC_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+          EXPO_PUBLIC_ENVIRONMENT: staging

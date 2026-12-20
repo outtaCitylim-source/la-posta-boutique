@@ -1,9 +1,10 @@
 // La Posta API client — typed fetch wrapper for /api/v1 (docs/api-spec.md,
 // docs/api-contract.yaml). Base URL comes from EXPO_PUBLIC_API_BASE_URL;
-// empty string = same-origin staging placeholder (no live server yet).
+// empty string = intentionally unavailable; the app surfaces a configuration error.
 // Staff token lives ONLY in expo-secure-store. No hardcoded API URL,
 // no token/PIN values anywhere in this file.
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 export const API_BASE_URL: string =
   (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').replace(/\/$/, '');
@@ -138,6 +139,8 @@ export interface Closeout {
   netCents: number;
   voidedCount: number;
   saleCount: number;
+  grossCents?: number;
+  voidedCents?: number;
 }
 
 export interface BooksSummary {
@@ -191,6 +194,19 @@ export interface LaunchReadiness {
   ledgerBalanced: boolean;
 }
 
+export interface ApiHealth {
+  ok: boolean;
+  service: string;
+  contractVersion: string;
+  storeMode?: "memory" | "postgres";
+  configuredStoreMode?: "memory" | "postgres";
+  storeStatus?: "memory" | "ready" | "schema_missing" | "unavailable";
+  schemaReady?: boolean;
+  durableStoreReady?: boolean;
+  missingTableCount?: number;
+  businessName?: string;
+}
+
 export interface PaymentConnection {
   provider: 'stripe' | 'square' | 'clover';
   status: 'not_connected' | 'connected';
@@ -233,7 +249,9 @@ let pendingReceiptWrite: Promise<void> | null = null;
 
 export async function getPendingReceipt(): Promise<PendingReceipt | null> {
   if (pendingReceiptWrite) await pendingReceiptWrite;
-  const raw = await SecureStore.getItemAsync(PENDING_RECEIPT_KEY);
+  const raw = Platform.OS === 'web'
+    ? globalThis.localStorage.getItem(PENDING_RECEIPT_KEY)
+    : await SecureStore.getItemAsync(PENDING_RECEIPT_KEY);
   if (raw === null) return null;
   const value: unknown = JSON.parse(raw);
   if (!value || typeof value !== 'object' ||
@@ -249,7 +267,9 @@ export async function getPendingReceipt(): Promise<PendingReceipt | null> {
 }
 
 export async function savePendingReceipt(receipt: PendingReceipt): Promise<void> {
-  const write = SecureStore.setItemAsync(PENDING_RECEIPT_KEY, JSON.stringify(receipt));
+  const write = Platform.OS === 'web'
+    ? Promise.resolve().then(() => globalThis.localStorage.setItem(PENDING_RECEIPT_KEY, JSON.stringify(receipt)))
+    : SecureStore.setItemAsync(PENDING_RECEIPT_KEY, JSON.stringify(receipt));
   pendingReceiptWrite = write;
   try {
     await write;
@@ -258,8 +278,12 @@ export async function savePendingReceipt(receipt: PendingReceipt): Promise<void>
   }
 }
 
-export function clearPendingReceipt(): Promise<void> {
-  return SecureStore.deleteItemAsync(PENDING_RECEIPT_KEY);
+export async function clearPendingReceipt(): Promise<void> {
+  if (Platform.OS === 'web') {
+    globalThis.localStorage.removeItem(PENDING_RECEIPT_KEY);
+  } else {
+    await SecureStore.deleteItemAsync(PENDING_RECEIPT_KEY);
+  }
 }
 
 export interface AuditEvent {
@@ -276,6 +300,20 @@ export interface DeviceInfo {
   platform?: string | null;
   appVersion?: string | null;
   lastActivityAt?: string | null;
+}
+
+export interface CreateSaleInput {
+  method: PaymentMethod;
+  items: SaleItem[];
+  discountPct: number;
+  checkNumber?: string | null;
+  tenderedCents?: number | null;
+  customerId?: number | null;
+  customerName?: string | null;
+  signupId?: number | null;
+  useLoyaltyReward?: boolean;
+  orderId?: number | null;
+  clientRef?: string | null;
 }
 
 export class ApiError extends Error {
@@ -331,12 +369,99 @@ export const SHOP_THE_LOOK: { name: string; productNames: string[] }[] = [
   { name: 'Look 4 — Western classic', productNames: ['Embroidered Jacket', 'Beige Booties', 'Leather Roses'] },
 ];
 
-// ---------------------------------------------------------------- client ---
 
 export function newClientRef(): string {
   // Idempotency key for sales/orders: unique per business, repeat-safe.
-  return `lp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  return 'lp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 }
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function stringOrNull(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+function normalizeStaffPlace(value: unknown): StaffPlace {
+  const raw = asRecord(value);
+  return {
+    id: Number(raw.id),
+    name: typeof raw.name === 'string' ? raw.name : '',
+    role: raw.role as Role,
+    active: typeof raw.active === 'boolean' ? raw.active : raw.isActive === true,
+    hasPin: typeof raw.hasPin === 'boolean' ? raw.hasPin : raw.pinHash != null,
+    lastLoginAt: stringOrNull(raw.lastLoginAt),
+  };
+}
+
+function normalizeCustomer(value: unknown): Customer {
+  const raw = asRecord(value);
+  const loyaltyCents =
+    typeof raw.loyaltyCents === 'number'
+      ? raw.loyaltyCents
+      : typeof raw.loyaltyPointsCents === 'number'
+        ? raw.loyaltyPointsCents
+        : 0;
+  return {
+    id: Number(raw.id),
+    name: stringOrNull(raw.name),
+    phone: stringOrNull(raw.phone),
+    email: stringOrNull(raw.email),
+    vip: raw.vip === true || raw.isVip === true,
+    marketingConsent: raw.marketingConsent === true,
+    loyaltyCents,
+    rewardAvailableCents:
+      typeof raw.rewardAvailableCents === 'number'
+        ? raw.rewardAvailableCents
+        : loyaltyCents >= 10000
+          ? 500
+          : 0,
+  };
+}
+
+function normalizeLaunchAnswers(value: unknown): LaunchAnswers {
+  const raw = asRecord(value);
+  return {
+    holidayHours: stringOrNull(raw.holidayHours),
+    shippingPolicy: stringOrNull(raw.shippingPolicy ?? raw.shipping),
+    returnPolicy: stringOrNull(raw.returnPolicy ?? raw.returns),
+    holdPolicy: stringOrNull(raw.holdPolicy ?? raw.holds),
+    privacyUrl: stringOrNull(raw.privacyUrl),
+    supportUrl: stringOrNull(raw.supportUrl),
+    loyaltyWording: stringOrNull(raw.loyaltyWording),
+    liveSlot: stringOrNull(raw.liveSlot),
+  };
+}
+
+function launchAnswersPayload(answers: LaunchAnswers): Record<string, string | null> {
+  return {
+    holidayHours: answers.holidayHours ?? null,
+    shipping: answers.shippingPolicy ?? null,
+    returns: answers.returnPolicy ?? null,
+    holds: answers.holdPolicy ?? null,
+    privacyUrl: answers.privacyUrl ?? null,
+    supportUrl: answers.supportUrl ?? null,
+    loyaltyWording: answers.loyaltyWording ?? null,
+    liveSlot: answers.liveSlot ?? null,
+  };
+}
+
+function normalizePaymentConnections(value: unknown): PaymentConnection[] {
+  if (Array.isArray(value)) return value as PaymentConnection[];
+  const raw = asRecord(value);
+  return Object.entries(raw).map(([provider, entry]) => {
+    const state = asRecord(entry);
+    return {
+      provider: provider as PaymentConnection['provider'],
+      status: state.status === 'connected' ? 'connected' : 'not_connected',
+    };
+  });
+}
+
+// ---------------------------------------------------------------- client ---
 
 export class ApiClient {
   private token: string | null = null;
@@ -425,159 +550,288 @@ export class ApiClient {
   }
 
   // ---- auth & staff ----
-  claimStaff(staffId: number, pin: string): Promise<{ token: string; staff: StaffPlace }> {
-    return this.request('/auth/staff/claim', { method: 'POST', body: { staffId, pin }, auth: false });
+  async claimStaff(staffId: number, pin: string): Promise<{ token: string; staff: StaffPlace }> {
+    const data = await this.request<{ token: string; staff: unknown }>(
+      '/auth/staff/claim',
+      { method: 'POST', body: { staffId, pin }, auth: false },
+    );
+    return { token: data.token, staff: normalizeStaffPlace(data.staff) };
   }
-  loginStaff(
+  async loginStaff(
     staffId: number,
     pin: string,
     deviceLabel?: string,
   ): Promise<{ token: string; staff: StaffPlace }> {
-    return this.request('/auth/staff/login', {
+    const data = await this.request<{ token: string; staff: unknown }>('/auth/staff/login', {
       method: 'POST',
       body: { staffId, pin, deviceLabel, platform: 'expo', appVersion: '0.1.0' },
       auth: false,
     });
+    return { token: data.token, staff: normalizeStaffPlace(data.staff) };
   }
   logoutStaff(): Promise<void> {
     return this.request('/auth/staff/logout', { method: 'POST' });
   }
   async getStaff(): Promise<StaffPlace[]> {
-    const result = await this.request<{ staff: (Omit<StaffPlace, 'active'> & { isActive: boolean })[] }>('/staff');
-    return result.staff.map(({ isActive, ...place }) => ({ ...place, active: isActive }));
+    const data = await this.request<{ staff: unknown[] }>('/staff');
+    return data.staff.map(normalizeStaffPlace);
   }
-  inviteStaff(name: string, role: Role): Promise<StaffPlace> {
-    return this.request('/staff', { method: 'POST', body: { name, role } });
+  async inviteStaff(name: string, role: Role): Promise<StaffPlace> {
+    const data = await this.request<{ staff: unknown }>('/staff', { method: 'POST', body: { name, role } });
+    return normalizeStaffPlace(data.staff);
   }
-  setStaffActive(id: number, active: boolean): Promise<StaffPlace> {
-    return this.request(`/staff/${id}/active`, { method: 'POST', body: { active } });
+  async setStaffActive(id: number, active: boolean): Promise<StaffPlace> {
+    const data = await this.request<{ staff: unknown }>(
+      '/staff/' + id + '/active',
+      { method: 'POST', body: { active } },
+    );
+    return normalizeStaffPlace(data.staff);
   }
 
   // ---- catalog & inventory ----
   async getProducts(): Promise<Product[]> {
-    const result = await this.request<{ products: Product[] }>('/products');
-    if (!Array.isArray(result?.products)) throw new ApiError(0, 'The catalog response was invalid.');
-    return result.products;
+    const data = await this.request<{ products: Product[] }>('/catalog', { auth: false });
+    if (!Array.isArray(data?.products)) throw new ApiError(0, 'The catalog response was invalid.');
+    return data.products;
+  }
+  async getAdminProducts(): Promise<Product[]> {
+    const data = await this.request<{ products: Product[] }>('/products');
+    return data.products;
   }
   async saveProduct(product: Partial<Product> & { id?: number | null }): Promise<Product> {
-    const result = await this.request<{ product: Product }>('/products', { method: 'POST', body: product });
-    return result.product;
+    const data = await this.request<{ product: Product }>('/products', { method: 'POST', body: product });
+    return data.product;
   }
   deleteProduct(id: number): Promise<void> {
     return this.request(`/products/${id}`, { method: 'DELETE' });
   }
-  adjustInventory(productId: number, qtyDelta: number, kind: string, reason: string): Promise<InventoryMovement> {
-    return this.request('/inventory/adjust', { method: 'POST', body: { productId, qtyDelta, kind, reason } });
+  async setProductPhoto(id: number, imageKey: string): Promise<{ product: Product }> {
+    return this.request('/products/' + id + '/photo', { method: 'POST', body: { imageKey } });
   }
-  async getInventoryMovements(productId?: number): Promise<InventoryMovement[]> {
-    const result = await this.request<{ movements: InventoryMovement[] }>(`/inventory/movements${productId ? `?productId=${productId}` : ''}`);
-    if (!Array.isArray(result?.movements)) throw new ApiError(0, 'The inventory ledger response was invalid.');
-    return result.movements;
+  async removeProductPhoto(id: number): Promise<{ product: Product }> {
+    return this.request('/products/' + id + '/photo', { method: 'DELETE' });
   }
   receiveInventory(receipt: PendingReceipt): Promise<{ movement: InventoryMovement; balanceAfter: number; duplicate: boolean }> {
     const { productId, qty, reason, clientRef } = receipt;
     return this.request('/inventory/receive', { method: 'POST', body: { productId, qty, reason, clientRef } });
   }
-  getLooks(): Promise<Look[]> {
-    return this.request('/looks', { auth: false });
+  async adjustInventory(productId: number, qtyDelta: number, kind: string, reason: string): Promise<InventoryMovement> {
+    const data = await this.request<{ movement: InventoryMovement }>(
+      '/inventory/adjust',
+      { method: 'POST', body: { productId, qtyDelta, kind, reason } },
+    );
+    return data.movement;
+  }
+  async getInventoryMovements(productId?: number): Promise<InventoryMovement[]> {
+    const path = '/inventory/movements' + (productId ? '?productId=' + productId : '');
+    const data = await this.request<{ movements: InventoryMovement[] }>(path);
+    if (!Array.isArray(data?.movements)) throw new ApiError(0, 'The inventory ledger response was invalid.');
+    return data.movements;
+  }
+  async getLooks(): Promise<Look[]> {
+    const data = await this.request<{ looks: Look[] }>('/looks', { auth: false });
+    return data.looks;
   }
 
   // ---- sales & orders ----
-  createSale(body: {
-    method: PaymentMethod;
-    items: SaleItem[];
-    discountPct: number;
-    checkNumber?: string | null;
-    tenderedCents?: number | null;
-    customerId?: number | null;
-    customerName?: string | null;
-    signupId?: number | null;
-    useLoyaltyReward?: boolean;
-    orderId?: number | null;
-  }): Promise<Sale> {
-    // Idempotency: every sale carries a fresh clientRef (duplicate-tap guard).
-    return this.request('/sales', { method: 'POST', body: { ...body, clientRef: newClientRef() } });
+  async createSale(body: CreateSaleInput): Promise<Sale> {
+    const data = await this.request<{ sale: Sale }>(
+      '/sales',
+      { method: 'POST', body: { ...body, clientRef: body.clientRef ?? newClientRef() } },
+    );
+    return data.sale;
   }
-  getSales(): Promise<Sale[]> {
-    return this.request('/sales');
+  async getSales(): Promise<Sale[]> {
+    const data = await this.request<{ sales: Sale[] }>('/sales');
+    return data.sales;
   }
-  refundSale(id: number, amountCents: number, note?: string): Promise<Sale> {
-    return this.request(`/sales/${id}/refund`, { method: 'POST', body: { amountCents, note: note ?? null } });
+  async refundSale(id: number, amountCents: number, note?: string): Promise<Sale> {
+    const data = await this.request<{ sale: Sale }>(
+      '/sales/' + id + '/refund',
+      { method: 'POST', body: { amountCents, note: note ?? null } },
+    );
+    return data.sale;
   }
-  voidSale(id: number, reason?: string): Promise<Sale> {
-    return this.request(`/sales/${id}/void`, { method: 'POST', body: { reason: reason ?? null } });
+  async voidSale(id: number, reason?: string): Promise<Sale> {
+    const data = await this.request<{ sale: Sale }>(
+      '/sales/' + id + '/void',
+      { method: 'POST', body: { reason: reason ?? null } },
+    );
+    return data.sale;
   }
-  createOrder(body: {
+  async createOrder(body: {
     customerName: string;
     customerPhone: string;
     items: SaleItem[];
+    clientRef?: string | null;
   }): Promise<Order> {
-    return this.request('/orders', { method: 'POST', body: { ...body, clientRef: newClientRef() }, auth: false });
+    const data = await this.request<{ order: Order }>(
+      '/orders',
+      { method: 'POST', body: { ...body, clientRef: body.clientRef ?? newClientRef() }, auth: false },
+    );
+    return data.order;
   }
-  getOrders(): Promise<Order[]> {
-    return this.request('/orders');
+  async getOrders(): Promise<Order[]> {
+    const data = await this.request<{ orders: Order[] }>('/orders');
+    return data.orders;
   }
-  setOrderStatus(id: number, status: OrderStatus): Promise<Order> {
-    return this.request(`/orders/${id}/status`, { method: 'POST', body: { status } });
+  async setOrderStatus(id: number, status: OrderStatus): Promise<Order> {
+    const data = await this.request<{ order: Order }>(
+      '/orders/' + id + '/status',
+      { method: 'POST', body: { status } },
+    );
+    return data.order;
   }
-  markOrderPaid(id: number): Promise<Order> {
-    return this.request(`/orders/${id}/paid`, { method: 'POST' });
+  async markOrderPaid(id: number): Promise<Order> {
+    const data = await this.request<{ order: Order }>('/orders/' + id + '/paid', { method: 'POST' });
+    return data.order;
   }
 
   // ---- money ----
-  getCloseoutToday(): Promise<Closeout> {
-    return this.request('/closeout/today');
+  async getCloseoutToday(): Promise<Closeout> {
+    const data = await this.request<{
+      date: string;
+      byMethod: Record<string, number>;
+      refundsCents: number;
+      taxCents: number;
+      netCents: number;
+      voidedCount: number;
+      voidedCents: number;
+      salesCount: number;
+      grossCents: number;
+    }>('/closeout/today');
+    return {
+      date: data.date,
+      byMethod: data.byMethod,
+      refundsCents: data.refundsCents,
+      taxCents: data.taxCents,
+      netCents: data.netCents,
+      voidedCount: data.voidedCount,
+      saleCount: data.salesCount,
+      grossCents: data.grossCents,
+      voidedCents: data.voidedCents,
+    };
   }
-  getBooks(start: string, end: string): Promise<{ summary: BooksSummary; salesCsv: string; expensesCsv: string; summaryCsv: string }> {
-    return this.request(`/books?start=${start}&end=${end}`);
+  async getBooks(start: string, end: string): Promise<{ summary: BooksSummary; salesCsv: string; expensesCsv: string; summaryCsv: string }> {
+    const data = await this.request<{
+      summary: { grossCents: number; expensesCents: number; refundsCents: number; taxCents: number };
+      csv: { sales: string; expenses: string; summary: string };
+    }>('/books?start=' + start + '&end=' + end);
+    return {
+      summary: {
+        salesCents: data.summary.grossCents,
+        expensesCents: data.summary.expensesCents,
+        refundsCents: data.summary.refundsCents,
+        taxCents: data.summary.taxCents,
+      },
+      salesCsv: data.csv.sales,
+      expensesCsv: data.csv.expenses,
+      summaryCsv: data.csv.summary,
+    };
   }
-  getPaymentsConnections(): Promise<PaymentConnection[]> {
-    return this.request('/payments/connections');
+  getHealth(): Promise<ApiHealth> {
+    return this.request("/health", { auth: false });
+  }
+
+  async getPaymentsConnections(): Promise<PaymentConnection[]> {
+    const data = await this.request<{ connections: unknown }>('/payments/connections');
+    return normalizePaymentConnections(data.connections);
   }
 
   // ---- customers & loyalty ----
-  createSignup(body: { phone: string; email?: string | null; marketingConsent: boolean }): Promise<SignupResult> {
-    return this.request('/signups', { method: 'POST', body, auth: false });
+  async createSignup(body: { phone: string; email?: string | null; marketingConsent: boolean }): Promise<SignupResult> {
+    const data = await this.request<{ signup: SignupResult }>('/signups', { method: 'POST', body, auth: false });
+    return data.signup;
   }
-  getCustomers(): Promise<Customer[]> {
-    return this.request('/customers');
+  async getCustomers(): Promise<Customer[]> {
+    const data = await this.request<{ customers: unknown[] }>('/customers');
+    return data.customers.map(normalizeCustomer);
   }
-  saveCustomer(customer: Partial<Customer> & { id?: number | null }): Promise<Customer> {
-    return this.request('/customers', { method: 'POST', body: customer });
+  async saveCustomer(customer: Partial<Customer> & { id?: number | null }): Promise<Customer> {
+    const data = await this.request<{ customer: unknown }>('/customers', { method: 'POST', body: customer });
+    return normalizeCustomer(data.customer);
   }
-  lookupCustomer(phone: string): Promise<LookupResult> {
-    return this.request(`/customers/lookup?phone=${encodeURIComponent(phone)}`);
+  async lookupCustomer(phone: string): Promise<LookupResult> {
+    const data = await this.request<{ customer: unknown | null; reward: unknown | null }>(
+      '/customers/lookup?phone=' + encodeURIComponent(phone),
+    );
+    const reward = asRecord(data.reward);
+    return {
+      customer: data.customer ? normalizeCustomer(data.customer) : null,
+      unusedRewardCents: typeof reward.availableCents === 'number' ? reward.availableCents : 0,
+      loyaltyProgressCents: typeof reward.pointsCents === 'number' ? reward.pointsCents : 0,
+    };
   }
 
   // ---- business, settings, launch ----
   async getBusiness(): Promise<Business> {
-    const result = await this.request<{ business: Business }>('/business');
-    return result.business;
+    const data = await this.request<{ business: Business }>('/business', { auth: false });
+    return data.business;
   }
   async getSettings(): Promise<Settings> {
-    const result = await this.request<{ settings: Settings }>('/settings');
-    return result.settings;
+    const data = await this.request<{ settings: Settings; launchAnswers: unknown }>('/settings', { auth: false });
+    return { ...data.settings, launchAnswers: normalizeLaunchAnswers(data.launchAnswers) };
   }
-  putSettings(settings: Partial<Settings>): Promise<Settings> {
-    return this.request('/settings', { method: 'PUT', body: settings });
+  async putSettings(settings: Partial<Settings>): Promise<Settings> {
+    const data = await this.request<{ settings: Settings }>('/settings', { method: 'PUT', body: settings });
+    return data.settings;
   }
-  putLaunchAnswers(answers: LaunchAnswers): Promise<LaunchAnswers> {
-    return this.request('/launch-answers', { method: 'PUT', body: answers });
+  async putLaunchAnswers(answers: LaunchAnswers): Promise<LaunchAnswers> {
+    const data = await this.request<{ launchAnswers: unknown }>(
+      '/launch-answers',
+      { method: 'PUT', body: launchAnswersPayload(answers) },
+    );
+    return normalizeLaunchAnswers(data.launchAnswers);
   }
-  getLaunchReadiness(): Promise<LaunchReadiness> {
-    return this.request('/launch-readiness');
+  async getLaunchReadiness(): Promise<LaunchReadiness> {
+    const data = await this.request<{
+      ready: boolean;
+      blockers: { message: string; link: string }[];
+      readyItems: string[];
+      ledgerBalanced: boolean;
+    }>('/launch-readiness');
+    return {
+      ready: data.readyItems,
+      blockers: data.blockers.map((b) => ({ label: b.message, target: b.link })),
+      ledgerBalanced: data.ledgerBalanced,
+    };
   }
-  getDashboard(): Promise<Dashboard> {
-    return this.request('/dashboard');
+  async getDashboard(): Promise<Dashboard> {
+    const data = await this.request<{
+      todaySalesTotalCents: number;
+      todaySalesCount: number;
+      openOrders: number;
+      lowStock: unknown[];
+      unpricedCount: number;
+    }>('/dashboard');
+    return {
+      todaySalesCents: data.todaySalesTotalCents,
+      todaySaleCount: data.todaySalesCount,
+      openOrders: data.openOrders,
+      lowStockCount: data.lowStock.length,
+      unpricedCount: data.unpricedCount,
+    };
   }
-  getAuditEvents(): Promise<AuditEvent[]> {
-    return this.request('/audit-events');
+  async getAuditEvents(): Promise<AuditEvent[]> {
+    const data = await this.request<{ auditEvents: AuditEvent[] }>('/audit-events');
+    return data.auditEvents;
   }
-  getDevices(): Promise<DeviceInfo[]> {
-    return this.request('/devices');
+  async getDevices(): Promise<DeviceInfo[]> {
+    const data = await this.request<{ devices: DeviceInfo[] }>('/devices');
+    return data.devices;
   }
-  getFaireOrders(): Promise<FaireOrder[]> {
-    return this.request('/faire-orders');
+  async getFaireOrders(): Promise<FaireOrder[]> {
+    const data = await this.request<{ faireOrders: unknown[] }>('/faire-orders');
+    return data.faireOrders.map((value) => {
+      const raw = asRecord(value);
+      return {
+        id: Number(raw.id),
+        brand: typeof raw.brand === 'string' ? raw.brand : typeof raw.vendor === 'string' ? raw.vendor : '',
+        status: typeof raw.status === 'string' ? raw.status : '',
+        totalCents: typeof raw.totalCents === 'number' ? raw.totalCents : null,
+        createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : '',
+      };
+    });
   }
 }
 
