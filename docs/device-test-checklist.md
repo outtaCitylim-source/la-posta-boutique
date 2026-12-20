@@ -2,7 +2,7 @@
 
 This is the required device-testing milestone before the app can be called release-ready. It is staging-only and uses synthetic test data. A green CI job, simulator build, hosted emulator compile, or design preview is not physical-device proof.
 
-Current operator handoff: [[physical-device handoff](physical-device-handoff-2026-12-20.md)](physical-device-handoff-2026-12-20.md).
+Current operator handoff: [[physical-device handoff](physical-device-handoff-2026-12-20.md)](physical-device-handoff-2026-12-20.md). Use the [physical-device test record template](physical-device-test-record-template.md) for one sanitized record per device or browser surface.
 
 ## Current verification baseline
 
