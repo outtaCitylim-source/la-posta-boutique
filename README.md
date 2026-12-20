@@ -1,4 +1,4 @@
-# La Posta P0 Launch System (staging handoff — December 19, 2026)
+# La Posta P0 Launch System (staging handoff — December 20, 2026)
 
 P0 only: shared catalog, customer registration, staff registration (invite-only),
 product management, inventory movement ledger, cash/check register,
@@ -22,7 +22,7 @@ Post, TX 79356, (806) 495-2648, Mon-Sat 10-5 (holiday hours NEED DANA).
 - db/ canonical Postgres schema + approved seed (11 products, 81 units)
 - server/src/ pure money/tax/ledger/permission logic (tested)
 - apps/mobile/ Expo React Native + TypeScript source; source validation is green; physical-device evidence remains open
-- docs/ content map, registration, architecture, payments, launch checklists
+- docs/ content map, registration, architecture, payments, launch checklists, [visual parity specification](docs/visual-parity-spec.md)
 - api/ Vercel serverless API implementing docs/api-contract.yaml (see api/README.md)
 
 ## Current staging handoff
