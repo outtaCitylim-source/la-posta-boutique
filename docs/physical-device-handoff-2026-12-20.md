@@ -4,9 +4,9 @@
 
 Use the active staging verification branch `codex/staging-native-rebased`. The original `codex/staging-native-final` branch remains untouched as a historical baseline.
 
-The latest source validation is [CI run 50794778878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878), which passed 52/52 API tests and the documented source/mobile/visual gates. The latest canonical staging smoke is [run 50794778985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778985), which passed Postgres health, catalog, public-read, and protected-route checks.
+The latest source validation is [CI run 50806235847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235847), which passed 52/52 API tests and the documented source/mobile/visual gates. The latest canonical staging smoke is [run 50806235770](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235770), which passed Postgres health, catalog, public-read, and protected-route checks.
 
-Hosted Android proof is [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298), with release APK [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066) and sanitized evidence [artifact 17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339). The hosted UI reported `STAGING · Development build · API connected`.
+Hosted Android proof is [run 50806235842](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842) / [job 156796734982](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842/job/156796734982), with release APK [artifact 17441130052](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17441130052) and sanitized evidence [artifact 17442596449](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17442596449). The hosted UI reported `STAGING · Development build · API connected`.
 
 This handoff still requires physical installation, iOS/iPad build/evidence, Mac/browser evidence, guarded synthetic receiving/photo evidence, and Dana's internal-pilot approval before staff use. It does not authorize production writes, real card payments, or store submission.
 
@@ -19,18 +19,18 @@ This handoff is the gate before staff use the current staging fix. It is staging
 
 - Canonical branch: `codex/staging-native-rebased`
 - Canonical staging API: https://la-posta-boutique-staging.vercel.app
-- Current source/config CI: [run 50794778878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and visual-parity checks.
-- Current staging smoke: [run 50794778985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778985) passed with Postgres/schema/durable-store ready, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
-- Current Android release proof: [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) passed hosted UI inspection.
-- Current Android APK artifact: [17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066). SHA-256: `4aa201c7520648ea49af92d49f93b41f6122e9407037d11977e7814f599b38e9`.
-- Sanitized emulator evidence artifact: [17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339).
+- Current source/config CI: [run 50806235847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235847) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and visual-parity checks.
+- Current staging smoke: [run 50806235770](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235770) passed with Postgres/schema/durable-store ready, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
+- Current Android release proof: [run 50806235842](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842) / [job 156796734982](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842/job/156796734982) passed hosted UI inspection.
+- Current Android APK artifact: [17441130052](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17441130052). SHA-256: `eebdc48b97c693027068d52ea006cc1b28b2639e89c4e0ce33295da730a87351`.
+- Sanitized emulator evidence artifact: [17442596449](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17442596449).
 - Database migration evidence: [run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) passed.
 - Backup/restore evidence: [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) passed with [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
 - No database schema or migration file changed after the successful migration/backup evidence. If a future change touches `db/schema.sql` or `db/migrations/*`, repeat the backup/migration/restore gate before staff use.
 
 ## Android physical-device test
 
-1. Download [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066) and use the APK inside it. This is the current-source staging APK installed by the hosted Android proof.
+1. Download [artifact 17441130052](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17441130052) and use the APK inside it. This is the current-source staging APK installed by the hosted Android proof.
 2. Use only the staging APK from the artifact.
 3. On the Android device, enable Developer options and USB debugging.
 4. Connect the device to the Mac and accept the device trust/debugging prompt.

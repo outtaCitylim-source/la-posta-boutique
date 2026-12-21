@@ -3,11 +3,11 @@
 Latest source revalidation: [CI run 50806235847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235847) passed 52/52 API tests and mobile validation; [Staging smoke run 50806235770](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235770) passed durable Postgres health and approved-seed invariants. Current code: [5e2f1e6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5e2f1e6d251786b63c4b0abc848e10eebb2d987f).
 
 
-Current source validation: [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
+Current source validation: [CI run 50806235847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235847) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
 **Current snapshot:** December 21, 2026
 **Scope:** staging only; no production writes and no store submission.
 
-The authoritative source run is [CI 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629), with 52/52 tests passed; the latest post-hardening validation is the same CI run. The authoritative smoke is [50799723677](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799723677); the latest smoke is the same run.
+The authoritative source run is [CI 50806235847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235847), with 52/52 tests passed; the latest post-hardening validation is the same CI run. The authoritative smoke is [50806235770](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235770); the latest smoke is the same run.
 
 ## Build sequence
 
@@ -17,7 +17,7 @@ The authoritative source run is [CI 50799204629](https://github.com/outtaCitylim
 2. Click **Run workflow**. It is pinned to `codex/staging-native-rebased` and the canonical staging API.
 3. Retain the APK, SHA-256, staging manifest, workflow URL, and artifact URL.
 4. Run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
-5. Retain the hosted proof in [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) and [artifact 17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339). The UI must report `STAGING · Development build · API connected`.
+5. Retain the hosted proof in [run 50806235842](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842) / [job 156796734982](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842/job/156796734982) and [artifact 17442596449](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17442596449). The UI must report `STAGING · Development build · API connected`.
 6. Install the retained APK on a real Android device and complete the Android section of [docs/device-test-checklist.md](device-test-checklist.md).
 
 EAS Android is currently blocked by the Expo Free-plan quota. Do not retry it until capacity is available.
