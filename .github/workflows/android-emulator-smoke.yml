@@ -111,7 +111,7 @@ jobs:
           if command -v gtimeout >/dev/null 2>&1; then
             gtimeout --signal=TERM --kill-after=30 900 ./gradlew assembleDebug --no-daemon --stacktrace --console=plain
           else
-            perl -e 'alarm shift; exec @ARGV' 900 ./gradlew assembleRelease --no-daemon --stacktrace --console=plain
+            perl -e 'alarm shift; exec @ARGV' 900 ./gradlew assembleDebug --no-daemon --stacktrace --console=plain
           fi
 
       - name: Prepare emulator evidence directory
