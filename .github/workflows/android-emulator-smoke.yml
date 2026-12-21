@@ -145,7 +145,9 @@ jobs:
   smoke:
     name: Android staging emulator launch and evidence
     needs: build-apk
-    runs-on: macos-15-intel
+    # Ubuntu's KVM-backed runner has a stable virtual NIC; the prior macOS
+    # hosted emulator lost Netsim DNS before the app could reach staging.
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
@@ -218,7 +220,7 @@ jobs:
           echo "workspace=${GITHUB_WORKSPACE:-unknown}"
           pwd
           find "${GITHUB_WORKSPACE:-.}" -maxdepth 4 -type f -path "*/artifacts/*" -print 2>/dev/null || true
-          for file in artifacts/android-emulator-preflight.txt artifacts/android-launch-runtime.txt artifacts/android-uiautomator.log artifacts/android-uiautomator-diagnostics.txt artifacts/android-emulator-diagnostics.txt artifacts/android-logcat.txt; do
+          for file in artifacts/android-emulator-preflight.txt artifacts/android-network-preflight.txt artifacts/android-launch-runtime.txt artifacts/android-uiautomator.log artifacts/android-uiautomator-diagnostics.txt artifacts/android-emulator-diagnostics.txt artifacts/android-logcat.txt; do
             if [ -f "$file" ]; then
               echo "===== $file ====="
               tail -n 160 "$file"
