@@ -1,5 +1,7 @@
 # La Posta Mobile (Expo)
 
+
+Current source validation: [CI run 50758999068](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999068) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
 ## Latest staging/native build evidence — December 21, 2026
 
 The canonical branch is `codex/staging-native-final`. The latest application-source hardening baseline is [e2f62fd](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e2f62fd0f017ba77a23dc83affde8d2f86bd9e7c). Documentation-only commits may be newer than that source baseline; they do not change the deployed application. The latest hosted Android attempt is [run 50724469429](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429) / [job 156523978892](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429/job/156523978892).
