@@ -95,6 +95,15 @@ while [ "$framework_attempt" -le 60 ]; do
 done
 test "$framework_ready" -eq 1
 
+# The hosted API 35 Google APIs image can crash its Bluetooth system app and
+# leave a Bluetooth error dialog over the launcher. Bluetooth is not part of
+# La Posta's staging contract, so disable that optional system package on this
+# ephemeral emulator before installing the app. Failure is non-fatal because
+# some images do not expose the package to the shell user.
+bluetooth_disable="$(run_deadline 20 adb shell pm disable-user --user 0 com.android.bluetooth 2>&1 || true)"
+log_uia "Bluetooth preflight: $bluetooth_disable"
+run_deadline 20 adb shell am force-stop com.android.bluetooth >/dev/null 2>&1 || true
+
 install_attempt=1
 installed=0
 while [ "$install_attempt" -le 8 ]; do
