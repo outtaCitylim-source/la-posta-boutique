@@ -7,6 +7,7 @@ name: La Posta Android emulator smoke
   push:
     branches:
       - codex/staging-native-final
+      - codex/staging-native-rebased
     paths:
       - .github/workflows/android-emulator-smoke.yml
       - apps/mobile/src/**
@@ -41,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: codex/staging-native-final
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@v5
         with:
