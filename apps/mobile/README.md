@@ -2,12 +2,12 @@
 
 ## Current source and staging evidence
 
-- [CI run 50845488471](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488471) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
-- [Staging smoke run 50845488497](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488497) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
-- Active branch: \`codex/staging-native-rebased\`; head [aadc691c](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aadc691c99fd5bdb33cfd4a9b68d4ad7b47f171d).
+- [CI run 50852369166](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369166) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- [Staging smoke run 50852369153](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369153) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
+- Active branch: \`codex/staging-native-rebased\`; head [16b449da](https://github.com/outtaCitylim-source/la-posta-boutique/commit/16b449da3b570fb6d28f1c09d527e5ea93b06bce).
 - Canonical API: \`https://la-posta-boutique-staging.vercel.app\`.
-- Current Android APK: [artifact 17455604906](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17455604906), SHA-256 \`a43c167666b3df361252c87f4d9abd793c9c39557ffbc52ce6ec7d7ff66fefa2\`.
-- Android hosted-emulator job [156932960503](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488495/job/156932960503) is pending; a current UI pass is not claimed yet.
+- Current Android APK: [artifact 17459418731](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17459418731), SHA-256 \`d47349f2426cb4b49a37dabcd506b6c6e39f02919144d655065d5c68f7be9d2e\`.
+- Android hosted-emulator job [156957278585](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369243/job/156957278585) is pending; a current UI pass is not claimed yet.
 - Existing iOS Simulator build is [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd); simulator-only.
 - Expo Android EAS remains quota-blocked until January 1, 2027. Use the quota-independent local Gradle path and do not repeatedly retry EAS Android.
 

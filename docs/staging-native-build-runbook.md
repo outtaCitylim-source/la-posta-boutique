@@ -3,18 +3,18 @@
 **Current snapshot:** December 21, 2026  
 **Scope:** staging only; no production writes and no store submission.
 
-- [CI run 50845488471](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488471) — **52/52 API tests passed** and mobile/source guards are green.
-- [Staging smoke run 50845488497](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488497) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
-- Current Android APK: [artifact 17455604906](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17455604906), SHA-256 \`a43c167666b3df361252c87f4d9abd793c9c39557ffbc52ce6ec7d7ff66fefa2\`.
-- Hosted Android job [156932960503](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488495/job/156932960503) is still in progress. Do not record it as a pass until it reaches a terminal state and uploads strict evidence.
+- [CI run 50852369166](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369166) — **52/52 API tests passed** and mobile/source guards are green.
+- [Staging smoke run 50852369153](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369153) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
+- Current Android APK: [artifact 17459418731](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17459418731), SHA-256 \`d47349f2426cb4b49a37dabcd506b6c6e39f02919144d655065d5c68f7be9d2e\`.
+- Hosted Android job [156957278585](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369243/job/156957278585) is still in progress. Do not record it as a pass until it reaches a terminal state and uploads strict evidence.
 
 ## Build sequence
 
 ### Android
 
-1. Wait for the current [Android workflow run 50845488495](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488495) to finish.
+1. Wait for the current [Android workflow run 50852369243](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369243) to finish.
 2. If the strict UI evidence passes, retain its sanitized evidence artifact; if it fails, use the diagnostic files to correct the runner/network issue.
-3. Install [artifact 17455604906](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17455604906) on a real Android device.
+3. Install [artifact 17459418731](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17459418731) on a real Android device.
 4. Confirm the visible staging/development label, canonical API host, catalog, register, login, offline cash/check queue, receipt, restart, duplicate-tap, photo, permissions, and closeout behavior.
 5. Record the physical test in [docs/device-test-checklist.md](device-test-checklist.md).
 
