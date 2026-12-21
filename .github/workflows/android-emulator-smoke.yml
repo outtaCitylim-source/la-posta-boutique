@@ -193,38 +193,38 @@ jobs:
         id: emulator_inspect
         continue-on-error: true
         env:
-          ANDROID_AVD_HOME: \${{ runner.temp }}/android-avd
+          ANDROID_AVD_HOME: ${{ runner.temp }}/android-avd
         run: |
           set -euo pipefail
-          mkdir -p artifacts "\$ANDROID_AVD_HOME"
-          sdk_root="\${ANDROID_SDK_ROOT:-\${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          export ANDROID_HOME="\$sdk_root"
-          export ANDROID_SDK_ROOT="\$sdk_root"
-          export PATH="\$sdk_root/platform-tools:\$sdk_root/emulator:\$sdk_root/cmdline-tools/latest/bin:\$sdk_root/cmdline-tools/bin:\$PATH"
-          preflight="\${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"
+          mkdir -p artifacts "$ANDROID_AVD_HOME"
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$sdk_root"
+          export ANDROID_SDK_ROOT="$sdk_root"
+          export PATH="$sdk_root/platform-tools:$sdk_root/emulator:$sdk_root/cmdline-tools/latest/bin:$sdk_root/cmdline-tools/bin:$PATH"
+          preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"
           {
-            echo "timestamp_utc=\$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "--- host ---"
             uname -a
-            df -h "\$PWD" || true
+            df -h "$PWD" || true
             echo "--- Android SDK ---"
-            echo "ANDROID_HOME=\$ANDROID_HOME"
+            echo "ANDROID_HOME=$ANDROID_HOME"
             command -v adb || true
             command -v emulator || true
             command -v sdkmanager || true
             command -v avdmanager || true
             emulator -version || true
-          } > "\$preflight" 2>&1
-          echo "preflight=\$preflight"
-          test -x "\$sdk_root/platform-tools/adb"
-          test -x "\$sdk_root/emulator/emulator"
-          test -x "\$sdk_root/cmdline-tools/latest/bin/sdkmanager" || test -x "\$sdk_root/cmdline-tools/bin/sdkmanager"
-          test -x "\$sdk_root/cmdline-tools/latest/bin/avdmanager" || test -x "\$sdk_root/cmdline-tools/bin/avdmanager"
+          } > "$preflight" 2>&1
+          echo "preflight=$preflight"
+          test -x "$sdk_root/platform-tools/adb"
+          test -x "$sdk_root/emulator/emulator"
+          test -x "$sdk_root/cmdline-tools/latest/bin/sdkmanager" || test -x "$sdk_root/cmdline-tools/bin/sdkmanager"
+          test -x "$sdk_root/cmdline-tools/latest/bin/avdmanager" || test -x "$sdk_root/cmdline-tools/bin/avdmanager"
           set +e
           yes | timeout --signal=TERM --kill-after=30s 120 sdkmanager --licenses >/tmp/la-posta-sdkmanager-licenses.log 2>&1
-          licenses_status=\$?
+          licenses_status=$?
           set -e
-          echo "sdkmanager_licenses_status=\$licenses_status" >> "\$preflight"
+          echo "sdkmanager_licenses_status=$licenses_status" >> "$preflight"
           timeout --signal=TERM --kill-after=30s 900 sdkmanager \
             "platform-tools" \
             "emulator" \
@@ -235,7 +235,7 @@ jobs:
             --package "system-images;android-34;google_apis;x86_64" \
             --device "pixel_7" \
             --force
-          echo "avd_created=la-posta-api34" >> "\$preflight"
+          echo "avd_created=la-posta-api34" >> "$preflight"
           emulator -avd la-posta-api34 \
             -no-window \
             -gpu swiftshader_indirect \
@@ -248,36 +248,36 @@ jobs:
             -netfast \
             -no-metrics \
             > artifacts/android-emulator-console.log 2>&1 &
-          emulator_pid=\$!
+          emulator_pid=$!
           cleanup() {
-            status=\$?
+            status=$?
             set +e
-            echo "emulator_pid=\$emulator_pid" >> "\$preflight"
-            echo "helper_status=\$status" >> "\$preflight"
+            echo "emulator_pid=$emulator_pid" >> "$preflight"
+            echo "helper_status=$status" >> "$preflight"
             adb emu kill >> artifacts/android-emulator-console.log 2>&1 || true
-            kill "\$emulator_pid" 2>/dev/null || true
-            wait "\$emulator_pid" 2>/dev/null || true
-            exit "\$status"
+            kill "$emulator_pid" 2>/dev/null || true
+            wait "$emulator_pid" 2>/dev/null || true
+            exit "$status"
           }
           trap cleanup EXIT
           timeout --signal=TERM --kill-after=30s 120 adb wait-for-device
           boot_ready=0
-          for attempt in \$(seq 1 180); do
-            boot_completed=\$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)
-            dev_boot_completed=\$(adb shell getprop dev.bootcomplete 2>/dev/null | tr -d '\\r' || true)
-            if [ "\$boot_completed" = "1" ] && [ "\$dev_boot_completed" = "1" ]; then
+          for attempt in $(seq 1 180); do
+            boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)
+            dev_boot_completed=$(adb shell getprop dev.bootcomplete 2>/dev/null | tr -d '\\r' || true)
+            if [ "$boot_completed" = "1" ] && [ "$dev_boot_completed" = "1" ]; then
               boot_ready=1
               break
             fi
             sleep 5
           done
-          test "\$boot_ready" -eq 1
+          test "$boot_ready" -eq 1
           timeout --signal=TERM --kill-after=30s 900 sh scripts/android-emulator-inspect.sh
 
       - name: Fail if Android emulator inspection failed
-        if: \${{ always() }}
+        if: ${{ always() }}
         run: |
-          if [ "\${{ steps.emulator_inspect.outcome }}" != "success" ]; then
+          if [ "${{ steps.emulator_inspect.outcome }}" != "success" ]; then
             echo "Android emulator inspection did not pass; see the uploaded diagnostics."
             exit 1
           fi
