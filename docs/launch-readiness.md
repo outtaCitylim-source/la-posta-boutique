@@ -4,10 +4,10 @@
 
 The current application commit is [5e2f1e6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5e2f1e6d251786b63c4b0abc848e10eebb2d987f). The mobile API client now aborts a network request after 15 seconds, refreshes the public catalog when the app returns to the foreground, and the hosted emulator helper requires a live API-connected marker instead of accepting seed fallback.
 
-- [CI run 50802107719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107719) passed 52/52 API tests, typecheck, Expo config, web export, staging guards, and visual parity.
-- [Staging smoke run 50802107651](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107651) passed with Postgres/schema/durable-store ready, 11 products, 81 units, and the $98.90 belt price.
-- Android local development build: [run 50802107709](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107709), [artifact 17439310163](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17439310163).
-- Android release APK build: [run 50802107752](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107752), [artifact 17438493553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17438493553). The hosted emulator inspection was still in progress when this record was written; no new emulator-pass or physical-device claim is made here.
+- [CI run 50806235847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235847) passed 52/52 API tests, typecheck, Expo config, web export, staging guards, and visual parity.
+- [Staging smoke run 50806235770](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235770) passed with Postgres/schema/durable-store ready, 11 products, 81 units, and the $98.90 belt price.
+- Android local development build: [run 50802107709](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235867), [artifact 17439938037](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17439938037).
+- Android release APK build: [run 50802107752](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842), [artifact 17441130052](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17441130052). The strict hosted emulator inspection passed in [job 156796734982](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842/job/156796734982) with [evidence artifact 17442596449](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17442596449): the UI hierarchy reported `STAGING · Development build · API connected`, 11 catalog pieces, and 81 units. This is hosted-emulator proof, not physical-device proof.
 
 This remains staging-only. No production write, real payment, App Store submission, or Google Play submission occurred.
 
@@ -19,7 +19,7 @@ This remains staging-only. No production write, real payment, App Store submissi
 - **Canonical staging:** [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app) returned HTTP 200 from the Android build workflow with Postgres/schema/durable-store ready, zero missing tables, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
 - **Latest hosted Android evidence:** [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) passed. The exact release APK is [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066) with APK SHA-256 `4aa201c7520648ea49af92d49f93b41f6122e9407037d11977e7814f599b38e9`; sanitized emulator evidence is [artifact 17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339).
 - **Runtime result:** the emulator installed and launched `com.laposta.boutique/.MainActivity`; the UI hierarchy reported `STAGING · Development build · API connected`. This is hosted-emulator evidence, not physical-device evidence.
-- This snapshot supersedes the older seed-preview run and all earlier pending wording. Historical runs remain historical evidence.
+- The strict current-code run supersedes the earlier seed-preview inspection. Historical runs remain historical evidence, and this hosted emulator result still does not replace physical-device testing.
 
 ## Automated responsive visual evidence — December 21, 2026
 
