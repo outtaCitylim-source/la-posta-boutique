@@ -26,10 +26,10 @@ for (const [label, value, mobilePattern, webPattern] of checks) {
 }
 
 const heroCopy = "Your next favorite piece is waiting.";
-if (!mobileTheme.includes("colors.hotPinkDark") || !mobileTheme.includes("hero:")) {
-  failures.push("mobile theme no longer exposes the shared berry hero surface");
-}
 const mobileSource = readFileSync(join(root, "apps/mobile/src/screens/Catalog.tsx"), "utf8");
+if (!mobileTheme.includes("hero:") || !mobileSource.includes("style={s.hero}")) {
+  failures.push("mobile source no longer exposes the shared berry hero surface");
+}
 if (!mobileSource.includes(heroCopy) || !webSource.includes(heroCopy)) {
   failures.push("shared hero copy is not present in both mobile and web surfaces");
 }
