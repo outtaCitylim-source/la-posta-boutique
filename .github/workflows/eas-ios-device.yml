@@ -105,6 +105,24 @@ jobs:
           echo "EAS iOS build did not finish within the workflow polling window."
           exit 1
 
+      - name: Publish EAS build link
+        if: ${{ always() }}
+        env:
+          BUILD_ID: ${{ steps.start.outputs.build_id }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## La Posta iOS development build"
+            echo "- Environment: staging"
+            echo "- Branch: codex/staging-native-rebased"
+            echo "- Profile: development"
+            if [ -n "${BUILD_ID:-}" ]; then
+              echo "- EAS build: https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/$BUILD_ID"
+            else
+              echo "- EAS build: not created"
+            fi
+            echo "- App-store submission: disabled"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Download finished iOS development artifact
         env:
           BUILD_ID: ${{ steps.start.outputs.build_id }}
