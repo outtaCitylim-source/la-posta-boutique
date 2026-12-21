@@ -2,7 +2,7 @@
 
 ## Latest code revalidation — December 21, 2026
 
-The current application commit is [747d670](https://github.com/outtaCitylim-source/la-posta-boutique/commit/747d6700e58f77bac4a7c7c3ee1e539907a56c02). The mobile API client now aborts a network request after 15 seconds so a disconnected device can enter the existing safe offline/error path instead of hanging indefinitely.
+The current application commit is [5e2f1e6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5e2f1e6d251786b63c4b0abc848e10eebb2d987f). The mobile API client now aborts a network request after 15 seconds, refreshes the public catalog when the app returns to the foreground, and the hosted emulator helper requires a live API-connected marker instead of accepting seed fallback.
 
 - [CI run 50802107719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107719) passed 52/52 API tests, typecheck, Expo config, web export, staging guards, and visual parity.
 - [Staging smoke run 50802107651](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107651) passed with Postgres/schema/durable-store ready, 11 products, 81 units, and the $98.90 belt price.
@@ -18,7 +18,7 @@ This is the current staging-only evidence snapshot for the active mobile verific
 ## Source, CI, and staging API
 
 - Active branch: `codex/staging-native-rebased`
-- Current validated application/workflow commit: [747d670](https://github.com/outtaCitylim-source/la-posta-boutique/commit/747d6700e58f77bac4a7c7c3ee1e539907a56c02)
+- Current validated application/workflow commit: [5e2f1e6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5e2f1e6d251786b63c4b0abc848e10eebb2d987f)
 - The current branch head includes the mobile network-timeout hardening and the latest documentation/evidence reconciliation.
 - Latest full validation: [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629), run 1211, passed.
 - CI covered **52/52 API tests**, typecheck, Expo config validation, web export, mobile validation, staging guards, and the native/web visual-parity guard.

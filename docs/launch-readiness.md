@@ -2,7 +2,7 @@
 
 ## Latest code revalidation — December 21, 2026
 
-The current application commit is [747d670](https://github.com/outtaCitylim-source/la-posta-boutique/commit/747d6700e58f77bac4a7c7c3ee1e539907a56c02). The mobile API client now aborts a network request after 15 seconds so a disconnected device can enter the existing safe offline/error path instead of hanging indefinitely.
+The current application commit is [5e2f1e6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5e2f1e6d251786b63c4b0abc848e10eebb2d987f). The mobile API client now aborts a network request after 15 seconds, refreshes the public catalog when the app returns to the foreground, and the hosted emulator helper requires a live API-connected marker instead of accepting seed fallback.
 
 - [CI run 50802107719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107719) passed 52/52 API tests, typecheck, Expo config, web export, staging guards, and visual parity.
 - [Staging smoke run 50802107651](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107651) passed with Postgres/schema/durable-store ready, 11 products, 81 units, and the $98.90 belt price.
@@ -13,7 +13,7 @@ This remains staging-only. No production write, real payment, App Store submissi
 
 ## Latest staging/native evidence — December 21, 2026
 
-- **Active branch:** `codex/staging-native-rebased`. The current branch head is [747d670](https://github.com/outtaCitylim-source/la-posta-boutique/commit/747d6700e58f77bac4a7c7c3ee1e539907a56c02). The latest workflow-only change adds repeatable responsive storefront evidence; the native application baseline remains the validated staging baseline.
+- **Active branch:** `codex/staging-native-rebased`. The current branch head is [5e2f1e6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5e2f1e6d251786b63c4b0abc848e10eebb2d987f). The latest workflow-only change adds repeatable responsive storefront evidence; the native application baseline remains the validated staging baseline.
 - **Application fix:** [8c1072b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8c1072b4eec978ca30aa8c4065f83fa5e1da2461) makes the native staging endpoint deterministic, adds read retries, and verifies the release bundle contains the canonical staging host. The later [79fe75a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/79fe75aacaa20a484cdb5323da224764a59c4e8d) workflow commit correctly leaves debug APKs free of a release-only bundle check.
 - **Latest full source validation:** [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual-parity checks.
 - **Canonical staging:** [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app) returned HTTP 200 from the Android build workflow with Postgres/schema/durable-store ready, zero missing tables, 11 products, 81 units, and the Turquoise Belt at 9890 cents.

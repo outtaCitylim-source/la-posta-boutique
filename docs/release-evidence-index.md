@@ -2,7 +2,7 @@
 
 ## Latest code revalidation — December 21, 2026
 
-The current application commit is [747d670](https://github.com/outtaCitylim-source/la-posta-boutique/commit/747d6700e58f77bac4a7c7c3ee1e539907a56c02). The mobile API client now aborts a network request after 15 seconds so a disconnected device can enter the existing safe offline/error path instead of hanging indefinitely.
+The current application commit is [5e2f1e6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5e2f1e6d251786b63c4b0abc848e10eebb2d987f). The mobile API client now aborts a network request after 15 seconds, refreshes the public catalog when the app returns to the foreground, and the hosted emulator helper requires a live API-connected marker instead of accepting seed fallback.
 
 - [CI run 50802107719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107719) passed 52/52 API tests, typecheck, Expo config, web export, staging guards, and visual parity.
 - [Staging smoke run 50802107651](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107651) passed with Postgres/schema/durable-store ready, 11 products, 81 units, and the $98.90 belt price.
@@ -13,7 +13,7 @@ This remains staging-only. No production write, real payment, App Store submissi
 
 ## Active candidate evidence — December 21, 2026
 
-- Active branch: `codex/staging-native-rebased`; the current application/workflow commit is [747d670](https://github.com/outtaCitylim-source/la-posta-boutique/commit/747d6700e58f77bac4a7c7c3ee1e539907a56c02). The original `codex/staging-native-final` branch remains untouched.
+- Active branch: `codex/staging-native-rebased`; the current application/workflow commit is [5e2f1e6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5e2f1e6d251786b63c4b0abc848e10eebb2d987f). The original `codex/staging-native-final` branch remains untouched.
 - Source/visual validation: [CI 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629) passed 52/52 API tests, typecheck, Expo config, web export, mobile validation, staging guards, and the visual-parity guard. The responsive storefront capture also passed in [visual run 50799204524](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204524).
 - Hosted Android proof: [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) passed. The release APK is [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066) with SHA-256 `4aa201c7520648ea49af92d49f93b41f6122e9407037d11977e7814f599b38e9`; sanitized emulator evidence is [artifact 17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339) and reports `STAGING · Development build · API connected`.
 - The release bundle guard confirmed the canonical staging host is embedded in the APK JavaScript. This proves current-code staging connectivity in the hosted emulator, not physical-device behavior.
