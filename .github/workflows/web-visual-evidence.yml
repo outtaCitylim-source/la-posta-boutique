@@ -16,7 +16,7 @@ permissions:
 jobs:
   capture:
     name: Responsive staging storefront capture
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       STAGING_WEB_URL: https://la-posta-boutique-staging.vercel.app
