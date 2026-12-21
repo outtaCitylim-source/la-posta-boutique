@@ -3,7 +3,7 @@ set -eu
 
 ROOT="${GITHUB_WORKSPACE:-$(pwd)}"
 ARTIFACT_DIR="$ROOT/artifacts"
-APK="$ROOT/apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
+APK="$ROOT/apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk"
 WINDOW="$ARTIFACT_DIR/android-window.xml"
 SCREEN="$ARTIFACT_DIR/android-home.png"
 UIA_LOG="$ARTIFACT_DIR/android-uiautomator.log"
