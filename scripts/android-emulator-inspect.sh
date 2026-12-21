@@ -3,7 +3,7 @@ set -eu
 
 ROOT="${GITHUB_WORKSPACE:-$(pwd)}"
 ARTIFACT_DIR="$ROOT/artifacts"
-APK="$ROOT/apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk"
+APK="$ROOT/apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
 WINDOW="$ARTIFACT_DIR/android-window.xml"
 SCREEN="$ARTIFACT_DIR/android-home.png"
 UIA_LOG="$ARTIFACT_DIR/android-uiautomator.log"
@@ -158,7 +158,7 @@ while [ "$dump_attempt" -le 18 ]; do
     if run_deadline 25 adb shell uiautomator dump --compressed /sdcard/window.xml >"$attempt_log" 2>&1; then
       cat "$attempt_log" >> "$UIA_LOG"
       if run_deadline 25 adb pull /sdcard/window.xml "$WINDOW" >>"$UIA_LOG" 2>&1; then
-        if grep -Eiq "La Posta|B O U T I Q U E|Shop the Look|Staff sign-in|PRICE IN STORE" "$WINDOW"; then
+        if grep -Eiq "Your next favorite piece is waiting|Staff sign-in|PRICE IN STORE|Shop the Look" "$WINDOW" && ! grep -Eiq "DevLauncherMainScreen|Development servers|Start a local development server" "$WINDOW"; then
           dumped=1
           break
         fi

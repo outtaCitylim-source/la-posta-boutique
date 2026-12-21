@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build staging Android APK
+    name: Build staging Android release APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -98,13 +98,13 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US"
           test -s android/app/debug.keystore
 
-      - name: Build staging debug APK with embedded JavaScript bundle
+      - name: Build staging release APK with embedded JavaScript bundle
         working-directory: apps/mobile/android
         run: |
           set -euo pipefail
           chmod +x gradlew
           if command -v gtimeout >/dev/null 2>&1; then
-            gtimeout --signal=TERM --kill-after=30 900 ./gradlew assembleDebug --no-daemon --stacktrace --console=plain
+            gtimeout --signal=TERM --kill-after=30 900 ./gradlew assembleRelease --no-daemon --stacktrace --console=plain
           else
             timeout --signal=TERM --kill-after=30s 900 ./gradlew assembleDebug --no-daemon --stacktrace --console=plain
           fi
@@ -113,14 +113,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          cp apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk artifacts/la-posta-staging-debug.apk
-          shasum -a 256 artifacts/la-posta-staging-debug.apk | tee artifacts/la-posta-staging-debug.apk.sha256
-          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-build-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",buildType:"debug-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk artifacts/la-posta-staging-release.apk
+          shasum -a 256 artifacts/la-posta-staging-debug.apk | tee artifacts/la-posta-staging-release.apk.sha256
+          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-build-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",buildType:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v5
         with:
-          name: la-posta-staging-debug-apk-${{ github.run_id }}
+          name: la-posta-staging-release-apk-${{ github.run_id }}
           path: artifacts
           if-no-files-found: error
           retention-days: 30
@@ -167,7 +167,7 @@ jobs:
           set -euo pipefail
           test -s artifacts/la-posta-staging-debug.apk
           mkdir -p apps/mobile/android/app/build/outputs/apk/debug
-          cp artifacts/la-posta-staging-debug.apk apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          cp artifacts/la-posta-staging-debug.apk apps/mobile/android/app/build/outputs/apk/release/app-release.apk
           test -s apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Launch and inspect Android emulator
@@ -223,7 +223,7 @@ jobs:
         if: ${{ always() }}
         run: |
           mkdir -p artifacts
-          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 35 Google APIs x86_64 Pixel 7",apk:"debug-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
+          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 35 Google APIs x86_64 Pixel 7",apk:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
 
       - name: Upload Android emulator evidence
         if: ${{ always() }}
