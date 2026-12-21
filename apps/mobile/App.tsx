@@ -58,7 +58,9 @@ function EnvironmentBanner() {
         backgroundColor:
           isProduction || apiConnection === 'unavailable' || apiConnection === 'schema-missing'
             ? colors.danger
-            : colors.warning,
+            : apiConnection === 'live'
+              ? colors.ink
+              : colors.warning,
         paddingVertical: 4,
         alignItems: 'center',
       }}
