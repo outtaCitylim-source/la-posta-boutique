@@ -3,6 +3,8 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -144,13 +146,28 @@ export function ScrollScreen({
   return (
     <View style={s.screen}>
       {header}
-      <ScrollView
-        style={s.scroll}
-        contentContainerStyle={[s.pad, { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' }]}
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
       >
-        {children}
-      </ScrollView>
+        <ScrollView
+          style={s.scroll}
+          contentContainerStyle={[
+            s.pad,
+            {
+              width: '100%',
+              maxWidth: contentMaxWidth,
+              alignSelf: 'center',
+              paddingBottom: 48,
+            },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        >
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
