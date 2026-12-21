@@ -27,13 +27,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      EXPO_PUBLIC_API_BASE_URL: \${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+      EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
       NODE_ENV: development
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@v5
         with:
@@ -50,16 +50,16 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: \${{ runner.os }}-laposta-gradle-\${{ hashFiles('apps/mobile/android/**/*.gradle*', 'apps/mobile/android/**/gradle-wrapper.properties', 'apps/mobile/package-lock.json') }}
+          key: ${{ runner.os }}-laposta-gradle-${{ hashFiles('apps/mobile/android/**/*.gradle*', 'apps/mobile/android/**/gradle-wrapper.properties', 'apps/mobile/package-lock.json') }}
           restore-keys: |
-            \${{ runner.os }}-laposta-gradle-
+            ${{ runner.os }}-laposta-gradle-
 
       - name: Check canonical staging target
         run: |
           set -euo pipefail
-          test "\${EXPO_PUBLIC_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
-          test "\${EXPO_PUBLIC_ENVIRONMENT}" = "staging"
-          curl -fsS "\${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
+          test "${EXPO_PUBLIC_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
+          test "${EXPO_PUBLIC_ENVIRONMENT}" = "staging"
+          curl -fsS "${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
           grep -q '"schemaReady":true' /tmp/la-posta-health.json
           grep -q '"durableStoreReady":true' /tmp/la-posta-health.json
 
@@ -80,10 +80,10 @@ jobs:
         working-directory: apps/mobile/android
         run: |
           set -euo pipefail
-          wrapper_dir=\$(mktemp -d)
-          printf "rootProject.name='wrapper-probe'\\n" > "\$wrapper_dir/settings.gradle"
-          gradle -p "\$wrapper_dir" wrapper --gradle-version 8.10.2 --distribution-type all
-          cp "\$wrapper_dir/gradle/wrapper/gradle-wrapper.jar" gradle/wrapper/gradle-wrapper.jar
+          wrapper_dir=$(mktemp -d)
+          printf "rootProject.name='wrapper-probe'\\n" > "$wrapper_dir/settings.gradle"
+          gradle -p "$wrapper_dir" wrapper --gradle-version 8.10.2 --distribution-type all
+          cp "$wrapper_dir/gradle/wrapper/gradle-wrapper.jar" gradle/wrapper/gradle-wrapper.jar
           test -s gradle/wrapper/gradle-wrapper.jar
 
       - name: Generate ephemeral debug signing keystore
@@ -120,7 +120,7 @@ jobs:
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v5
         with:
-          name: la-posta-staging-debug-apk-\${{ github.run_id }}
+          name: la-posta-staging-debug-apk-${{ github.run_id }}
           path: artifacts
           if-no-files-found: error
           retention-days: 30
@@ -131,14 +131,14 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 60
     env:
-      EXPO_PUBLIC_API_BASE_URL: \${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+      EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
       NODE_ENV: development
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@v5
         with:
@@ -147,9 +147,9 @@ jobs:
       - name: Check canonical staging target
         run: |
           set -euo pipefail
-          test "\${EXPO_PUBLIC_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
-          test "\${EXPO_PUBLIC_ENVIRONMENT}" = "staging"
-          curl -fsS "\${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
+          test "${EXPO_PUBLIC_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
+          test "${EXPO_PUBLIC_ENVIRONMENT}" = "staging"
+          curl -fsS "${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
           grep -q '"schemaReady":true' /tmp/la-posta-health.json
           grep -q '"durableStoreReady":true' /tmp/la-posta-health.json
 
@@ -159,7 +159,7 @@ jobs:
       - name: Download Linux-built staging APK
         uses: actions/download-artifact@v5
         with:
-          name: la-posta-staging-debug-apk-\${{ github.run_id }}
+          name: la-posta-staging-debug-apk-${{ github.run_id }}
           path: artifacts
 
       - name: Stage APK for emulator helper
@@ -186,27 +186,27 @@ jobs:
           disk-size: 4G
           emulator-boot-timeout: 900
           pre-emulator-launch-script: |
-            preflight="\${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"; set +e; { echo "timestamp_utc=\$(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "--- host ---"; uname -a; sw_vers || true; sysctl -n hw.model hw.ncpu hw.memsize 2>/dev/null || true; df -h "\$PWD" || true; echo "--- emulator binary ---"; command -v emulator || true; emulator -version || true; echo "--- AVD list ---"; avdmanager list avd || true; echo "--- AVD config ---"; cat "\$HOME/.android/avd/test.avd/config.ini" || true; } > "\$preflight" 2>&1; echo "preflight=\$preflight"
+            preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"; set +e; { echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "--- host ---"; uname -a; sw_vers || true; sysctl -n hw.model hw.ncpu hw.memsize 2>/dev/null || true; df -h "$PWD" || true; echo "--- emulator binary ---"; command -v emulator || true; emulator -version || true; echo "--- AVD list ---"; avdmanager list avd || true; echo "--- AVD config ---"; cat "$HOME/.android/avd/test.avd/config.ini" || true; } > "$preflight" 2>&1; echo "preflight=$preflight"
           script: |
             sh scripts/android-emulator-inspect.sh
 
       - name: Report emulator evidence diagnostics
-        if: \${{ always() }}
+        if: ${{ always() }}
         run: |
           set +e
-          preflight="\${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"
-          if [ -f "\$preflight" ]; then
-            cp "\$preflight" artifacts/android-emulator-preflight.txt
+          preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"
+          if [ -f "$preflight" ]; then
+            cp "$preflight" artifacts/android-emulator-preflight.txt
           fi
-          echo "workspace=\${GITHUB_WORKSPACE:-unknown}"
+          echo "workspace=${GITHUB_WORKSPACE:-unknown}"
           pwd
-          find "\${GITHUB_WORKSPACE:-.}" -maxdepth 4 -type f -path "*/artifacts/*" -print 2>/dev/null || true
+          find "${GITHUB_WORKSPACE:-.}" -maxdepth 4 -type f -path "*/artifacts/*" -print 2>/dev/null || true
           for file in artifacts/android-emulator-preflight.txt artifacts/android-uiautomator.log artifacts/android-uiautomator-diagnostics.txt artifacts/android-emulator-diagnostics.txt artifacts/android-logcat.txt; do
-            if [ -f "\$file" ]; then
-              echo "===== \$file ====="
-              tail -n 160 "\$file"
+            if [ -f "$file" ]; then
+              echo "===== $file ====="
+              tail -n 160 "$file"
             else
-              echo "===== \$file (missing) ====="
+              echo "===== $file (missing) ====="
             fi
           done
           if [ -f artifacts/android-window.xml ]; then
@@ -220,16 +220,16 @@ jobs:
           fi
 
       - name: Write emulator evidence manifest
-        if: \${{ always() }}
+        if: ${{ always() }}
         run: |
           mkdir -p artifacts
           node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 35 Google APIs x86_64 Pixel 7",apk:"debug-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
 
       - name: Upload Android emulator evidence
-        if: \${{ always() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v5
         with:
-          name: la-posta-android-emulator-evidence-\${{ github.run_id }}
+          name: la-posta-android-emulator-evidence-${{ github.run_id }}
           path: artifacts
           if-no-files-found: warn
           retention-days: 30
