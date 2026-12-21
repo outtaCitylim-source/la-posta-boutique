@@ -97,10 +97,11 @@ test "$framework_ready" -eq 1
 
 # The hosted API 35 Google APIs image can crash its Bluetooth system app and
 # leave a Bluetooth error dialog over the launcher. Bluetooth is not part of
-# La Posta's staging contract, so disable that optional system package on this
-# ephemeral emulator before installing the app. Failure is non-fatal because
-# some images do not expose the package to the shell user.
-for optional_package in com.android.bluetooth com.google.android.apps.wellbeing; do
+# La Posta's staging contract, so disable Bluetooth and its optional system
+# packages on this ephemeral emulator before installing the app. Failure is
+# non-fatal because some images do not expose a package to the shell user.
+run_deadline 20 adb shell svc bluetooth disable >/dev/null 2>&1 || true
+for optional_package in com.android.bluetooth com.google.android.bluetooth com.google.android.apps.wellbeing; do
   optional_disable="$(run_deadline 20 adb shell pm disable-user --user 0 "$optional_package" 2>&1 || true)"
   log_uia "Optional system-package preflight $optional_package: $optional_disable"
   run_deadline 20 adb shell am force-stop "$optional_package" >/dev/null 2>&1 || true
@@ -148,6 +149,22 @@ test "$launched" -eq 1
 
 sleep 30
 
+dismiss_system_dialog() {
+  dialog_file="/tmp/la-posta-system-dialog.xml"
+  if run_deadline 25 adb shell uiautomator dump --compressed /sdcard/la-posta-system-dialog.xml >"$dialog_file" 2>&1 &&
+     run_deadline 25 adb pull /sdcard/la-posta-system-dialog.xml "$dialog_file" >>"$UIA_LOG" 2>&1 &&
+     grep -Eiq "Process system isn't responding|System UI isn't responding" "$dialog_file"; then
+    log_uia "Android system dialog detected; tapping Wait and relaunching La Posta"
+    run_deadline 15 adb shell input tap 540 1363 >/dev/null 2>&1 || true
+    sleep 5
+    run_deadline 30 adb shell am force-stop com.laposta.boutique || true
+    run_deadline 60 adb shell am start -W -n com.laposta.boutique/.MainActivity >>"$UIA_LOG" 2>&1 || true
+    sleep 10
+  fi
+}
+
+dismiss_system_dialog
+
 dump_attempt=1
 dumped=0
 while [ "$dump_attempt" -le 18 ]; do
@@ -161,6 +178,9 @@ while [ "$dump_attempt" -le 18 ]; do
         if grep -Eiq "Your next favorite piece is waiting|Staff sign-in|PRICE IN STORE|Shop the Look" "$WINDOW" && ! grep -Eiq "DevLauncherMainScreen|Development servers|Start a local development server" "$WINDOW"; then
           dumped=1
           break
+        fi
+        if grep -Eiq "Process system isn't responding|System UI isn't responding" "$WINDOW"; then
+          dismiss_system_dialog
         fi
         log_uia "attempt=$dump_attempt hierarchy pulled but did not contain a La Posta marker"
         head -c 4000 "$WINDOW" >> "$DUMP_DIAGNOSTICS" 2>/dev/null || true
