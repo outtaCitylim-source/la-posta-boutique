@@ -100,9 +100,11 @@ test "$framework_ready" -eq 1
 # La Posta's staging contract, so disable that optional system package on this
 # ephemeral emulator before installing the app. Failure is non-fatal because
 # some images do not expose the package to the shell user.
-bluetooth_disable="$(run_deadline 20 adb shell pm disable-user --user 0 com.android.bluetooth 2>&1 || true)"
-log_uia "Bluetooth preflight: $bluetooth_disable"
-run_deadline 20 adb shell am force-stop com.android.bluetooth >/dev/null 2>&1 || true
+for optional_package in com.android.bluetooth com.google.android.apps.wellbeing; do
+  optional_disable="$(run_deadline 20 adb shell pm disable-user --user 0 "$optional_package" 2>&1 || true)"
+  log_uia "Optional system-package preflight $optional_package: $optional_disable"
+  run_deadline 20 adb shell am force-stop "$optional_package" >/dev/null 2>&1 || true
+done
 
 install_attempt=1
 installed=0
