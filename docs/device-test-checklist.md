@@ -2,7 +2,7 @@
 
 ## Latest device evidence — December 21, 2026
 
-The canonical mobile source is branch `codex/staging-native-final` at [5818e92](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5818e92e77c4ebdb75b9087c378acb3d633dff00). The latest Android workflow is [run 50701270140](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50701270140) / [job 156450458040](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50701270140/job/156450458040). It used API 35 Google APIs on an x86_64 Pixel 7 with software graphics and Vulkan disabled.
+The canonical mobile source is branch `codex/staging-native-final` at [006c799](https://github.com/outtaCitylim-source/la-posta-boutique/commit/006c799c263c1b0ab97f1c8113152f894b1a47c5). The latest Android workflow is [run 50716036521](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036521) / [job 156497309268](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036521/job/156497309268). It used API 35 Google APIs on an x86_64 Pixel 7 with software graphics and Vulkan disabled.
 
 - [x] APK packaging completed.
 - [x] The package was installed and `MainActivity` returned `Status: ok`.
@@ -10,7 +10,7 @@ The canonical mobile source is branch `codex/staging-native-final` at [5818e92](
 - [ ] Physical Android install and sanitized evidence.
 - [ ] Physical iPhone/iPad development build and evidence.
 - [ ] Mac browser evidence.
-- Diagnostic artifact: [17397699527](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17397699527) with SHA-256 `cac473f8943881e91ec81fd051ad900cbf5a36b14358b79eb20bcd787716e400`. Do not treat this artifact as a UI or physical-device pass.
+- Diagnostic artifact: [17403847568](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17403847568) with SHA-256 `8a1a1ad5da1d05309d07efdd3d8b2b56aa2c3ae8ff9af85f91dade6db88e91ea`. Do not treat this artifact as a UI or physical-device pass.
 
 This is the required device-testing milestone before the app can be called release-ready. It is staging-only and uses synthetic test data. A green CI job, simulator build, hosted emulator compile, or design preview is not physical-device proof.
 
@@ -19,15 +19,15 @@ Current operator handoff: [[physical-device handoff](physical-device-handoff-202
 ## Current verification baseline
 
 - Canonical branch: codex/staging-native-final. The branch includes the durable inventory-reference migration, mobile build validation guard, launch-documentation drift guard, and post-evidence approved-catalog assertions.
-- Current source gate: [CI run 50706162297](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50706162297), **52/52 API tests passed**, typecheck passed, Expo config/web export/mobile validation passed.
-- Current staging smoke: [run 50706162177](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50706162177), health/catalog/public reads passed and unauthenticated admin routes returned 401.
+- Current source gate: [CI run 50716036656](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036656), **52/52 API tests passed**, typecheck passed, Expo config/web export/mobile validation passed.
+- Current staging smoke: [run 50716036508](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036508), health/catalog/public reads passed and unauthenticated admin routes returned 401.
 - Staging schema migration: [run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive inventory-sync migration and verified two reference columns and two indexes.
 - Backup/restore: [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) attempt 2 passed with [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
 - Canonical API: https://la-posta-boutique-staging.vercel.app.
 - Health contract: Postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0. The migration run also verified the live reference schema without reseeding.
 - Approved staging seed: 11 products, 81 units, one priced belt at $98.90; ten prices remain blank by design.
 - Existing iOS artifact: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd), simulator-only.
-- Android EAS remains blocked by the Expo Free-plan quota until January 1, 2027; do not retry it while exhausted. The latest hosted Android workflow [run 50701270140](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50701270140) packaged and installed the APK but did not produce a La Posta UI pass; diagnostic [artifact 17397699527](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17397699527) is retained. Physical installation remains open.
+- Android EAS remains blocked by the Expo Free-plan quota until January 1, 2027; do not retry it while exhausted. The latest hosted Android workflow [run 50716036521](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036521) packaged and installed the APK but did not produce a La Posta UI pass; diagnostic [artifact 17403847568](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17403847568) is retained. Physical installation remains open.
 - Exact physical iPhone/iPad preparation: [docs/ios-development-handoff.md](ios-development-handoff.md).
 
 ## 0. Build and environment gates

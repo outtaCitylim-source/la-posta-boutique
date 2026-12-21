@@ -10,9 +10,9 @@ The authoritative current decision and test count are in [docs/launch-readiness.
 
 | Gate | Status | Evidence |
 |---|---|---|
-| API/source contract | PASS | The authoritative baseline is [CI run 50706162297](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50706162297), with **52/52 API tests passed**. The latest post-hardening validation is the same run. |
+| API/source contract | PASS | The authoritative baseline is [CI run 50716036656](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036656), with **52/52 API tests passed**. The latest post-hardening validation is the same run. |
 | Expo/mobile source validation | PASS | npm run validate passed in the current CI runs, including TypeScript, Expo config, and web export. |
-| Canonical staging API | PASS | [Staging smoke run 50706162177](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50706162177) passed health, catalog, public-read, and protected-route checks. |
+| Canonical staging API | PASS | [Staging smoke run 50716036508](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036508) passed health, catalog, public-read, and protected-route checks. |
 | Durable Postgres staging | PASS | Live health reports Postgres mode, schema ready, durable storage ready, zero missing tables, 11 products, and 81 units. |
 | Inventory synchronization | PASS | [Protected migration run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive migration without reseeding. It verified two inventory reference columns and two indexes. |
 | Backup/restore | PASS | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), successful attempt 2, retained [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926). Source and restored databases passed the same schema and seed invariants. |
