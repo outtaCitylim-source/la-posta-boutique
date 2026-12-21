@@ -207,7 +207,7 @@ jobs:
           pre-emulator-launch-script: |
             preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"; set +e; { echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "--- host ---"; uname -a; sw_vers || true; sysctl -n hw.model hw.ncpu hw.memsize 2>/dev/null || true; df -h "$PWD" || true; echo "--- emulator binary ---"; command -v emulator || true; emulator -version || true; echo "--- AVD list ---"; avdmanager list avd || true; echo "--- AVD config ---"; cat "$HOME/.android/avd/test.avd/config.ini" || true; } > "$preflight" 2>&1; echo "preflight=$preflight"
           script: |
-            sh scripts/android-emulator-inspect.sh
+            timeout --signal=TERM --kill-after=30s 900 sh scripts/android-emulator-inspect.sh
 
       - name: Report emulator evidence diagnostics
         if: ${{ always() }}
