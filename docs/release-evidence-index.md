@@ -2,7 +2,7 @@
 
 ## Active candidate evidence — December 21, 2026
 
-- Active branch: `codex/staging-native-rebased` at [79fe75a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/79fe75aacaa20a484cdb5323da224764a59c4e8d); the original `codex/staging-native-rebased` branch remains untouched.
+- Active branch: `codex/staging-native-rebased`; the application/workflow baseline is [79fe75a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/79fe75aacaa20a484cdb5323da224764a59c4e8d). The original `codex/staging-native-final` branch remains untouched.
 - Source/visual validation: [CI 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783) passed 52/52 API tests, typecheck, Expo config, web export, mobile validation, staging guards, and the visual-parity guard.
 - Hosted Android proof: [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) passed. The release APK is [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066) with SHA-256 `4aa201c7520648ea49af92d49f93b41f6122e9407037d11977e7814f599b38e9`; sanitized emulator evidence is [artifact 17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339) and reports `STAGING · Development build · API connected`.
 - The release bundle guard confirmed the canonical staging host is embedded in the APK JavaScript. This proves current-code staging connectivity in the hosted emulator, not physical-device behavior.

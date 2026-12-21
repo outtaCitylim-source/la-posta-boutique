@@ -2,7 +2,7 @@
 
 ## Latest device evidence — December 21, 2026
 
-The active staging verification branch is `codex/staging-native-rebased` at [79fe75a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/79fe75aacaa20a484cdb5323da224764a59c4e8d). The current hosted Android workflow is [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) on API 35 Google APIs, x86_64 Pixel 7, software graphics, and Vulkan disabled.
+The active staging verification branch is `codex/staging-native-rebased`; the application/workflow baseline is [79fe75a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/79fe75aacaa20a484cdb5323da224764a59c4e8d) and later commits are documentation-only. The current hosted Android workflow is [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) on API 35 Google APIs, x86_64 Pixel 7, software graphics, and Vulkan disabled.
 
 - [x] Release APK packaging completed and the exact APK was installed.
 - [x] `com.laposta.boutique/.MainActivity` became the resumed/focused activity.
