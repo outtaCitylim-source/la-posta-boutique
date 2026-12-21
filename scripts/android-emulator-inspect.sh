@@ -163,7 +163,22 @@ dismiss_system_dialog() {
   fi
 }
 
+capture_launch_diagnostics() {
+  {
+    echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "--- pid ---"
+    adb shell pidof com.laposta.boutique || true
+    echo "--- package ---"
+    adb shell dumpsys package com.laposta.boutique | grep -E "versionName|versionCode|MainActivity|MAIN|LAUNCHER" | head -n 80 || true
+    echo "--- activity ---"
+    adb shell dumpsys activity activities | grep -E "mResumedActivity|mFocusedApp|com\\.laposta\\.boutique|nexuslauncher" | tail -n 40 || true
+    echo "--- logcat launch tail ---"
+    adb logcat -d -b all -v threadtime -t 1500 2>/dev/null | grep -E "com\\.laposta\\.boutique|AndroidRuntime|FATAL EXCEPTION|ReactNative|SoLoader|JSApplication|Unable to start activity|UnsatisfiedLink|ClassNotFound" | tail -n 240 || true
+  } > artifacts/android-launch-runtime.txt 2>&1 || true
+}
+
 dismiss_system_dialog
+capture_launch_diagnostics
 
 dump_attempt=1
 dumped=0
@@ -181,6 +196,13 @@ while [ "$dump_attempt" -le 18 ]; do
         fi
         if grep -Eiq "Process system isn't responding|System UI isn't responding" "$WINDOW"; then
           dismiss_system_dialog
+          capture_launch_diagnostics
+        elif [ "$dump_attempt" -le 3 ] && grep -Eq 'package="com\\.google\\.android\\.apps\\.nexuslauncher"' "$WINDOW"; then
+          log_uia "attempt=$dump_attempt launcher is foreground; bounded force-stop/relaunch of La Posta"
+          run_deadline 30 adb shell am force-stop com.laposta.boutique >>"$UIA_LOG" 2>&1 || true
+          run_deadline 60 adb shell am start -W -n com.laposta.boutique/.MainActivity >>"$UIA_LOG" 2>&1 || true
+          sleep 15
+          capture_launch_diagnostics
         fi
         log_uia "attempt=$dump_attempt hierarchy pulled but did not contain a La Posta marker"
         head -c 4000 "$WINDOW" >> "$DUMP_DIAGNOSTICS" 2>/dev/null || true
