@@ -109,8 +109,9 @@ done
 
 install_attempt=1
 installed=0
+install_settling=0
 while [ "$install_attempt" -le 8 ]; do
-  if run_deadline 90 adb install -r "$APK"; then
+  if run_deadline 300 adb install -r --no-incremental "$APK"; then
     installed=1
     break
   fi
@@ -121,8 +122,9 @@ while [ "$install_attempt" -le 8 ]; do
   installed_path="$(run_deadline 20 adb shell cmd package path com.laposta.boutique 2>/dev/null || true)"
   case "$installed_path" in
     package:*)
-      log_uia "adb install timed out but com.laposta.boutique is installed; continuing"
+      log_uia "adb install timed out but com.laposta.boutique is installed; waiting for package installation to settle"
       installed=1
+      install_settling=1
       break
       ;;
   esac
@@ -132,6 +134,13 @@ while [ "$install_attempt" -le 8 ]; do
   install_attempt=$((install_attempt + 1))
 done
 test "$installed" -eq 1
+
+# If adb timed out after package registration, Android may still hold the
+# package frozen while dex/install work completes. Do not launch into that race.
+if [ "$install_settling" -eq 1 ]; then
+  log_uia "Waiting 45 seconds for the timed-out Android package install to settle"
+  sleep 45
+fi
 
 sleep 15
 launch_attempt=1
