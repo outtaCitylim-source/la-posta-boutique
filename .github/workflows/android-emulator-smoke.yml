@@ -217,26 +217,35 @@ jobs:
           } > "$preflight" 2>&1
           echo "preflight=$preflight"
           test -x "$sdk_root/platform-tools/adb"
-          test -x "$sdk_root/emulator/emulator"
-          test -x "$sdk_root/cmdline-tools/latest/bin/sdkmanager" || test -x "$sdk_root/cmdline-tools/bin/sdkmanager"
-          test -x "$sdk_root/cmdline-tools/latest/bin/avdmanager" || test -x "$sdk_root/cmdline-tools/bin/avdmanager"
+          if [ -x "$sdk_root/cmdline-tools/latest/bin/sdkmanager" ]; then
+            sdkmanager_bin="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+            avdmanager_bin="$sdk_root/cmdline-tools/latest/bin/avdmanager"
+          else
+            sdkmanager_bin="$sdk_root/cmdline-tools/bin/sdkmanager"
+            avdmanager_bin="$sdk_root/cmdline-tools/bin/avdmanager"
+          fi
+          test -x "$sdkmanager_bin"
+          test -x "$avdmanager_bin"
           set +e
-          yes | timeout --signal=TERM --kill-after=30s 120 sdkmanager --licenses >/tmp/la-posta-sdkmanager-licenses.log 2>&1
+          yes | timeout --signal=TERM --kill-after=30s 120 "$sdkmanager_bin" --licenses >/tmp/la-posta-sdkmanager-licenses.log 2>&1
           licenses_status=$?
           set -e
           echo "sdkmanager_licenses_status=$licenses_status" >> "$preflight"
-          timeout --signal=TERM --kill-after=30s 900 sdkmanager \
+          timeout --signal=TERM --kill-after=30s 900 "$sdkmanager_bin" \
             "platform-tools" \
             "emulator" \
             "platforms;android-34" \
             "system-images;android-34;google_apis;x86_64"
-          echo "no" | avdmanager create avd \
+          emulator_bin="$sdk_root/emulator/emulator"
+          test -x "$emulator_bin"
+          echo "emulator_bin=$emulator_bin" >> "$preflight"
+          echo "no" | "$avdmanager_bin" create avd \
             --name la-posta-api34 \
             --package "system-images;android-34;google_apis;x86_64" \
             --device "pixel_7" \
             --force
           echo "avd_created=la-posta-api34" >> "$preflight"
-          emulator -avd la-posta-api34 \
+          "$emulator_bin" -avd la-posta-api34 \
             -no-window \
             -gpu swiftshader_indirect \
             -feature -Vulkan \
