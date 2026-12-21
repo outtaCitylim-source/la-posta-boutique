@@ -14,7 +14,7 @@ This is the active operator handoff for building and testing the native clients.
 - Expo project: drich710/la-posta-boutique
 - Package/bundle placeholder: com.laposta.boutique
 - Environment: staging
-- API/source authority: [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629) records 52/52 API tests passed; latest post-hardening validation is [run 1204](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629).
+- API/source authority: [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629) records 52/52 API tests passed; latest post-hardening validation is [run 1209](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629).
 - Staging smoke authority: [run 50799723677](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799723677) passed the canonical staging health, catalog, public-read, and protected-route checks.
 - Authority smoke: [50799723677](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799723677); latest smoke: [50799723677](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799723677).
 
