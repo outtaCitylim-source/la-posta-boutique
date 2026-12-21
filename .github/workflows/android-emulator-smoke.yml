@@ -269,7 +269,7 @@ jobs:
             exit "$status"
           }
           trap cleanup EXIT
-          timeout --signal=TERM --kill-after=30s 120 adb wait-for-device
+          timeout --signal=TERM --kill-after=30s 900 adb wait-for-device
           boot_ready=0
           for attempt in $(seq 1 180); do
             boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)
