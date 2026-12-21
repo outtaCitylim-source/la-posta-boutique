@@ -64,11 +64,7 @@ After Apple Developer access is active:
     npx eas-cli@latest credentials -p ios
     npx eas-cli@latest build --platform ios --profile development --wait
 
-For GitHub Actions choose the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) with:
-
-    Branch: codex/staging-native-rebased
-    Platform: ios
-    Profile: development
+For GitHub Actions, open the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**. It is already pinned to `codex/staging-native-rebased`, `ios`, and the `development` profile.
 
 Do not choose development-simulator for physical-device evidence. Apple passwords, certificates, private keys, UDIDs, and Expo tokens stay in secure prompts or secrets.
 

@@ -48,10 +48,7 @@ npm run validate is the repeatable source gate: TypeScript typecheck, Expo confi
 
 ## Physical iPhone/iPad build path
 
-Use the manual [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) on branch codex/staging-native-rebased with:
-
-    Platform: ios
-    Profile: development
+Use the manual [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**. It is already pinned to `codex/staging-native-rebased`, `ios`, and the `development` profile.
 
 Before the first non-interactive CI build, complete the one-time Apple/EAS steps in [docs/ios-development-handoff.md](ios-development-handoff.md): active Apple Developer membership, device registration, Developer Mode, and Expo-managed iOS credentials. Never put Apple credentials, private keys, or Expo tokens in source or chat. The workflow validates the staging API URL and never submits to either store.
 

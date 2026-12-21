@@ -42,10 +42,7 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 
     npx eas-cli@latest build --platform ios --profile development --wait
 
-   In GitHub Actions, open the La Posta EAS development build workflow on codex/staging-native-rebased and choose exactly:
-
-    Platform: ios
-    Profile: development
+   In GitHub Actions, open the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**. It is already hardcoded to `codex/staging-native-rebased`, `ios`, and the `development` profile; there are no platform/profile selectors to change.
 
    The workflow already uses the staging API secret and refuses a non-canonical API URL. It does not submit to either store.
 

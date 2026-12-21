@@ -86,11 +86,7 @@ Apple passwords, certificates, private keys, UDIDs, and Expo tokens stay in the 
 
 ## CI build path
 
-The [dedicated iOS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) is manual and staging-only. It validates the source, refuses a non-canonical API host, waits for EAS completion, and uploads JSON evidence. To prepare the physical iOS build, choose:
-
-    Branch: codex/staging-native-rebased
-    Platform: ios
-    Profile: development
+The [dedicated iOS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) is manual and staging-only. It validates the source, refuses a non-canonical API host, waits for EAS completion, and uploads JSON evidence. To prepare the physical iOS build, click **Run workflow** on the dedicated iOS workflow. It is already pinned to `codex/staging-native-rebased`, `ios`, and `development`.
 
 The workflow never submits to Apple or Google. The Android nonblocking workflow must not be treated as a current-build pass while the Expo quota is exhausted.
 
