@@ -27,12 +27,12 @@ Current operator handoff: [[physical-device handoff](physical-device-handoff-202
 - Health contract: Postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0. The migration run also verified the live reference schema without reseeding.
 - Approved staging seed: 11 products, 81 units, one priced belt at $98.90; ten prices remain blank by design.
 - Existing iOS artifact: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd), simulator-only.
-- Android EAS remains blocked by the Expo Free-plan quota until January 1, 2027; do not retry it while exhausted. The current-source local Gradle build in [run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237786) with [artifact 17381512841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381512841) is retained for physical installation; SHA-256: `dc302970ff677dc2d0eae900c38e6ca71c8a5b2401d9f73e00e4a544f69aea2c`. Physical installation remains open. Current-source hosted Android run [33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968) has built the APK and is inspecting the emulator; no hosted UI pass is claimed until terminal evidence is uploaded. Previous package run [31](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50651933606) produced [artifact 17378645797](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17378645797), but its emulator timed out before boot and the artifact is historical; do not use it as the final current-source package.
+- Android EAS remains blocked by the Expo Free-plan quota until January 1, 2027; do not retry it while exhausted. The latest hosted Android workflow [run 50701270140](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50701270140) packaged and installed the APK but did not produce a La Posta UI pass; diagnostic [artifact 17397699527](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17397699527) is retained. Physical installation remains open.
 - Exact physical iPhone/iPad preparation: [docs/ios-development-handoff.md](ios-development-handoff.md).
 
 ## 0. Build and environment gates
 
-- [x] CI source/config gate is green: 43/43 API tests and mobile validation.
+- [x] CI source/config gate is green: 52/52 API tests and mobile validation.
 - [x] Canonical staging API is reachable and schema-ready.
 - [x] EAS workflow refuses a non-canonical API URL before a native build.
 - [x] Android staging APK packaging is proven for the app-equivalent source in [run 8](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50434604538) with [artifact 17288315410](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17288315410); it is staging-only and debug-development signed.
