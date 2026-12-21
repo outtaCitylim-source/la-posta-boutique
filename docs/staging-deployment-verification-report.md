@@ -2,9 +2,9 @@
 
 **Project:** La Posta Boutique inventory receiving
 **Branch:** `integration/pr5-main`
-**Commit under test:** `30158bc` — *feat: make inventory receiving first-class and retry-safe*
+**Commits under test:** `30158bc` — *feat: make inventory receiving first-class and retry-safe*; `995ca02` — *fix: expose inventory receiving route on vercel*
 **Environment:** staging only
-**Report date:** 19 December 2026
+**Report date:** 20 December 2026
 **Prepared for:** Dillon Richards (owner), Dana's team, project lead
 
 ---
@@ -13,29 +13,30 @@
 
 The engineering work is finished and pushed. Inventory receiving is no longer bolted onto the generic adjustment path: `receiving` and `recount` are first-class movement kinds, the schema carries a nullable `idempotency_key`, and `POST /inventory/receive` is retry-safe against the same `clientRef`. The API contract, the store layer, the route, the tests and the mobile receiving workflow all landed in one commit.
 
-The canonical staging deployment is reachable: read-only `GET /api/v1/health` and `GET /api/v1/catalog` probes returned application JSON, reported the Postgres store ready, and showed the expected 11 products, 81 units and $98.90 belt price. What has not happened yet is the write-gate work that turns that healthy read path into a proven receiving workflow: the receiving migration objects have not been independently verified, no authenticated receiving request has been sent, and no one has held the phone in their hand and received a case of product.
+The canonical staging deployment is reachable: read-only `GET /api/v1/health` and `GET /api/v1/catalog` probes returned application JSON, reported the Postgres store ready, and showed the expected 11 products, 81 units and $98.90 belt price. The nested receiving route is now also covered by a dedicated Vercel entrypoint: an unauthenticated `POST /api/v1/inventory/receive` returned application JSON `401 UNAUTHENTICATED`, not platform plaintext `404 NOT_FOUND`. What has not happened yet is the write-gate work that turns route coverage into a proven receiving workflow: the receiving migration objects have not been independently verified, no authenticated receiving request has been sent, and no one has held the phone in their hand and received a case of product.
 
 That distinction drives the entire recommendation in this report.
 
 | Area | State |
 | --- | --- |
-| Source code and migration script | Complete, pushed at `30158bc` |
+| Source code and migration script | Complete, pushed at `30158bc`; route coverage fix pushed at `995ca02` |
 | Automated test suite | 48 tests across 11 suites, 48 passing, 0 failing, 0 cancelled, 0 skipped |
 | Static checks | `npm run typecheck` passes; `node --check scripts/migrate-inventory-receiving.mjs` passes |
 | Repository readiness script | `npm run pilot:verify` returns `SOURCE READY` after root and mobile `npm ci` |
 | Staging read-only probes | **Pass** — health and catalog returned application JSON |
 | Staging database migration objects | **Not independently verified** |
 | Staging deployment | **READY** — canonical staging host responds |
-| Deployed receiving probe | **Not executed** |
+| Deployed receiving route coverage | **Pass** — no-credential POST returned JSON `401 UNAUTHENTICATED` |
+| Authenticated receiving write | **Not executed** |
 | Duplicate-replay evidence | **Not captured** |
 | Physical Android and iPhone testing | **Not executed** |
 | Owner and project-lead sign-off | **Not obtained** |
 
 **Recommendation: `CONDITIONAL-GO FOR INTERNAL PILOT`.** Every condition below must be satisfied, with evidence, before a single pilot transaction is run. No production writes, no live payment activation, no App Store or Google Play submission, and no public launch are authorized by this report.
 
-### Current deployment blocker
+### Current deployment status
 
-The prior EAS development-build failure was isolated to the pre-install hook: the hook attempted Android Gradle-wrapper setup during an iOS build and EAS reported `UNKNOWN_ERROR` in the Pre-install hook phase. The hook is now guarded by `EAS_BUILD_PLATFORM` and skips Android setup for iOS. Local verification passes after installing the mobile lockfile dependencies: mobile TypeScript, Expo config validation, root tests, root typecheck, Vercel packaging and all staging-isolation guards pass. A new staging-only EAS run is still required to convert that source fix into hosted build evidence.
+The prior EAS development-build failure was isolated to the pre-install hook: the hook attempted Android Gradle-wrapper setup during an iOS build and EAS reported `UNKNOWN_ERROR` in the Pre-install hook phase. The hook is now guarded by `EAS_BUILD_PLATFORM` and skips Android setup for iOS. Local verification passes after installing the mobile lockfile dependencies: mobile TypeScript, Expo config validation, root tests, root typecheck, Vercel packaging and all staging-isolation guards pass. A new staging-only EAS run is still required to convert that source fix into hosted build evidence. The Vercel route-coverage blocker is resolved by `995ca02` and verified on deployment `dpl_CoxtXtBjVfiZ2kCvkgkD9UXEQtVS`.
 
 ---
 
@@ -197,9 +198,9 @@ The constraint definition must list all ten kinds including `receiving` and `rec
 
 ### Gate 4 — Deployment
 
-Deploy `integration/pr5-main` at `30158bc` to staging only. Five criteria must hold:
+Deploy `integration/pr5-main` at `995ca02` to staging only. Five criteria must hold:
 
-1. Correct branch and commit — verify the deployment record names `30158bc`.
+1. Correct branch and commit — verified: the deployment record names `995ca02ab6046a01d9ee28a6aa2b8d667bee3e75`.
 2. Build and typecheck clean, with the 48-test suite passing in the pipeline.
 3. Environment binding confirmed as staging for the API, the database and the mobile configuration. A mobile build pointing at production is a stop condition, not a warning.
 4. Guarded data: approved SKU, cash or check tenders only.
@@ -207,9 +208,11 @@ Deploy `integration/pr5-main` at `30158bc` to staging only. Five criteria must h
 
 Capture the deployment URL, the build identifier, the environment binding and the operator timestamp.
 
-### Gate 5 — Receiving probe and duplicate replay
+### Gate 5 — Receiving route, receiving probe and duplicate replay
 
-This is the core test. Use one approved product, quantity 1, and a recorded `clientRef`.
+The route-coverage precheck is complete. On deployment `dpl_CoxtXtBjVfiZ2kCvkgkD9UXEQtVS`, a no-credential `POST /api/v1/inventory/receive` returned HTTP `401` with `{"error":{"code":"UNAUTHENTICATED",...}}`. This proves the request reaches application authentication rather than Vercel's platform-level `NOT_FOUND`. It does not prove a receiving write.
+
+This is the core test that remains. Use one approved product, quantity 1, and a recorded `clientRef`.
 
 First call:
 
@@ -322,8 +325,8 @@ Ordered by dependency, not by effort:
 1. Schedule the guarded staging window and confirm all nine preflight items.
 2. Capture the backup, checksum it, restore into a disposable database, run the invariant verification.
 3. Run the migration and capture the three schema-verification queries.
-4. Deploy `30158bc` to staging and confirm the environment binding.
-5. Execute the receiving probe and the duplicate replay; capture the evidence table.
+4. Deploy `995ca02` to staging and confirm the environment binding — deployment `dpl_CoxtXtBjVfiZ2kCvkgkD9UXEQtVS` is `READY` and staging-bound.
+5. Execute the authenticated receiving probe and the duplicate replay; capture the evidence table.
 6. Reconcile the ledger against the stock balance.
 7. Run the concurrent probe if the team can restore staging.
 8. Complete physical Android and iPhone testing with a signed evidence sheet.
@@ -354,6 +357,9 @@ Once the gates pass, the internal pilot can proceed under the existing constrain
 | Type checking | `npm run typecheck` | pass |
 | Migration syntax | `node --check scripts/migrate-inventory-receiving.mjs` | pass |
 | Repository readiness | `npm run pilot:verify` | `SOURCE READY` |
+| Expo config validation | `(cd apps/mobile && npx expo config --type public)` | pass |
+| Receiving route coverage | `POST /api/v1/inventory/receive` without credentials | HTTP 401 JSON `UNAUTHENTICATED` |
+| Staging deployment | Vercel deployment `dpl_CoxtXtBjVfiZ2kCvkgkD9UXEQtVS` | READY; commit `995ca02`; staging target |
 
 ## Appendix B — Related documents
 
