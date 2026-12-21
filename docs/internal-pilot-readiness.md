@@ -1,8 +1,8 @@
 # La Posta Internal Pilot Readiness
 
 
-Current source validation: [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
-**As of:** December 19, 2026
+Current source validation: [CI run 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
+**As of:** December 21, 2026
 **Environment:** canonical staging only
 **Decision:** internal pilot is **not yet approved**; public launch and store submission remain out of scope.
 
@@ -12,7 +12,7 @@ The authoritative current decision and test count are in [docs/launch-readiness.
 
 | Gate | Status | Evidence |
 |---|---|---|
-| API/source contract | PASS | The authoritative baseline is [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867), with **52/52 API tests passed**. The latest post-hardening validation is the same run. |
+| API/source contract | PASS | The authoritative baseline is [CI run 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783), with **52/52 API tests passed**. The latest post-hardening validation is the same run. |
 | Expo/mobile source validation | PASS | npm run validate passed in the current CI runs, including TypeScript, Expo config, and web export. |
 | Canonical staging API | PASS | [Staging smoke run 50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389) passed health, catalog, public-read, and protected-route checks. |
 | Durable Postgres staging | PASS | Live health reports Postgres mode, schema ready, durable storage ready, zero missing tables, 11 products, and 81 units. |
@@ -25,8 +25,8 @@ The authoritative current decision and test count are in [docs/launch-readiness.
 
 | Gate | Status | What is required |
 |---|---|---|
-| Android development APK | PASS for current source | [Android local run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50721968284) retained [artifact 17405172101](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17405172101); SHA-256 `6a5a2d6c111fe88d4b4727651a8e01bf1f7724d06989fea4dcea98583992be1d`; staging-only/debug-development signed. Physical installation remains open. |
-| Android emulator evidence | IN PROGRESS | Current-source [hosted Android run 33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968) built the APK and is inspecting the emulator. No hosted UI pass is claimed until terminal evidence is uploaded; physical Android testing remains required. |
+| Android development APK | PASS for current source | [Android local run 50776902782](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902782) retained [artifact 17428180355](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17428180355); debug/development APK SHA-256 `8b249a6d096a56bb7647d81a70c48c0e39b689c5014cde4ebdcf04374b1132d0`. The release-equivalent APK used for hosted proof is [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066) with SHA-256 `4aa201c7520648ea49af92d49f93b41f6122e9407037d11977e7814f599b38e9`. Physical installation remains open. |
+| Android emulator evidence | PASS for hosted staging; physical device open | [Hosted Android run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) installed the release APK and the UI reported `STAGING · Development build · API connected`; this does not replace physical Android testing. |
 | Physical iOS/iPadOS build | OPEN | The existing [iOS Simulator build](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) is simulator-only. Apple Developer membership, device registration, EAS iOS credentials, and a development iOS build are still required. |
 | Physical-device evidence | OPEN | Install and test the current staging build on Dana's iPhone/iPad, an Android device, and the Mac browser. Record build ID, device/OS, tester, timestamp, screenshots, receipt IDs, and pass/fail. |
 | Guarded synthetic write evidence | OPEN | Run [staging write evidence](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml) with synthetic owner secrets and explicit YES. It must pass cash/check sale math, duplicate tap, concurrent reservation oversell protection, refund, void, closeout, photo restore, and final 11/81 catalog invariants. |
