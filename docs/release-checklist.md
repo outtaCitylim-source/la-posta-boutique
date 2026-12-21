@@ -1,12 +1,12 @@
 # La Posta Release Checklist
 
-## Post-merge evidence update — December 20, 2026
+## Staging evidence update — December 21, 2026
 
-The current release evidence is listed in [docs/launch-readiness.md](launch-readiness.md). The receiving reliability update is merged and source-validated, but this remains an internal staging NO-GO until the guarded live write, physical-device evidence, Dana pilot, payment approval, and release approval are complete.
+The current release evidence is listed in [docs/launch-readiness.md](launch-readiness.md) and [docs/current-staging-evidence-2026-12-21.md](current-staging-evidence-2026-12-21.md). The active candidate has passed source CI and hosted Android UI inspection, but this remains an internal staging NO-GO until physical-device evidence, guarded staging writes, Dana's pilot, payment approval, and release approval are complete.
 
 - [x] Retry-safe receiving source integrated in [PR #16](https://github.com/outtaCitylim-source/la-posta-boutique/pull/16), merged at [01ff2cdc](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01ff2cdc29ee1043d01f69932922932de4d4b428).
-- [x] Post-merge CI, staging smoke, database verification, and backup/restore passed: runs [50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547), [50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389), [50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764), and [50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861).
-- [x] Merged-source Android development APK retained in [artifact 17405172101](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17405172101).
+- [x] Active candidate CI passed in [run 50758999068](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999068), and hosted Android build/UI evidence passed in [run 50758999092](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999092). Existing staging migration and backup/restore evidence remains valid and is linked from launch-readiness.
+- [x] Current candidate release APK retained in [artifact 17419684892](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17419684892), with hosted UI evidence in [artifact 17421282414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17421282414).
 - [ ] Guarded live receiving/idempotency/refund/void/closeout evidence. Requires explicit `YES`; not silently run.
 - [ ] iOS physical development build and iPhone/iPad evidence.
 - [ ] Android physical installation and business-flow evidence.
@@ -24,7 +24,7 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 - [x] **Schema, seed, invariants, backup/restore:** protected [staging migration run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the canonical schema plus the additive inventory-sync migration without reseeding; [backup/restore run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) attempt 2 retained [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) and verified the same two inventory reference columns and two indexes in both source and restored databases. Re-run after any later schema or seed change.
 - [x] **Android staging packaging baseline:** [local Gradle run 8](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50434604538) succeeded on app-equivalent commit `5886ea40e2a520b65e2026f59afeb29abad0a090` and retained [artifact 17288315410](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17288315410). It is staging-only and debug-development signed.
 - [x] **Current-source Android staging bundle:** [local run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50721968284) built and retained [artifact 17405172101](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17405172101); SHA-256: `6a5a2d6c111fe88d4b4727651a8e01bf1f7724d06989fea4dcea98583992be1d`. It is staging-only and debug-development signed; physical installation remains open.
-- [ ] **Hosted Android UI evidence:** current-source [Android emulator run 33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968) built the APK and is still inspecting the emulator. No hosted UI pass is claimed until the run terminates and uploads sanitized evidence; physical Android verification remains required.
+- [x] **Hosted Android UI evidence:** [run 50758999092](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999092) passed the strict La Posta screen marker check; this is not physical-device evidence.
 - [ ] **Current-code Android EAS development build:** [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) passed its source prerequisites but Expo refused to queue the Android build because the Free-plan monthly Android quota is exhausted until January 1, 2027. The prior staging Android artifact [workflow 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065) remains historical packaging evidence. Do not retry Android EAS while the quota is exhausted.
 - [ ] **Physical iOS/iPadOS development build:** the prior iOS Simulator artifact [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd) is simulator-only. Activate Apple Developer access, register the test devices, establish EAS-managed iOS credentials, and run the development profile using [docs/ios-development-handoff.md](ios-development-handoff.md).
 - [ ] **Physical-device milestone:** Use the [physical-device handoff](physical-device-handoff-2026-12-20.md) and the [physical-device test record template](physical-device-test-record-template.md). Install the current APK on a real Android device, complete signed physical iPhone/iPad install/evidence, and record Mac browser evidence.
@@ -48,7 +48,7 @@ npm run validate is the repeatable source gate: TypeScript typecheck, Expo confi
 
 ## Physical iPhone/iPad build path
 
-Use the manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) on branch codex/staging-native-final with:
+Use the manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) on branch codex/staging-native-rebased with:
 
     Platform: ios
     Profile: development

@@ -47,6 +47,9 @@ export default function Catalog() {
     <ScrollScreen>
       {/* Hero / shop sign — mirrors the web storefront's branded opening. */}
       <View style={s.hero}>
+        <Text style={{ fontSize: 12, letterSpacing: 3, color: '#ffd3e2', fontWeight: '800', marginBottom: 10 }}>
+          WESTERN STYLE · SMALL-TOWN HEART
+        </Text>
         <Text style={[type.wordmark, { color: colors.white, fontSize: 48 }]}>La Posta</Text>
         <Text style={{ fontSize: 12, letterSpacing: 3, color: '#ffd3e2', fontWeight: '800', marginTop: 2 }}>
           BOUTIQUE · POST, TEXAS
@@ -66,6 +69,14 @@ export default function Catalog() {
             <Text style={{ color: colors.white, fontSize: 25, fontWeight: '800' }}>{totalStock || '—'}</Text>
             <Text style={{ color: '#ffe7ef', fontSize: 12, fontWeight: '700' }}>pieces in stock</Text>
           </View>
+        </View>
+        <View style={{ backgroundColor: colors.white, borderRadius: 22, padding: 18, marginTop: 18 }}>
+          <Text style={{ fontSize: 22, lineHeight: 25, color: colors.ink, fontWeight: '800' }}>
+            Reserve. Pick up. Make it yours.
+          </Text>
+          <Text style={{ fontSize: 14, lineHeight: 20, color: colors.inkSoft, marginTop: 7 }}>
+            No card is charged online. Reserve an available piece and pay in store when you pick it up.
+          </Text>
         </View>
         <Text style={{ color: '#ffd3e2', fontSize: 13, marginTop: 18, lineHeight: 19 }}>
           {business.address} · {business.hours}{'\n'}

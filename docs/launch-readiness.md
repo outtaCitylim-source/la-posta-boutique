@@ -4,12 +4,11 @@
 
 This is the current evidence snapshot for the canonical staging branch. It supersedes the older December 20 “pending” wording below; older run links remain historical evidence.
 
-- The canonical branch is `codex/staging-native-final`. The latest application-source hardening baseline is [e2f62fd](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e2f62fd0f017ba77a23dc83affde8d2f86bd9e7c). Documentation-only commits may be newer than that source baseline; they do not change the deployed application. The current changes also include the native/web visual parity guard and a 15-minute hosted Gradle deadline. The web/native visual parity guard is now part of CI and confirms the shared tokens and hero copy stay aligned. The recent changes are staging-only CI/emulator hardening; production is untouched.
+- Active verification branch is `codex/staging-native-rebased` at [6822c3f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6822c3fb7f90e84ee12da0ad4b0615439efbfc6f). The original `codex/staging-native-rebased` branch remains untouched. This branch contains staging-only mobile visual-parity and emulator hardening; production is untouched.
 - Canonical staging remains live at [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The last verified health response was HTTP 200 with Postgres/schema/durable-store ready, zero missing tables, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
-- Latest source validation is [CI run 50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547): **52/52 API tests passed**, with typecheck, Expo config, web export, and mobile validation green. The staging smoke rerun is [run 50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389) and passed.
-- The latest hosted Android evidence is [run 50724469429](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429) / [job 156523978892](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429/job/156523978892) from branch head [e2f62fd](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e2f62fd0f017ba77a23dc83affde8d2f86bd9e7c). It used Android API 35 Google APIs, x86_64 Pixel 7, software graphics, and Vulkan disabled. APK packaging passed, the package was installed, and `MainActivity` returned `Status: ok`. The inspection did **not** pass: the optional Bluetooth and Digital Wellbeing packages were disabled successfully, but the focused window still remained the Google launcher; UiAutomator observed no La Posta marker. Retained [artifact 17407146718](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17407146718) is diagnostic evidence only; it is not a hosted-UI or physical-device pass.
-- iOS remains simulator-only. Physical iPhone/iPad signing and installation require Apple Developer access. Android physical installation is also still open. No App Store Connect or Google Play submission has occurred.
-- The guarded live receiving/cash/check evidence workflow has not been run because it requires explicit `YES` authorization. Dana's business-data approval, pilot, payment-provider authorization, and final release approval remain open gates.
+- Latest source validation is [CI run 50758999068](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999068): **52/52 API tests passed**, with typecheck, Expo config, web export, visual-parity guard, and mobile validation green.
+- Latest hosted Android evidence is [run 50758999092](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999092) / [job 156637926451](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999092/job/156637926451): the release APK built, installed, launched `com.laposta.boutique/.MainActivity`, and the strict UI hierarchy check found the La Posta screen and rejected Expo Dev Launcher/Android Launcher false positives. Evidence is retained in [artifact 17421282414](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17421282414); the APK is [artifact 17419684892](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17419684892) with SHA-256 `42aaf92a1be803656e3e3faad6c01f72cb551e9922db1f9ab6bb3d4c23244cb6`.
+- The hosted Android pass is emulator evidence, not physical-device evidence. iOS remains simulator-only until Apple Developer signing access, and the candidate branch is not merged into `main` or submitted to either store.
 
 ## Authority and current decision — December 21, 2026
 
@@ -19,7 +18,7 @@ This document is the single current source of truth for launch status and the au
 
 ## Authoritative automated count
 
-- **52 API tests passed, 0 failed** in [CI run 50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547) from the current canonical staging branch.
+- **52 API tests passed, 0 failed** in [CI run 50758999068](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999068) from the active staging verification branch.
 - The same run passed API typecheck, the EAS staging-config guard, staging-isolation, health-route, payment-route, public-storefront guards, Expo config validation, web export, and mobile TypeScript validation.
 - **Use 52/52 as the current count.** The older 23 in README text, 29/29 in the Dec. 7 changelog entry, 37/37 in the Dec. 10 handoff, 42/42 in the Dec. 15 baseline, and 43/43 in the Dec. 20 baseline are historical or superseded.
 
@@ -27,7 +26,7 @@ This document is the single current source of truth for launch status and the au
 
 ## Verified staging state
 
-- Branch: codex/staging-native-final.
+- Branch: codex/staging-native-rebased.
 - Repository source baseline: latest application validation is [CI run 50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547) with 52/52 tests passing; the current branch also contains staging-only Android emulator hardening.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
 - [Staging smoke run 50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389) passed against the canonical alias.
@@ -44,7 +43,7 @@ This document is the single current source of truth for launch status and the au
 ## Release blockers, in order
 
 1. **Mobile source gate:** keep the current CI run green with npm run validate. This is a source/config/export gate, not device evidence.
-2. **Current-code native build gate: PARTIAL.** The latest current-source workflow [run 50724469429](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429) packaged the Android staging APK successfully, installed the package, and started `com.laposta.boutique/.MainActivity`. The hosted inspection did not produce a La Posta UI pass: the launcher stayed focused and UiAutomator could not observe the app. [Artifact 17407146718](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17407146718) is retained for diagnostics, not as device evidence. Physical Android installation and physical iPhone/iPad development-build evidence remain open.
+2. **Current-code native build gate: PASSED for hosted Android staging.** CI run 50758999068 validated the source and run 50758999092 built the current release APK and passed strict hosted Android UI inspection. Physical Android installation and physical iPhone/iPad development-build evidence remain open.
 3. **Device-testing milestone:** Use the [physical-device handoff](physical-device-handoff-2026-12-20.md). install and test on Dana's iPhone/iPad, an Android device when a current APK is available, and the Mac browser. A green CI job, simulator build, hosted emulator compile, or design preview is not physical-device proof. Use [docs/device-test-checklist.md](device-test-checklist.md) and the exact [iOS development handoff](ios-development-handoff.md).
 4. **Guarded staging evidence:** run the manual [guarded staging evidence workflow](../actions/workflows/staging-write-evidence.yml) with explicit `YES` and synthetic owner credentials. It exercises cash/check, receipt, duplicate-tap, concurrent reservation oversell protection, full refund, void cleanup, closeout, and synthetic photo persist/reload/restore, then retains sanitized artifacts. These workflows remain staging-only and are not authorized by this document alone.
 5. **Dana business-data and pilot:** Dana supplies and approves the ten missing prices, real product photos, policies, launch answers, staff/PIN setup, and the cash/check pilot. No business data is invented to make a checklist green.

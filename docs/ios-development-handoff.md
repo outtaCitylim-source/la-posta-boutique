@@ -4,7 +4,8 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 
 ## What is already prepared
 
-- Canonical branch: codex/staging-native-final.
+- Active staging verification branch: codex/staging-native-rebased at 6822c3fb7f90e84ee12da0ad4b0615439efbfc6f.
+- The original codex/staging-native-final branch remains untouched.
 - Canonical staging API: https://la-posta-boutique-staging.vercel.app.
 - Mobile bundle identifier: com.laposta.boutique.
 - Expo project: drich710/la-posta-boutique.
@@ -41,7 +42,7 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 
     npx eas-cli@latest build --platform ios --profile development --wait
 
-   In GitHub Actions, open the La Posta EAS development build workflow on codex/staging-native-final and choose exactly:
+   In GitHub Actions, open the La Posta EAS development build workflow on codex/staging-native-rebased and choose exactly:
 
     Platform: ios
     Profile: development

@@ -29,6 +29,12 @@ These values are shared by the storefront and mobile theme:
 
 Use the mobile values in `apps/mobile/src/theme.ts`; do not introduce one-off colors in individual screens without updating the token file.
 
+## Current implementation baseline
+
+The native customer hero now follows the inspectable storefront composition: Western-style eyebrow, La Posta wordmark, the “Your next favorite piece is waiting.” headline, catalog/inventory stats, and the truthful “Reserve. Pick up. Make it yours.” card. The native app keeps the same customer-first entry and staff separation while using native controls for device-safe interaction.
+
+The Muse space itself was not accessible to the current connector, so this is an evidence-backed parity improvement, not a claim of pixel-perfect equivalence. Any remaining visual difference must be reviewed on a real iPhone, iPad, Android device, and Mac browser and recorded with screenshots.
+
 ## Composition rules
 
 - Preserve a warm cream canvas with blush support surfaces, dark berry brand type, and hot-pink primary actions.

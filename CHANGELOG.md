@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.11-staging-device-evidence — 2026-12-21
+- Recorded the active staging verification branch `codex/staging-native-rebased` at [6822c3f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6822c3fb7f90e84ee12da0ad4b0615439efbfc6f).
+- CI [run 50758999068](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999068) passed the 52-test API suite, typecheck, mobile validation, and the native/web visual-parity guard.
+- Hosted Android [run 50758999092](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999092) passed strict La Posta UI inspection. The release APK and sanitized emulator evidence are retained as artifacts 17419684892 and 17421282414.
+- Public release remains NO-GO: physical-device evidence, guarded staging writes/photo evidence, Dana's pilot, payment authorization, and release approval remain open. Production and both stores remain untouched.
+
+
 ## 0.1.10-atomic-reservations-and-native-review-fixes — 2026-12-15
 - Made public and staff reservations atomic with their stock holds, with a concurrency regression test proving that simultaneous requests cannot oversell the same inventory.
 - Fixed the EAS pre-install wrapper newline, storefront rendering for supported captured-photo data URIs, numeric product IDs in public reservations, and responsive catalog remounting when the column count changes.
