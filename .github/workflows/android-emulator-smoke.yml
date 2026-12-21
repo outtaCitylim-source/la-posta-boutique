@@ -29,7 +29,7 @@ jobs:
     env:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
-      NODE_ENV: development
+      NODE_ENV: production
     steps:
       - uses: actions/checkout@v5
         with:
@@ -104,17 +104,24 @@ jobs:
           set -euo pipefail
           chmod +x gradlew
           if command -v gtimeout >/dev/null 2>&1; then
-            gtimeout --signal=TERM --kill-after=30 900 ./gradlew assembleRelease --no-daemon --stacktrace --console=plain
+            gtimeout --signal=TERM --kill-after=30 900 ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain
           else
-            timeout --signal=TERM --kill-after=30s 900 ./gradlew assembleDebug --no-daemon --stacktrace --console=plain
+            timeout --signal=TERM --kill-after=30s 900 ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain
           fi
+
+      - name: Verify release APK output
+        working-directory: apps/mobile/android
+        run: |
+          set -euo pipefail
+          find app/build/outputs/apk -maxdepth 2 -type f -name '*.apk' -print
+          test -s app/build/outputs/apk/release/app-release.apk
 
       - name: Prepare Android APK artifact
         run: |
           set -euo pipefail
           mkdir -p artifacts
           cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk artifacts/la-posta-staging-release.apk
-          shasum -a 256 artifacts/la-posta-staging-debug.apk | tee artifacts/la-posta-staging-release.apk.sha256
+          shasum -a 256 artifacts/la-posta-staging-release.apk | tee artifacts/la-posta-staging-release.apk.sha256
           node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-build-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",buildType:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
 
       - name: Upload Android APK artifact
@@ -159,16 +166,16 @@ jobs:
       - name: Download Linux-built staging APK
         uses: actions/download-artifact@v5
         with:
-          name: la-posta-staging-debug-apk-${{ github.run_id }}
+          name: la-posta-staging-release-apk-${{ github.run_id }}
           path: artifacts
 
       - name: Stage APK for emulator helper
         run: |
           set -euo pipefail
-          test -s artifacts/la-posta-staging-debug.apk
-          mkdir -p apps/mobile/android/app/build/outputs/apk/debug
-          cp artifacts/la-posta-staging-debug.apk apps/mobile/android/app/build/outputs/apk/release/app-release.apk
-          test -s apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          test -s artifacts/la-posta-staging-release.apk
+          mkdir -p apps/mobile/android/app/build/outputs/apk/release
+          cp artifacts/la-posta-staging-release.apk apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          test -s apps/mobile/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Launch and inspect Android emulator
         uses: reactivecircus/android-emulator-runner@v2
