@@ -114,6 +114,37 @@ for optional_package in com.android.bluetooth com.google.android.bluetooth com.g
   run_deadline 20 adb shell am force-stop "$optional_package" >/dev/null 2>&1 || true
 done
 
+# Prove the hosted emulator has DNS/network access to the canonical staging host
+# before treating a later app-level fetch failure as an API defect. This is a
+# bounded diagnostic only; the strict UI marker below remains the pass condition.
+NETWORK_PREFLIGHT="$ARTIFACT_DIR/android-network-preflight.txt"
+STAGING_HOST="la-posta-boutique-staging.vercel.app"
+network_attempt=1
+network_ready=0
+: > "$NETWORK_PREFLIGHT"
+while [ "$network_attempt" -le 12 ]; do
+  {
+    echo "attempt=$network_attempt timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "--- dns properties ---"
+    adb shell getprop net.dns1 || true
+    adb shell getprop net.dns2 || true
+    echo "--- connectivity summary ---"
+    adb shell dumpsys connectivity | grep -E "VALIDATED|NetworkAgentInfo|WIFI|TRANSPORT" | head -n 30 || true
+    echo "--- ping $STAGING_HOST ---"
+  } >> "$NETWORK_PREFLIGHT" 2>&1
+  if run_deadline 20 adb shell ping -c 1 -W 2 "$STAGING_HOST" >> "$NETWORK_PREFLIGHT" 2>&1; then
+    network_ready=1
+    log_uia "Android emulator DNS/network preflight passed on attempt $network_attempt"
+    break
+  fi
+  log_uia "Android emulator DNS/network preflight not ready on attempt $network_attempt"
+  sleep 5
+  network_attempt=$((network_attempt + 1))
+done
+if [ "$network_ready" -ne 1 ]; then
+  log_uia "Android emulator DNS/network preflight did not pass; continuing so UI evidence records the strict failure"
+fi
+
 install_apk() {
   install_path="/data/local/tmp/la-posta-staging-release.apk"
   if run_deadline 120 adb push "$APK" "$install_path" &&

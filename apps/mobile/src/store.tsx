@@ -120,6 +120,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [business, setBusiness] = useState<Business>(SEED_BUSINESS);
   const [settings, setSettings] = useState<Settings>(SEED_SETTINGS);
   const booted = useRef(false);
+  // Staging devices can report connectivity a few seconds after the first
+  // native launch. Keep recovery bounded and never hide a failed API behind
+  // an unlabelled catalog.
+  const stagingRecoveryAttempt = useRef(0);
 
   const apiConfigured = API_BASE_URL.length > 0;
 
@@ -131,7 +135,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!API_BASE_URL) {
         throw new ApiError(0, 'No staging API configured.');
       }
-      health = await retryRead(() => api.getHealth(), 3, 1000);
+      health = await retryRead(() => api.getHealth(), 5, 1500);
       setApiHealth(health);
       if (!health.ok) {
         throw new ApiError(503, 'The staging API health check failed.');
@@ -142,10 +146,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (health.storeStatus === 'unavailable') {
         throw new ApiError(503, 'The staging database is unavailable.');
       }
-      const live = await retryRead(() => api.getProducts(), 2, 1000);
+      const live = await retryRead(() => api.getProducts(), 4, 1500);
       setProducts(live);
       setUsingSeedFallback(false);
       setApiConnection('live');
+      stagingRecoveryAttempt.current = 0;
       // Business + settings are public reads; best effort, keep seed on failure.
       try {
         const [b, s] = await Promise.all([api.getBusiness(), api.getSettings()]);
@@ -217,6 +222,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
     return () => subscription.remove();
   }, [refreshCatalog]);
+
+  // A hosted emulator and a real phone can finish booting before DNS/Wi-Fi is
+  // usable. Retry the public staging read for a short, explicit window so a
+  // transient cold-start race can recover without weakening the live-data gate.
+  useEffect(() => {
+    if (APP_ENVIRONMENT !== 'staging' || apiConnection === 'live' || productsLoading) return;
+    if (stagingRecoveryAttempt.current >= 6) return;
+    const timeout = setTimeout(() => {
+      stagingRecoveryAttempt.current += 1;
+      void refreshCatalog();
+    }, 10_000);
+    return () => clearTimeout(timeout);
+  }, [apiConnection, productsLoading, refreshCatalog]);
 
   useEffect(() => {
     void refreshStaffCatalog();
