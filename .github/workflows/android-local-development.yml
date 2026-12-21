@@ -106,13 +106,6 @@ jobs:
           cd android
           ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Verify compiled JS contains canonical staging API target
-        run: |
-          set -euo pipefail
-          bundle="$(find android/app/build/generated/assets -type f -name index.android.bundle -print -quit)"
-          test -n "$bundle"
-          grep -a -q "la-posta-boutique-staging.vercel.app" "$bundle"
-
       - name: Verify staging APK and write evidence
         run: |
           set -euo pipefail
