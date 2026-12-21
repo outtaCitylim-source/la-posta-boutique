@@ -1,9 +1,16 @@
 # Changelog
 
+## 0.1.12-staging-android-evidence — 2026-12-21
+- Reconciled the current source authority to [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867), with 52/52 API tests, typecheck, Expo config, web export, mobile validation, staging guards, and visual-parity checks passing.
+- Recorded hosted Android staging [run 50764442208](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764442208) as PASS. It built and installed the exact release APK, resumed `com.laposta.boutique/.MainActivity`, and found the La Posta hero, Western-style eyebrow, stats, reservation card, and staff sign-in in the UI hierarchy.
+- Retained APK [artifact 17421483629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17421483629) and sanitized emulator evidence [artifact 17424645092](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17424645092).
+- Public release remains NO-GO: physical-device evidence, guarded staging writes/photo evidence, Dana’s pilot, payment authorization, and final release approval remain open. Production and both stores remain untouched.
+
+
 ## 0.1.11-staging-device-evidence — 2026-12-21
-- Recorded the active staging verification branch `codex/staging-native-rebased` at [6822c3f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6822c3fb7f90e84ee12da0ad4b0615439efbfc6f).
-- CI [run 50758999068](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999068) passed the 52-test API suite, typecheck, mobile validation, and the native/web visual-parity guard.
-- Hosted Android [run 50758999092](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999092) passed strict La Posta UI inspection. The release APK and sanitized emulator evidence are retained as artifacts 17419684892 and 17421282414.
+- Recorded the active staging verification branch `codex/staging-native-rebased` at [c7f4af3](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c7f4af3502655a6b85dae8b69f84b02eac7db131).
+- CI [run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867) passed the 52-test API suite, typecheck, mobile validation, and the native/web visual-parity guard.
+- Hosted Android [run 50764442208](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764442208) passed strict La Posta UI inspection. The release APK and sanitized emulator evidence are retained as artifacts 17421483629 and 17424645092.
 - Public release remains NO-GO: physical-device evidence, guarded staging writes/photo evidence, Dana's pilot, payment authorization, and release approval remain open. Production and both stores remain untouched.
 
 

@@ -1,7 +1,7 @@
 # La Posta Internal Pilot Readiness
 
 
-Current source validation: [CI run 50758999068](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999068) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
+Current source validation: [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
 **As of:** December 19, 2026
 **Environment:** canonical staging only
 **Decision:** internal pilot is **not yet approved**; public launch and store submission remain out of scope.
@@ -12,7 +12,7 @@ The authoritative current decision and test count are in [docs/launch-readiness.
 
 | Gate | Status | Evidence |
 |---|---|---|
-| API/source contract | PASS | The authoritative baseline is [CI run 50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547), with **52/52 API tests passed**. The latest post-hardening validation is the same run. |
+| API/source contract | PASS | The authoritative baseline is [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867), with **52/52 API tests passed**. The latest post-hardening validation is the same run. |
 | Expo/mobile source validation | PASS | npm run validate passed in the current CI runs, including TypeScript, Expo config, and web export. |
 | Canonical staging API | PASS | [Staging smoke run 50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389) passed health, catalog, public-read, and protected-route checks. |
 | Durable Postgres staging | PASS | Live health reports Postgres mode, schema ready, durable storage ready, zero missing tables, 11 products, and 81 units. |

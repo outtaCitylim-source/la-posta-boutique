@@ -1,11 +1,11 @@
 # La Posta Native Build and Device Runbook
 
 
-Current source validation: [CI run 50758999068](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50758999068) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
+Current source validation: [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
 **Current snapshot:** December 19, 2026
 **Scope:** staging only; no production writes and no store submission.
 
-The authoritative source run is [CI 50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547), with 52/52 tests passed; the latest post-hardening validation is the same CI run. The authoritative smoke is [50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389); the latest smoke is the same run.
+The authoritative source run is [CI 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867), with 52/52 tests passed; the latest post-hardening validation is the same CI run. The authoritative smoke is [50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389); the latest smoke is the same run.
 
 ## Build sequence
 
