@@ -233,3 +233,15 @@ while [ "$dump_attempt" -le 18 ]; do
   dump_attempt=$((dump_attempt + 1))
 done
 test "$dumped" -eq 1
+
+# A visible La Posta screen is not enough: the hosted-device milestone must
+# prove that this installed build reached the canonical staging API.
+if ! grep -Eiq "API connected" "$WINDOW"; then
+  log_uia "La Posta screen found, but the API-connected marker is missing"
+  exit 1
+fi
+if grep -Eiq "Seed preview|API unreachable|showing the approved seed catalog|Network request failed" "$WINDOW"; then
+  log_uia "Seed fallback or API-unreachable marker found in the final UI hierarchy"
+  exit 1
+fi
+log_uia "Canonical staging API-connected marker verified"

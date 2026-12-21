@@ -207,6 +207,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     })();
   }, [refreshCatalog]);
 
+  // Re-check the public catalog whenever the app returns to the foreground.
+  // This lets a device recover from a cold-start network race without a
+  // reinstall, while preserving the explicit seed-fallback banner if staging
+  // is still unreachable.
+  useEffect(() => {
+    const subscription = NativeAppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') void refreshCatalog();
+    });
+    return () => subscription.remove();
+  }, [refreshCatalog]);
+
   useEffect(() => {
     void refreshStaffCatalog();
   }, [refreshStaffCatalog]);
