@@ -116,10 +116,10 @@ jobs:
       - name: Launch and inspect Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          # API 34/default is the previously proven hosted configuration for this
-          # repository. Keep the AVD small enough for the Intel macOS runner.
-          api-level: 34
-          target: default
+          # API 35/google_apis is the newer hosted image; use software rendering
+          # below because the Intel macOS runner's system UI froze on API 34/default.
+          api-level: 35
+          target: google_apis
           arch: x86_64
           profile: pixel_7
           force-avd-creation: true
