@@ -6,8 +6,8 @@ The current application commit is [5e2f1e6](https://github.com/outtaCitylim-sour
 
 - [CI run 50806235847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235847) passed 52/52 API tests, typecheck, Expo config, web export, staging guards, and visual parity.
 - [Staging smoke run 50806235770](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235770) passed with Postgres/schema/durable-store ready, 11 products, 81 units, and the $98.90 belt price.
-- Android local development build: [run 50802107709](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235867), [artifact 17439938037](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17439938037).
-- Android release APK build: [run 50802107752](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842), [artifact 17441130052](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17441130052). The strict hosted emulator inspection passed in [job 156796734982](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842/job/156796734982) with [evidence artifact 17442596449](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17442596449): the UI hierarchy reported `STAGING · Development build · API connected`, 11 catalog pieces, and 81 units. This is hosted-emulator proof, not physical-device proof.
+- Android local development build: [run 50806235867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235867), [artifact 17439938037](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17439938037).
+- Android release APK build: [run 50806235842](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842), [artifact 17441130052](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17441130052). The strict hosted emulator inspection passed in [job 156796734982](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842/job/156796734982) with [evidence artifact 17442596449](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17442596449): the UI hierarchy reported `STAGING · Development build · API connected`, 11 catalog pieces, and 81 units. This is hosted-emulator proof, not physical-device proof.
 
 This remains staging-only. No production write, real payment, App Store submission, or Google Play submission occurred.
 
@@ -20,9 +20,9 @@ This is the current staging-only evidence snapshot for the active mobile verific
 - Active branch: `codex/staging-native-rebased`
 - Current validated application/workflow commit: [5e2f1e6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5e2f1e6d251786b63c4b0abc848e10eebb2d987f)
 - The current branch head includes the mobile network-timeout hardening and the latest documentation/evidence reconciliation.
-- Latest full validation: [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629), run 1211, passed.
+- Latest full validation: [CI run 50806235847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235847), current application validation, passed.
 - CI covered **52/52 API tests**, typecheck, Expo config validation, web export, mobile validation, staging guards, and the native/web visual-parity guard.
-- Latest staging smoke: [run 50799204573](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204573), run 906, passed against the canonical staging host.
+- Latest staging smoke: [run 50806235770](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235770), current staging smoke, passed against the canonical staging host.
 - Canonical staging API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
 - The smoke response was HTTP 200 with `storeStatus=ready`, `schemaReady=true`, `durableStoreReady=true`, zero missing tables, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
 - Payment providers remain disconnected. Cash/check-first behavior is the only approved P0 path.
@@ -38,17 +38,12 @@ This is the current staging-only evidence snapshot for the active mobile verific
 
 ## Android hosted-device evidence
 
-- Workflow: [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692)
-- Emulator job: [156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298)
-- Emulator: Android API 35 Google APIs, x86_64 Pixel 7, software graphics, Vulkan disabled.
-- Result: **PASS**.
-- Exact release APK artifact: [17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066)
-- APK SHA-256: `4aa201c7520648ea49af92d49f93b41f6122e9407037d11977e7814f599b38e9`
-- Sanitized emulator evidence: [17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339)
-- Runtime evidence confirmed `com.laposta.boutique/.MainActivity` was installed, resumed, and focused.
-- The captured UI hierarchy contained `STAGING · Development build · API connected`, the La Posta hero, catalog/inventory values, and the staff sign-in entry.
-- The strict inspection rejected Expo Dev Launcher markers.
-- This proves the installed staging app screen on a hosted emulator. It does not prove a physical Android, iPhone, or iPad installation.
+- Workflow: [run 50806235842](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842)
+- Emulator job: [156796734982](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842/job/156796734982)
+- Exact current release APK artifact: [17441130052](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17441130052)
+- Strict sanitized emulator evidence: [17442596449](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17442596449)
+- Result: **PASS**. The final UI hierarchy reported `STAGING · Development build · API connected`, 11 catalog pieces, and 81 units; the app package `com.laposta.boutique/.MainActivity` was installed, resumed, and focused.
+- This proves the current staging app on a hosted emulator. It does not prove a physical Android, iPhone, or iPad installation.
 
 ## Remaining gates
 
