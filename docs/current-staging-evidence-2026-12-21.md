@@ -7,7 +7,8 @@ This is the current staging-only evidence snapshot for the active mobile verific
 ## Source, CI, and staging API
 
 - Active branch: `codex/staging-native-rebased`
-- Current branch head: [b86361b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/b86361bedd20ae9fd2b0c0aab798229f136d27d8)
+- Current validated application/workflow baseline: [b86361b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/b86361bedd20ae9fd2b0c0aab798229f136d27d8)
+- The current branch head is a documentation-only reconciliation commit; the application/workflow baseline above is unchanged.
 - Latest full validation: [CI run 50794778878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878), run 1204, passed.
 - CI covered **52/52 API tests**, typecheck, Expo config validation, web export, mobile validation, staging guards, and the native/web visual-parity guard.
 - Latest staging smoke: [run 50794778985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778985), run 899, passed against the canonical staging host.
