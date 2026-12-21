@@ -248,7 +248,6 @@ jobs:
           "$emulator_bin" -avd la-posta-api34 \
             -no-window \
             -gpu swiftshader_indirect \
-            -feature -Vulkan \
             -noaudio \
             -no-boot-anim \
             -no-snapshot \
@@ -269,7 +268,18 @@ jobs:
             exit "$status"
           }
           trap cleanup EXIT
-          timeout --signal=TERM --kill-after=30s 900 adb wait-for-device
+          if ! timeout --signal=TERM --kill-after=30s 900 adb wait-for-device; then
+            echo "adb_wait_for_device_failed=1" >> "$preflight"
+            echo "--- emulator console (tail) ---"
+            tail -n 200 artifacts/android-emulator-console.log || true
+            exit 124
+          fi
+          if ! kill -0 "$emulator_pid" 2>/dev/null; then
+            echo "emulator_process_exited_before_boot=1" >> "$preflight"
+            echo "--- emulator console (tail) ---"
+            tail -n 200 artifacts/android-emulator-console.log || true
+            exit 1
+          fi
           boot_ready=0
           for attempt in $(seq 1 180); do
             boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)
