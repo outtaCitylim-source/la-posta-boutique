@@ -29,7 +29,7 @@ jobs:
     env:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
-      NODE_ENV: production
+      NODE_ENV: development
     steps:
       - uses: actions/checkout@v5
         with:
@@ -104,9 +104,9 @@ jobs:
           set -euo pipefail
           chmod +x gradlew
           if command -v gtimeout >/dev/null 2>&1; then
-            gtimeout --signal=TERM --kill-after=30 900 ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain
+            gtimeout --signal=TERM --kill-after=30 900 env NODE_ENV=production ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain
           else
-            timeout --signal=TERM --kill-after=30s 900 ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain
+            timeout --signal=TERM --kill-after=30s 900 env NODE_ENV=production ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain
           fi
 
       - name: Verify release APK output
