@@ -1,59 +1,39 @@
-# La Posta Native Build and Device Runbook
+# La Posta native build and device runbook
 
-Latest source revalidation: [CI run 50806235847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235847) passed 52/52 API tests and mobile validation; [Staging smoke run 50806235770](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235770) passed durable Postgres health and approved-seed invariants. Current code: [5e2f1e6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5e2f1e6d251786b63c4b0abc848e10eebb2d987f).
-
-
-Current source validation: [CI run 50806235847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235847) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
-**Current snapshot:** December 21, 2026
+**Current snapshot:** December 21, 2026  
 **Scope:** staging only; no production writes and no store submission.
 
-The authoritative source run is [CI 50806235847](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235847), with 52/52 tests passed; the latest post-hardening validation is the same CI run. The authoritative smoke is [50806235770](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235770); the latest smoke is the same run.
+- [CI run 50837900335](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900335) — **52/52 API tests passed** and mobile/source guards are green.
+- [Staging smoke run 50837900338](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900338) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
+- Current Android APK: [artifact 17452729378](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17452729378), SHA-256 \`aa2703dbed8d31180378721a2c746c41e0f99a1451a612bdb76c391d850a857c\`.
+- Hosted Android job [156906335900](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900349/job/156906335900) is still in progress. Do not record it as a pass until it reaches a terminal state and uploads strict evidence.
 
 ## Build sequence
 
 ### Android
 
-1. Open the [Android local development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml).
-2. Click **Run workflow**. It is pinned to `codex/staging-native-rebased` and the canonical staging API.
-3. Retain the APK, SHA-256, staging manifest, workflow URL, and artifact URL.
-4. Run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
-5. Retain the hosted proof in [run 50806235842](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842) / [job 156796734982](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50806235842/job/156796734982) and [artifact 17442596449](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17442596449). The UI must report `STAGING · Development build · API connected`.
-6. Install the retained APK on a real Android device and complete the Android section of [docs/device-test-checklist.md](device-test-checklist.md).
+1. Wait for the current [Android workflow run 50837900349](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900349) to finish.
+2. If the strict UI evidence passes, retain its sanitized evidence artifact; if it fails, use the diagnostic files to correct the runner/network issue.
+3. Install [artifact 17452729378](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17452729378) on a real Android device.
+4. Confirm the visible staging/development label, canonical API host, catalog, register, login, offline cash/check queue, receipt, restart, duplicate-tap, photo, permissions, and closeout behavior.
+5. Record the physical test in [docs/device-test-checklist.md](device-test-checklist.md).
 
-EAS Android is currently blocked by the Expo Free-plan quota. Do not retry it until capacity is available.
+Do not submit the APK to Google Play. Do not retry EAS Android while the quota is exhausted.
 
 ### iPhone and iPad
 
-1. Activate Apple Developer membership for the signing Apple Account.
+1. Activate Apple Developer membership.
 2. Connect each device to the Mac, trust the Mac, and enable Developer Mode.
-3. From apps/mobile, run npm ci and npm run validate.
-4. Register devices with npx eas-cli@latest device:create and confirm with device:list.
-5. Run npx eas-cli@latest credentials -p ios interactively.
-6. Build with `npx eas-cli@latest build --platform ios --profile development --wait`, or open the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**; it is already pinned to the active branch and iOS development profile.
-7. Install the internal IPA, then complete iPhone and iPad sections of the device checklist.
+3. From \`apps/mobile\`, run \`npm ci\` and \`npm run validate\`.
+4. Register each device with \`npx eas-cli@latest device:create\`, then confirm with \`device:list\`.
+5. Run \`npx eas-cli@latest credentials -p ios\` interactively.
+6. Build \`npx eas-cli@latest build --platform ios --profile development --wait\`, or use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml).
+7. Install the internal IPA and complete the iPhone/iPad sections of the device checklist.
 
-The existing iOS Simulator build is not physical-device evidence.
+### Guarded staging evidence
 
-## Guarded staging evidence
+After device paths are available, run the [staging write workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml) and [photo workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml) with synthetic credentials and explicit \`YES\`. Verify cash/check, receiving, duplicate tap, reservations, refund, void, closeout, photo restore, and final 11/81 invariants.
 
-After the current native build paths are available, run:
+### Evidence and release rule
 
-- [Staging write evidence](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml)
-- [Staging photo evidence](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml)
-
-Use synthetic owner secrets and enter YES. The updated verifiers assert the final approved catalog state: 11 products, 81 units, one priced belt, and ten unpriced products. Inspect artifacts for secrets before linking them.
-
-## Device evidence
-
-Record model, OS, build ID, profile, tester, timestamp, screenshots, receipt IDs, and pass/fail for:
-
-- iPhone.
-- iPad.
-- Android.
-- Mac browser.
-
-A successful CI, simulator build, APK artifact, hosted emulator compile, or hosted UI failure record does not replace physical-device evidence.
-
-## Release boundary
-
-Do not call the internal pilot ready until native/device evidence, guarded staging evidence, and Dana's business-data approval are complete. Do not activate card payments or submit to Apple/Google from this runbook.
+Record device model, OS, build ID, profile, tester, timestamp, screenshots, receipt IDs, and pass/fail. A CI pass, simulator, APK artifact, hosted emulator, or Muse preview never replaces physical-device evidence. Do not call the pilot ready until native/device evidence, guarded staging evidence, and Dana's approval are complete. Do not activate live cards or submit to Apple/Google from this runbook.
