@@ -38,7 +38,7 @@ The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dan
 - Bundle/package identity: com.laposta.boutique. Treat it as a staging placeholder until Dana approves the final identity.
 - Existing iOS Simulator development build: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd). Simulator-only; it is not physical-device evidence.
 - Current-code Android EAS rebuild: [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. Do not retry it while the quota is exhausted.
-- Current Android hosted evidence: [run 50724469429](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429) packaged and installed the APK, but hosted UI inspection still failed after disabling the optional crashing packages; diagnostic [artifact 17407146718](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17407146718) is retained. Physical Android installation remains open.
+- Historical Android hosted diagnostic: [run 50724469429](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429) is retained for troubleshooting only; it is superseded by the successful hosted proof in [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692). Physical Android installation remains open.
 - No App Store Connect or Google Play submission has been made. Production remains untouched.
 
 ## Repeatable source validation
@@ -66,7 +66,7 @@ These commands are staging development builds only and require the Expo token in
     npx eas-cli@latest build --platform ios --profile development-simulator --wait
     npx eas-cli@latest build --platform android --profile development --wait
 
-Use development for a physical iPhone/iPad internal build. Use development-simulator only for an iOS Simulator. Android EAS development is currently blocked by the Expo Free-plan quota; the quota-independent local Gradle workflow produced the current-source staging APK in [run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50721968284), retained in [artifact 17405172101](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17405172101), SHA-256 `6a5a2d6c111fe88d4b4727651a8e01bf1f7724d06989fea4dcea98583992be1d`. It still needs physical-device verification.
+Use development for a physical iPhone/iPad internal build. Use development-simulator only for an iOS Simulator. Android EAS development is currently blocked by the Expo Free-plan quota; do not retry it while exhausted. The quota-independent local Gradle workflow remains available in [run 50776902782](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902782), with debug APK [artifact 17428180355](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17428180355), while the release-equivalent APK used for hosted proof is [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066). Both still require physical-device verification.
 
 ## Apple-first physical-device path
 
@@ -97,7 +97,7 @@ Use the [physical-device handoff](../../docs/physical-device-handoff-2026-12-20.
 
 The app is not release-ready until a tester records real-device/browser evidence:
 
-- Android: install a current APK when Expo capacity allows it; verify staging label/API host, login through SecureStore, camera/photo flow, offline cash/check queue, receipt, restart, and duplicate-tap behavior.
+- Android: install the current local-Gradle APK now; Expo Android capacity is not required for this path. Verify the staging label/API host, login through SecureStore, camera/photo flow, offline cash/check queue, receipt, restart, and duplicate-tap behavior.
 - iPhone: install a signed internal development build and run the same business flow.
 - iPad: verify the wide business layout, rotation, keyboard-safe register, camera/photo flow, and staff permissions.
 - Mac: run the responsive storefront and business workflow against staging and retain screenshots/receipt IDs.
