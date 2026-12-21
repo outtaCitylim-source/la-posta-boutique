@@ -1,5 +1,7 @@
 # La Posta Mobile (Expo)
 
+Latest source revalidation: [CI run 50802107719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107719) passed 52/52 API tests and mobile validation; [Staging smoke run 50802107651](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107651) passed durable Postgres health and approved-seed invariants. Current code: [747d670](https://github.com/outtaCitylim-source/la-posta-boutique/commit/747d6700e58f77bac4a7c7c3ee1e539907a56c02).
+
 The staging API URL is supplied by `EXPO_PUBLIC_API_BASE_URL`, embedded by `app.config.js`, and read from either source at runtime. A native build must show `API connected` before it is accepted as live staging evidence; `Seed preview` is only the labelled offline fallback.
 
 Latest hosted Android evidence — [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) passed strict UI inspection on API 35 and reported `API connected`; APK [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066) has SHA-256 `4aa201c7520648ea49af92d49f93b41f6122e9407037d11977e7814f599b38e9`, and sanitized evidence is [artifact 17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339). Physical iOS/Android device evidence remains open.

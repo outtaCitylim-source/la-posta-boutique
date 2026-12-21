@@ -1,5 +1,7 @@
 # La Posta Release Checklist
 
+Latest source revalidation: [CI run 50802107719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107719) passed 52/52 API tests and mobile validation; [Staging smoke run 50802107651](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107651) passed durable Postgres health and approved-seed invariants. Current code: [747d670](https://github.com/outtaCitylim-source/la-posta-boutique/commit/747d6700e58f77bac4a7c7c3ee1e539907a56c02).
+
 ## Staging evidence update — December 21, 2026
 
 The current release evidence is listed in [docs/launch-readiness.md](launch-readiness.md) and [docs/current-staging-evidence-2026-12-21.md](current-staging-evidence-2026-12-21.md). The active candidate has passed source CI and hosted Android UI inspection, but this remains an internal staging NO-GO until physical-device evidence, guarded staging writes, Dana's pilot, payment approval, and release approval are complete.

@@ -1,5 +1,7 @@
 # La Posta P0 Launch System (staging handoff — December 21, 2026)
 
+Latest source revalidation: [CI run 50802107719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107719) passed 52/52 API tests and mobile validation; [Staging smoke run 50802107651](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107651) passed durable Postgres health and approved-seed invariants. Current code: [747d670](https://github.com/outtaCitylim-source/la-posta-boutique/commit/747d6700e58f77bac4a7c7c3ee1e539907a56c02).
+
 P0 only: shared catalog, customer registration, staff registration (invite-only),
 product management, inventory movement ledger, cash/check register,
 payment-ready architecture (provider connections intentionally disconnected in P0), receipts, refunds, voids, daily closeout,

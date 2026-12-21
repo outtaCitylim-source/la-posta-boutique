@@ -1,5 +1,16 @@
 # La Posta Current Staging Evidence — December 21, 2026
 
+## Latest code revalidation — December 21, 2026
+
+The current application commit is [747d670](https://github.com/outtaCitylim-source/la-posta-boutique/commit/747d6700e58f77bac4a7c7c3ee1e539907a56c02). The mobile API client now aborts a network request after 15 seconds so a disconnected device can enter the existing safe offline/error path instead of hanging indefinitely.
+
+- [CI run 50802107719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107719) passed 52/52 API tests, typecheck, Expo config, web export, staging guards, and visual parity.
+- [Staging smoke run 50802107651](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107651) passed with Postgres/schema/durable-store ready, 11 products, 81 units, and the $98.90 belt price.
+- Android local development build: [run 50802107709](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107709), [artifact 17439310163](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17439310163).
+- Android release APK build: [run 50802107752](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50802107752), [artifact 17438493553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17438493553). The hosted emulator inspection was still in progress when this record was written; no new emulator-pass or physical-device claim is made here.
+
+This remains staging-only. No production write, real payment, App Store submission, or Google Play submission occurred.
+
 ## Scope
 
 This is the current staging-only evidence snapshot for the active mobile verification branch. It does not authorize production writes, real card payments, App Store submission, or Google Play submission.
@@ -7,8 +18,8 @@ This is the current staging-only evidence snapshot for the active mobile verific
 ## Source, CI, and staging API
 
 - Active branch: `codex/staging-native-rebased`
-- Current validated application/workflow baseline: [b86361b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/b86361bedd20ae9fd2b0c0aab798229f136d27d8)
-- The current branch head is a documentation-only reconciliation commit; the application/workflow baseline above is unchanged.
+- Current validated application/workflow commit: [747d670](https://github.com/outtaCitylim-source/la-posta-boutique/commit/747d6700e58f77bac4a7c7c3ee1e539907a56c02)
+- The current branch head includes the mobile network-timeout hardening and the latest documentation/evidence reconciliation.
 - Latest full validation: [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629), run 1211, passed.
 - CI covered **52/52 API tests**, typecheck, Expo config validation, web export, mobile validation, staging guards, and the native/web visual-parity guard.
 - Latest staging smoke: [run 50799204573](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204573), run 906, passed against the canonical staging host.
