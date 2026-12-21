@@ -22,6 +22,13 @@ function requireThat(condition, message) {
 
 const eas = readJson("apps/mobile/eas.json");
 const appConfig = readJson("apps/mobile/app.json");
+const dynamicConfigPath = path.join(root, "apps/mobile/app.config.js");
+let dynamicConfig = "";
+try {
+  dynamicConfig = fs.readFileSync(dynamicConfigPath, "utf8");
+} catch (error) {
+  failures.push("apps/mobile/app.config.js: " + (error instanceof Error ? error.message : "could not read dynamic config"));
+}
 const expo = appConfig.expo ?? appConfig;
 const development = eas.build?.development ?? {};
 const simulator = eas.build?.["development-simulator"] ?? {};
@@ -55,6 +62,7 @@ requireThat(simulator.distribution === "internal", "development-simulator must u
 requireThat(simulator.ios?.simulator === true, "development-simulator must explicitly target the iOS Simulator");
 requireThat(production.env?.EXPO_PUBLIC_API_BASE_URL == null, "production profile must not inherit the staging API URL");
 
+requireThat(dynamicConfig.includes("apiBaseUrl"), "app.config.js must embed the resolved API base URL");
 requireThat(expo.name === "La Posta Boutique", "app.json name must remain La Posta Boutique");
 requireThat(expo.ios?.bundleIdentifier === "com.laposta.boutique", "iOS bundle identifier changed unexpectedly");
 requireThat(expo.android?.package === "com.laposta.boutique", "Android package changed unexpectedly");

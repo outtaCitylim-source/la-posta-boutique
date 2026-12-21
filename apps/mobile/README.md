@@ -1,5 +1,7 @@
 # La Posta Mobile (Expo)
 
+The staging API URL is supplied by `EXPO_PUBLIC_API_BASE_URL`, embedded by `app.config.js`, and read from either source at runtime. A native build must show `API connected` before it is accepted as live staging evidence; `Seed preview` is only the labelled offline fallback.
+
 Latest hosted Android evidence — [run 50764442208](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764442208) passed strict UI inspection on API 35; artifacts [17421483629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17421483629) and [17424645092](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17424645092). Physical iOS/Android device evidence remains open.
 
 
