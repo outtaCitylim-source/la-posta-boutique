@@ -22,6 +22,18 @@ function requireThat(condition, message) {
 
 const eas = readJson("apps/mobile/eas.json");
 const appConfig = readJson("apps/mobile/app.json");
+const runtimeConfigPath = path.join(root, "apps/mobile/src/runtimeConfig.ts");
+let runtimeConfig = "";
+try {
+  runtimeConfig = fs.readFileSync(runtimeConfigPath, "utf8");
+} catch (error) {
+  failures.push("apps/mobile/src/runtimeConfig.ts: " + (error instanceof Error ? error.message : "could not read runtime config"));
+}
+requireThat(
+  runtimeConfig.includes(canonicalStagingUrl),
+  "runtimeConfig.ts must contain the canonical staging API URL",
+);
+
 const dynamicConfigPath = path.join(root, "apps/mobile/app.config.js");
 let dynamicConfig = "";
 try {

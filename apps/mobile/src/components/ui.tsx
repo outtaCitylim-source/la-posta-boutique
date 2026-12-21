@@ -86,11 +86,17 @@ export function SecondaryButton({
 
 /** Banner shown whenever the catalog is the seed fallback, not live API data. */
 export function SeedBanner() {
-  const { usingSeedFallback, apiConnection } = useApp();
+  const { usingSeedFallback, apiConnection, apiError } = useApp();
   if (!usingSeedFallback) return null;
   const schemaMissing = apiConnection === 'schema-missing';
   return (
     <View
+      accessibilityLabel={[
+        schemaMissing
+          ? 'Staging database setup is incomplete'
+          : 'Staging preview: the live shop API is unavailable',
+        apiError ? `Connection detail: ${apiError}` : null,
+      ].filter(Boolean).join('. ')}
       style={{
         backgroundColor: colors.blush,
         borderColor: colors.border,

@@ -3,26 +3,14 @@
 // empty string = intentionally unavailable; the app surfaces a configuration error.
 // Staff token lives ONLY in expo-secure-store. No hardcoded API URL,
 // no token/PIN values anywhere in this file.
-import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { createReceiptCoordinator, normalizeStaffId, validateReceiptResponse } from './receipt';
 import type { PendingReceipt } from './receipt';
 export type { PendingReceipt } from './receipt';
 
-const embeddedApiBaseUrl =
-  typeof Constants.expoConfig?.extra?.apiBaseUrl === 'string'
-    ? Constants.expoConfig.extra.apiBaseUrl
-    : '';
-
-/**
- * Expo inlines EXPO_PUBLIC_* during bundling. The dynamic app config also
- * embeds the same staging URL in the native manifest so a release bundle does
- * not silently lose its backend target when Metro's process env is absent at
- * runtime.
- */
-export const API_BASE_URL: string =
-  (process.env.EXPO_PUBLIC_API_BASE_URL || embeddedApiBaseUrl).replace(/\/$/, '');
+import { API_BASE_URL } from './runtimeConfig';
+export { API_BASE_URL } from './runtimeConfig';
 
 const TOKEN_KEY = 'laposta.staffToken';
 const SESSION_KEY = 'laposta.staffSession';

@@ -11,6 +11,7 @@ name: La Posta Android emulator smoke
       - apps/mobile/src/**
       - apps/mobile/app.json
       - apps/mobile/app.config.js
+      - apps/mobile/src/runtimeConfig.ts
       - apps/mobile/eas.json
       - apps/mobile/package.json
       - apps/mobile/package-lock.json
@@ -109,6 +110,14 @@ jobs:
           else
             timeout --signal=TERM --kill-after=30s 900 env NODE_ENV=production ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain
           fi
+
+      - name: Verify compiled JS contains canonical staging API target
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          bundle="$(find android/app/build/generated/assets -type f -name index.android.bundle -print -quit)"
+          test -n "$bundle"
+          grep -a -q "la-posta-boutique-staging.vercel.app" "$bundle"
 
       - name: Verify release APK output
         working-directory: apps/mobile/android

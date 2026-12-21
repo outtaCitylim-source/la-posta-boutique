@@ -13,6 +13,7 @@ name: La Posta Android local development build
       - apps/mobile/src/**
       - apps/mobile/app.json
       - apps/mobile/app.config.js
+      - apps/mobile/src/runtimeConfig.ts
       - apps/mobile/eas.json
       - apps/mobile/package.json
       - apps/mobile/package-lock.json
@@ -104,6 +105,13 @@ jobs:
           chmod +x android/gradlew
           cd android
           ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify compiled JS contains canonical staging API target
+        run: |
+          set -euo pipefail
+          bundle="$(find android/app/build/generated/assets -type f -name index.android.bundle -print -quit)"
+          test -n "$bundle"
+          grep -a -q "la-posta-boutique-staging.vercel.app" "$bundle"
 
       - name: Verify staging APK and write evidence
         run: |
