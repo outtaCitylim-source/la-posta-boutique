@@ -2,10 +2,10 @@
 // staff tabs visible. Data from the API; approved seed catalog is the
 // labelled fallback only. Prices: null = "PRICE IN STORE", never invented.
 import React, { useMemo, useState } from 'react';
-import { FlatList, Image, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { FlatList, Image, Platform, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Product, SHOP_THE_LOOK } from '../api';
 import { useApp } from '../store';
-import { colors, money, s, type } from '../theme';
+import { colors, layout, money, s, type } from '../theme';
 import { Empty, Loading, ScrollScreen, SeedBanner, SecondaryButton } from '../components/ui';
 
 const CATEGORIES = ['All', 'Jeans', 'Jackets', 'Boots', 'Tops', 'Sweaters', 'Accessories'];
@@ -19,7 +19,11 @@ const REWARDS_TIERS = [
 export default function Catalog() {
   const { products, productsLoading, usingSeedFallback, navigate, business, settings, staff, refreshCatalog } = useApp();
   const { width } = useWindowDimensions();
-  const columns = width >= 1100 ? 4 : width >= 700 ? 3 : 2;
+  // The iPad business rail consumes 220pt. Choose columns from the usable
+  // content width so portrait iPad stays spacious instead of becoming cramped.
+  const hasBusinessRail = Platform.OS === 'ios' ? width >= 768 : width >= 900;
+  const contentWidth = hasBusinessRail ? Math.max(320, width - layout.businessRailWidth) : width;
+  const columns = contentWidth >= 900 ? 4 : contentWidth >= 560 ? 3 : 2;
   const [category, setCategory] = useState('All');
   const [looksOpen, setLooksOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);

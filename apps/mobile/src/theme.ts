@@ -37,6 +37,11 @@ export const spacing = {
   xl: 32,
 } as const;
 
+/** Width reserved for the Apple-first iPad business rail. */
+export const layout = {
+  businessRailWidth: 220,
+} as const;
+
 // Script-style wordmark stack: Expo has no bundled script font, so use the
 // platform script fallbacks first, then a serif fallback. Body is system.
 export const fonts = {
