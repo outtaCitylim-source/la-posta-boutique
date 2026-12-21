@@ -2,7 +2,7 @@
 
 ## Latest device evidence — December 21, 2026
 
-The canonical mobile source is branch `codex/staging-native-final` at [006c799](https://github.com/outtaCitylim-source/la-posta-boutique/commit/006c799c263c1b0ab97f1c8113152f894b1a47c5). The latest Android workflow is [run 50716036521](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036521) / [job 156497309268](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036521/job/156497309268). It used API 35 Google APIs on an x86_64 Pixel 7 with software graphics and Vulkan disabled.
+The canonical mobile source is branch `codex/staging-native-final` at [f04af72](https://github.com/outtaCitylim-source/la-posta-boutique/commit/f04af72edbd28732eefc689e67dd4f630618d7e3). The latest Android workflow is [run 50716036521](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036521) / [job 156497309268](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036521/job/156497309268). It used API 35 Google APIs on an x86_64 Pixel 7 with software graphics and Vulkan disabled.
 
 - [x] APK packaging completed.
 - [x] The package was installed and `MainActivity` returned `Status: ok`.
@@ -19,8 +19,8 @@ Current operator handoff: [[physical-device handoff](physical-device-handoff-202
 ## Current verification baseline
 
 - Canonical branch: codex/staging-native-final. The branch includes the durable inventory-reference migration, mobile build validation guard, launch-documentation drift guard, and post-evidence approved-catalog assertions.
-- Current source gate: [CI run 50716036656](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036656), **52/52 API tests passed**, typecheck passed, Expo config/web export/mobile validation passed.
-- Current staging smoke: [run 50716036508](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036508), health/catalog/public reads passed and unauthenticated admin routes returned 401.
+- Current source gate: [CI run 50723813141](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50723813141), **52/52 API tests passed**, typecheck passed, Expo config/web export/mobile validation passed.
+- Current staging smoke: [run 50723813049](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50723813049), health/catalog/public reads passed and unauthenticated admin routes returned 401.
 - Staging schema migration: [run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive inventory-sync migration and verified two reference columns and two indexes.
 - Backup/restore: [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) attempt 2 passed with [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
 - Canonical API: https://la-posta-boutique-staging.vercel.app.
@@ -36,7 +36,7 @@ Current operator handoff: [[physical-device handoff](physical-device-handoff-202
 - [x] Canonical staging API is reachable and schema-ready.
 - [x] EAS workflow refuses a non-canonical API URL before a native build.
 - [x] Android staging APK packaging is proven for the app-equivalent source in [run 8](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50434604538) with [artifact 17288315410](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17288315410); it is staging-only and debug-development signed.
-- [x] Current-source Android staging APK is built in [local run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237786) and retained as [artifact 17381512841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381512841); SHA-256: `dc302970ff677dc2d0eae900c38e6ca71c8a5b2401d9f73e00e4a544f69aea2c`. Physical installation and evidence remain open.
+- [x] Current-source Android staging APK is built in [local run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50721968284) and retained as [artifact 17405172101](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17405172101); SHA-256: `6a5a2d6c111fe88d4b4727651a8e01bf1f7724d06989fea4dcea98583992be1d`. Physical installation and evidence remain open.
 - [ ] Hosted emulator UI evidence passes with a La Posta screen.
 - [ ] Physical Android install/evidence passes on a real device.
 - [ ] Apple Developer membership is active for the signing account.

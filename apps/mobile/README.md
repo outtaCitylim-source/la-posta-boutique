@@ -2,13 +2,13 @@
 
 ## Latest staging/native build evidence — December 21, 2026
 
-The current branch is `codex/staging-native-final` at [006c799](https://github.com/outtaCitylim-source/la-posta-boutique/commit/006c799c263c1b0ab97f1c8113152f894b1a47c5). The latest hosted Android attempt is [run 50716036521](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036521) / [job 156497309268](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036521/job/156497309268).
+The current branch is `codex/staging-native-final` at [f04af72](https://github.com/outtaCitylim-source/la-posta-boutique/commit/f04af72edbd28732eefc689e67dd4f630618d7e3). The latest hosted Android attempt is [run 50716036521](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036521) / [job 156497309268](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036521/job/156497309268).
 
 - APK packaging passed and the package installed.
 - `com.laposta.boutique/.MainActivity` returned `Status: ok`.
 - The hosted emulator did not display a La Posta screen. The launcher remained focused and UiAutomator reported permission/no-file and system-UI failures.
 - [Artifact 17403847568](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17403847568) is retained for diagnostics only; it is not physical-device evidence or a hosted UI pass.
-- The latest application/source baseline is [CI run 50716036656](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036656), **52/52 API tests passed** with typecheck/config/export/mobile validation green.
+- The latest application/source baseline is [CI run 50723813141](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50723813141), **52/52 API tests passed** with typecheck/config/export/mobile validation green.
 - Staging remains the only target. Production, App Store Connect, Google Play, real payment data, and guarded live writes remain untouched.
 
 Stock receipts are retained on the device until the API confirms them, so
@@ -24,8 +24,8 @@ The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dan
 - Branch: codex/staging-native-final.
 - Canonical branch: codex/staging-native-final. It includes the durable inventory-reference migration, staging workflow hardening, mobile build validation guard, launch-documentation drift guard, and post-evidence approved-catalog assertions.
 - API: https://la-posta-boutique-staging.vercel.app.
-- Current source baseline: [CI run 50716036656](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036656) is the latest verified application baseline at **52/52 API tests**; the branch also includes staging-only emulator/CI hardening.
-- Current staging smoke: [run 50716036508](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036508), Postgres/schema/durable-store ready, 11 products / 81 units, public reads passed, admin guards protected.
+- Current source baseline: [CI run 50723813141](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50723813141) is the latest verified application baseline at **52/52 API tests**; the branch also includes staging-only emulator/CI hardening.
+- Current staging smoke: [run 50723813049](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50723813049), Postgres/schema/durable-store ready, 11 products / 81 units, public reads passed, admin guards protected.
 - Live schema evidence: [migration run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) and successful [backup/restore run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), artifact [17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
 - Expo project: drich710/la-posta-boutique.
 - Bundle/package identity: com.laposta.boutique. Treat it as a staging placeholder until Dana approves the final identity.
@@ -59,7 +59,7 @@ These commands are staging development builds only and require the Expo token in
     npx eas-cli@latest build --platform ios --profile development-simulator --wait
     npx eas-cli@latest build --platform android --profile development --wait
 
-Use development for a physical iPhone/iPad internal build. Use development-simulator only for an iOS Simulator. Android EAS development is currently blocked by the Expo Free-plan quota; the quota-independent local Gradle workflow produced the current-source staging APK in [run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237786), retained in [artifact 17381512841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381512841), SHA-256 `dc302970ff677dc2d0eae900c38e6ca71c8a5b2401d9f73e00e4a544f69aea2c`. It still needs physical-device verification.
+Use development for a physical iPhone/iPad internal build. Use development-simulator only for an iOS Simulator. Android EAS development is currently blocked by the Expo Free-plan quota; the quota-independent local Gradle workflow produced the current-source staging APK in [run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50721968284), retained in [artifact 17405172101](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17405172101), SHA-256 `6a5a2d6c111fe88d4b4727651a8e01bf1f7724d06989fea4dcea98583992be1d`. It still needs physical-device verification.
 
 ## Apple-first physical-device path
 

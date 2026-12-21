@@ -3,7 +3,7 @@
 **Current snapshot:** December 19, 2026  
 **Scope:** staging only; no production writes and no store submission.
 
-The authoritative source run is [CI 50716036656](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036656), with 52/52 tests passed; the latest post-hardening validation is the same CI run. The authoritative smoke is [50716036508](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50716036508); the latest smoke is the same run.
+The authoritative source run is [CI 50723813141](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50723813141), with 52/52 tests passed; the latest post-hardening validation is the same CI run. The authoritative smoke is [50723813049](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50723813049); the latest smoke is the same run.
 
 ## Build sequence
 
