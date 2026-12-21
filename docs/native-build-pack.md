@@ -1,20 +1,20 @@
 # La Posta Native Build Pack
 
 
-Current source validation: [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
-**Current handoff:** December 19, 2026
+Current source validation: [CI run 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
+**Current handoff:** December 21, 2026
 **Scope:** canonical staging only; no store submission.
 
 This is the active operator handoff for building and testing the native clients. The current status and test count remain authoritative in [docs/launch-readiness.md](launch-readiness.md).
 
 ## Canonical targets
 
-- Branch: codex/staging-native-final
+- Branch: codex/staging-native-rebased
 - API: https://la-posta-boutique-staging.vercel.app
 - Expo project: drich710/la-posta-boutique
 - Package/bundle placeholder: com.laposta.boutique
 - Environment: staging
-- API/source authority: [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867) records 52/52 API tests passed; latest post-hardening validation is [run 1083](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867).
+- API/source authority: [CI run 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783) records 52/52 API tests passed; latest post-hardening validation is [run 1083](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783).
 - Staging smoke authority: [run 50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389) passed the canonical staging health, catalog, public-read, and protected-route checks.
 - Authority smoke: [50432246769](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50432246769); latest smoke: [50432246769](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50432246769).
 
@@ -29,7 +29,16 @@ The EAS, Android local, and Android emulator workflows run the staging URL guard
 
 ## Android path
 
-The current-code EAS Android attempt is blocked by the Expo Free-plan quota until January 1, 2027. Do not retry EAS Android while the quota is exhausted. The quota-independent [Android local development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) produced an app-equivalent staging APK in [run 8](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50434604538), retained in [artifact 17288315410](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17288315410). It is debug-development signed and still needs physical installation. The older local run 6 and hosted emulator runs 23 and 25 remain historical/partial; current-source local Android run [9](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50721968284) passed and retained [artifact 17405172101](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17405172101) with SHA-256 `6a5a2d6c111fe88d4b4727651a8e01bf1f7724d06989fea4dcea98583992be1d`; physical installation remains open. Hosted Android run [33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968) has built the APK and is still inspecting the emulator; no hosted UI pass is claimed yet. Previous package run [31](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50651933606) produced [artifact 17378645797](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17378645797), but its emulator timed out before boot and that artifact is historical. Run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml) for hosted diagnostics.
+The quota-independent Android path is currently green for staging. Do not submit it to Google Play.
+
+- Hosted Android release/emulator proof: [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298).
+- The release APK [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066) has SHA-256 `4aa201c7520648ea49af92d49f93b41f6122e9407037d11977e7814f599b38e9`.
+- The emulator evidence [artifact 17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339) shows the installed app at `com.laposta.boutique/.MainActivity` with `STAGING · Development build · API connected`.
+- The release workflow verified that the compiled JavaScript contains `la-posta-boutique-staging.vercel.app`; the live preflight returned Postgres/schema/durable-store ready with 11 products and 81 units.
+- The local development APK workflow is also green at [run 50776902782](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902782); it is the debug/development path and still requires physical-device installation.
+- Expo EAS Android remains quota-blocked until January 1, 2027. Do not retry EAS Android while that quota is exhausted.
+- Hosted-emulator evidence is not physical-device evidence. Dana's Android device and the Apple iPhone/iPad still need installation and business-flow evidence.
+
 
 Run the current-code local APK workflow instead:
 
@@ -57,7 +66,7 @@ After Apple Developer access is active:
 
 For GitHub Actions choose the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) with:
 
-    Branch: codex/staging-native-final
+    Branch: codex/staging-native-rebased
     Platform: ios
     Profile: development
 

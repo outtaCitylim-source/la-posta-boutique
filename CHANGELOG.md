@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.13-staging-api-connected-native-proof — 2026-12-21
+
+- Promoted [CI run 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783) to the current source authority: 52/52 API tests, typecheck, Expo config, web export, mobile validation, staging guards, and visual-parity checks passed.
+- Recorded hosted Android [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) as the current native proof. The release bundle contains the canonical staging host, the exact APK installed successfully, and the emulator UI reported `STAGING · Development build · API connected`.
+- Retained the release APK as [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066) with SHA-256 `4aa201c7520648ea49af92d49f93b41f6122e9407037d11977e7814f599b38e9`; retained sanitized emulator evidence is [artifact 17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339).
+- The active candidate is `codex/staging-native-rebased` at [79fe75a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/79fe75aacaa20a484cdb5323da224764a59c4e8d); the original branch, production, real payment data, App Store submission, and Google Play submission remain untouched.
+- Public release remains NO-GO until physical-device evidence, guarded staging writes/photo evidence, Dana's business-data/pilot approval, payment authorization, and final release approval are complete.
+
+
 ## 0.1.12-staging-android-evidence — 2026-12-21
 - Reconciled the current source authority to [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867), with 52/52 API tests, typecheck, Expo config, web export, mobile validation, staging guards, and visual-parity checks passing.
 - Recorded hosted Android staging [run 50764442208](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764442208) as PASS. It built and installed the exact release APK, resumed `com.laposta.boutique/.MainActivity`, and found the La Posta hero, Western-style eyebrow, stats, reservation card, and staff sign-in in the UI hierarchy.

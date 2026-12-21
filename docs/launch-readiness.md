@@ -2,17 +2,13 @@
 
 ## Latest staging/native evidence — December 21, 2026
 
-- **Current branch head:** `codex/staging-native-rebased` at [c7f4af3](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c7f4af3502655a6b85dae8b69f84b02eac7db131).
-- **Latest full source validation:** [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and the visual-parity guard.
-- **Latest hosted Android evidence:** [run 50764442208](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764442208) / [job 156656031105](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764442208/job/156656031105) passed. The release APK is [artifact 17421483629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17421483629), SHA-256 `b7377ed23f223872b54faded61973a2ccd4451900f2b87e8ad24fb382a831882`; sanitized emulator evidence is [artifact 17424645092](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17424645092).
-- Run 50764442208 inspected the app source at parent [7c874e7](https://github.com/outtaCitylim-source/la-posta-boutique/commit/7c874e7f5acc90bb8948e67e3ae2bec6ad3beb56); c7f4af3 is documentation-only and leaves the mobile source unchanged.
-This is the current evidence snapshot for the canonical staging branch. It supersedes the older December 20 “pending” wording below; older run links remain historical evidence.
-
-- Active verification branch is `codex/staging-native-rebased` at [c7f4af3](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c7f4af3502655a6b85dae8b69f84b02eac7db131). The original `codex/staging-native-final` branch remains untouched. This branch contains staging-only mobile visual-parity and emulator hardening; production is untouched.
-- Canonical staging remains live at [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The last verified health response was HTTP 200 with Postgres/schema/durable-store ready, zero missing tables, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
-- Latest source validation is [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867): **52/52 API tests passed**, with typecheck, Expo config, web export, visual-parity guard, and mobile validation green.
-- Latest hosted Android evidence is [run 50764442208](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764442208) / [job 156656031105](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764442208/job/156656031105): the release APK built, installed, launched `com.laposta.boutique/.MainActivity`, and the strict UI hierarchy check found the La Posta screen and rejected Expo Dev Launcher/Android Launcher false positives. Evidence is retained in [artifact 17424645092](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17424645092); the APK is [artifact 17421483629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17421483629) with SHA-256 `b7377ed23f223872b54faded61973a2ccd4451900f2b87e8ad24fb382a831882`.
-- The hosted Android pass is emulator evidence, not physical-device evidence. iOS remains simulator-only until Apple Developer signing access, and the candidate branch is not merged into `main` or submitted to either store.
+- **Current branch head:** `codex/staging-native-rebased` at [79fe75a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/79fe75aacaa20a484cdb5323da224764a59c4e8d).
+- **Application fix:** [8c1072b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8c1072b4eec978ca30aa8c4065f83fa5e1da2461) makes the native staging endpoint deterministic, adds read retries, and verifies the release bundle contains the canonical staging host. The later [79fe75a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/79fe75aacaa20a484cdb5323da224764a59c4e8d) workflow commit correctly leaves debug APKs free of a release-only bundle check.
+- **Latest full source validation:** [CI run 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual-parity checks.
+- **Canonical staging:** [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app) returned HTTP 200 from the Android build workflow with Postgres/schema/durable-store ready, zero missing tables, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
+- **Latest hosted Android evidence:** [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) passed. The exact release APK is [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066) with APK SHA-256 `4aa201c7520648ea49af92d49f93b41f6122e9407037d11977e7814f599b38e9`; sanitized emulator evidence is [artifact 17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339).
+- **Runtime result:** the emulator installed and launched `com.laposta.boutique/.MainActivity`; the UI hierarchy reported `STAGING · Development build · API connected`. This is hosted-emulator evidence, not physical-device evidence.
+- This snapshot supersedes the older seed-preview run and all earlier pending wording. Historical runs remain historical evidence.
 
 ## Authority and current decision — December 21, 2026
 
@@ -22,7 +18,7 @@ This document is the single current source of truth for launch status and the au
 
 ## Authoritative automated count
 
-- **52 API tests passed, 0 failed** in [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867) from the active staging verification branch.
+- **52 API tests passed, 0 failed** in [CI run 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783) from the active staging verification branch.
 - The same run passed API typecheck, the EAS staging-config guard, staging-isolation, health-route, payment-route, public-storefront guards, Expo config validation, web export, and mobile TypeScript validation.
 - **Use 52/52 as the current count.** The older 23 in README text, 29/29 in the Dec. 7 changelog entry, 37/37 in the Dec. 10 handoff, 42/42 in the Dec. 15 baseline, and 43/43 in the Dec. 20 baseline are historical or superseded.
 
@@ -31,7 +27,7 @@ This document is the single current source of truth for launch status and the au
 ## Verified staging state
 
 - Branch: codex/staging-native-rebased.
-- Repository source baseline: latest application validation is [CI run 50764761867](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50764761867) with 52/52 tests passing; the current branch also contains staging-only Android emulator hardening.
+- Repository source baseline: latest application validation is [CI run 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783) with 52/52 tests passing; the current branch also contains staging-only Android emulator hardening.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
 - [Staging smoke run 50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389) passed against the canonical alias.
 - Fresh push-triggered checks at this branch head also passed [CI run 1083](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237808), [staging smoke run 839](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237747), [database verification run 12](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764), and [backup/restore run 5](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861).
@@ -47,7 +43,7 @@ This document is the single current source of truth for launch status and the au
 ## Release blockers, in order
 
 1. **Mobile source gate:** keep the current CI run green with npm run validate. This is a source/config/export gate, not device evidence.
-2. **Current-code native build gate: PASSED for hosted Android staging.** CI run 50764761867 validated the source and run 50764442208 built the current release APK and passed strict hosted Android UI inspection. Physical Android installation and physical iPhone/iPad development-build evidence remain open.
+2. **Current-code native build gate: PASSED for hosted Android staging.** CI run 50776902783 validated the source and run 50774942692 built the release APK, verified the embedded staging host, and passed hosted Android UI inspection with API connected. Physical Android installation and physical iPhone/iPad development-build evidence remain open.
 3. **Device-testing milestone:** Use the [physical-device handoff](physical-device-handoff-2026-12-20.md). install and test on Dana's iPhone/iPad, an Android device when a current APK is available, and the Mac browser. A green CI job, simulator build, hosted emulator compile, or design preview is not physical-device proof. Use [docs/device-test-checklist.md](device-test-checklist.md) and the exact [iOS development handoff](ios-development-handoff.md).
 4. **Guarded staging evidence:** run the manual [guarded staging evidence workflow](../actions/workflows/staging-write-evidence.yml) with explicit `YES` and synthetic owner credentials. It exercises cash/check, receipt, duplicate-tap, concurrent reservation oversell protection, full refund, void cleanup, closeout, and synthetic photo persist/reload/restore, then retains sanitized artifacts. These workflows remain staging-only and are not authorized by this document alone.
 5. **Dana business-data and pilot:** Dana supplies and approves the ten missing prices, real product photos, policies, launch answers, staff/PIN setup, and the cash/check pilot. No business data is invented to make a checklist green.
