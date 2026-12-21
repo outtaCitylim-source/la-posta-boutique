@@ -15,6 +15,9 @@ export { API_BASE_URL } from './runtimeConfig';
 const TOKEN_KEY = 'laposta.staffToken';
 const SESSION_KEY = 'laposta.staffSession';
 
+// Bound network waits so a disconnected device can enter the safe offline-sale path.
+const REQUEST_TIMEOUT_MS = 15_000;
+
 // ---------------------------------------------------------------- types ---
 
 export type Role = 'owner' | 'staff' | 'consultant';
@@ -520,14 +523,22 @@ export class ApiClient {
       headers.Authorization = `Bearer ${this.token}`;
     }
     let res: Response;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
       res = await fetch(`${API_BASE_URL}/api/v1${path}`, {
         method: options.method ?? 'GET',
         headers,
         body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+        signal: controller.signal,
       });
     } catch (e) {
+      if (controller.signal.aborted) {
+        throw new ApiError(0, 'The request timed out. Check your connection and try again.');
+      }
       throw new ApiError(0, e instanceof Error ? e.message : 'Network error');
+    } finally {
+      clearTimeout(timeout);
     }
     const text = await res.text();
     let data: unknown = null;
