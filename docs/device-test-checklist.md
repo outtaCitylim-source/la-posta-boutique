@@ -1,11 +1,16 @@
 # La Posta Device-Test Checklist
 
-## Post-merge device baseline — December 20, 2026
+## Latest device evidence — December 21, 2026
 
-The current app source is [01ff2cdc](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01ff2cdc29ee1043d01f69932922932de4d4b428). The merged-source Android development APK is [artifact 17381512841](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381512841), built by [run 50664237786](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237786) with SHA-256 `dc302970ff677dc2d0eae900c38e6ca71c8a5b2401d9f73e00e4a544f69aea2c`. Install that artifact for the current Android test; older run 11 artifacts are superseded for this fix.
+The canonical mobile source is branch `codex/staging-native-final` at [5818e92](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5818e92e77c4ebdb75b9087c378acb3d633dff00). The latest Android workflow is [run 50701270140](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50701270140) / [job 156450458040](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50701270140/job/156450458040). It used API 35 Google APIs on an x86_64 Pixel 7 with software graphics and Vulkan disabled.
 
-The hosted Android UI check is [run 50664237790](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237790) and remains pending. Do not mark Android UI evidence until its inspection step and artifact complete. The iOS simulator artifact is not physical-device proof; the physical iPhone/iPad build and device record remain required.
-
+- [x] APK packaging completed.
+- [x] The package was installed and `MainActivity` returned `Status: ok`.
+- [ ] Hosted Android UI evidence passed. It did not: the focused window remained the Google launcher, UiAutomator reported permission/no-file and system-UI failures, and no La Posta marker was observed.
+- [ ] Physical Android install and sanitized evidence.
+- [ ] Physical iPhone/iPad development build and evidence.
+- [ ] Mac browser evidence.
+- Diagnostic artifact: [17397699527](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17397699527) with SHA-256 `cac473f8943881e91ec81fd051ad900cbf5a36b14358b79eb20bcd787716e400`. Do not treat this artifact as a UI or physical-device pass.
 
 This is the required device-testing milestone before the app can be called release-ready. It is staging-only and uses synthetic test data. A green CI job, simulator build, hosted emulator compile, or design preview is not physical-device proof.
 
@@ -13,7 +18,6 @@ Current operator handoff: [[physical-device handoff](physical-device-handoff-202
 
 ## Current verification baseline
 
-- Canonical branch: codex/staging-native-final.
 - Canonical branch: codex/staging-native-final. The branch includes the durable inventory-reference migration, mobile build validation guard, launch-documentation drift guard, and post-evidence approved-catalog assertions.
 - Current source gate: [CI run 50664237808](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237808), 43/43 API tests passed, typecheck passed, Expo config/web export/mobile validation passed.
 - Current staging smoke: [run 50664237747](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237747), health/catalog/public reads passed and unauthenticated admin routes returned 401.
