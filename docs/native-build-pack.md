@@ -1,7 +1,7 @@
 # La Posta Native Build Pack
 
 
-Current source validation: [CI run 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
+Current source validation: [CI run 50794778878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878) passed 52/52 API tests, typecheck, Expo configuration, web export, mobile validation, and the visual-parity guard on the active staging verification branch.
 **Current handoff:** December 21, 2026
 **Scope:** canonical staging only; no store submission.
 
@@ -14,9 +14,9 @@ This is the active operator handoff for building and testing the native clients.
 - Expo project: drich710/la-posta-boutique
 - Package/bundle placeholder: com.laposta.boutique
 - Environment: staging
-- API/source authority: [CI run 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783) records 52/52 API tests passed; latest post-hardening validation is [run 1083](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783).
-- Staging smoke authority: [run 50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389) passed the canonical staging health, catalog, public-read, and protected-route checks.
-- Authority smoke: [50432246769](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50432246769); latest smoke: [50432246769](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50432246769).
+- API/source authority: [CI run 50794778878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878) records 52/52 API tests passed; latest post-hardening validation is [run 1204](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878).
+- Staging smoke authority: [run 50794778985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778985) passed the canonical staging health, catalog, public-read, and protected-route checks.
+- Authority smoke: [50794778985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778985); latest smoke: [50794778985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778985).
 
 ## Source gate
 

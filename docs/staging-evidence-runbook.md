@@ -4,7 +4,7 @@ This runbook is for the staging-only pilot gate. It does not authorize productio
 
 ## Before starting
 
-- Branch: codex/staging-native-final
+- Branch: codex/staging-native-rebased
 - API target: https://la-posta-boutique-staging.vercel.app
 - Required repository secrets: STAGING_OWNER_ID and STAGING_OWNER_PIN
 - Do not put either secret in chat, source files, logs, or artifacts.
@@ -14,7 +14,7 @@ This runbook is for the staging-only pilot gate. It does not authorize productio
 
 1. Open the [Staging write evidence workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml).
 2. Choose Run workflow.
-3. Select branch codex/staging-native-final.
+3. Select branch codex/staging-native-rebased.
 4. Enter YES in the confirmation field.
 5. Start the workflow.
 6. Retain the sanitized artifact named staging-write-evidence-<run-id>.
@@ -25,7 +25,7 @@ The verifier is restricted to the canonical staging URL. It exercises synthetic 
 
 1. Open the [Staging photo evidence workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml).
 2. Choose Run workflow.
-3. Select branch codex/staging-native-final.
+3. Select branch codex/staging-native-rebased.
 4. Enter YES in the confirmation field.
 5. Start the workflow.
 6. Retain the sanitized artifact named staging-photo-evidence-<run-id>.

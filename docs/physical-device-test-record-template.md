@@ -11,7 +11,7 @@ Use one copy of this record per device or browser surface. This is a staging-onl
 - Device model:
 - OS version:
 - App build ID or APK/IPA identifier:
-- Git branch: `codex/staging-native-final`
+- Git branch: `codex/staging-native-rebased`
 - Git commit:
 - API base URL: `https://la-posta-boutique-staging.vercel.app`
 - CI/workflow URL:

@@ -2,7 +2,7 @@
 
 ## Scope and safety
 
-- Treat `codex/staging-native-final` as the canonical working branch for this repository.
+- Treat `codex/staging-native-rebased` as the canonical working branch for this repository. The original `codex/staging-native-final` branch remains untouched as a historical baseline.
 - Work is staging-only. Never write to production, use real customer data, use real payment credentials, expose secrets, or submit to Apple App Store Connect or Google Play.
 - Use synthetic staging accounts and test data. Cards/payment integrations remain disabled unless an explicitly approved test workflow says otherwise.
 - Never place tokens, PINs, passwords, database URLs, private keys, certificates, UDIDs, or payment data in source, chat, screenshots, logs, or artifacts.
