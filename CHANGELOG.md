@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.14-ios-workflow-active-branch — 2026-12-21
+
+- Pointed the dedicated iOS device workflow at `codex/staging-native-rebased`, so the physical iPhone/iPad path cannot silently build the untouched branch.
+- Updated the iOS handoff and release documents to use the iOS-only workflow. The generic multi-platform EAS workflow and quota-blocked Android EAS workflows remain unchanged.
+- Added CI coverage for branch alignment on the dedicated iOS and read-only staging smoke workflow.
+
+
 ## 0.1.13-staging-api-connected-native-proof — 2026-12-21
 
 - Promoted [CI run 50776902783](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50776902783) to the current source authority: 52/52 API tests, typecheck, Expo config, web export, mobile validation, staging guards, and visual-parity checks passed.

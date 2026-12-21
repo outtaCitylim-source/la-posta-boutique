@@ -86,7 +86,7 @@ Apple passwords, certificates, private keys, UDIDs, and Expo tokens stay in the 
 
 ## CI build path
 
-The [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) is manual and staging-only. It validates the source, refuses a non-canonical API host, waits for EAS completion, and uploads JSON evidence. To prepare the physical iOS build, choose:
+The [dedicated iOS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) is manual and staging-only. It validates the source, refuses a non-canonical API host, waits for EAS completion, and uploads JSON evidence. To prepare the physical iOS build, choose:
 
     Branch: codex/staging-native-rebased
     Platform: ios

@@ -50,6 +50,20 @@ for (const stale of [
   }
 }
 
+const alignedWorkflowPaths = [
+  ".github/workflows/eas-ios-device.yml",
+  ".github/workflows/staging-smoke.yml",
+];
+for (const path of alignedWorkflowPaths) {
+  const content = read(path);
+  if (content.includes("codex/staging-native-final")) {
+    throw new Error(`${path} still points at the untouched staging-native-final branch`);
+  }
+  if (!content.includes("codex/staging-native-rebased")) {
+    throw new Error(`${path} is missing the active staging-native-rebased branch`);
+  }
+}
+
 const migrationMatch = authority.match(/staging database verification run (\d+)/);
 const backupMatch = authority.match(/backup\/restore evidence is \[run (\d+)\][^\n]*artifact (\d+)/);
 if (!migrationMatch) throw new Error("launch-readiness.md is missing current migration evidence");

@@ -4,14 +4,14 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 
 ## What is already prepared
 
-- Active staging verification branch: codex/staging-native-rebased at 6822c3fb7f90e84ee12da0ad4b0615439efbfc6f.
+- Active staging verification branch: `codex/staging-native-rebased`. The application/workflow baseline is [79fe75a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/79fe75aacaa20a484cdb5323da224764a59c4e8d); later branch commits are documentation-only.
 - The original codex/staging-native-final branch remains untouched.
 - Canonical staging API: https://la-posta-boutique-staging.vercel.app.
 - Mobile bundle identifier: com.laposta.boutique.
 - Expo project: drich710/la-posta-boutique.
 - EAS profile for a physical device: development. It is an internal development build and is not a store submission.
 - EAS profile for a simulator: development-simulator. This is simulator-only and cannot be treated as iPhone/iPad evidence.
-- The manual workflow is .github/workflows/eas-development.yml. Its default target is now iOS with the development profile.
+- The dedicated iOS workflow is .github/workflows/eas-ios-device.yml. It always requests the physical-device iOS development profile and is the preferred GitHub Actions path for this handoff.
 - The source gate must pass before EAS starts: npm run validate plus the staging API guard.
 - A previous iOS Simulator artifact exists, but physical iPhone/iPad evidence is still open.
 

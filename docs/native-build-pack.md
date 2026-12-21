@@ -64,7 +64,7 @@ After Apple Developer access is active:
     npx eas-cli@latest credentials -p ios
     npx eas-cli@latest build --platform ios --profile development --wait
 
-For GitHub Actions choose the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) with:
+For GitHub Actions choose the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) with:
 
     Branch: codex/staging-native-rebased
     Platform: ios

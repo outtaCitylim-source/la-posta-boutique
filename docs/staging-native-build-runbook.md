@@ -27,7 +27,7 @@ EAS Android is currently blocked by the Expo Free-plan quota. Do not retry it un
 3. From apps/mobile, run npm ci and npm run validate.
 4. Register devices with npx eas-cli@latest device:create and confirm with device:list.
 5. Run npx eas-cli@latest credentials -p ios interactively.
-6. Build with npx eas-cli@latest build --platform ios --profile development --wait, or use the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) with ios/development.
+6. Build with npx eas-cli@latest build --platform ios --profile development --wait, or use the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) with ios/development.
 7. Install the internal IPA, then complete iPhone and iPad sections of the device checklist.
 
 The existing iOS Simulator build is not physical-device evidence.

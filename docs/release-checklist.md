@@ -48,7 +48,7 @@ npm run validate is the repeatable source gate: TypeScript typecheck, Expo confi
 
 ## Physical iPhone/iPad build path
 
-Use the manual [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) on branch codex/staging-native-rebased with:
+Use the manual [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) on branch codex/staging-native-rebased with:
 
     Platform: ios
     Profile: development
