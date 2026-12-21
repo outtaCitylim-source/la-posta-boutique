@@ -2,7 +2,7 @@
 
 ## Latest device evidence — December 21, 2026
 
-The canonical mobile branch is `codex/staging-native-final` at documentation head [1608f74](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1608f74ada4f67d8d2b2c3435f26caea8d6358ed); the latest application-source hardening baseline is [e2f62fd](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e2f62fd0f017ba77a23dc83affde8d2f86bd9e7c). The latest Android workflow is [run 50724469429](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429) / [job 156523978892](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429/job/156523978892). It used API 35 Google APIs on an x86_64 Pixel 7 with software graphics and Vulkan disabled.
+The canonical mobile branch is `codex/staging-native-final`. The latest application-source hardening baseline is [e2f62fd](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e2f62fd0f017ba77a23dc83affde8d2f86bd9e7c). Documentation-only commits may be newer than that source baseline; they do not change the deployed application. The latest Android workflow is [run 50724469429](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429) / [job 156523978892](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429/job/156523978892). It used API 35 Google APIs on an x86_64 Pixel 7 with software graphics and Vulkan disabled.
 
 - [x] APK packaging completed.
 - [x] The package was installed and `MainActivity` returned `Status: ok`.
