@@ -6,6 +6,11 @@ import { tmpdir } from "node:os";
 const projectRoot = process.cwd();
 const wrapperJar = join(projectRoot, "android", "gradle", "wrapper", "gradle-wrapper.jar");
 
+if (process.env.EAS_BUILD_PLATFORM && process.env.EAS_BUILD_PLATFORM !== "android") {
+  console.log(`La Posta: skipping Android Gradle wrapper setup for ${process.env.EAS_BUILD_PLATFORM} build`);
+  process.exit(0);
+}
+
 if (existsSync(wrapperJar)) {
   console.log("La Posta: Gradle wrapper jar already present");
   process.exit(0);
