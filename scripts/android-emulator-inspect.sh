@@ -78,6 +78,13 @@ trap finish EXIT
 
 run_deadline 60 adb wait-for-device
 
+# Hosted API 35 images can spend minutes in Play Protect/package-integrity verification
+# and then surface a system ANR dialog. This emulator is ephemeral and staging-only;
+# disable those checks so the device milestone measures La Posta rather than image health.
+for verifier_setting in package_verifier_enable verifier_verify_adb_installs anr_show_background; do
+  run_deadline 20 adb shell settings put global "$verifier_setting" 0 >/dev/null 2>&1 || true
+done
+
 # Boot-complete alone is not enough on software-emulated or cold-started images.
 # Wait until Android's package service answers a real query before installing.
 framework_attempt=1
@@ -107,11 +114,22 @@ for optional_package in com.android.bluetooth com.google.android.bluetooth com.g
   run_deadline 20 adb shell am force-stop "$optional_package" >/dev/null 2>&1 || true
 done
 
+install_apk() {
+  install_path="/data/local/tmp/la-posta-staging-release.apk"
+  if run_deadline 120 adb push "$APK" "$install_path" &&
+     run_deadline 300 adb shell pm install -r --user 0 --skip-verification "$install_path"; then
+    log_uia "Installed APK via pm --skip-verification"
+    return 0
+  fi
+  log_uia "pm --skip-verification install failed; falling back to adb install"
+  run_deadline 300 adb install -r --no-incremental "$APK"
+}
+
 install_attempt=1
 installed=0
 install_settling=0
 while [ "$install_attempt" -le 8 ]; do
-  if run_deadline 300 adb install -r --no-incremental "$APK"; then
+  if install_apk; then
     installed=1
     break
   fi
