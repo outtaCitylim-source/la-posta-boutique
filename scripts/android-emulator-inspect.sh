@@ -114,6 +114,11 @@ for optional_package in com.android.bluetooth com.google.android.bluetooth com.g
   run_deadline 20 adb shell am force-stop "$optional_package" >/dev/null 2>&1 || true
 done
 
+# The hosted image may inherit a Private DNS mode that cannot resolve through
+# the ephemeral Netsim network. This is scoped to the disposable emulator only.
+run_deadline 20 adb shell settings put global private_dns_mode off >/dev/null 2>&1 || true
+run_deadline 20 adb shell settings delete global private_dns_specifier >/dev/null 2>&1 || true
+
 # Prove the hosted emulator has DNS/network access to the canonical staging host
 # before treating a later app-level fetch failure as an API defect. This is a
 # bounded diagnostic only; the strict UI marker below remains the pass condition.
@@ -211,7 +216,7 @@ dismiss_system_dialog() {
   dialog_file="/tmp/la-posta-system-dialog.xml"
   if run_deadline 25 adb shell uiautomator dump --compressed /sdcard/la-posta-system-dialog.xml >"$dialog_file" 2>&1 &&
      run_deadline 25 adb pull /sdcard/la-posta-system-dialog.xml "$dialog_file" >>"$UIA_LOG" 2>&1 &&
-     grep -Eiq "Process system isn't responding|System UI isn't responding" "$dialog_file"; then
+     grep -Eiq "Process system isn't responding|System UI isn't responding|Settings isn't responding|Settings keeps stopping" "$dialog_file"; then
     log_uia "Android system dialog detected; tapping Wait and relaunching La Posta"
     run_deadline 15 adb shell input tap 540 1363 >/dev/null 2>&1 || true
     sleep 5
@@ -252,7 +257,7 @@ while [ "$dump_attempt" -le 18 ]; do
           dumped=1
           break
         fi
-        if grep -Eiq "Process system isn't responding|System UI isn't responding" "$WINDOW"; then
+        if grep -Eiq "Process system isn't responding|System UI isn't responding|Settings isn't responding|Settings keeps stopping" "$WINDOW"; then
           dismiss_system_dialog
           capture_launch_diagnostics
         elif [ "$dump_attempt" -le 3 ] && grep -Eq 'package="com\\.google\\.android\\.apps\\.nexuslauncher"' "$WINDOW"; then
