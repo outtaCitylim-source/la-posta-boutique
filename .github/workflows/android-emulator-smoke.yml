@@ -118,8 +118,8 @@ jobs:
         working-directory: .
         run: |
           mkdir -p artifacts
-          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk artifacts/la-posta-staging-release.apk
-          shasum -a 256 artifacts/la-posta-staging-release.apk | tee artifacts/la-posta-staging-release.apk.sha256
+          cp apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk artifacts/la-posta-staging-debug.apk
+          shasum -a 256 artifacts/la-posta-staging-debug.apk | tee artifacts/la-posta-staging-debug.apk.sha256
 
       - name: Launch and inspect Android emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -178,7 +178,7 @@ jobs:
         if: ${{ always() }}
         working-directory: .
         run: |
-          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 35 Google APIs x86_64 Pixel 7",apk:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
+          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 35 Google APIs x86_64 Pixel 7",apk:"debug-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
 
       - name: Upload Android emulator evidence
         if: ${{ always() }}
