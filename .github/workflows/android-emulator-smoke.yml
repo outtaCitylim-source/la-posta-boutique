@@ -109,7 +109,7 @@ jobs:
           # source is built by the local APK workflow, so a hung macOS runner
           # must not consume the entire job without evidence.
           if command -v gtimeout >/dev/null 2>&1; then
-            gtimeout --signal=TERM --kill-after=30 900 ./gradlew assembleRelease --no-daemon --stacktrace --console=plain
+            gtimeout --signal=TERM --kill-after=30 900 ./gradlew assembleDebug --no-daemon --stacktrace --console=plain
           else
             perl -e 'alarm shift; exec @ARGV' 900 ./gradlew assembleRelease --no-daemon --stacktrace --console=plain
           fi
