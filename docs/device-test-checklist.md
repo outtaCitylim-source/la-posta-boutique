@@ -16,7 +16,7 @@ The active staging verification branch is `codex/staging-native-rebased`; the ap
 
 This is the required device-testing milestone before the app can be called release-ready. It is staging-only and uses synthetic test data. Hosted emulator evidence proves the installed app screen; it does not replace physical-device proof.
 
-Current operator handoff: [[physical-device handoff](physical-device-handoff-2026-12-20.md)](physical-device-handoff-2026-12-20.md).
+Current operator handoff: [physical-device handoff](physical-device-handoff-2026-12-20.md).
 
 ## Current verification baseline
 
