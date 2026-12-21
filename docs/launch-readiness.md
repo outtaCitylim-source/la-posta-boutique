@@ -2,13 +2,19 @@
 
 ## Latest staging/native evidence — December 21, 2026
 
-- **Active branch:** `codex/staging-native-rebased`. The current application/workflow baseline is [79fe75a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/79fe75aacaa20a484cdb5323da224764a59c4e8d); later commits on this branch are documentation-only.
+- **Active branch:** `codex/staging-native-rebased`. The current branch head is [6120076](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6120076e44249934288457f70ce19693391bf675). The latest workflow-only change adds repeatable responsive storefront evidence; the native application baseline remains the validated staging baseline.
 - **Application fix:** [8c1072b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8c1072b4eec978ca30aa8c4065f83fa5e1da2461) makes the native staging endpoint deterministic, adds read retries, and verifies the release bundle contains the canonical staging host. The later [79fe75a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/79fe75aacaa20a484cdb5323da224764a59c4e8d) workflow commit correctly leaves debug APKs free of a release-only bundle check.
-- **Latest full source validation:** [CI run 50794778878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual-parity checks.
+- **Latest full source validation:** [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual-parity checks.
 - **Canonical staging:** [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app) returned HTTP 200 from the Android build workflow with Postgres/schema/durable-store ready, zero missing tables, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
 - **Latest hosted Android evidence:** [run 50774942692](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692) / [job 156690175298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50774942692/job/156690175298) passed. The exact release APK is [artifact 17425424066](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17425424066) with APK SHA-256 `4aa201c7520648ea49af92d49f93b41f6122e9407037d11977e7814f599b38e9`; sanitized emulator evidence is [artifact 17427886339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17427886339).
 - **Runtime result:** the emulator installed and launched `com.laposta.boutique/.MainActivity`; the UI hierarchy reported `STAGING · Development build · API connected`. This is hosted-emulator evidence, not physical-device evidence.
 - This snapshot supersedes the older seed-preview run and all earlier pending wording. Historical runs remain historical evidence.
+
+## Automated responsive visual evidence — December 21, 2026
+
+- [Run 50799204524](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204524) passed the public staging storefront capture at desktop, tablet, and phone viewports after verifying Postgres health, 11 products, and 81 units.
+- [Artifact 17436557057](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17436557057) contains the sanitized screenshots and manifest.
+- This closes the automated browser visual check only. It does not close the physical Mac/Safari, iPhone, iPad, or Android review.
 
 ## Authority and current decision — December 21, 2026
 
@@ -18,7 +24,7 @@ This document is the single current source of truth for launch status and the au
 
 ## Authoritative automated count
 
-- **52 API tests passed, 0 failed** in [CI run 50794778878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878) from the active staging verification branch.
+- **52 API tests passed, 0 failed** in [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629) from the active staging verification branch.
 - The same run passed API typecheck, the EAS staging-config guard, staging-isolation, health-route, payment-route, public-storefront guards, Expo config validation, web export, and mobile TypeScript validation.
 - **Use 52/52 as the current count.** The older 23 in README text, 29/29 in the Dec. 7 changelog entry, 37/37 in the Dec. 10 handoff, 42/42 in the Dec. 15 baseline, and 43/43 in the Dec. 20 baseline are historical or superseded.
 
@@ -26,11 +32,11 @@ This document is the single current source of truth for launch status and the au
 
 ## Verified staging state
 
-- Branch: codex/staging-native-rebased.
-- Repository source baseline: latest application validation is [CI run 50794778878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878) with 52/52 tests passing; the current branch also contains staging-only Android emulator hardening.
+- Branch: codex/staging-native-rebased (head [6120076](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6120076e44249934288457f70ce19693391bf675)).
+- Repository source baseline: latest application validation is [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878) with 52/52 tests passing; the current branch also contains staging-only Android emulator hardening.
 - Canonical API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
-- [Staging smoke run 50794778985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778985) passed against the canonical alias.
-- The latest push-triggered checks for this active documentation baseline are [CI run 50794778878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878) and [staging smoke run 50794778985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778985). The protected migration and backup/restore runs listed above remain the schema evidence.
+- [Staging smoke run 50799204573](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204573) passed against the canonical alias.
+- The latest push-triggered checks for this active branch are [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629) and [staging smoke run 50799204573](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204573). The protected migration and backup/restore runs listed above remain the schema evidence.
 - The protected [staging database verification run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied `db/schema.sql` plus `db/migrations/20261215_inventory_sync.sql` without reseeding or changing existing rows, then verified two inventory reference columns and two reference indexes.
 - Health reports configuredStoreMode=postgres, schemaReady=true, durableStoreReady=true, missingTableCount=0, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
 - Inventory synchronization changes and the repeatable additive migration are recorded in [docs/inventory-synchronization.md](inventory-synchronization.md).

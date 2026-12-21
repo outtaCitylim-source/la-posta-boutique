@@ -9,12 +9,21 @@ This is the current staging-only evidence snapshot for the active mobile verific
 - Active branch: `codex/staging-native-rebased`
 - Current validated application/workflow baseline: [b86361b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/b86361bedd20ae9fd2b0c0aab798229f136d27d8)
 - The current branch head is a documentation-only reconciliation commit; the application/workflow baseline above is unchanged.
-- Latest full validation: [CI run 50794778878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778878), run 1204, passed.
+- Latest full validation: [CI run 50799204629](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204629), run 1211, passed.
 - CI covered **52/52 API tests**, typecheck, Expo config validation, web export, mobile validation, staging guards, and the native/web visual-parity guard.
-- Latest staging smoke: [run 50794778985](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50794778985), run 899, passed against the canonical staging host.
+- Latest staging smoke: [run 50799204573](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204573), run 906, passed against the canonical staging host.
 - Canonical staging API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app).
 - The smoke response was HTTP 200 with `storeStatus=ready`, `schemaReady=true`, `durableStoreReady=true`, zero missing tables, 11 products, 81 units, and the Turquoise Belt at 9890 cents.
 - Payment providers remain disconnected. Cash/check-first behavior is the only approved P0 path.
+
+## Automated responsive storefront evidence
+
+- Workflow: [La Posta web visual evidence](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/web-visual-evidence.yml)
+- Run: [50799204524](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204524), job [156768709523](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204524/job/156768709523)
+- Artifact: [17436557057](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17436557057)
+- Result: **PASS**. The job verified staging health before opening the storefront, then captured desktop (1440×1000), tablet (1024×1366), and phone (390×844) Chromium screenshots.
+- Verified on every surface: HTTP 200, 11 products, 81 units, the La Posta brand, the customer headline, and the reservation card.
+- Boundary: public reads only; no production target, payment provider, or physical device. This is automated Chromium responsive evidence, not Mac/Safari, iPhone, iPad, or Android physical-device proof.
 
 ## Android hosted-device evidence
 
