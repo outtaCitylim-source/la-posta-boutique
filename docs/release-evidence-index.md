@@ -1,7 +1,16 @@
 # La Posta Release Evidence Index
 
-**Current snapshot:** December 15, 2026  
-**Environment:** canonical staging only  
+## Post-merge current evidence — December 20, 2026
+
+- Source integration: [PR #16](https://github.com/outtaCitylim-source/la-posta-boutique/pull/16), merged commit [01ff2cdc](https://github.com/outtaCitylim-source/la-posta-boutique/commit/01ff2cdc29ee1043d01f69932922932de4d4b428).
+- Canonical staging: [health](https://la-posta-boutique-staging.vercel.app/api/v1/health) is 200 and reports Postgres/schema/durable-store ready, zero missing tables, 11 products, 81 units, belt price 9890 cents.
+- Post-merge checks: [CI 50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547), [smoke 50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389), [database 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764), and [backup/restore 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) are PASS.
+- Android merged-source APK: [run 50721968284](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50721968284), [artifact 17405172101](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17405172101), SHA-256 `6a5a2d6c111fe88d4b4727651a8e01bf1f7724d06989fea4dcea98583992be1d).
+- Open gates: guarded live receiving write, hosted emulator inspection, iOS physical build, Android/iOS/iPad/Mac evidence, Dana pilot, payment approval, and release approval.
+
+
+**Current snapshot:** December 19, 2026
+**Environment:** canonical staging only
 **Decision:** **NO-GO** for public release and internal Dana pilot until the open gates below are closed.
 
 Use [docs/launch-readiness.md](launch-readiness.md) as the single authority for the current decision and automated test count. This index links the current evidence and intentionally does not promote historical artifacts into current-code proof.
@@ -10,18 +19,18 @@ Use [docs/launch-readiness.md](launch-readiness.md) as the single authority for 
 
 | Area | Evidence | Status |
 |---|---|---|
-| API/source CI | [Authority run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150); latest post-hardening validation [49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150) | PASS: 43/43 API tests, typecheck, route/isolation guards, Expo config, web export, and mobile validation |
-| Canonical staging smoke | [Authority smoke 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719); latest smoke [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) | PASS: Postgres health, 11 products, 81 units, public reads, protected admin routes |
+| API/source CI | [Authority run 50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547); latest post-hardening validation [50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547) | PASS: 52/52 API tests, typecheck, route/isolation guards, Expo config, web export, and mobile validation |
+| Canonical staging smoke | [Authority smoke 50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389); latest smoke [50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389) | PASS: Postgres health, 11 products, 81 units, public reads, protected admin routes |
 | Live durable storage | [Canonical health endpoint](https://la-posta-boutique-staging.vercel.app/api/v1/health) | PASS: Postgres/schema/durable-store ready, zero missing tables |
-| Inventory migration | [Protected run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) | PASS: additive inventory-sync migration applied without reseeding; two reference columns and two indexes verified |
-| Backup and restore | [Run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531), [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339) | PASS: source and restored databases passed schema and approved-seed invariants |
-| Android current-code APK | [Android local workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) | OPEN: no current run on the canonical branch; older APK/EAS artifacts are historical packaging evidence only |
+| Inventory migration | [Protected run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) | PASS: additive inventory-sync migration applied without reseeding; two reference columns and two indexes verified |
+| Backup and restore | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) | PASS: source and restored databases passed schema and approved-seed invariants |
+| Android current-source APK | [Android local development run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50721968284), [artifact 17405172101](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17405172101) | PASS: current branch APK retained; SHA-256 `6a5a2d6c111fe88d4b4727651a8e01bf1f7724d06989fea4dcea98583992be1d`; physical installation and device evidence remain open |
 | Android EAS quota | [Quota-blocked attempt 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) | BLOCKED by Expo Free-plan Android quota until January 1, 2027; do not keep retrying EAS Android |
-| Android emulator evidence | [Android emulator workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml) | OPEN: no current run; physical-device evidence remains separate |
+| Android emulator evidence | [Current-source run 33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968) | IN PROGRESS: APK build passed and emulator inspection is active; no hosted UI pass is claimed until terminal evidence is uploaded |
 | iOS Simulator | [Expo build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) | PASS: simulator only |
 | Physical iOS/iPadOS build | [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) | OPEN: Apple Developer membership, device registration, signing credentials, and ios/development build are required |
 | Guarded cash/check/photo evidence | [Write workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml) and [photo workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml) | OPEN: no current run; synthetic owner secrets and explicit YES are required |
-| Physical-device milestone | [Device checklist](device-test-checklist.md) | OPEN: Android, iPhone, iPad, and Mac evidence not recorded |
+| Physical-device milestone | [Device checklist](device-test-checklist.md); [[physical-device handoff](physical-device-handoff-2026-12-20.md)](physical-device-handoff-2026-12-20.md) | OPEN: Android, iPhone, iPad, and Mac evidence not recorded |
 | Dana business data/pilot | [Internal pilot matrix](internal-pilot-readiness.md) | OPEN: prices, photos, policies, launch answers, staff/PIN setup, and Dana approval |
 | Payment/store release | [Launch readiness](launch-readiness.md) | OPEN: provider test-mode matrix, final metadata, signing, and release approval |
 
@@ -44,3 +53,8 @@ For every closed gate, retain:
 - Confirmation that production and stores were untouched.
 
 Never retain a database dump, token, PIN, Apple private key, certificate, private UDID record, or payment credential in the evidence artifact.
+
+
+## Current live runtime evidence
+
+- [Read-only live staging verification — December 19, 2026](staging-live-verification-2026-12-19.md) confirms the canonical health, catalog, authentication, and payment-connection route behavior without performing a write.

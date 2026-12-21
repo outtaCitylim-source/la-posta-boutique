@@ -2,10 +2,10 @@
 // staff tabs visible. Data from the API; approved seed catalog is the
 // labelled fallback only. Prices: null = "PRICE IN STORE", never invented.
 import React, { useMemo, useState } from 'react';
-import { FlatList, Image, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { FlatList, Image, Platform, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Product, SHOP_THE_LOOK } from '../api';
 import { useApp } from '../store';
-import { colors, money, s, type } from '../theme';
+import { colors, layout, money, s, type } from '../theme';
 import { Empty, Loading, ScrollScreen, SeedBanner, SecondaryButton } from '../components/ui';
 
 const CATEGORIES = ['All', 'Jeans', 'Jackets', 'Boots', 'Tops', 'Sweaters', 'Accessories'];
@@ -19,7 +19,11 @@ const REWARDS_TIERS = [
 export default function Catalog() {
   const { products, productsLoading, usingSeedFallback, navigate, business, settings, staff, refreshCatalog } = useApp();
   const { width } = useWindowDimensions();
-  const columns = width >= 1100 ? 4 : width >= 700 ? 3 : 2;
+  // The iPad business rail consumes 220pt. Choose columns from the usable
+  // content width so portrait iPad stays spacious instead of becoming cramped.
+  const hasBusinessRail = Platform.OS === 'ios' ? width >= 768 : width >= 900;
+  const contentWidth = hasBusinessRail ? Math.max(320, width - layout.businessRailWidth) : width;
+  const columns = contentWidth >= 900 ? 4 : contentWidth >= 560 ? 3 : 2;
   const [category, setCategory] = useState('All');
   const [looksOpen, setLooksOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
@@ -28,6 +32,8 @@ export default function Catalog() {
     () => (category === 'All' ? products : products.filter((p) => p.category === category)),
     [products, category],
   );
+
+  const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
 
   const answers = settings.launchAnswers;
   const faqItems: { q: string; a: string | null }[] = [
@@ -39,20 +45,37 @@ export default function Catalog() {
 
   return (
     <ScrollScreen>
-      {/* Hero / shop sign */}
-      <View style={{ alignItems: 'center', paddingTop: 24, paddingBottom: 8 }}>
-        <Text style={type.wordmark}>La Posta</Text>
-        <Text style={{ fontSize: 15, letterSpacing: 4, color: colors.hotPinkDark, fontWeight: '700', marginTop: 2 }}>
-          B O U T I Q U E
+      {/* Hero / shop sign — mirrors the web storefront's branded opening. */}
+      <View style={s.hero}>
+        <Text style={[type.wordmark, { color: colors.white, fontSize: 48 }]}>La Posta</Text>
+        <Text style={{ fontSize: 12, letterSpacing: 3, color: '#ffd3e2', fontWeight: '800', marginTop: 2 }}>
+          BOUTIQUE · POST, TEXAS
         </Text>
-        <Text style={[type.small, { marginTop: 10, textAlign: 'center', fontStyle: 'italic' }]}>
-          “In order to be irreplaceable one must be different.” — Coco Chanel
+        <Text style={{ fontSize: 36, lineHeight: 39, color: colors.white, fontWeight: '800', marginTop: 22 }}>
+          Your next favorite piece is waiting.
         </Text>
-        <Text style={[type.caption, { marginTop: 8, textAlign: 'center' }]}>
+        <Text style={{ fontSize: 16, lineHeight: 23, color: '#fff3f7', marginTop: 12 }}>
+          Browse the La Posta catalog, reserve an available item, and pay in store when you pick it up.
+        </Text>
+        <View style={[s.row, { marginTop: 18 }]}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 16, padding: 14, marginRight: 8 }}>
+            <Text style={{ color: colors.white, fontSize: 25, fontWeight: '800' }}>{products.length || '—'}</Text>
+            <Text style={{ color: '#ffe7ef', fontSize: 12, fontWeight: '700' }}>catalog pieces</Text>
+          </View>
+          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 16, padding: 14, marginLeft: 8 }}>
+            <Text style={{ color: colors.white, fontSize: 25, fontWeight: '800' }}>{totalStock || '—'}</Text>
+            <Text style={{ color: '#ffe7ef', fontSize: 12, fontWeight: '700' }}>pieces in stock</Text>
+          </View>
+        </View>
+        <Text style={{ color: '#ffd3e2', fontSize: 13, marginTop: 18, lineHeight: 19 }}>
           {business.address} · {business.hours}{'\n'}
-          {business.phone} · 8.2K followers · 92% recommend (49 reviews)
+          {business.phone}
         </Text>
       </View>
+
+      <Text style={[type.small, { marginBottom: 12, textAlign: 'center', fontStyle: 'italic' }]}>
+        “In order to be irreplaceable one must be different.” — Coco Chanel
+      </Text>
 
       <SeedBanner />
 

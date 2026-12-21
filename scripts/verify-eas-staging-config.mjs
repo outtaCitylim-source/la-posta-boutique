@@ -69,6 +69,7 @@ requireThat(/default:\s*ios/.test(workflow), "EAS workflow default platform must
 requireThat(/default:\s*development/.test(workflow), "EAS workflow default profile must remain development");
 requireThat(workflow.includes("EXPO_PUBLIC_ENVIRONMENT: staging"), "EAS workflow must set EXPO_PUBLIC_ENVIRONMENT=staging");
 requireThat(workflow.includes("EXPO_PUBLIC_API_BASE_URL must be the verified staging domain"), "EAS workflow must enforce the canonical staging host");
+requireThat(workflow.includes('if [ "$profile" = "development-simulator" ] && [ "$platform" != "ios" ]'), "EAS workflow must reject development-simulator for non-iOS platforms");
 requireThat(workflow.includes("actions/checkout@v5"), "EAS workflow must use checkout v5");
 requireThat(workflow.includes("actions/setup-node@v5"), "EAS workflow must use setup-node v5");
 requireThat(!workflow.includes("eas submit"), "EAS development workflow must not submit to an app store");

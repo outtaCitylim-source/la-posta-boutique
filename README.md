@@ -1,4 +1,4 @@
-# La Posta P0 Launch System (staging handoff — December 15, 2026)
+# La Posta P0 Launch System (staging handoff — December 20, 2026)
 
 P0 only: shared catalog, customer registration, staff registration (invite-only),
 product management, inventory movement ledger, cash/check register,
@@ -22,16 +22,16 @@ Post, TX 79356, (806) 495-2648, Mon-Sat 10-5 (holiday hours NEED DANA).
 - db/ canonical Postgres schema + approved seed (11 products, 81 units)
 - server/src/ pure money/tax/ledger/permission logic (tested)
 - apps/mobile/ Expo React Native + TypeScript source; source validation is green; physical-device evidence remains open
-- docs/ content map, registration, architecture, payments, launch checklists
+- docs/ content map, registration, architecture, payments, launch checklists, [visual parity specification](docs/visual-parity-spec.md)
 - api/ Vercel serverless API implementing docs/api-contract.yaml (see api/README.md)
 
 ## Current staging handoff
 
-The authoritative launch status and test count live in [docs/launch-readiness.md](docs/launch-readiness.md). The current verified baseline is [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150): **43/43 API tests passed**, with typecheck, route/isolation guards, Expo config, web export, and mobile validation green. [Staging smoke run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) is green.
+The authoritative launch status and test count live in [docs/launch-readiness.md](docs/launch-readiness.md). The latest verified baseline is [CI run 50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547): **52/52 API tests passed**, with typecheck, route/isolation guards, Expo config, web export, and mobile validation green. [Staging smoke run 50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389) is green.
 
-The canonical staging API is deployed at [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). Live health reports Postgres ready, schema ready, durable storage ready, and zero missing tables; the approved seed remains 11 products / 81 units with one priced belt. The protected [staging migration run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied the inventory-sync migration without reseeding, and [backup/restore run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531) attempt 2 retained artifact [16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339) with the same schema evidence.
+The canonical staging API is deployed at [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). Live health reports Postgres ready, schema ready, durable storage ready, and zero missing tables; the approved seed remains 11 products / 81 units with one priced belt. The protected [staging migration run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the inventory-sync migration without reseeding, and [backup/restore run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) attempt 2 retained artifact [17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) with the same schema evidence.
 
-A prior Android EAS development artifact [workflow 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065) is available as historical staging packaging evidence. The current-code Android rebuild [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. The iOS Simulator build [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd) is simulator-only. The quota-independent manual [Android local Gradle workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) can produce the current staging APK, and the manual [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml) can retain hosted launch evidence. Physical Android/iPhone/iPad/Mac evidence remains open; use [docs/device-test-checklist.md](docs/device-test-checklist.md) and [docs/ios-development-handoff.md](docs/ios-development-handoff.md).
+Android packaging and hosted inspection are recorded in [run 50724469429](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469429) and diagnostic [artifact 17407146718](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17407146718). The current-source APK packaged and installed and `MainActivity` returned `Status: ok`, but the hosted emulator stayed on the Google launcher and UiAutomator did not observe a La Posta screen. This is not a hosted-UI or physical-device pass. The iOS Simulator build [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd) is simulator-only. Physical Android/iPhone/iPad/Mac evidence remains open; use [docs/device-test-checklist.md](docs/device-test-checklist.md), [docs/physical-device-handoff-2026-12-20.md](docs/physical-device-handoff-2026-12-20.md), and [docs/ios-development-handoff.md](docs/ios-development-handoff.md).
 
 No production writes, live payment activation, App Store submission, or Google Play submission is part of this handoff.
 
@@ -47,7 +47,7 @@ Answers (https URLs validated), launch readiness, payments connections
 (stripe/square/clover always not_connected), audit events, devices,
 dashboard, tasks, looks (4 verified), Faire orders, holds, alerts.
 
-- Run: npm install && npm run dev (http://localhost:3000), npm test (42 tests; current authority: docs/launch-readiness.md), npm run typecheck.
+- Run: npm install && npm run dev (http://localhost:3000), npm test (52 tests in the latest verified CI run; current authority: docs/launch-readiness.md), npm run typecheck.
 - Env vars (names only): DATABASE_URL (Postgres; without it the API runs
   on the seed-backed in-memory store — per-instance, staging/demo only,
   never production), PORT (local dev only).

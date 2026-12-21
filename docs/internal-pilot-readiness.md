@@ -1,7 +1,7 @@
 # La Posta Internal Pilot Readiness
 
-**As of:** December 15, 2026  
-**Environment:** canonical staging only  
+**As of:** December 19, 2026
+**Environment:** canonical staging only
 **Decision:** internal pilot is **not yet approved**; public launch and store submission remain out of scope.
 
 The authoritative current decision and test count are in [docs/launch-readiness.md](launch-readiness.md). This document is the operational pilot matrix and must agree with that authority. A green source build is not the same as a safe pilot: the pilot still requires current native artifacts, physical-device evidence, guarded staging writes, and Dana's approval of the operating rules.
@@ -10,12 +10,12 @@ The authoritative current decision and test count are in [docs/launch-readiness.
 
 | Gate | Status | Evidence |
 |---|---|---|
-| API/source contract | PASS | The authoritative baseline is [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150), with **43/43 API tests passed**. The latest post-hardening validation is [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150). |
+| API/source contract | PASS | The authoritative baseline is [CI run 50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547), with **52/52 API tests passed**. The latest post-hardening validation is the same run. |
 | Expo/mobile source validation | PASS | npm run validate passed in the current CI runs, including TypeScript, Expo config, and web export. |
-| Canonical staging API | PASS | [Staging smoke run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) and the latest [smoke run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) passed health, catalog, public-read, and protected-route checks. |
+| Canonical staging API | PASS | [Staging smoke run 50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389) passed health, catalog, public-read, and protected-route checks. |
 | Durable Postgres staging | PASS | Live health reports Postgres mode, schema ready, durable storage ready, zero missing tables, 11 products, and 81 units. |
-| Inventory synchronization | PASS | [Protected migration run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied the additive migration without reseeding. It verified two inventory reference columns and two indexes. |
-| Backup/restore | PASS | [Run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531), successful attempt 2, retained [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339). Source and restored databases passed the same schema and seed invariants. |
+| Inventory synchronization | PASS | [Protected migration run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive migration without reseeding. It verified two inventory reference columns and two indexes. |
+| Backup/restore | PASS | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), successful attempt 2, retained [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926). Source and restored databases passed the same schema and seed invariants. |
 | Payment truth | PASS for P0 | Cash/check behavior is implemented; Stripe, Square, and Clover remain not_connected; no live card payment is approved. |
 | Offline cash/check queue | IMPLEMENTED; DEVICE EVIDENCE PENDING | SecureStore preserves the sale idempotency key and cash/check queue state. Card/processor tenders are never queued. |
 
@@ -23,8 +23,8 @@ The authoritative current decision and test count are in [docs/launch-readiness.
 
 | Gate | Status | What is required |
 |---|---|---|
-| Current Android development APK | OPEN | No current-code manual Gradle run exists yet. The EAS Android attempt is blocked by the Expo Free-plan quota in [run 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559). Run the quota-independent [Android local workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml). |
-| Android emulator evidence | OPEN | After the current APK exists, run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml). Hosted emulator evidence does not replace a physical Android test. |
+| Android development APK | PASS for current source | [Android local run 11](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50721968284) retained [artifact 17405172101](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17405172101); SHA-256 `6a5a2d6c111fe88d4b4727651a8e01bf1f7724d06989fea4dcea98583992be1d`; staging-only/debug-development signed. Physical installation remains open. |
+| Android emulator evidence | IN PROGRESS | Current-source [hosted Android run 33](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50657458968) built the APK and is inspecting the emulator. No hosted UI pass is claimed until terminal evidence is uploaded; physical Android testing remains required. |
 | Physical iOS/iPadOS build | OPEN | The existing [iOS Simulator build](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) is simulator-only. Apple Developer membership, device registration, EAS iOS credentials, and a development iOS build are still required. |
 | Physical-device evidence | OPEN | Install and test the current staging build on Dana's iPhone/iPad, an Android device, and the Mac browser. Record build ID, device/OS, tester, timestamp, screenshots, receipt IDs, and pass/fail. |
 | Guarded synthetic write evidence | OPEN | Run [staging write evidence](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml) with synthetic owner secrets and explicit YES. It must pass cash/check sale math, duplicate tap, concurrent reservation oversell protection, refund, void, closeout, photo restore, and final 11/81 catalog invariants. |

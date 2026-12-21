@@ -1,0 +1,184 @@
+#!/bin/sh
+set -eu
+
+ROOT="${GITHUB_WORKSPACE:-$(pwd)}"
+ARTIFACT_DIR="$ROOT/artifacts"
+APK="$ROOT/apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
+WINDOW="$ARTIFACT_DIR/android-window.xml"
+SCREEN="$ARTIFACT_DIR/android-home.png"
+UIA_LOG="$ARTIFACT_DIR/android-uiautomator.log"
+DUMP_DIAGNOSTICS="$ARTIFACT_DIR/android-uiautomator-diagnostics.txt"
+
+mkdir -p "$ARTIFACT_DIR"
+
+run_deadline() {
+  seconds="$1"
+  shift
+  if command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "$seconds" "$@"
+  elif command -v perl >/dev/null 2>&1; then
+    perl -e 'alarm shift; exec @ARGV' "$seconds" "$@"
+  else
+    "$@"
+  fi
+}
+
+: > "$UIA_LOG"
+: > "$DUMP_DIAGNOSTICS"
+
+log_uia() {
+  printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >> "$UIA_LOG"
+}
+
+diagnose() {
+  status="$1"
+  {
+    echo "helper_exit_status=$status"
+    echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "--- adb get-state ---"
+    adb get-state || true
+    echo "--- boot properties ---"
+    adb shell getprop sys.boot_completed || true
+    adb shell getprop dev.bootcomplete || true
+    echo "--- package service ---"
+    adb shell cmd package path android || true
+    echo "--- target package ---"
+    adb shell cmd package path com.laposta.boutique || true
+    echo "--- activity state ---"
+    adb shell dumpsys activity activities | grep -E "mResumedActivity|mFocusedApp|com\.laposta\.boutique" | tail -n 20 || true
+    echo "--- window state ---"
+    adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp|com\.laposta\.boutique" | tail -n 20 || true
+    echo "--- package list probe ---"
+    adb shell cmd package list packages | grep -E "com\.laposta\.boutique|android" | head -n 20 || true
+    echo "--- UIAutomator log ---"
+    cat "$UIA_LOG" || true
+    echo "--- UIAutomator diagnostics ---"
+    cat "$DUMP_DIAGNOSTICS" || true
+    echo "--- window file ---"
+    if [ -s "$WINDOW" ]; then
+      head -c 4000 "$WINDOW" || true
+    else
+      echo "No usable UI hierarchy file was pulled."
+    fi
+  } > artifacts/android-emulator-diagnostics.txt 2>&1 || true
+  adb logcat -d -t 500 > artifacts/android-logcat.txt 2>&1 || true
+}
+
+finish() {
+  status="$?"
+  trap - EXIT
+  # Preserve a screenshot even when UIAutomator cannot produce a hierarchy.
+  run_deadline 30 adb exec-out screencap -p > "$SCREEN" 2>>"$UIA_LOG" || true
+  if [ "$status" -ne 0 ]; then
+    diagnose "$status"
+  fi
+  exit "$status"
+}
+trap finish EXIT
+
+run_deadline 60 adb wait-for-device
+
+# Boot-complete alone is not enough on software-emulated or cold-started images.
+# Wait until Android's package service answers a real query before installing.
+framework_attempt=1
+framework_ready=0
+while [ "$framework_attempt" -le 60 ]; do
+  boot_completed="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+  dev_boot_completed="$(adb shell getprop dev.bootcomplete 2>/dev/null | tr -d '\r' || true)"
+  package_path="$(adb shell cmd package path android 2>/dev/null | head -n 1 || true)"
+  if [ "$boot_completed" = "1" ] && [ "$dev_boot_completed" = "1" ] && printf '%s' "$package_path" | grep -q '^package:'; then
+    framework_ready=1
+    break
+  fi
+  sleep 5
+  framework_attempt=$((framework_attempt + 1))
+done
+test "$framework_ready" -eq 1
+
+# The hosted API 35 Google APIs image can crash its Bluetooth system app and
+# leave a Bluetooth error dialog over the launcher. Bluetooth is not part of
+# La Posta's staging contract, so disable that optional system package on this
+# ephemeral emulator before installing the app. Failure is non-fatal because
+# some images do not expose the package to the shell user.
+for optional_package in com.android.bluetooth com.google.android.apps.wellbeing; do
+  optional_disable="$(run_deadline 20 adb shell pm disable-user --user 0 "$optional_package" 2>&1 || true)"
+  log_uia "Optional system-package preflight $optional_package: $optional_disable"
+  run_deadline 20 adb shell am force-stop "$optional_package" >/dev/null 2>&1 || true
+done
+
+install_attempt=1
+installed=0
+while [ "$install_attempt" -le 8 ]; do
+  if run_deadline 90 adb install -r "$APK"; then
+    installed=1
+    break
+  fi
+
+  # On the hosted macOS image, adb can time out after package installation has
+  # already completed. Treat a package-service hit as success so we can launch
+  # and inspect the installed app instead of reinstalling the same APK forever.
+  installed_path="$(run_deadline 20 adb shell cmd package path com.laposta.boutique 2>/dev/null || true)"
+  case "$installed_path" in
+    package:*)
+      log_uia "adb install timed out but com.laposta.boutique is installed; continuing"
+      installed=1
+      break
+      ;;
+  esac
+
+  adb reconnect offline || true
+  sleep 15
+  install_attempt=$((install_attempt + 1))
+done
+test "$installed" -eq 1
+
+sleep 15
+launch_attempt=1
+launched=0
+while [ "$launch_attempt" -le 8 ]; do
+  if run_deadline 30 adb shell am force-stop com.laposta.boutique && run_deadline 60 adb shell am start -W -n com.laposta.boutique/.MainActivity; then
+    launched=1
+    break
+  fi
+  adb reconnect offline || true
+  sleep 10
+  launch_attempt=$((launch_attempt + 1))
+done
+test "$launched" -eq 1
+
+sleep 30
+
+dump_attempt=1
+dumped=0
+while [ "$dump_attempt" -le 18 ]; do
+  state="$(adb get-state 2>/dev/null | tr -d '\r' || true)"
+  log_uia "attempt=$dump_attempt adb_state=$state"
+  if [ "$state" = "device" ]; then
+    attempt_log="/tmp/la-posta-uiautomator-$dump_attempt.log"
+    if run_deadline 25 adb shell uiautomator dump --compressed /sdcard/window.xml >"$attempt_log" 2>&1; then
+      cat "$attempt_log" >> "$UIA_LOG"
+      if run_deadline 25 adb pull /sdcard/window.xml "$WINDOW" >>"$UIA_LOG" 2>&1; then
+        if grep -Eiq "La Posta|B O U T I Q U E|Shop the Look|Staff sign-in|PRICE IN STORE" "$WINDOW"; then
+          dumped=1
+          break
+        fi
+        log_uia "attempt=$dump_attempt hierarchy pulled but did not contain a La Posta marker"
+        head -c 4000 "$WINDOW" >> "$DUMP_DIAGNOSTICS" 2>/dev/null || true
+        printf '\n' >> "$DUMP_DIAGNOSTICS"
+      else
+        log_uia "attempt=$dump_attempt adb pull failed"
+      fi
+    else
+      cat "$attempt_log" >> "$UIA_LOG"
+      log_uia "attempt=$dump_attempt uiautomator dump failed"
+    fi
+  else
+    log_uia "attempt=$dump_attempt device was not online"
+  fi
+  run_deadline 15 adb shell dumpsys activity activities >>"$DUMP_DIAGNOSTICS" 2>&1 || true
+  run_deadline 15 adb shell dumpsys window windows >>"$DUMP_DIAGNOSTICS" 2>&1 || true
+  run_deadline 15 adb reconnect offline >>"$UIA_LOG" 2>&1 || true
+  sleep 10
+  dump_attempt=$((dump_attempt + 1))
+done
+test "$dumped" -eq 1

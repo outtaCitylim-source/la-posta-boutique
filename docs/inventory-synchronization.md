@@ -31,9 +31,9 @@ This makes the durable ledger reconcilable with the in-memory staging path. The 
 
 ## Current staging evidence
 
-The protected [staging database verification run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied `db/schema.sql` and `db/migrations/20261215_inventory_sync.sql` to the isolated staging database. It reported `STAGING_SEED_SKIPPED` because the approved business already existed, then verified two inventory reference columns and two reference indexes. No sales, customer, payment, or inventory rows were created by the migration.
+The protected [staging database verification run 50417990922](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990922) applied `db/schema.sql` and `db/migrations/20261215_inventory_sync.sql` to the isolated staging database. It reported `STAGING_SEED_SKIPPED` because the approved business already existed, then verified two inventory reference columns and two reference indexes. No sales, customer, payment, or inventory rows were created by the migration.
 
-The successful [backup/restore run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531) attempt 2 retained [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339); both the source and restored databases passed the same schema and seed invariants. The current source and staging smoke gates are [CI run 49478899791](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899791) and [staging smoke run 49478899735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899735).
+The successful [backup/restore run 50417990932](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50417990932) attempt 2 retained [artifact 17280695411](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17280695411); both the source and restored databases passed the same schema and seed invariants. The current source and staging smoke gates are [CI run 50430411195](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411195) and [staging smoke run 50430411109](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50430411109).
 
 ## Controlled staging migration
 

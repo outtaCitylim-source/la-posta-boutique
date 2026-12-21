@@ -36,6 +36,7 @@ jobs:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
+      NODE_ENV: development
     steps:
       - uses: actions/checkout@v5
         with:
@@ -63,6 +64,10 @@ jobs:
           profile="${{ inputs.profile || 'development' }}"
           echo "Requested platform: $platform"
           echo "Requested profile: $profile"
+          if [ "$profile" = "development-simulator" ] && [ "$platform" != "ios" ]; then
+            echo "Refusing invalid combination: development-simulator is only valid with platform ios."
+            exit 1
+          fi
           if [ "$platform" = "ios" ] && [ "$profile" = "development" ]; then
             echo "This is the physical iPhone/iPad internal-development path."
           elif [ "$platform" = "ios" ] && [ "$profile" = "development-simulator" ]; then

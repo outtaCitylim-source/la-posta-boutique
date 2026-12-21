@@ -1,13 +1,22 @@
 name: La Posta Android emulator smoke
 
 'on':
-  # Manual dispatch remains available. The push path is a one-shot staging evidence kickoff.
+  # Manual dispatch remains available. Mobile-source changes also refresh hosted
+  # staging diagnostics; a UI pass is still claimed only when the helper succeeds.
   workflow_dispatch:
   push:
     branches:
       - codex/staging-native-final
     paths:
       - .github/workflows/android-emulator-smoke.yml
+      - apps/mobile/src/**
+      - apps/mobile/app.json
+      - apps/mobile/eas.json
+      - apps/mobile/package.json
+      - apps/mobile/package-lock.json
+      - apps/mobile/android/**
+      - scripts/verify-eas-staging-config.mjs
+      - scripts/android-emulator-inspect.sh
 
 permissions:
   contents: read
@@ -15,16 +24,19 @@ permissions:
 jobs:
   smoke:
     name: Android staging emulator launch and evidence
-    # Ubuntu 24.04 never exposed emulator-5554; use Ubuntu 22.04 and let the hosted runner provide KVM acceleration.
-    runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    # Linux hosted runners expose no usable KVM in this repository, which makes the
+    # Android framework/package services too slow for reliable UI evidence. Use the
+    # current Intel macOS runner so the emulator can use native host acceleration.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: apps/mobile
     env:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
-      # GitHub's hosted Ubuntu runner has no KVM; allow the emulator's TCG software fallback.
+      NODE_ENV: development
+      # Kept harmlessly for action compatibility; macOS uses native host acceleration.
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - uses: actions/checkout@v5
@@ -39,6 +51,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Cache Gradle dependencies and wrapper
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-laposta-gradle-${{ hashFiles('apps/mobile/android/**/*.gradle*', 'apps/mobile/android/**/gradle-wrapper.properties', 'apps/mobile/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-laposta-gradle-
 
       - name: Check canonical staging target
         run: |
@@ -74,56 +96,88 @@ jobs:
         working-directory: apps/mobile
         run: |
           set -euo pipefail
-          keytool -genkeypair -v -storetype JKS \
-            -keystore android/app/debug.keystore \
-            -storepass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -alias androiddebugkey -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US"
+          keytool -genkeypair -v -storetype JKS             -keystore android/app/debug.keystore             -storepass android             -keyalg RSA -keysize 2048 -validity 10000             -alias androiddebugkey -keypass android             -dname "CN=Android Debug,O=Android,C=US"
           test -s android/app/debug.keystore
 
-      - name: Build debug APK
+      - name: Build staging APK with embedded JavaScript bundle
         run: |
           set -euo pipefail
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          # A hosted emulator run must fail clearly if Gradle stalls. The same
+          # source is built by the local APK workflow, so a hung macOS runner
+          # must not consume the entire job without evidence.
+          if command -v gtimeout >/dev/null 2>&1; then
+            gtimeout --signal=TERM --kill-after=30 900 ./gradlew assembleRelease --no-daemon --stacktrace --console=plain
+          else
+            perl -e 'alarm shift; exec @ARGV' 900 ./gradlew assembleRelease --no-daemon --stacktrace --console=plain
+          fi
 
       - name: Prepare emulator evidence directory
         working-directory: .
-        run: mkdir -p artifacts
+        run: |
+          mkdir -p artifacts
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk artifacts/la-posta-staging-release.apk
+          shasum -a 256 artifacts/la-posta-staging-release.apk | tee artifacts/la-posta-staging-release.apk.sha256
 
       - name: Launch and inspect Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          # API 35/google_apis is the newer hosted image; use software rendering
+          # below because the Intel macOS runner's system UI froze on API 34/default.
+          api-level: 35
           target: google_apis
           arch: x86_64
-          profile: pixel_2
+          profile: pixel_7
           force-avd-creation: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data
+          emulator-options: -no-window -gpu software -feature -Vulkan -noaudio -no-boot-anim -no-snapshot -wipe-data
           disable-animations: true
-          cores: 2
-          ram-size: 2048M
-          heap-size: 512M
+          cores: 4
+          ram-size: 3072M
+          heap-size: 768M
           disk-size: 4G
           emulator-boot-timeout: 900
+          pre-emulator-launch-script: |
+            preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"; set +e; { echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "--- host ---"; uname -a; sw_vers || true; sysctl -n hw.model hw.ncpu hw.memsize 2>/dev/null || true; df -h "$PWD" || true; echo "--- emulator binary ---"; command -v emulator || true; emulator -version || true; echo "--- AVD list ---"; avdmanager list avd || true; echo "--- AVD config ---"; cat "$HOME/.android/avd/test.avd/config.ini" || true; } > "$preflight" 2>&1; echo "preflight=$preflight"
           script: |
-            set -euo pipefail
-            adb install -r apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell am force-stop com.laposta.boutique || true
-            adb shell monkey -p com.laposta.boutique 1
-            sleep 8
-            adb shell uiautomator dump /sdcard/window.xml
-            adb pull /sdcard/window.xml artifacts/android-window.xml
-            adb exec-out screencap -p > artifacts/android-home.png
-            grep -q "La Posta" artifacts/android-window.xml
+            # Helper v4: framework readiness, package-aware install, explicit MainActivity launch, and failure diagnostics live in one shell process.
+            sh scripts/android-emulator-inspect.sh
+
+      - name: Report emulator evidence diagnostics
+        if: ${{ always() }}
+        working-directory: .
+        run: |
+          set +e
+          preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"
+          if [ -f "$preflight" ]; then
+            cp "$preflight" artifacts/android-emulator-preflight.txt
+          fi
+          echo "workspace=${GITHUB_WORKSPACE:-unknown}"
+          pwd
+          find "${GITHUB_WORKSPACE:-.}" -maxdepth 4 -type f -path "*/artifacts/*" -print 2>/dev/null || true
+          for file in artifacts/android-emulator-preflight.txt artifacts/android-uiautomator.log artifacts/android-uiautomator-diagnostics.txt artifacts/android-emulator-diagnostics.txt artifacts/android-logcat.txt; do
+            if [ -f "$file" ]; then
+              echo "===== $file ====="
+              tail -n 160 "$file"
+            else
+              echo "===== $file (missing) ====="
+            fi
+          done
+          if [ -f artifacts/android-window.xml ]; then
+            echo "===== artifacts/android-window.xml (first 8000 bytes) ====="
+            head -c 8000 artifacts/android-window.xml
+            echo
+          fi
+          if [ -f artifacts/android-home.png ]; then
+            file artifacts/android-home.png || true
+            wc -c artifacts/android-home.png || true
+          fi
 
       - name: Write emulator evidence manifest
         if: ${{ always() }}
         working-directory: .
         run: |
-          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 34 Google APIs x86_64 Pixel 2",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
+          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 35 Google APIs x86_64 Pixel 7",apk:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
 
       - name: Upload Android emulator evidence
         if: ${{ always() }}

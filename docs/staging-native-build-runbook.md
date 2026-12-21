@@ -1,9 +1,9 @@
 # La Posta Native Build and Device Runbook
 
-**Current snapshot:** December 15, 2026  
+**Current snapshot:** December 19, 2026
 **Scope:** staging only; no production writes and no store submission.
 
-Current status and the authoritative test count live in [docs/launch-readiness.md](launch-readiness.md). The authoritative source run is [CI 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150), with 43/43 tests passed; the latest post-hardening validation is [CI 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150). The authoritative smoke is [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719); the latest smoke is [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719).
+The authoritative source run is [CI 50724469547](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469547), with 52/52 tests passed; the latest post-hardening validation is the same CI run. The authoritative smoke is [50724469389](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50724469389); the latest smoke is the same run.
 
 ## Build sequence
 
@@ -13,7 +13,8 @@ Current status and the authoritative test count live in [docs/launch-readiness.m
 2. Click **Run workflow**. It is pinned to codex/staging-native-final and the canonical staging API.
 3. Retain the APK, SHA-256, staging manifest, workflow URL, and artifact URL.
 4. Run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
-5. Install the current APK on a real Android device and complete the Android section of [docs/device-test-checklist.md](device-test-checklist.md).
+5. The current local staging APK is retained in [local Gradle run 8](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50434604538), artifact [17288315410](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17288315410), built from app-equivalent commit `5886ea40e2a520b65e2026f59afeb29abad0a090`. It is a debug-development APK; install it on a real Android device and complete [docs/device-test-checklist.md](device-test-checklist.md). Older run 6 and emulator runs 23 and 25 are historical/partial; current hosted UI evidence is run 29 with hardened diagnostics and does not replace physical-device testing.
+6. Install the retained APK on a real Android device and complete the Android section of [docs/device-test-checklist.md](device-test-checklist.md).
 
 EAS Android is currently blocked by the Expo Free-plan quota. Do not retry it until capacity is available.
 
@@ -47,7 +48,7 @@ Record model, OS, build ID, profile, tester, timestamp, screenshots, receipt IDs
 - Android.
 - Mac browser.
 
-A successful CI, simulator build, hosted emulator compile, or design preview does not replace physical-device evidence.
+A successful CI, simulator build, APK artifact, hosted emulator compile, or hosted UI failure record does not replace physical-device evidence.
 
 ## Release boundary
 
