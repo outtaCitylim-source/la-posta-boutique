@@ -4,11 +4,11 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 ## Current candidate — December 21, 2026
 
-- Branch: \`codex/staging-native-rebased\`, head [5af07bd9](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5af07bd9efc0d535202c7ff46dfd7aaf1c62413d).
-- [CI run 50837900335](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900335) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
-- [Staging smoke run 50837900338](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900338) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
-- [Android run 50837900349](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900349) built the staging release APK successfully; [artifact 17452729378](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17452729378) has SHA-256 \`aa2703dbed8d31180378721a2c746c41e0f99a1451a612bdb76c391d850a857c\`.
-- The hosted Android job [156906335900](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900349/job/156906335900) remains **in progress**. It is not a current UI pass and has no current evidence artifact yet.
+- Branch: \`codex/staging-native-rebased\`, head [aadc691c](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aadc691c99fd5bdb33cfd4a9b68d4ad7b47f171d).
+- [CI run 50845488471](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488471) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- [Staging smoke run 50845488497](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488497) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
+- [Android run 50845488495](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488495) built the staging release APK successfully; [artifact 17455604906](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17455604906) has SHA-256 \`a43c167666b3df361252c87f4d9abd793c9c39557ffbc52ce6ec7d7ff66fefa2\`.
+- The hosted Android job [156932960503](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488495/job/156932960503) remains **in progress**. It is not a current UI pass and has no current evidence artifact yet.
 - Public launch and Dana pilot remain **NO-GO** until the open gates below close.
 
 ## Gate state

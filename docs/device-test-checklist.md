@@ -1,10 +1,10 @@
 # La Posta device test checklist
 
-**Current baseline:** branch \`codex/staging-native-rebased\`, head [5af07bd9](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5af07bd9efc0d535202c7ff46dfd7aaf1c62413d)  
-**Source gate:** [CI run 50837900335](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900335) — **52/52 API tests passed**  
-**Staging gate:** [Staging smoke run 50837900338](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900338) — Postgres ready, 11 products, 81 units  
-**Android APK:** [artifact 17452729378](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17452729378) — SHA-256 \`aa2703dbed8d31180378721a2c746c41e0f99a1451a612bdb76c391d850a857c\`  
-**Hosted Android:** [job 156906335900](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900349/job/156906335900) — pending; do not mark pass until terminal evidence  
+**Current baseline:** branch \`codex/staging-native-rebased\`, head [aadc691c](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aadc691c99fd5bdb33cfd4a9b68d4ad7b47f171d)  
+**Source gate:** [CI run 50845488471](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488471) — **52/52 API tests passed**  
+**Staging gate:** [Staging smoke run 50845488497](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488497) — Postgres ready, 11 products, 81 units  
+**Android APK:** [artifact 17455604906](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17455604906) — SHA-256 \`a43c167666b3df361252c87f4d9abd793c9c39557ffbc52ce6ec7d7ff66fefa2\`  
+**Hosted Android:** [job 156932960503](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488495/job/156932960503) — pending; do not mark pass until terminal evidence  
 **Visual reference:** [La Posta Muse reference](https://muse.ai/s/la-posta-boutique-ei74x0uxe6xyxzm/SNnjcUBqNZNqz_3zJPjaxXfgcHsUE3rPpOhkx9-N9lw) and [visual parity specification](visual-parity-spec.md)
 
 This checklist is for staging and synthetic data. A Muse/design preview, simulator, CI build, or hosted emulator is not physical-device proof.

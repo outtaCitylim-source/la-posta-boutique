@@ -4,10 +4,10 @@
 
 The authoritative status and automated test count are in [docs/launch-readiness.md](docs/launch-readiness.md).
 
-- [CI run 50837900335](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900335) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
-- [Staging smoke run 50837900338](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900338) passed Postgres/schema/durable-store checks, 11 products, 81 units, public reads, and protected admin-route checks.
-- The current Android release APK is [artifact 17452729378](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17452729378) from [run 50837900349](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900349), SHA-256 \`aa2703dbed8d31180378721a2c746c41e0f99a1451a612bdb76c391d850a857c\`.
-- The Android hosted-emulator job [156906335900](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900349/job/156906335900) is still in progress. No hosted Android UI pass is claimed until that job produces terminal evidence.
+- [CI run 50845488471](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488471) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- [Staging smoke run 50845488497](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488497) passed Postgres/schema/durable-store checks, 11 products, 81 units, public reads, and protected admin-route checks.
+- The current Android release APK is [artifact 17455604906](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17455604906) from [run 50845488495](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488495), SHA-256 \`a43c167666b3df361252c87f4d9abd793c9c39557ffbc52ce6ec7d7ff66fefa2\`.
+- The Android hosted-emulator job [156932960503](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488495/job/156932960503) is still in progress. No hosted Android UI pass is claimed until that job produces terminal evidence.
 - **Decision: NO-GO** for public release and Dana's internal pilot until device, guarded-write/photo, Dana, payment-approval, and release gates pass.
 
 P0 includes the shared catalog, customer/staff registration, product management, inventory movement ledger, cash/check register, payment-ready truthful states, receipts, refunds, voids, closeout, consent, roles, and audit behavior. Stripe, Square, and Clover remain intentionally \`not_connected\` in P0.
@@ -37,7 +37,7 @@ From \`apps/mobile/\`:
     npm ci --ignore-scripts --no-audit --no-fund
     npm run validate
 
-The current authoritative count is 52/52 in [CI run 50837900335](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50837900335). These are source/config/export checks, not physical-device proof.
+The current authoritative count is 52/52 in [CI run 50845488471](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50845488471). These are source/config/export checks, not physical-device proof.
 
 ## Native handoff
 
