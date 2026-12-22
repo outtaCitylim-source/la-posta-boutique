@@ -5,7 +5,7 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 ## What is already prepared
 
 - Active staging verification branch: `codex/staging-native-rebased`. The native application remains on the validated staging baseline; the current branch also contains the responsive visual-evidence workflow and synchronized release documentation.
-- The original codex/staging-native-final branch remains untouched.
+- The former codex/staging-native-final branch is not the active build source; current staging workflows and this iOS handoff use codex/staging-native-rebased.
 - Canonical staging API: https://la-posta-boutique-staging.vercel.app.
 - Mobile bundle identifier: com.laposta.boutique.
 - Expo project: drich710/la-posta-boutique.
