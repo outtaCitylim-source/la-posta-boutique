@@ -6,7 +6,7 @@ name: La Posta Android local development build
   workflow_dispatch:
   push:
     branches:
-      - codex/staging-native-final
+      - codex/staging-native-rebased
       - codex/staging-native-rebased
     paths:
       - .github/workflows/android-local-development.yml
