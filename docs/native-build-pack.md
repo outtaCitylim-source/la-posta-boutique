@@ -9,8 +9,8 @@
 - API: \`https://la-posta-boutique-staging.vercel.app\`.
 - Expo project: \`drich710/la-posta-boutique\`.
 - Package/bundle placeholder: \`com.laposta.boutique\`.
-- [CI run 50852369166](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369166) is the current source authority at **52/52 API tests**.
-- [Staging smoke run 50852369153](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369153) is the current staging authority.
+- [CI run 50960530008](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960530008) is the current source authority at **52/52 API tests**.
+- [Staging smoke run 50966606813](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606813) is the current staging authority.
 - Migration: [run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764).
 - Backup/restore: [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
 
@@ -24,10 +24,9 @@ This is a source/config/export gate, not physical-device evidence.
 
 ## Android
 
-- Release APK build: [run 50852369243](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369243).
-- APK: [artifact 17459418731](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17459418731).
-- APK SHA-256: \`d47349f2426cb4b49a37dabcd506b6c6e39f02919144d655065d5c68f7be9d2e\`.
-- Hosted emulator job: [156957278585](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369243/job/156957278585), **pending**. It is not a pass until the strict UI marker \`STAGING · Development build · API connected\` is present in a terminal evidence artifact.
+- Android revalidation workflow: [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418), currently active.
+- The previous hosted candidate [run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) failed guest DNS/slow-install evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
+- Do not call Android hosted evidence a pass until the strict UI marker `STAGING · Development build · API connected` is present in a terminal artifact.
 - Prior run 50832827400 failed in the hosted macOS emulator network path and is historical.
 - Android EAS remains quota-blocked until January 1, 2027; do not retry it while exhausted.
 - After the hosted job, install the APK on a real Android device and complete the device checklist.
