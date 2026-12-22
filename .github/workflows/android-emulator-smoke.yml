@@ -145,10 +145,11 @@ jobs:
   smoke:
     name: Android staging emulator launch and evidence
     needs: build-apk
-    # Ubuntu's KVM-backed runner has a stable virtual NIC; the prior macOS
-    # hosted emulator lost Netsim DNS before the app could reach staging.
+    # Hosted Linux runners do not guarantee /dev/kvm access. Use an ARM64
+    # system image with software emulation so the staging evidence job can boot
+    # without relying on privileged host virtualization.
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
@@ -235,17 +236,18 @@ jobs:
             "platform-tools" \
             "emulator" \
             "platforms;android-34" \
-            "system-images;android-34;google_apis;x86_64"
+            "system-images;android-34;google_apis;arm64-v8a"
           emulator_bin="$sdk_root/emulator/emulator"
           test -x "$emulator_bin"
           echo "emulator_bin=$emulator_bin" >> "$preflight"
           echo "no" | "$avdmanager_bin" create avd \
             --name la-posta-api34 \
-            --package "system-images;android-34;google_apis;x86_64" \
+            --package "system-images;android-34;google_apis;arm64-v8a" \
             --device "pixel_7" \
             --force
           echo "avd_created=la-posta-api34" >> "$preflight"
           "$emulator_bin" -avd la-posta-api34 \
+            -accel off \
             -no-window \
             -gpu swiftshader_indirect \
             -noaudio \
@@ -268,7 +270,7 @@ jobs:
             exit "$status"
           }
           trap cleanup EXIT
-          if ! timeout --signal=TERM --kill-after=30s 900 adb wait-for-device; then
+          if ! timeout --signal=TERM --kill-after=30s 1800 adb wait-for-device; then
             echo "adb_wait_for_device_failed=1" >> "$preflight"
             echo "--- emulator console (tail) ---"
             tail -n 200 artifacts/android-emulator-console.log || true
@@ -334,7 +336,7 @@ jobs:
         if: ${{ always() }}
         run: |
           mkdir -p artifacts
-          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 34 Google APIs x86_64 Pixel 7",apk:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
+          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 34 Google APIs arm64-v8a Pixel 7 software-emulated",apk:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
 
       - name: Upload Android emulator evidence
         if: ${{ always() }}
