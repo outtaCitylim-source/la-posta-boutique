@@ -3,8 +3,8 @@
 **Current snapshot:** December 22, 2026  
 **Scope:** staging only; no production writes and no store submission.
 
-- [CI run 51032620286](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51032620286) — **52/52 API tests passed** and mobile/source guards are green.
-- [Staging smoke run 51032620267](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51032620267) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
+- [CI run 51063034294](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51063034294) — **52/52 API tests passed** and mobile/source guards are green.
+- [Staging smoke run 51063034292](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51063034292) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
 - Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker, and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. Hosted evidence is not physical-device proof.
 - The prior run 50966606850 failed hosted UI evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
 
