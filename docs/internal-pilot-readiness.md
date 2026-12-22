@@ -10,21 +10,21 @@ The authoritative status and count are in [docs/launch-readiness.md](launch-read
 
 | Gate | Status | Evidence |
 |---|---|---|
-| API/source contract | PASS | [CI run 50852369166](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369166) — **52/52 API tests passed** |
+| API/source contract | PASS | [CI run 50960530008](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960530008) — **52/52 API tests passed** |
 | Expo/mobile source validation | PASS | Same CI run passed typecheck, Expo config, web export, and mobile validation |
-| Canonical staging API | PASS | [Staging smoke run 50852369153](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369153) — health, catalog, public reads, and protected-route checks |
+| Canonical staging API | PASS | [Staging smoke run 50966606813](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606813) — health, catalog, public reads, and protected-route checks |
 | Durable Postgres staging | PASS | Postgres/schema/durable store ready, zero missing tables, 11 products, 81 units |
 | Inventory migration | PASS | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive migration without reseeding |
 | Backup/restore | PASS | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) retained [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) |
 | P0 payment truth | PASS | Cash/check path exists; provider connections remain \`not_connected\`; no real card data |
-| Android release APK | PASS | [Artifact 17459418731](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17459418731); SHA-256 \`d47349f2426cb4b49a37dabcd506b6c6e39f02919144d655065d5c68f7be9d2e\` |
-| Android hosted emulator | PENDING | [Job 156957278585](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50852369243/job/156957278585) is still in progress; no emulator evidence is being claimed |
+| Android release APK | [Run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) | **IN PROGRESS** — APK build/emulator evidence is being revalidated after the guest-DNS and slow-install failure in run 50966606850 |
+| Android hosted emulator | [Run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) | **IN PROGRESS** — accept only terminal evidence containing `STAGING · Development build · API connected` |
 
 ## Open pilot gates
 
 | Gate | What must happen |
 |---|---|
-| Current Android hosted result | Wait for run 50852369243 to finish. Accept only a terminal PASS with \`STAGING · Development build · API connected\` and an evidence artifact. |
+| Current Android hosted result | Wait for [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) to finish. Accept only a terminal PASS with `STAGING · Development build · API connected` and an evidence artifact. |
 | Physical Android | Install the current APK on a real Android device and complete the Android checklist with sanitized evidence. |
 | Physical iPhone/iPad | After Apple Developer access, register both devices, establish EAS-managed iOS credentials, build \`ios/development\`, install, and test. |
 | Mac browser | Test the business and storefront flows in the supported Mac browser against the canonical staging URL. |
