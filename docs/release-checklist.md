@@ -32,8 +32,8 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 ## Exact next order
 
-1. Treat hosted Android evidence as closed from [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); install the retained APK from [artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) on a real Android device and complete the Android checklist.
-2. Install the retained APK on a physical Android device and complete the Android checklist.
+1. Treat hosted Android evidence as closed from [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303).
+2. Install the retained APK from [artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) on a physical Android device and complete the Android checklist.
 3. Activate Apple Developer access, register iPhone/iPad, build \`ios/development\`, install, and complete the iPhone/iPad checklist.
 4. Test Mac browser storefront and business workflows.
 5. Run guarded write/photo workflows with synthetic credentials and explicit YES.
