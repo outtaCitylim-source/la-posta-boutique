@@ -1,6 +1,6 @@
 # La Posta release evidence index
 
-**Current snapshot:** December 21, 2026  
+**Current snapshot:** December 22, 2026  
 **Environment:** canonical staging only  
 **Decision:** **NO-GO** for public release and Dana's internal pilot until the open gates in [launch-readiness.md](launch-readiness.md) close.
 
@@ -15,7 +15,7 @@ Use [docs/launch-readiness.md](launch-readiness.md) as the only current authorit
 | Live durable storage | [Canonical health](https://la-posta-boutique-staging.vercel.app/api/v1/health) | **PASS** — zero missing tables and approved seed invariants |
 | Inventory migration | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) | **PASS** — additive migration applied without reseeding |
 | Backup and restore | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) | **PASS** — source and restored schema/invariants verified |
-| Android revalidation | [Run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) | **IN PROGRESS** — corrected DNS/network and bounded timeout path; no terminal UI evidence yet |
+| Android hosted revalidation | [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) | **PASS** — [emulator job 157364185170](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418/job/157364185170) passed; [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) contains the staging API-connected UI marker and screenshot |
 | Previous Android hosted emulator | [Run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850), [artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) | **FAILURE** — guest DNS failed and slow software install exceeded the helper wrapper |
 | Prior hosted Android diagnostic | [Run 50832827400](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50832827400), [artifact 17452249579](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17452249579) | **HISTORICAL FAILURE** — macOS hosted emulator network path did not reach staging |
 | Responsive storefront visual guard | [Visual evidence run 50799204524](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50799204524), [artifact 17436557057](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17436557057) | **PASS** — Chromium desktop/tablet/phone capture; not physical-device proof |
@@ -28,4 +28,4 @@ Use [docs/launch-readiness.md](launch-readiness.md) as the only current authorit
 
 ## Historical evidence
 
-Older reports and workflow artifacts remain useful for chronology and troubleshooting. They do not override the current CI 50960530008, smoke 50966606813, or Android revalidation run 50972214418. The old hosted Android pass cited in earlier documents is not current-code evidence for this snapshot.
+Older reports and workflow artifacts remain useful for chronology and troubleshooting. They do not override the current CI 50960530008, smoke 50966606813, or hosted Android run 50972214418. The old hosted Android failures remain historical; the current run is the first passing hosted-emulator evidence in this snapshot.
