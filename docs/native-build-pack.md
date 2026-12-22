@@ -5,7 +5,7 @@
 
 ## Canonical targets
 
-- Branch: \`codex/staging-native-rebased\`, head [16b449da](https://github.com/outtaCitylim-source/la-posta-boutique/commit/16b449da3b570fb6d28f1c09d527e5ea93b06bce).
+- Branch: \`codex/staging-native-rebased\`, documentation head [0c02f853](https://github.com/outtaCitylim-source/la-posta-boutique/commit/0c02f85376e271d4a7c349fb6c5581b2c6c7710a); mobile source head [2f67def8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/2f67def82f8e182e78197ea34a05a0242f34a96c).
 - API: \`https://la-posta-boutique-staging.vercel.app\`.
 - Expo project: \`drich710/la-posta-boutique\`.
 - Package/bundle placeholder: \`com.laposta.boutique\`.
