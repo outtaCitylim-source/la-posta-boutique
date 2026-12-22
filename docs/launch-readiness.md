@@ -7,15 +7,16 @@ This file is the single source of truth for the current launch decision and auto
 **Environment:** canonical staging only  
 **Active branch:** \`codex/staging-native-rebased\`  
 **Application code head:** [e38ba5e0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e38ba5e0190f5e448d996c013657f17ecfe7c006)  
+**Current workflow head:** [a82d7974](https://github.com/outtaCitylim-source/la-posta-boutique/commit/a82d797484b355caa5ecdf74267eb36c628579be)  
 **Application hardening baseline:** [d2b9a03e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d2b9a03e13ce63c355e285686247e76bb3659c55)  
 **Canonical API:** [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)
 
 ### What is verified now
 
 - [CI run 50960530008](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960530008) passed **52 API tests, 0 failed**, API typecheck, Expo config validation, web export, mobile validation, staging isolation/health/payment/public-storefront guards, and the visual-parity guard on branch head `e38ba5e0`.
-- [Staging smoke run 50960529901](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960529901) passed against the canonical alias. It verified Postgres mode, schema-ready and durable-store-ready status, zero missing tables, 11 products, 81 units, the Turquoise Belt at 9890 cents, public reads, and protected admin routes returning 401.
-- [Android run 50960529910](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960529910) built the staging release APK successfully from `e38ba5e0`. The APK is [artifact 17505983364](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17505983364); emulator evidence is not yet terminal.
-- The Android emulator job [157325243301](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960529910/job/157325243301) remains **in progress** using an API 34 ARM64 system image with software emulation. It must not be called PASS until the strict UI marker reports `STAGING · Development build · API connected` and an evidence artifact is uploaded.
+- [Staging smoke run 50966606813](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606813) passed against the canonical alias. It verified Postgres mode, schema-ready and durable-store-ready status, zero missing tables, 11 products, 81 units, the Turquoise Belt at 9890 cents, public reads, and protected admin routes returning 401.
+- [Android run 50960529910](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960529910) built the staging release APK successfully from `e38ba5e0`. Its ARM64 emulator attempt is retained as a failed compatibility experiment; it is not device evidence.
+- [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) is the current x86_64 software-emulation candidate on workflow head `a82d7974`. Build job [157341670912](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157341670912) passed and uploaded the current staging APK. Emulator job [157344873736](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157344873736) is **in progress** with API 34 x86_64, `-accel off`, and TCG opt-in. It must not be called PASS until the strict UI marker reports `STAGING · Development build · API connected` and an evidence artifact is uploaded.
 - The immediately preceding Android candidate [run 80](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50916043835) proved the APK build but failed before app inspection because the hosted runner denied KVM access to the x86_64 image. Its sanitized diagnostics are [artifact 17488722906](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17488722906). That is a runner limitation, not Android app evidence.
 - The current staging database verification run 50664237764 passed. The backup/restore evidence is [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) with artifact 17381815926 (https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
 
@@ -42,7 +43,7 @@ The same run passed typecheck, Expo config, web export, mobile validation, route
 
 ## Release blockers in exact order
 
-1. **Finish Android run 50960529910.** Retain only terminal evidence from the API 34 ARM64 software-emulated job. If it passes, verify the exact UI marker and uploaded artifact. If it fails, preserve the diagnostic and use a physical Android device or an accelerated compatible runner; do not call the APK itself device proof.
+1. **Finish Android run 50966606850.** Retain terminal evidence from the API 34 x86_64 software-emulated job. If it passes, verify the exact UI marker and uploaded artifact. If it fails, preserve the diagnostic and use a physical Android device or an accelerated compatible runner; do not call the APK itself device proof.
 
 2. **Physical devices.** Install the current APK on a real Android device. After Apple Developer access is active, register the iPhone and iPad, create an iOS development build, install it, and complete the iPhone/iPad checklist. Test the Mac browser against staging.
 3. **Guarded synthetic staging evidence.** Run the [staging write evidence workflow](../actions/workflows/staging-write-evidence.yml) and [photo evidence workflow](../actions/workflows/staging-photo-evidence.yml) only with synthetic credentials and explicit \`YES\`. Verify cash/check sale, receipt, duplicate tap, receiving, refund, void, closeout, reservation oversell protection, photo persist/reload/remove, and final 11/81 invariants.
