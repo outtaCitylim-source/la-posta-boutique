@@ -154,13 +154,13 @@ fi
 
 install_apk() {
   install_path="/data/local/tmp/la-posta-staging-release.apk"
-  if run_deadline 120 adb push "$APK" "$install_path" &&
-     run_deadline 300 adb shell pm install -r --user 0 --skip-verification "$install_path"; then
+  if run_deadline 300 adb push "$APK" "$install_path" &&
+     run_deadline 600 adb shell pm install -r --user 0 --skip-verification "$install_path"; then
     log_uia "Installed APK via pm --skip-verification"
     return 0
   fi
   log_uia "pm --skip-verification install failed; falling back to adb install"
-  run_deadline 300 adb install -r --no-incremental "$APK"
+  run_deadline 600 adb install -r --no-incremental "$APK"
 }
 
 install_attempt=1
