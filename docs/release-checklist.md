@@ -10,6 +10,7 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the current staging release APK successfully; build job [157341670912](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157341670912) passed.
 - Hosted Android emulator job [157344873736](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157344873736) failed with guest DNS resolution and slow-install timeout; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained. It is not a UI pass.
 - Corrected Android revalidation [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) completed successfully with the expanded DNS/network and timeout settings. [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) contains the passing hosted UI evidence.
+- [Latest Android run 50988698303 (attempt 2)](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed after the first attempt encountered transient hosted-emulator DNS failure. Retry job [157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) verified the strict `STAGING · Development build · API connected` marker and produced [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277); the same run retained [staging APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805). This is hosted-emulator evidence, not physical-device proof.
 - Public launch and Dana pilot remain **NO-GO** until the open gates below close.
 
 ## Gate state
@@ -18,7 +19,7 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 - [x] Canonical staging health, durable Postgres, approved seed, public reads, and protected admin guards.
 - [x] Inventory migration and retained backup/restore evidence. Re-run backup/restore after a later schema or seed change.
 - [x] Current-source Android release APK packaging.
-- [x] Hosted Android emulator terminal evidence for Android [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418); [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) contains the API-connected UI marker.
+- [x] Latest hosted Android emulator terminal evidence for Android [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); [retry job 157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) verified the API-connected marker and [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277).
 - [ ] Physical Android installation and business-flow evidence.
 - [ ] Apple Developer access, registered iPhone/iPad, iOS credentials, and physical iOS development build.
 - [ ] Physical iPhone/iPad and Mac browser evidence.
@@ -31,7 +32,7 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 ## Exact next order
 
-1. Treat hosted Android evidence as closed from [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418); install the retained APK on a real Android device and complete the Android checklist.
+1. Treat hosted Android evidence as closed from [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); install the retained APK from [artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) on a real Android device and complete the Android checklist.
 2. Install the retained APK on a physical Android device and complete the Android checklist.
 3. Activate Apple Developer access, register iPhone/iPad, build \`ios/development\`, install, and complete the iPhone/iPad checklist.
 4. Test Mac browser storefront and business workflows.
