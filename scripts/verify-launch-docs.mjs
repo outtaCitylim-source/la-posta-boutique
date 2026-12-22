@@ -51,8 +51,17 @@ for (const stale of [
 }
 
 const alignedWorkflowPaths = [
+  ".github/workflows/android-emulator-smoke.yml",
+  ".github/workflows/android-local-development.yml",
+  ".github/workflows/eas-android-nonblocking.yml",
+  ".github/workflows/eas-android-retry.yml",
+  ".github/workflows/eas-development.yml",
   ".github/workflows/eas-ios-device.yml",
+  ".github/workflows/staging-backup-restore.yml",
+  ".github/workflows/staging-db-verify.yml",
+  ".github/workflows/staging-photo-evidence.yml",
   ".github/workflows/staging-smoke.yml",
+  ".github/workflows/staging-write-evidence.yml",
 ];
 for (const path of alignedWorkflowPaths) {
   const content = read(path);
