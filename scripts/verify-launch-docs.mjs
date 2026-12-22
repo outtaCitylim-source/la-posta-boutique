@@ -71,6 +71,9 @@ for (const path of alignedWorkflowPaths) {
   if (!content.includes("codex/staging-native-rebased")) {
     throw new Error(`${path} is missing the active staging-native-rebased branch`);
   }
+  if (/codex\\/staging-native-rebased[\\s\\S]*codex\\/staging-native-rebased/.test(content)) {
+    throw new Error(`${path} lists the active staging branch more than once`);
+  }
 }
 
 const migrationMatch = authority.match(/staging database verification run (\d+)/);
