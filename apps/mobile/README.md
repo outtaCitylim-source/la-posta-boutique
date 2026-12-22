@@ -2,8 +2,8 @@
 
 ## Current source and staging evidence
 
-- [CI run 50960530008](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960530008) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
-- [Staging smoke run 50966606813](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606813) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
+- [CI run 51031090088](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51031090088) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- [Staging smoke run 51031090085](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51031090085) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
 - Active branch: `codex/staging-native-rebased`; application code candidate [e38ba5e0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e38ba5e0190f5e448d996c013657f17ecfe7c006); last tested mobile/workflow source [2f67def8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/2f67def82f8e182e78197ea34a05a0242f34a96c).
 - Canonical API: `https://la-posta-boutique-staging.vercel.app`.
 - Previous Android candidate [run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the APK but failed hosted UI evidence because the guest could not resolve the staging hostname and software installation exceeded the helper wrapper; [diagnostics artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
