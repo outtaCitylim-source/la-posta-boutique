@@ -149,7 +149,7 @@ jobs:
     # host-matching x86_64 image with explicit software emulation and the TCG
     # opt-in so the staging evidence job does not require /dev/kvm.
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
@@ -192,7 +192,7 @@ jobs:
 
       - name: Launch and inspect Android emulator
         id: emulator_inspect
-        timeout-minutes: 45
+        timeout-minutes: 60
         continue-on-error: true
         env:
           ANDROID_AVD_HOME: ${{ runner.temp }}/android-avd
@@ -250,13 +250,14 @@ jobs:
           "$emulator_bin" -avd la-posta-api34 \
             -accel off \
             -no-window \
-            -gpu swiftshader_indirect \
+            -gpu swiftshader \
             -noaudio \
             -no-boot-anim \
             -no-snapshot \
             -wipe-data \
-            -dns-server 8.8.8.8,8.8.4.4 \
-            -netfast \
+            -dns-server "2001:4860:4860::8844,2001:4860:4860::8888,8.8.8.8,8.8.4.4" \
+            -netdelay none \
+            -netspeed full \
             -no-metrics \
             > artifacts/android-emulator-console.log 2>&1 &
           emulator_pid=$!
@@ -294,7 +295,7 @@ jobs:
             sleep 5
           done
           test "$boot_ready" -eq 1
-          timeout --signal=TERM --kill-after=30s 900 sh scripts/android-emulator-inspect.sh
+          timeout --signal=TERM --kill-after=30s 1800 sh scripts/android-emulator-inspect.sh
 
       - name: Fail if Android emulator inspection failed
         if: ${{ always() }}
