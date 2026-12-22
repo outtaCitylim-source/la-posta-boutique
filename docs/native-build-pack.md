@@ -41,7 +41,7 @@ After Apple Developer access is active:
     npx eas-cli@latest device:create
     npx eas-cli@latest device:list
     npx eas-cli@latest credentials -p ios
-    npx eas-cli@latest build --platform ios --profile development --wait
+    npm run build:ios:device
 
 Use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) for a staging-only development build. Do not select a Simulator profile for physical-device evidence.
 
