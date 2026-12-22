@@ -145,9 +145,9 @@ jobs:
   smoke:
     name: Android staging emulator launch and evidence
     needs: build-apk
-    # Hosted Linux runners do not guarantee /dev/kvm access. Use an ARM64
-    # system image with software emulation so the staging evidence job can boot
-    # without relying on privileged host virtualization.
+    # Hosted Linux runners do not guarantee /dev/kvm access. Use the
+    # host-matching x86_64 image with explicit software emulation and the TCG
+    # opt-in so the staging evidence job does not require /dev/kvm.
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
