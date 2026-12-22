@@ -27,7 +27,7 @@ Do not submit the APK to Google Play. Do not retry EAS Android while the quota i
 3. From \`apps/mobile\`, run \`npm ci\` and \`npm run validate\`.
 4. Register each device with \`npx eas-cli@latest device:create\`, then confirm with \`device:list\`.
 5. Run \`npx eas-cli@latest credentials -p ios\` interactively.
-6. Build \`npx eas-cli@latest build --platform ios --profile development --wait\`, or use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml).
+6. Run \`npm run build:ios:device\`, or use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml).
 7. Install the internal IPA and complete the iPhone/iPad sections of the device checklist.
 
 ### Guarded staging evidence
