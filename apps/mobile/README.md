@@ -25,8 +25,8 @@ This runs TypeScript typecheck, Expo config validation, and web export. A passin
 
     export EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
     export EXPO_PUBLIC_ENVIRONMENT=staging
-    npx eas-cli@latest build --platform ios --profile development --wait
-    npx eas-cli@latest build --platform ios --profile development-simulator --wait
+    npm run build:ios:device
+    npm run build:ios:simulator
 
 Use \`development\` for a physical iPhone/iPad and \`development-simulator\` only for Simulator. Do not put Expo tokens, Apple credentials, certificates, private keys, or UDIDs in chat/source.
 
