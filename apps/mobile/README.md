@@ -3,12 +3,11 @@
 ## Current source and staging evidence
 
 - [CI run 50960530008](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960530008) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
-- [Staging smoke run 50960529901](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960529901) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
-- Active branch: `codex/staging-native-rebased`; head [e38ba5e0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e38ba5e0190f5e448d996c013657f17ecfe7c006).
+- [Staging smoke run 50966606813](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606813) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
+- Active branch: `codex/staging-native-rebased`; application code candidate [e38ba5e0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e38ba5e0190f5e448d996c013657f17ecfe7c006); current workflow head [a82d7974](https://github.com/outtaCitylim-source/la-posta-boutique/commit/a82d797484b355caa5ecdf74267eb36c628579be).
 - Canonical API: `https://la-posta-boutique-staging.vercel.app`.
-- Current Android APK: [artifact 17505983364](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17505983364), built from the current branch head.
-- Android hosted-emulator job [157325243301](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960529910/job/157325243301) remains in progress with an API 34 ARM64 software-emulated device. A current UI pass is not claimed yet.
-- The preceding x86_64 hosted-emulator attempt failed because the runner denied KVM access; this is why the workflow now uses the documented TCG/software path.
+- Current Android candidate: [run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850); APK build job [157341670912](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157341670912) passed. Hosted emulator job [157344873736](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157344873736) remains in progress with an API 34 x86_64 software-emulated device. A current UI pass is not claimed yet.
+- The previous ARM64 experiment failed because that image architecture was unsupported on the x86_64 host; the workflow now uses the host-matching x86_64 image with documented TCG/software settings.
 - Existing iOS Simulator build is [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd); simulator-only.
 - Expo Android EAS remains quota-blocked until January 1, 2027. Use the quota-independent local Gradle path and do not repeatedly retry EAS Android.
 
