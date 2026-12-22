@@ -71,7 +71,7 @@ for (const path of alignedWorkflowPaths) {
   if (!content.includes("codex/staging-native-rebased")) {
     throw new Error(`${path} is missing the active staging-native-rebased branch`);
   }
-  if (/^[ \\t]*-[ \\t]*codex\\/staging-native-rebased[ \\t]*\\r?\\n[ \\t]*-[ \\t]*codex\\/staging-native-rebased/m.test(content)) {
+  if (/^[ \t]*-[ \t]*codex\/staging-native-rebased[ \t]*\r?\n[ \t]*-[ \t]*codex\/staging-native-rebased/m.test(content)) {
     throw new Error(`${path} lists the active staging branch more than once`);
   }
 }
