@@ -17,14 +17,14 @@ The authoritative status and count are in [docs/launch-readiness.md](launch-read
 | Inventory migration | PASS | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive migration without reseeding |
 | Backup/restore | PASS | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) retained [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) |
 | P0 payment truth | PASS | Cash/check path exists; provider connections remain \`not_connected\`; no real card data |
-| Android release APK | [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) | **PASS** — staging APK build completed; artifact 17512215175 is retained |
-| Android hosted emulator | [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) | **PASS** — [emulator job 157364185170](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418/job/157364185170) installed and launched `com.laposta.boutique`; [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) contains `STAGING · Development build · API connected` and the 11/81 catalog view |
+| Android release APK | [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) | **PASS** — staging APK build completed; [artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained |
+| Android hosted emulator | [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) | **PASS** — retry job [157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) installed and launched `com.laposta.boutique`; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains `STAGING · Development build · API connected` and the 11/81 catalog view. Hosted evidence does not replace physical-device testing. |
 
 ## Open pilot gates
 
 | Gate | What must happen |
 |---|---|
-| Current Android hosted result | PASS — [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418); [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) contains the terminal API-connected UI evidence. |
+| Current Android hosted result | PASS — [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the terminal API-connected UI evidence. |
 | Physical Android | Install the current APK on a real Android device and complete the Android checklist with sanitized evidence. |
 | Physical iPhone/iPad | After Apple Developer access, register both devices, establish EAS-managed iOS credentials, build \`ios/development\`, install, and test. |
 | Mac browser | Test the business and storefront flows in the supported Mac browser against the canonical staging URL. |
@@ -36,7 +36,7 @@ The authoritative status and count are in [docs/launch-readiness.md](launch-read
 
 ## Exact order
 
-1. Record the hosted Android gate as passed from [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418); install the APK on a real Android device and complete the Android checklist.
+1. Record the hosted Android gate as passed from [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); install the APK from [artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) on a real Android device and complete the Android checklist.
 2. Install the APK on a real Android device and run the Android section of [device-test-checklist.md](device-test-checklist.md).
 3. Activate Apple Developer access, register the iPhone/iPad, build the iOS development profile, install it, and run the iPhone/iPad sections.
 4. Run the Mac browser check.
