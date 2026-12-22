@@ -1,4 +1,4 @@
-name: Temporary La Posta iOS EAS device build
+name: La Posta iOS EAS internal development build (staging)
 
 'on':
   workflow_dispatch:
