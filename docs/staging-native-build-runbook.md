@@ -1,19 +1,19 @@
 # La Posta native build and device runbook
 
-**Current snapshot:** December 21, 2026  
+**Current snapshot:** December 22, 2026  
 **Scope:** staging only; no production writes and no store submission.
 
 - [CI run 50960530008](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960530008) — **52/52 API tests passed** and mobile/source guards are green.
 - [Staging smoke run 50966606813](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606813) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
-- Current Android revalidation: [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) is active after the guest-DNS and slow-install fixes.
+- Current Android hosted revalidation: [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) passed after the guest-DNS and slow-install fixes; [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) is retained.
 - The prior run 50966606850 failed hosted UI evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
 
 ## Build sequence
 
 ### Android
 
-1. Wait for the current [Android workflow run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) to finish.
-2. If the strict UI evidence passes, retain its sanitized evidence artifact; if it fails, use the diagnostic files to correct the runner/network issue.
+1. Record [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) as a hosted-emulator PASS and retain [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222).
+2. Move to physical Android installation and business-flow evidence; hosted evidence does not substitute for a real device.
 3. After a current APK artifact is uploaded, install it on a real Android device.
 4. Confirm the visible staging/development label, canonical API host, catalog, register, login, offline cash/check queue, receipt, restart, duplicate-tap, photo, permissions, and closeout behavior.
 5. Record the physical test in [docs/device-test-checklist.md](device-test-checklist.md).
