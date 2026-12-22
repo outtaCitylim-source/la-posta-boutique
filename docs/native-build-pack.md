@@ -1,6 +1,6 @@
 # La Posta Native Build Pack
 
-**Current snapshot:** December 21, 2026  
+**Current snapshot:** December 22, 2026  
 **Scope:** canonical staging only; no store submission.
 
 ## Canonical targets
@@ -24,9 +24,9 @@ This is a source/config/export gate, not physical-device evidence.
 
 ## Android
 
-- Android revalidation workflow: [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418), currently active.
+- Android hosted revalidation: [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) passed. [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) contains the installed-app hierarchy and screenshot with the exact API-connected staging marker.
 - The previous hosted candidate [run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) failed guest DNS/slow-install evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
-- Do not call Android hosted evidence a pass until the strict UI marker `STAGING · Development build · API connected` is present in a terminal artifact.
+- The hosted Android gate is passed because the strict UI marker `STAGING · Development build · API connected` is present in the terminal evidence artifact. This still does not replace physical-device testing.
 - Prior run 50832827400 failed in the hosted macOS emulator network path and is historical.
 - Android EAS remains quota-blocked until January 1, 2027; do not retry it while exhausted.
 - After the hosted job, install the APK on a real Android device and complete the device checklist.
