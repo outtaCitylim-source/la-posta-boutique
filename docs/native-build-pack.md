@@ -5,7 +5,7 @@
 
 ## Canonical targets
 
-- Branch: \`codex/staging-native-rebased\`, documentation head [0c02f853](https://github.com/outtaCitylim-source/la-posta-boutique/commit/0c02f85376e271d4a7c349fb6c5581b2c6c7710a); mobile source head [2f67def8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/2f67def82f8e182e78197ea34a05a0242f34a96c).
+- Branch: [codex/staging-native-rebased](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/staging-native-rebased); mobile source head [2f67def8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/2f67def82f8e182e78197ea34a05a0242f34a96c).
 - API: \`https://la-posta-boutique-staging.vercel.app\`.
 - Expo project: \`drich710/la-posta-boutique\`.
 - Package/bundle placeholder: \`com.laposta.boutique\`.
@@ -24,7 +24,7 @@ This is a source/config/export gate, not physical-device evidence.
 
 ## Android
 
-- Android hosted revalidation: [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) passed. [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) contains the installed-app hierarchy and screenshot with the exact API-connected staging marker.
+- Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry after a transient guest-DNS failure. [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker; [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. This is hosted-emulator evidence, not physical-device proof.
 - The previous hosted candidate [run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) failed guest DNS/slow-install evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
 - The hosted Android gate is passed because the strict UI marker `STAGING · Development build · API connected` is present in the terminal evidence artifact. This still does not replace physical-device testing.
 - Prior run 50832827400 failed in the hosted macOS emulator network path and is historical.
