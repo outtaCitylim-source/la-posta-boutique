@@ -22,6 +22,12 @@ const requiredCopy = [
   "Reserve. Pick up. Make it yours.",
   "La Posta",
 ];
+const requiredStagingCopy = [
+  "Staging storefront",
+  "No real card payments",
+  "Internal testing only",
+  "Price in store",
+];
 const results = [];
 const failures = [];
 const browser = await chromium.launch({ headless: true });
@@ -65,9 +71,24 @@ try {
           throw new Error(`missing required storefront copy: ${copy}`);
         }
       }
+      for (const copy of requiredStagingCopy) {
+        if (!bodyText.includes(copy)) {
+          throw new Error(`missing required staging safety copy: ${copy}`);
+        }
+      }
+
+      const catalogStatus = await page.locator("#catalog-status").innerText();
+      if (!catalogStatus.includes("Live staging catalog connected.")) {
+        throw new Error(`catalog status is not live staging: ${catalogStatus}`);
+      }
+      const reserveButtonCount = await page.locator("button[data-reserve]").count();
+      if (reserveButtonCount < 1) {
+        throw new Error("live catalog rendered no reservable priced item");
+      }
 
       result.productCount = await page.locator("#hero-product-count").textContent();
       result.stockCount = await page.locator("#hero-stock-count").textContent();
+      result.reserveButtonCount = reserveButtonCount;
       await page.screenshot({
         path: path.join(outputDir, result.screenshot),
         fullPage: true,
