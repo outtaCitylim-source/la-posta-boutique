@@ -5,14 +5,14 @@
 
 - [CI run 50960530008](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960530008) — **52/52 API tests passed** and mobile/source guards are green.
 - [Staging smoke run 50966606813](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606813) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
-- Current Android hosted revalidation: [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) passed after the guest-DNS and slow-install fixes; [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) is retained.
+- Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker, and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. Hosted evidence is not physical-device proof.
 - The prior run 50966606850 failed hosted UI evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
 
 ## Build sequence
 
 ### Android
 
-1. Record [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) as a hosted-emulator PASS and retain [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222).
+1. Record [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) as a hosted-emulator PASS and retain [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) plus [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805).
 2. Move to physical Android installation and business-flow evidence; hosted evidence does not substitute for a real device.
 3. After a current APK artifact is uploaded, install it on a real Android device.
 4. Confirm the visible staging/development label, canonical API host, catalog, register, login, offline cash/check queue, receipt, restart, duplicate-tap, photo, permissions, and closeout behavior.
