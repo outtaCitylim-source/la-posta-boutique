@@ -6,7 +6,7 @@ This file is the single source of truth for the current launch decision and auto
 
 **Environment:** canonical staging only  
 **Active branch:** \`codex/staging-native-rebased\`  
-**Branch head:** [e38ba5e0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e38ba5e0190f5e448d996c013657f17ecfe7c006)  
+**Application code head:** [e38ba5e0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e38ba5e0190f5e448d996c013657f17ecfe7c006)  
 **Application hardening baseline:** [d2b9a03e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d2b9a03e13ce63c355e285686247e76bb3659c55)  
 **Canonical API:** [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)
 
