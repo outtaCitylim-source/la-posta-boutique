@@ -40,7 +40,7 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 
 6. Run the first physical-device build locally, or use the GitHub workflow after the interactive credential setup has succeeded:
 
-    npx eas-cli@latest build --platform ios --profile development --wait
+    npm run build:ios:device
 
    In GitHub Actions, open the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**. It is already hardcoded to `codex/staging-native-rebased`, `ios`, and the `development` profile; there are no platform/profile selectors to change.
 
