@@ -4,7 +4,7 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 ## Current candidate — December 22, 2026
 
-- Branch: `codex/staging-native-rebased`; application code candidate [e38ba5e0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e38ba5e0190f5e448d996c013657f17ecfe7c006); current workflow head [2f67def8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/2f67def82f8e182e78197ea34a05a0242f34a96c).
+- Branch: `codex/staging-native-rebased`; application code candidate [e38ba5e0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e38ba5e0190f5e448d996c013657f17ecfe7c006); last tested mobile/workflow source [2f67def8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/2f67def82f8e182e78197ea34a05a0242f34a96c).
 - [CI run 50960530008](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960530008) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
 - [Staging smoke run 50966606813](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606813) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the current staging release APK successfully; build job [157341670912](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157341670912) passed.
