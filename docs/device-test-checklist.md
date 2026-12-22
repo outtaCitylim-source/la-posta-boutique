@@ -3,7 +3,7 @@
 **Current baseline:** branch \`codex/staging-native-rebased\`, head [16b449da](https://github.com/outtaCitylim-source/la-posta-boutique/commit/16b449da3b570fb6d28f1c09d527e5ea93b06bce)  
 **Source gate:** [CI run 50960530008](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960530008) — **52/52 API tests passed**  
 **Staging gate:** [Staging smoke run 50966606813](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606813) — Postgres ready, 11 products, 81 units  
-**Android revalidation:** [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) is active after the guest-DNS and slow-install fixes; no terminal hosted UI evidence is claimed yet.  
+**Android hosted revalidation:** [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) passed after the guest-DNS and slow-install fixes; [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) contains the API-connected UI marker and screenshot. This closes the hosted-emulator gate only.  
 **Visual reference:** [La Posta Muse reference](https://muse.ai/s/la-posta-boutique-ei74x0uxe6xyxzm/SNnjcUBqNZNqz_3zJPjaxXfgcHsUE3rPpOhkx9-N9lw) and [visual parity specification](visual-parity-spec.md)
 
 This checklist is for staging and synthetic data. A Muse/design preview, simulator, CI build, or hosted emulator is not physical-device proof.
