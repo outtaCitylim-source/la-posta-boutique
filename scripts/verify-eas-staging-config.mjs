@@ -54,6 +54,14 @@ try {
   failures.push(".github/workflows/eas-development.yml: " + (error instanceof Error ? error.message : "could not read workflow"));
 }
 
+const iosWorkflowPath = path.join(root, ".github/workflows/eas-ios-device.yml");
+let iosWorkflow = "";
+try {
+  iosWorkflow = fs.readFileSync(iosWorkflowPath, "utf8");
+} catch (error) {
+  failures.push(".github/workflows/eas-ios-device.yml: " + (error instanceof Error ? error.message : "could not read iOS workflow"));
+}
+
 function requireStagingEnv(profileName, profile) {
   requireThat(
     profile.env?.EXPO_PUBLIC_API_BASE_URL === canonicalStagingUrl,
@@ -93,6 +101,19 @@ requireThat(workflow.includes('if [ "$profile" = "development-simulator" ] && [ 
 requireThat(workflow.includes("actions/checkout@v5"), "EAS workflow must use checkout v5");
 requireThat(workflow.includes("actions/setup-node@v5"), "EAS workflow must use setup-node v5");
 requireThat(!workflow.includes("eas submit"), "EAS development workflow must not submit to an app store");
+requireThat(iosWorkflow.includes("workflow_dispatch:"), "iOS device workflow must remain manually dispatchable");
+requireThat(iosWorkflow.includes("EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}"), "iOS device workflow must use the EXPO_TOKEN secret");
+requireThat(iosWorkflow.includes("EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}"), "iOS device workflow must use the staging API secret");
+requireThat(iosWorkflow.includes("EXPO_PUBLIC_ENVIRONMENT: staging"), "iOS device workflow must set EXPO_PUBLIC_ENVIRONMENT=staging");
+requireThat(iosWorkflow.includes("ref: codex/staging-native-rebased"), "iOS device workflow must check out the active staging branch");
+requireThat(/--platform\s+ios/.test(iosWorkflow), "iOS device workflow must request the iOS platform");
+requireThat(/--profile\s+development/.test(iosWorkflow), "iOS device workflow must request the physical-device development profile");
+requireThat(iosWorkflow.includes("--no-wait"), "iOS device workflow must submit asynchronously and poll the exact build ID");
+requireThat(iosWorkflow.includes("build:view"), "iOS device workflow must poll the exact EAS build");
+requireThat(iosWorkflow.includes("build:download"), "iOS device workflow must download the finished internal artifact");
+requireThat(iosWorkflow.includes("actions/upload-artifact@v5"), "iOS device workflow must upload sanitized staging evidence");
+requireThat(!iosWorkflow.includes("eas submit"), "iOS device workflow must not submit to an app store");
+
 
 if (failures.length > 0) {
   console.error(JSON.stringify({ ok: false, failures }, null, 2));
