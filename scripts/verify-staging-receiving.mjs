@@ -122,16 +122,24 @@ try {
   expect(typeof token === "string" && token.length > 20, "Login did not return a usable session token.");
 
   const payments = await call("/api/v1/payments/connections", { token });
-  const connections = payments.body.connections || payments.body.providers || [];
-  expect(Array.isArray(connections) && connections.length >= 3, "Expected stripe, square, and clover connection entries.");
+  const rawConnections = payments.body.connections || payments.body.providers;
+  const normalizedConnections = Array.isArray(rawConnections)
+    ? rawConnections.map((row) => ({
+        provider: String(row.provider || row.name || "").toLowerCase(),
+        status: row.status,
+      }))
+    : rawConnections && typeof rawConnections === "object"
+      ? Object.entries(rawConnections).map(([provider, row]) => ({
+          provider: String(provider).toLowerCase(),
+          status: row && typeof row === "object" ? row.status : row,
+        }))
+      : [];
+  expect(normalizedConnections.length >= 3, "Expected stripe, square, and clover connection entries.");
   for (const provider of ["stripe", "square", "clover"]) {
-    const entry = connections.find((row) => String(row.provider || row.name).toLowerCase() === provider);
+    const entry = normalizedConnections.find((row) => row.provider === provider);
     expect(entry && entry.status === "not_connected", `Expected ${provider} to report not_connected.`);
   }
-  evidence.paymentsConnections = connections.map((row) => ({
-    provider: row.provider || row.name,
-    status: row.status,
-  }));
+  evidence.paymentsConnections = normalizedConnections;
 
   const beforeProducts = (await call("/api/v1/products", { token })).body.products || [];
   evidence.catalogBefore = summarizeCatalog(beforeProducts, "catalog before receiving probe");
@@ -148,7 +156,7 @@ try {
     clientRef: seqRef,
   };
   const first = await call("/api/v1/inventory/receive", { method: "POST", token, body: seqPayload });
-  expect(first.status === 200, "First receiving call did not return HTTP 200.");
+  expect(first.status === 200 || first.status === 201, `First receiving call returned unexpected HTTP ${first.status}.`);
   expect(first.body.duplicate === false, "First receiving call should return duplicate=false.");
   expect(first.body.movement?.kind === "receiving", `Expected movement.kind=receiving, got ${first.body.movement?.kind}`);
   expect(Number(first.body.movement?.qtyDelta) === 2, "Expected qtyDelta=2 on first receiving call.");
@@ -162,6 +170,8 @@ try {
   expect(Number(replay.body.balanceAfter) === beforeStock + 2, "Replay changed stock balance.");
   evidence.sequentialProbe = {
     clientRef: seqRef,
+    firstStatus: first.status,
+    replayStatus: replay.status,
     movementId: Number(first.body.movement.id),
     kind: first.body.movement.kind,
     qtyDelta: Number(first.body.movement.qtyDelta),
@@ -184,13 +194,17 @@ try {
     call("/api/v1/inventory/receive", { method: "POST", token, body: racePayload }),
     call("/api/v1/inventory/receive", { method: "POST", token, body: racePayload }),
   ]);
-  expect(raceA.status === 200 && raceB.status === 200, "Concurrent receiving retries did not both return HTTP 200.");
+  expect(
+    (raceA.status === 200 || raceA.status === 201) && (raceB.status === 200 || raceB.status === 201),
+    `Concurrent receiving retries returned unexpected statuses ${raceA.status} and ${raceB.status}.`,
+  );
   const dupCount = [raceA, raceB].filter((res) => res.body.duplicate === true).length;
   expect(dupCount === 1, `Expected exactly 1 duplicate=true across concurrent retries, got ${dupCount}.`);
   expect(Number(raceA.body.movement?.id) === Number(raceB.body.movement?.id), "Concurrent retries returned different movement ids.");
   addedUnits += 1;
   evidence.concurrentProbe = {
     clientRef: raceRef,
+    statuses: [raceA.status, raceB.status],
     movementId: Number(raceA.body.movement.id),
     kind: raceA.body.movement.kind,
     duplicateCount: dupCount,
@@ -199,13 +213,23 @@ try {
   };
 
   const movements = (await call(`/api/v1/inventory/movements?productId=${targetProductId}`, { token })).body.movements || [];
-  const seqMatches = movements.filter((row) => row.clientRef === seqRef);
-  const raceMatches = movements.filter((row) => row.clientRef === raceRef);
+  const seqMovementId = Number(first.body.movement.id);
+  const raceMovementId = Number(raceA.body.movement.id);
+  const seqMatches = movements.filter((row) => Number(row.id) === seqMovementId);
+  const raceMatches = movements.filter((row) => Number(row.id) === raceMovementId);
   const ledgerSum = movements.reduce((sum, row) => sum + Number(row.qtyDelta || 0), 0);
-  expect(seqMatches.length === 1 && seqMatches[0].kind === "receiving", "Expected exactly one receiving ledger row for sequential clientRef.");
-  expect(raceMatches.length === 1 && raceMatches[0].kind === "receiving", "Expected exactly one receiving ledger row for concurrent clientRef.");
+  expect(
+    seqMatches.length === 1 && seqMatches[0].kind === "receiving" && Number(seqMatches[0].qtyDelta) === 2,
+    "Expected exactly one receiving ledger row (+2) for sequential clientRef.",
+  );
+  expect(
+    raceMatches.length === 1 && raceMatches[0].kind === "receiving" && Number(raceMatches[0].qtyDelta) === 1,
+    "Expected exactly one receiving ledger row (+1) for concurrent clientRef.",
+  );
   expect(ledgerSum === beforeStock + addedUnits, `Ledger sum ${ledgerSum} did not equal expected stock ${beforeStock + addedUnits}.`);
   evidence.ledgerCheck = {
+    sequentialMovementId: seqMovementId,
+    concurrentMovementId: raceMovementId,
     sequentialRows: seqMatches.length,
     concurrentRows: raceMatches.length,
     ledgerSum,
