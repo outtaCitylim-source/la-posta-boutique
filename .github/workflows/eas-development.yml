@@ -184,7 +184,11 @@ jobs:
       - name: Print redacted EAS diagnostics
         if: ${{ always() }}
         run: |
-          if [ -s eas-build-diagnostic.txt ]; then
+          if [ -s eas-build-redacted.log ]; then
+            echo "BEGIN_REDACTED_EAS_BUILD_LOG"
+            cat eas-build-redacted.log
+            echo "END_REDACTED_EAS_BUILD_LOG"
+          elif [ -s eas-build-diagnostic.txt ]; then
             cat eas-build-diagnostic.txt
           else
             echo "No redacted EAS diagnostic was produced."
