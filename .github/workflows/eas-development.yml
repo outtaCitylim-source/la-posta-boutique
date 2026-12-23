@@ -7,6 +7,9 @@ name: La Posta EAS development build
       - codex/staging-native-rebased
     paths:
       - .github/workflows/eas-development.yml
+
+# A push-triggered run uses the iOS Simulator profile so Apple signing is not required.
+# Manual dispatch still honors the selected platform/profile inputs above.
     inputs:
       platform:
         description: Build platform
@@ -65,8 +68,8 @@ jobs:
           fi
       - name: Report selected staging target
         run: |
-          platform="${{ inputs.platform || 'android' }}"
-          profile="${{ inputs.profile || 'development' }}"
+          platform="${{ github.event_name == 'push' && 'ios' || inputs.platform || 'android' }}"
+          profile="${{ github.event_name == 'push' && 'development-simulator' || inputs.profile || 'development' }}"
           echo "Requested platform: $platform"
           echo "Requested profile: $profile"
           if [ "$profile" = "development-simulator" ] && [ "$platform" != "ios" ]; then
@@ -98,8 +101,8 @@ jobs:
         run: |
           set +e
           npx eas-cli@latest build \
-            --profile "${{ inputs.profile || 'development' }}" \
-            --platform "${{ inputs.platform || 'android' }}" \
+            --profile "${{ github.event_name == 'push' && 'development-simulator' || inputs.profile || 'development' }}" \
+            --platform "${{ github.event_name == 'push' && 'ios' || inputs.platform || 'android' }}" \
             --wait \
             --non-interactive \
             --json > eas-build-result.json 2> eas-build-cli-error.log
@@ -182,7 +185,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v5
         with:
-          name: la-posta-eas-build-result-${{ inputs.profile || 'development' }}-${{ inputs.platform || 'android' }}
+          name: la-posta-eas-build-result-${{ github.event_name == 'push' && 'development-simulator' || inputs.profile || 'development' }}-${{ github.event_name == 'push' && 'ios' || inputs.platform || 'android' }}
           path: |
             apps/mobile/eas-build-result.json
             apps/mobile/eas-build-cli-error.log
