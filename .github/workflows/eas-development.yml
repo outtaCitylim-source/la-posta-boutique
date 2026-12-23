@@ -151,7 +151,7 @@ jobs:
               if [ -n "$log_url" ]; then
                 echo "Downloading EAS build phase log for diagnostics."
                 set +e
-                curl -fsSL "$log_url" -o eas-build.log
+                curl --compressed -fsSL "$log_url" -o eas-build.log
                 log_status=$?
                 set -e
                 echo "eas_build_log_download_exit_code=$log_status"
