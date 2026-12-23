@@ -181,6 +181,15 @@ jobs:
                 eas-build-view-error.log | tail -n 120 || true
             fi
           fi
+      - name: Print redacted EAS diagnostics
+        if: ${{ always() }}
+        run: |
+          if [ -s eas-build-diagnostic.txt ]; then
+            cat eas-build-diagnostic.txt
+          else
+            echo "No redacted EAS diagnostic was produced."
+          fi
+
       - name: Upload EAS build evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v5
