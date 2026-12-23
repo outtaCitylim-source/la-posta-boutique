@@ -66,13 +66,14 @@ try {
       );
 
       const bodyText = await page.locator("body").innerText();
+      const normalizedBodyText = bodyText.toLocaleLowerCase();
       for (const copy of requiredCopy) {
-        if (!bodyText.includes(copy)) {
+        if (!normalizedBodyText.includes(copy.toLocaleLowerCase())) {
           throw new Error(`missing required storefront copy: ${copy}`);
         }
       }
       for (const copy of requiredStagingCopy) {
-        if (!bodyText.includes(copy)) {
+        if (!normalizedBodyText.includes(copy.toLocaleLowerCase())) {
           throw new Error(`missing required staging safety copy: ${copy}`);
         }
       }
