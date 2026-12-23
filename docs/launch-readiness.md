@@ -6,7 +6,7 @@ This file is the single source of truth for the current launch decision and auto
 
 **Environment:** canonical staging only  
 **Active branch:** \`codex/staging-native-rebased\`  
-**Branch head:** [1c5bd52f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1c5bd52face8bd905a0212a1520358cd93348d33)
+**Code/config baseline:** [1c5bd52f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1c5bd52face8bd905a0212a1520358cd93348d33)  
 **Latest CI-tested source:** [8c6b7d8c](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8c6b7d8c64eff63e3305cbf1828886f60f15c56b) (the branch-head commit after it only removes temporary EAS push triggers)  
 **Latest CI-tested mobile/workflow source:** [8c6b7d8c](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8c6b7d8c64eff63e3305cbf1828886f60f15c56b)  
 **Application hardening baseline:** [d2b9a03e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d2b9a03e13ce63c355e285686247e76bb3659c55)  
