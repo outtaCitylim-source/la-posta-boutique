@@ -2,6 +2,11 @@ name: La Posta EAS development build
 
 'on':
   workflow_dispatch:
+  push:
+    branches:
+      - codex/staging-native-rebased
+    paths:
+      - .github/workflows/eas-development.yml
     inputs:
       platform:
         description: Build platform
@@ -60,7 +65,7 @@ jobs:
           fi
       - name: Report selected staging target
         run: |
-          platform="${{ inputs.platform || 'ios' }}"
+          platform="${{ inputs.platform || 'android' }}"
           profile="${{ inputs.profile || 'development' }}"
           echo "Requested platform: $platform"
           echo "Requested profile: $profile"
@@ -94,7 +99,7 @@ jobs:
           set +e
           npx eas-cli@latest build \
             --profile "${{ inputs.profile || 'development' }}" \
-            --platform "${{ inputs.platform || 'ios' }}" \
+            --platform "${{ inputs.platform || 'android' }}" \
             --wait \
             --non-interactive \
             --json > eas-build-result.json 2> eas-build-cli-error.log
@@ -177,7 +182,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v5
         with:
-          name: la-posta-eas-build-result-${{ inputs.profile || 'development' }}-${{ inputs.platform || 'ios' }}
+          name: la-posta-eas-build-result-${{ inputs.profile || 'development' }}-${{ inputs.platform || 'android' }}
           path: |
             apps/mobile/eas-build-result.json
             apps/mobile/eas-build-cli-error.log
