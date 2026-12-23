@@ -361,6 +361,18 @@ Once the gates pass, the internal pilot can proceed under the existing constrain
 | Receiving route coverage | `POST /api/v1/inventory/receive` without credentials | HTTP 401 JSON `UNAUTHENTICATED` |
 | Staging deployment | Vercel deployment `dpl_CoxtXtBjVfiZ2kCvkgkD9UXEQtVS` | READY; commit `995ca02`; staging target |
 
+## Appendix A.1 — Live canonical staging verification (Dec. 23, 2026)
+
+Executed against `https://la-posta-boutique-staging.vercel.app` (live deployment `dpl_DCeX34EU74d7585U83TSdVKgMjT9`, commit `ae6dfd0`, tree-identical to `main @ dc709c4`) and the isolated staging Neon Postgres database. No production database, payment provider, or owner PIN was touched.
+
+| Gate | Run / Probe | Result | Key verified facts |
+| --- | --- | --- | --- |
+| Staging backup & disposable restore | GitHub Actions `staging-backup-restore.yml` run `51278593021` | **PASS** | Source and ephemeral PostgreSQL 17 restore both reported `STAGING_INVARIANTS_PASSED` (1 business, 11 visible products, 81 units, 1 priced variant at `$98.90`, `$890.10` retail value, 7 required tables). |
+| Staging schema & inventory migration | GitHub Actions `staging-db-verify.yml` run `51279387118` (`main @ dc709c4`) | **PASS** | Applied `db/migrations/001_inventory_receiving.sql`, `db/schema.sql`, and `db/migrations/20261215_inventory_sync.sql`; seed safely skipped (`STAGING_SEED_SKIPPED`); `STAGING_INVARIANTS_PASSED` with `inventoryReferenceColumnCount: 2` and `inventoryReferenceIndexCount: 2`. |
+| Staging API smoke | GitHub Actions `staging-smoke.yml` run `51279390748` (`main @ dc709c4`) | **PASS** | Health reported `configuredStoreMode: postgres`, `storeStatus: ready`, `schemaReady: true`, `durableStoreReady: true`, `missingTableCount: 0`; public `catalog`, `business`, `settings`, and `looks` passed; protected admin routes returned `401`. |
+| Live canonical route matrix | Direct probes against `https://la-posta-boutique-staging.vercel.app` | **19/19 PASS (0 Vercel 404s)** | Storefront `/` (`200`), `/health`, `/catalog`, `/business`, `/settings`, `/looks` (`200`); `/auth/staff/login`, `/auth/staff/claim` (`400 BAD_FIELD`); `/auth/staff/logout`, `/products`, `/inventory/receive`, `/inventory/adjust`, `/inventory/movements`, `/sales`, `/orders`, `/closeout/today`, `/payments/connections`, `/launch-readiness`, `/dashboard` (`401 UNAUTHENTICATED`). |
+| Guarded authenticated write & photo workflows | GitHub Actions `staging-photo-evidence.yml` run `51279527591` | **BLOCKED AT GUARD (zero writes)** | Stopped safely at `Guard staging-only write scope` because `STAGING_OWNER_ID` and `STAGING_OWNER_PIN` repository secrets are currently empty. Also run `scripts/verify-staging-receiving.mjs` privately or after populating those secrets to close Gate 5/6 authenticated receiving evidence. |
+
 ## Appendix B — Related documents
 
 - `docs/api-contract.yaml` — OpenAPI contract including the formal `/inventory/receive` 200 response schema.
@@ -368,3 +380,4 @@ Once the gates pass, the internal pilot can proceed under the existing constrain
 - `docs/la-posta-operations-sop.md` — operations SOP, sections 11.2 and 11.3 cover receiving.
 - `docs/diagrams/inventory-receiving-migration-flow.mmd` — idempotency and migration flow diagram.
 - `scripts/migrate-inventory-receiving.mjs` — hardened migration wrapper with explicit `ROLLBACK`.
+- `scripts/verify-staging-receiving.mjs` — guarded staging receiving, sequential/concurrent replay, payment-status truth, ledger reconciliation, and exact stock restoration verifier.

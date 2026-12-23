@@ -20,7 +20,8 @@
     "migrate:inventory": "node scripts/migrate-inventory-receiving.mjs",
     "pilot:verify": "node scripts/pilot-verify.mjs",
     "test": "node --test api/tests/api.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify:staging:receiving": "node scripts/verify-staging-receiving.mjs"
   },
   "type": "module",
   "version": "0.1.0",
