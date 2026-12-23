@@ -1,4 +1,5 @@
 name: La Posta EAS development build
+# Diagnostic run uses the explicit iOS image configured in apps/mobile/eas.json.
 
 'on':
   workflow_dispatch:
