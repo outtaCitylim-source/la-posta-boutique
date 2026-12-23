@@ -157,22 +157,17 @@ jobs:
                 echo "eas_build_log_download_exit_code=$log_status"
                 if [ -s eas-build.log ]; then
                   echo "Redacting EAS build log before export."
+                  if gzip -t eas-build.log 2>/dev/null; then
+                    gzip -dc eas-build.log > eas-build.log.decoded
+                  else
+                    cp eas-build.log eas-build.log.decoded
+                  fi
                   sed -E \
-                    -e 's#https?://[^[:space:]<>\"]+#[URL_REDACTED]#g' \
+                    -e 's#https?://[^[:space:]<>"]+#[URL_REDACTED]#g' \
                     -e 's#((bearer|authorization|cookie)[[:space:]]*[:=][[:space:]]*)[^[:space:]]+#\1[REDACTED]#Ig' \
                     -e 's#(([A-Za-z0-9_]*(token|secret|password|passwd|api[_-]?key|database[_-]?url)[A-Za-z0-9_]*)[[:space:]]*[:=][[:space:]]*)[^[:space:]]+#\1[REDACTED]#Ig' \
                     -e 's#[A-Za-z0-9+/=_-]{48,}#[LONG_CREDENTIAL_REDACTED]#g' \
-                    if gzip -t eas-build.log 2>/dev/null; then
-            gzip -dc eas-build.log > eas-build.log.decoded
-          else
-            cp eas-build.log eas-build.log.decoded
-          fi
-          sed -E \
-            -e 's#https?://[^[:space:]<>\"]+#[URL_REDACTED]#g' \
-            -e 's#((bearer|authorization|cookie)[[:space:]]*[:=][[:space:]]*)[^[:space:]]+#\\1[REDACTED]#Ig' \
-            -e 's#(([A-Za-z0-9_]*(token|secret|password|passwd|api[_-]?key|database[_-]?url)[A-Za-z0-9_]*)[[:space:]]*[:=][[:space:]]*)[^[:space:]]+#\\1[REDACTED]#Ig' \
-            -e 's#[A-Za-z0-9+/=_-]{48,}#[LONG_CREDENTIAL_REDACTED]#g' \
-            eas-build.log.decoded > eas-build-redacted.log
+                    eas-build.log.decoded > eas-build-redacted.log
                   {
                     echo "EAS redacted log bytes: $(wc -c < eas-build-redacted.log)"
                     echo "Relevant redacted pre-install diagnostics:"
