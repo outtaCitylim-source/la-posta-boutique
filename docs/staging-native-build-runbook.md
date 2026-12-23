@@ -1,10 +1,10 @@
 # La Posta native build and device runbook
 
-**Current snapshot:** December 22, 2026  
+**Current snapshot:** December 23, 2026  
 **Scope:** staging only; no production writes and no store submission.
 
-- [CI run 51225071005](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51225071005) — **52/52 API tests passed** and mobile/source guards are green.
-- [Staging smoke run 51225071022](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51225071022) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
+- [CI run 51232333129](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333129) — **52/52 API tests passed** and mobile/source guards are green.
+- [staging smoke run 51232333065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333065) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
 - Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker, and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. Hosted evidence is not physical-device proof.
 - The prior run 50966606850 failed hosted UI evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
 
@@ -37,3 +37,7 @@ After device paths are available, run the [staging write workflow](https://githu
 ### Evidence and release rule
 
 Record device model, OS, build ID, profile, tester, timestamp, screenshots, receipt IDs, and pass/fail. A CI pass, simulator, APK artifact, hosted emulator, or Muse preview never replaces physical-device evidence. Do not call the pilot ready until native/device evidence, guarded staging evidence, and Dana's approval are complete. Do not activate live cards or submit to Apple/Google from this runbook.
+
+## Current blocker update
+
+The latest simulator attempt [51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093) used the explicit `macos-sonoma-14.6-xcode-16.1` image and still failed at `INSTALL_PODS` with `spawn pod ENOENT`; [artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490) is the sanitized record. This is a remote EAS tool-path failure before Xcode compilation. Automatic EAS push triggers are disabled. Proceed with local Mac/Xcode/CocoaPods testing after Apple Developer access, or manually retry EAS only after the builder issue is resolved.
