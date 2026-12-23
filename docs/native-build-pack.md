@@ -9,8 +9,8 @@
 - API: \`https://la-posta-boutique-staging.vercel.app\`.
 - Expo project: \`drich710/la-posta-boutique\`.
 - Package/bundle placeholder: \`com.laposta.boutique\`.
-- [CI run 51063034294](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51063034294) is the current source authority at **52/52 API tests**.
-- [Staging smoke run 51063034292](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51063034292) is the current staging authority.
+- [CI run 51225071005](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51225071005) is the current source authority at **52/52 API tests**.
+- [Staging smoke run 51225071022](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51225071022) is the current staging authority.
 - Migration: [run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764).
 - Backup/restore: [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
 
