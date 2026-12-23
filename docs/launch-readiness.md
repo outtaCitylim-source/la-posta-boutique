@@ -1,20 +1,21 @@
 # La Posta launch readiness
 
-## Current authoritative status — December 22, 2026
+## Current authoritative status — December 23, 2026
 
 This file is the single source of truth for the current launch decision and automated test count. Other README, checklist, runbook, and evidence files must link here rather than inventing a competing status.
 
 **Environment:** canonical staging only  
 **Active branch:** \`codex/staging-native-rebased\`  
-**Application code head:** [e38ba5e0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e38ba5e0190f5e448d996c013657f17ecfe7c006)  
-**Last tested mobile/workflow source:** [2f67def8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/2f67def82f8e182e78197ea34a05a0242f34a96c)  
+**Branch head:** [1c5bd52f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1c5bd52face8bd905a0212a1520358cd93348d33)
+**Latest CI-tested source:** [8c6b7d8c](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8c6b7d8c64eff63e3305cbf1828886f60f15c56b) (the branch-head commit after it only removes temporary EAS push triggers)  
+**Latest CI-tested mobile/workflow source:** [8c6b7d8c](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8c6b7d8c64eff63e3305cbf1828886f60f15c56b)  
 **Application hardening baseline:** [d2b9a03e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d2b9a03e13ce63c355e285686247e76bb3659c55)  
 **Canonical API:** [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)
 
 ### What is verified now
 
-- [CI run 51225071005](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51225071005) passed **52 API tests, 0 failed**, API typecheck, Expo config validation, web export, mobile validation, staging isolation/health/payment/public-storefront guards, and the visual-parity guard on source/test commit `e605281d10bf1b133ec708de9e539377b4af7038` (documentation commits follow).
-- [Staging smoke run 51225071022](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51225071022) passed against the canonical alias. It verified Postgres mode, schema-ready and durable-store-ready status, zero missing tables, 11 products, 81 units, the Turquoise Belt at 9890 cents, public reads, and protected admin routes returning 401.
+- [CI run 51232333129](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333129) passed **52 API tests, 0 failed**, API typecheck, Expo config validation, web export, mobile validation, staging isolation/health/payment/public-storefront guards, and the visual-parity guard on source/test commit `e605281d10bf1b133ec708de9e539377b4af7038` (documentation commits follow).
+- [staging smoke run 51232333065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333065) passed against the canonical alias. It verified Postgres mode, schema-ready and durable-store-ready status, zero missing tables, 11 products, 81 units, the Turquoise Belt at 9890 cents, public reads, and protected admin routes returning 401.
 - [Android run 50960529910](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960529910) built the staging release APK successfully from `e38ba5e0`. Its ARM64 emulator attempt is retained as a failed compatibility experiment; it is not device evidence.
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the staging release APK successfully on workflow head `a82d7974`, but its emulator evidence job failed. The diagnostic artifact is [17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619). It recorded guest DNS failure (`unknown host la-posta-boutique-staging.vercel.app`) and the slow software install exceeded the helper wrapper; it did not produce a valid API-connected UI pass.
 - [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) completed successfully on the corrected API 34 x86_64 software-emulated path. The APK build passed, the installed `com.laposta.boutique` package launched, and [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) records the exact `STAGING · Development build · API connected` marker, 11-product/81-unit catalog, and screenshot. This is hosted-emulator evidence, not physical-device proof.
@@ -22,6 +23,13 @@ This file is the single source of truth for the current launch decision and auto
 - [Latest Android retry run 51108484027](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51108484027) did not replace the hosted pass: the APK launched and rendered the La Posta hero, package, catalog seed, and truthful `STAGING · Development build · Seed preview` state, but the emulator repeatedly reported `unknown host la-posta-boutique-staging.vercel.app` during its network preflight. [Diagnostic artifact 17571791174](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17571791174) is retained. This is a hosted-runner DNS/network failure, not evidence of an app crash or source regression; keep [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) as the latest passing hosted API-connected evidence.
 - The immediately preceding Android candidate [run 80](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50916043835) proved the APK build but failed before app inspection because the hosted runner denied KVM access to the x86_64 image. Its sanitized diagnostics are [artifact 17488722906](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17488722906). That is a runner limitation, not Android app evidence.
 - The current staging database verification run 50664237764 passed. The backup/restore evidence is [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) with artifact 17381815926 (https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
+
+### Native build status — December 23, 2026
+
+- Android remains green at the source and hosted-emulator gates: the retained hosted API-connected evidence is [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303), with [UI evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805). Physical Android testing is still open. EAS Android remains quota-blocked and must not be retried until the quota resets or the account plan changes.
+- The latest iOS simulator attempt, [EAS run 51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093), reached Expo successfully with `EXPO_TOKEN`, used the explicit `macos-sonoma-14.6-xcode-16.1` image, and still failed in Expo's `INSTALL_PODS` phase with `spawn pod ENOENT`. [Sanitized evidence artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490) records the failure. This is an EAS builder/tool-path failure before Xcode compilation, not a La Posta API or UI test failure.
+- Physical iOS remains open for two separate reasons: Apple internal-distribution credentials are not configured, and the current EAS builder has the CocoaPods tool-path failure. The safe next route is a local Mac build after Apple Developer access and CocoaPods/Xcode are ready; cloud EAS should be manually retried only after Expo resolves the image/tool issue.
+- The mobile source still has one Expo Doctor warning to clean up before release: React Native is pinned at `0.76.5` while Expo SDK 52 expects `0.76.9`. It is not the observed cause of the `spawn pod ENOENT` failure, but it remains an engineering cleanup item.
 
 ### Decision
 
@@ -31,7 +39,7 @@ The backend and source gates are green, but release readiness still requires cur
 
 ## Authoritative automated count
 
-**52 API tests passed, 0 failed** in [CI run 51225071005](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51225071005). Use **52/52** as the current automated count.
+**52 API tests passed, 0 failed** in [CI run 51232333129](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333129). Use **52/52** as the current automated count.
 
 The same run passed typecheck, Expo config, web export, mobile validation, route/isolation guards, payment truth guards, public storefront checks, staging-target checks, and visual parity. Older counts such as 23, 29, 37, 42, and 43 are historical snapshots and do not override 52/52. The latest hosted Android validation is run 50988698303; it does not replace the physical-device gate.
 
@@ -66,3 +74,4 @@ A source CI pass, APK artifact, iOS Simulator build, hosted emulator compile, br
 - Do not activate live card payments.
 - Do not submit to Apple App Store or Google Play.
 - Do not retry Android EAS while its quota is exhausted.
+- Do not automatically retry iOS EAS while the builder reports `spawn pod ENOENT`; use the local Mac path or wait for an Expo image/tool fix.
