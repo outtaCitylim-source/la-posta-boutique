@@ -1,16 +1,9 @@
 name: La Posta EAS development build
-# Diagnostic run uses the explicit iOS image configured in apps/mobile/eas.json.
+# Manual dispatch uses the explicit iOS image configured in apps/mobile/eas.json.
 
 'on':
   workflow_dispatch:
-  push:
-    branches:
-      - codex/staging-native-rebased
-    paths:
-      - .github/workflows/eas-development.yml
-
-# A push-triggered run uses the iOS Simulator profile so Apple signing is not required.
-# Manual dispatch still honors the selected platform/profile inputs above.
+# Manual dispatch honors the selected platform/profile inputs above.
     inputs:
       platform:
         description: Build platform

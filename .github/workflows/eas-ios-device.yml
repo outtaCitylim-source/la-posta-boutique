@@ -2,12 +2,6 @@ name: La Posta iOS EAS internal development build (staging)
 
 'on':
   workflow_dispatch:
-  push:
-    branches:
-      - codex/staging-native-rebased
-    paths:
-      - .github/workflows/eas-ios-device.yml
-
 permissions:
   contents: read
 
