@@ -1,0 +1,63 @@
+name: Staging receiving evidence
+
+'on':
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type YES to run synthetic staging receiving, replay probes, and exact stock restoration
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: la-posta-staging-receiving-evidence
+  cancel-in-progress: false
+
+jobs:
+  verify-receiving:
+    name: Synthetic staging receiving and idempotency verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      STAGING_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+      STAGING_OWNER_ID: ${{ secrets.STAGING_OWNER_ID }}
+      STAGING_OWNER_PIN: ${{ secrets.STAGING_OWNER_PIN }}
+      STAGING_WRITE_CONFIRMATION: ${{ inputs.confirm }}
+    steps:
+      - name: Check out canonical staging source
+        uses: actions/checkout@v5
+        with:
+          ref: codex/staging-native-rebased
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Guard staging-only write scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$STAGING_API_BASE_URL" = "https://la-posta-boutique-staging.vercel.app"
+          test -n "$STAGING_OWNER_ID"
+          test -n "$STAGING_OWNER_PIN"
+          test "$STAGING_WRITE_CONFIRMATION" = "YES"
+          echo "Authorized target: canonical La Posta staging only"
+          echo "Owner PIN is present and will not be printed."
+
+      - name: Run receiving probe and restore baseline stock
+        run: node scripts/verify-staging-receiving.mjs | tee staging-receiving-evidence.json
+
+      - name: Upload sanitized receiving evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-receiving-evidence-${{ github.run_id }}
+          path: staging-receiving-evidence.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+# This workflow writes only synthetic quantities to canonical staging and restores them.
+# It never targets production and never uses payment-provider credentials.
