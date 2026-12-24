@@ -43,7 +43,7 @@ const webTokens = [
   ["web muted", "#b3a1ab", /--muted:\s*#b3a1ab\s*;/i],
   ["web grey", "#b8aeb4", /--grey:\s*#b8aeb4\s*;/i],
   ["web blush", "#fdeef2", /--blush:\s*#fdeef2\s*;/i],
-  ["web black ground", "#0a0a0c", /--cream:\s*#0a0a0c\s*;/i],
+  ["web black ground", "#0a0a0c", /--(?:bg|cream):\s*#0a0a0c\s*;/i],
   ["web card", "#1d161d", /--card:\s*#1d161d\s*;/i],
   ["web panel", "#171217", /--panel:\s*#171217\s*;/i],
   ["web line", "#3a3038", /--line:\s*#3a3038\s*;/i],
