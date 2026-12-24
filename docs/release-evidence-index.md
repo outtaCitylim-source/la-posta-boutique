@@ -1,46 +1,32 @@
-# La Posta Release Evidence Index
+# La Posta release evidence index
 
-**Current snapshot:** December 15, 2026  
+**Current snapshot:** December 24, 2026  
 **Environment:** canonical staging only  
-**Decision:** **NO-GO** for public release and internal Dana pilot until the open gates below are closed.
+**Decision:** **NO-GO** for public release and Dana's internal pilot until the open gates in [launch-readiness.md](launch-readiness.md) close.
 
-Use [docs/launch-readiness.md](launch-readiness.md) as the single authority for the current decision and automated test count. This index links the current evidence and intentionally does not promote historical artifacts into current-code proof.
+Use [docs/launch-readiness.md](launch-readiness.md) as the only current authority for launch status and automated test count. This index intentionally separates current evidence from historical artifacts.
 
 ## Current evidence
 
 | Area | Evidence | Status |
 |---|---|---|
-| API/source CI | [Authority run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150); latest post-hardening validation [49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150) | PASS: 43/43 API tests, typecheck, route/isolation guards, Expo config, web export, and mobile validation |
-| Canonical staging smoke | [Authority smoke 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719); latest smoke [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) | PASS: Postgres health, 11 products, 81 units, public reads, protected admin routes |
-| Live durable storage | [Canonical health endpoint](https://la-posta-boutique-staging.vercel.app/api/v1/health) | PASS: Postgres/schema/durable-store ready, zero missing tables |
-| Inventory migration | [Protected run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) | PASS: additive inventory-sync migration applied without reseeding; two reference columns and two indexes verified |
-| Backup and restore | [Run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531), [artifact 16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339) | PASS: source and restored databases passed schema and approved-seed invariants |
-| Android current-code APK | [Android local workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) | OPEN: no current run on the canonical branch; older APK/EAS artifacts are historical packaging evidence only |
-| Android EAS quota | [Quota-blocked attempt 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) | BLOCKED by Expo Free-plan Android quota until January 1, 2027; do not keep retrying EAS Android |
-| Android emulator evidence | [Android emulator workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml) | OPEN: no current run; physical-device evidence remains separate |
-| iOS Simulator | [Expo build bc0f1b10](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/bc0f1b10-5298-4d3d-a92f-84798e015190) | PASS: simulator only |
-| Physical iOS/iPadOS build | [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) | OPEN: Apple Developer membership, device registration, signing credentials, and ios/development build are required |
-| Guarded cash/check/photo evidence | [Write workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml) and [photo workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml) | OPEN: no current run; synthetic owner secrets and explicit YES are required |
-| Physical-device milestone | [Device checklist](device-test-checklist.md) | OPEN: Android, iPhone, iPad, and Mac evidence not recorded |
-| Dana business data/pilot | [Internal pilot matrix](internal-pilot-readiness.md) | OPEN: prices, photos, policies, launch answers, staff/PIN setup, and Dana approval |
-| Payment/store release | [Launch readiness](launch-readiness.md) | OPEN: provider test-mode matrix, final metadata, signing, and release approval |
+| API and source CI | [CI run 51476289011](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476289011) | **PASS** — 52/52 API tests, typecheck, Expo config, web export, mobile validation, isolation/health/payment/public-storefront guards, visual parity |
+| Canonical staging smoke | [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) | **PASS** — Postgres/schema/durable store ready, 11 products, 81 units, public reads, protected admin routes |
+| Live durable storage | [Canonical health](https://la-posta-boutique-staging.vercel.app/api/v1/health) | **PASS** — zero missing tables and approved seed invariants |
+| Inventory migration | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) | **PASS** — additive migration applied without reseeding |
+| Backup and restore | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) | **PASS** — source and restored schema/invariants verified |
+| Latest Android hosted revalidation | [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) | **PASS** — retry job [157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) passed; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the API-connected staging marker and screenshot, and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained |
+| Latest Android retry diagnostics | [run 51108484027](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51108484027), [artifact 17571791174](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17571791174) | **DIAGNOSTIC** — the app launched and rendered the seed preview, but hosted-emulator DNS could not resolve the staging host; not a source crash and not a replacement for the passing hosted record |
+| Previous Android hosted emulator | [Run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850), [artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) | **FAILURE** — guest DNS failed and slow software install exceeded the helper wrapper |
+| Prior hosted Android diagnostic | [Run 50832827400](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50832827400), [artifact 17452249579](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17452249579) | **HISTORICAL FAILURE** — macOS hosted emulator network path did not reach staging |
+| Responsive storefront visual guard | [Visual evidence run 51225071007](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51225071007), [artifact 17617677161](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17617677161) | **PASS** — Chromium desktop/tablet/phone capture; not physical-device proof |
+| iOS Simulator | [Existing Expo build](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd) | **PASS** — simulator only |
+| Physical iOS/iPadOS | [iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) | **OPEN** — Apple Developer access, registration, credentials, build, and device evidence |
+| Guarded write/photo evidence | [Write workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml), [photo workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml) | **OPEN** — requires synthetic secrets and explicit YES |
+| Physical-device milestone | [Device checklist](device-test-checklist.md) | **OPEN** — Android, iPhone, iPad, and Mac records not complete |
+| Dana business data and pilot | [Internal pilot matrix](internal-pilot-readiness.md) | **OPEN** — Dana-owned inputs and approval required |
+| Payment and store release | [Launch readiness](launch-readiness.md) | **OPEN** — separate authorization and release approval required |
 
 ## Historical evidence
 
-Earlier dated snapshots, including the Dec. 10 native-build and emulator artifacts, remain useful evidence of prior packaging attempts. They do not prove that the current canonical branch has a current APK, physical iOS build, emulator result, or device test. Historical snapshots remain in their dated files and are not deleted.
-
-## Required evidence record
-
-For every closed gate, retain:
-
-- Workflow or build URL.
-- Run/build ID.
-- Commit or branch.
-- Artifact URL.
-- Platform/profile.
-- Device model and OS when applicable.
-- Tester and timestamp.
-- Sanitized pass/fail output.
-- Confirmation that production and stores were untouched.
-
-Never retain a database dump, token, PIN, Apple private key, certificate, private UDID record, or payment credential in the evidence artifact.
+Older reports and workflow artifacts remain useful for chronology and troubleshooting. They do not override the current CI 51476289011, staging smoke 51476288951, or hosted Android run 50988698303. The old hosted Android failures remain historical. Run 50972214418 remains a prior passing hosted-emulator record; run 50988698303 is the latest passing revalidation in this snapshot. Neither substitutes for physical-device evidence.

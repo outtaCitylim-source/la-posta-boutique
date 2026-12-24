@@ -4,7 +4,7 @@ name: La Posta staging database verification
   workflow_dispatch:
   push:
     branches:
-      - codex/staging-native-final
+      - codex/staging-native-rebased
     paths:
       - .github/workflows/staging-db-verify.yml
       - db/schema.sql
@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: codex/staging-native-final
+          ref: codex/staging-native-rebased
 
       - name: Require explicit staging-only inputs
         run: |

@@ -50,12 +50,35 @@ for (const stale of [
   }
 }
 
-for (const required of [
-  "49478899697",
-  "49478620531",
-  "16851320339",
-]) {
-  if (!authority.includes(required)) throw new Error(`launch-readiness.md is missing current evidence ${required}`);
+const alignedWorkflowPaths = [
+  ".github/workflows/android-emulator-smoke.yml",
+  ".github/workflows/android-local-development.yml",
+  ".github/workflows/eas-android-nonblocking.yml",
+  ".github/workflows/eas-android-retry.yml",
+  ".github/workflows/eas-development.yml",
+  ".github/workflows/eas-ios-device.yml",
+  ".github/workflows/staging-backup-restore.yml",
+  ".github/workflows/staging-db-verify.yml",
+  ".github/workflows/staging-photo-evidence.yml",
+  ".github/workflows/staging-smoke.yml",
+  ".github/workflows/staging-write-evidence.yml",
+];
+for (const path of alignedWorkflowPaths) {
+  const content = read(path);
+  if (content.includes("codex/staging-native-final")) {
+    throw new Error(`${path} still points at the untouched staging-native-final branch`);
+  }
+  if (!content.includes("codex/staging-native-rebased")) {
+    throw new Error(`${path} is missing the active staging-native-rebased branch`);
+  }
+  if (/^[ \t]*-[ \t]*codex\/staging-native-rebased[ \t]*\r?\n[ \t]*-[ \t]*codex\/staging-native-rebased/m.test(content)) {
+    throw new Error(`${path} lists the active staging branch more than once`);
+  }
 }
 
-console.log(`LAUNCH_DOCS_PASSED: authoritative=${testCount}/${testCount}, ci=${ci.id}, smoke=${smoke.id}, migration=49478899697, backup=49478620531`);
+const migrationMatch = authority.match(/staging database verification run (\d+)/);
+const backupMatch = authority.match(/backup\/restore evidence is \[run (\d+)\][^\n]*artifact (\d+)/);
+if (!migrationMatch) throw new Error("launch-readiness.md is missing current migration evidence");
+if (!backupMatch) throw new Error("launch-readiness.md is missing current backup/restore evidence");
+
+console.log(`LAUNCH_DOCS_PASSED: authoritative=${testCount}/${testCount}, ci=${ci.id}, smoke=${smoke.id}, migration=${migrationMatch[1]}, backup=${backupMatch[1]}, artifact=${backupMatch[2]}`);

@@ -10,11 +10,11 @@ name: La Posta guarded staging write and photo evidence
       confirmation:
         description: Type YES to authorize the synthetic staging evidence run
         required: true
-        default: NO
+        default: "NO"
         type: choice
         options:
-          - NO
-          - YES
+          - "NO"
+          - "YES"
 
 permissions:
   contents: read
@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: codex/staging-native-final
+          ref: codex/staging-native-rebased
 
       - uses: actions/setup-node@v5
         with:

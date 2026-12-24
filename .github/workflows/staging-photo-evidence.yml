@@ -25,7 +25,7 @@ jobs:
       - name: Check out staging branch
         uses: actions/checkout@v5
         with:
-          ref: codex/staging-native-final
+          ref: codex/staging-native-rebased
 
       - name: Set up Node
         uses: actions/setup-node@v5

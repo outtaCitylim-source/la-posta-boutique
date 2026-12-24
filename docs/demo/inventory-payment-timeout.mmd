@@ -1,0 +1,24 @@
+flowchart LR
+  A[Read current state] --> B{Inventory change?}
+  B -- Receive --> C[POST /inventory/receive\nproductId, qty, reason]
+  B -- Adjust --> D[POST /inventory/adjust\nqtyDelta, kind, reason]
+  C --> E[GET /inventory/movements\nnewest first]
+  D --> E
+  E --> F[Compare balanceAfter\nwith catalog stock]
+  F --> G{Gateway involved?}
+  G -- No --> H[Continue cash/check rules]
+  G -- Yes --> I{Timeout or unknown result?}
+  I -- No --> J[Use confirmed provider state]
+  I -- Yes --> K[Do not retry\nor promise outcome]
+  K --> L[Check order/payment record\nand provider dashboard]
+  L --> M[Owner reconciles\nbefore retry]
+  H --> N[Record IDs, time, evidence]
+  J --> N
+  M --> N
+
+  classDef safe fill:#073b3a,stroke:#35d0ba,color:#fff;
+  classDef action fill:#5c1230,stroke:#ff2b83,color:#fff;
+  classDef warn fill:#4a2b00,stroke:#ffbd4a,color:#fff;
+  class A,C,D,E,F,H,J,N safe;
+  class B,G,I action;
+  class K,L,M warn;

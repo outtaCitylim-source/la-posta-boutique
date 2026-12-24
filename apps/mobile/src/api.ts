@@ -9,11 +9,14 @@ import { createReceiptCoordinator, normalizeStaffId, validateReceiptResponse } f
 import type { PendingReceipt } from './receipt';
 export type { PendingReceipt } from './receipt';
 
-export const API_BASE_URL: string =
-  (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').replace(/\/$/, '');
+import { API_BASE_URL } from './runtimeConfig';
+export { API_BASE_URL } from './runtimeConfig';
 
 const TOKEN_KEY = 'laposta.staffToken';
 const SESSION_KEY = 'laposta.staffSession';
+
+// Bound network waits so a disconnected device can enter the safe offline-sale path.
+const REQUEST_TIMEOUT_MS = 15_000;
 
 // ---------------------------------------------------------------- types ---
 
@@ -351,8 +354,37 @@ function asRecord(value: unknown): Record<string, unknown> {
     : {};
 }
 
+function apiErrorMessage(value: unknown, status: number): string {
+  const raw = asRecord(value);
+  if (typeof raw.message === 'string' && raw.message.length > 0) return raw.message;
+  const nested = asRecord(raw.error);
+  if (typeof nested.message === 'string' && nested.message.length > 0) return nested.message;
+  return `Request failed (${status})`;
+}
+
 function stringOrNull(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+function normalizeProduct(value: unknown): Product {
+  const raw = asRecord(value);
+  const numericPrice =
+    raw.priceCents === null || raw.priceCents === undefined ? null : Number(raw.priceCents);
+  const numericStock = Number(raw.stock);
+  return {
+    id: Number(raw.id),
+    name: typeof raw.name === 'string' ? raw.name : '',
+    category: typeof raw.category === 'string' ? raw.category : '',
+    sizes: Array.isArray(raw.sizes)
+      ? raw.sizes.filter((size): size is string => typeof size === 'string')
+      : [],
+    priceCents: numericPrice !== null && Number.isFinite(numericPrice) ? numericPrice : null,
+    stock: Number.isFinite(numericStock) ? numericStock : 0,
+    imageKey: stringOrNull(raw.imageKey),
+    imageUrl: stringOrNull(raw.imageUrl),
+    description: stringOrNull(raw.description),
+    hidden: raw.hidden === true,
+  };
 }
 
 function normalizeStaffPlace(value: unknown): StaffPlace {
@@ -491,14 +523,22 @@ export class ApiClient {
       headers.Authorization = `Bearer ${this.token}`;
     }
     let res: Response;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
       res = await fetch(`${API_BASE_URL}/api/v1${path}`, {
         method: options.method ?? 'GET',
         headers,
         body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+        signal: controller.signal,
       });
     } catch (e) {
+      if (controller.signal.aborted) {
+        throw new ApiError(0, 'The request timed out. Check your connection and try again.');
+      }
       throw new ApiError(0, e instanceof Error ? e.message : 'Network error');
+    } finally {
+      clearTimeout(timeout);
     }
     const text = await res.text();
     let data: unknown = null;
@@ -510,13 +550,7 @@ export class ApiClient {
       }
     }
     if (!res.ok) {
-      const message =
-        data && typeof data === 'object' && 'error' in data &&
-        data.error && typeof data.error === 'object' &&
-        'message' in data.error && typeof data.error.message === 'string'
-          ? data.error.message
-          : `Request failed (${res.status})`;
-      throw new ApiError(res.status, message);
+      throw new ApiError(res.status, apiErrorMessage(data, res.status));
     }
     return data as T;
   }
@@ -564,24 +598,32 @@ export class ApiClient {
   async getProducts(): Promise<Product[]> {
     const data = await this.request<{ products: Product[] }>('/catalog', { auth: false });
     if (!Array.isArray(data?.products)) throw new ApiError(0, 'The catalog response was invalid.');
-    return data.products;
+    return data.products.map(normalizeProduct);
   }
   async getAdminProducts(): Promise<Product[]> {
-    const data = await this.request<{ products: Product[] }>('/products');
-    return data.products;
+    const data = await this.request<{ products: unknown[] }>('/products');
+    return data.products.map(normalizeProduct);
   }
   async saveProduct(product: Partial<Product> & { id?: number | null }): Promise<Product> {
     const data = await this.request<{ product: Product }>('/products', { method: 'POST', body: product });
-    return data.product;
+    return normalizeProduct(data.product);
   }
   deleteProduct(id: number): Promise<void> {
     return this.request(`/products/${id}`, { method: 'DELETE' });
   }
   async setProductPhoto(id: number, imageKey: string): Promise<{ product: Product }> {
-    return this.request('/products/' + id + '/photo', { method: 'POST', body: { imageKey } });
+    const data = await this.request<{ product: unknown }>(
+      '/products/' + id + '/photo',
+      { method: 'POST', body: { imageKey } },
+    );
+    return { product: normalizeProduct(data.product) };
   }
   async removeProductPhoto(id: number): Promise<{ product: Product }> {
-    return this.request('/products/' + id + '/photo', { method: 'DELETE' });
+    const data = await this.request<{ product: unknown }>(
+      '/products/' + id + '/photo',
+      { method: 'DELETE' },
+    );
+    return { product: normalizeProduct(data.product) };
   }
   async receiveInventory(receipt: PendingReceipt): Promise<{ movement: InventoryMovement; balanceAfter: number; duplicate: boolean }> {
     const { productId, qty, reason, clientRef } = receipt;

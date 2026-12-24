@@ -1,0 +1,20 @@
+flowchart LR
+  A[Customer requests shipping] --> B[Create order\nfulfillment = shipping]
+  B --> C[Stock hold written\nstatus = new]
+  C --> D[Confirm customer\nitem, size, address in approved process]
+  D --> E[Mark preparing]
+  E --> F[Pack item and verify label]
+  F --> G{Shipping action visible?}
+  G -- Yes --> H[Mark shipped]
+  G -- No --> I[Pause and escalate\nDo not invent a status]
+  H --> J[Record order ID\nstatus and evidence]
+  J --> K[Customer notification\nthrough approved channel]
+  C --> L[Cancel if needed]
+  L --> M[Hold release restores stock]
+
+  classDef safe fill:#073b3a,stroke:#35d0ba,color:#fff;
+  classDef action fill:#5c1230,stroke:#ff2b83,color:#fff;
+  classDef warn fill:#4a2b00,stroke:#ffbd4a,color:#fff;
+  class A,B,C,D,E,F,H,J,K,L,M safe;
+  class G action;
+  class I warn;

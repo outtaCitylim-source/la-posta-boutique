@@ -1,15 +1,14 @@
-name: Temporary La Posta iOS EAS device build
+name: La Posta iOS EAS internal development build (staging)
 
 'on':
   workflow_dispatch:
-
 permissions:
   contents: read
 
 jobs:
   build:
     name: iOS EAS internal development build (staging)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     defaults:
       run:
@@ -21,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: codex/staging-native-final
+          ref: codex/staging-native-rebased
 
       - uses: actions/setup-node@v5
         with:
@@ -105,6 +104,24 @@ jobs:
           echo "EAS iOS build did not finish within the workflow polling window."
           exit 1
 
+      - name: Publish EAS build link
+        if: ${{ always() }}
+        env:
+          BUILD_ID: ${{ steps.start.outputs.build_id }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## La Posta iOS development build"
+            echo "- Environment: staging"
+            echo "- Branch: codex/staging-native-rebased"
+            echo "- Profile: development"
+            if [ -n "${BUILD_ID:-}" ]; then
+              echo "- EAS build: https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/$BUILD_ID"
+            else
+              echo "- EAS build: not created"
+            fi
+            echo "- App-store submission: disabled"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Download finished iOS development artifact
         env:
           BUILD_ID: ${{ steps.start.outputs.build_id }}
