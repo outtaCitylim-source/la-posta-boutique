@@ -120,7 +120,12 @@ export default function Catalog() {
 
       {/* Staff entry — slim link only, never a tab or chooser */}
       {!staff && (
-        <TouchableOpacity onPress={() => navigate({ name: 'login' })} style={{ alignSelf: 'center', paddingVertical: 6 }}>
+        <TouchableOpacity
+          onPress={() => navigate({ name: 'login' })}
+          accessibilityRole="link"
+          accessibilityLabel="Staff sign-in"
+          style={{ alignSelf: 'center', paddingVertical: 6 }}
+        >
           <Text style={{ fontSize: 14, color: colors.muted, textDecorationLine: 'underline' }}>
             I work here — Staff sign-in
           </Text>
@@ -140,6 +145,9 @@ export default function Catalog() {
           <TouchableOpacity
             key={c}
             onPress={() => setCategory(c)}
+            accessibilityRole="button"
+            accessibilityLabel={`Filter catalog by ${c}`}
+            accessibilityState={{ selected: category === c }}
             style={[
               s.pill,
               { backgroundColor: colors.dark, borderColor: colors.white, borderWidth: 2 },
@@ -168,7 +176,12 @@ export default function Catalog() {
         />
       )}
 
-      <TouchableOpacity onPress={() => void refreshCatalog()} style={{ alignSelf: 'center', paddingVertical: 8 }}>
+      <TouchableOpacity
+        onPress={() => void refreshCatalog()}
+        accessibilityRole="button"
+        accessibilityLabel={usingSeedFallback ? 'Retry live catalog' : 'Refresh catalog'}
+        style={{ alignSelf: 'center', paddingVertical: 8 }}
+      >
         <Text style={{ color: colors.tealBright, fontWeight: '600' }}>
           {usingSeedFallback ? 'Retry live catalog' : 'Refresh catalog'}
         </Text>
@@ -194,6 +207,9 @@ export default function Catalog() {
                   <TouchableOpacity
                     key={name}
                     disabled={!p}
+                    accessibilityRole="button"
+                    accessibilityLabel={p ? `View ${name}` : `${name}, not in catalog`}
+                    accessibilityState={{ disabled: !p }}
                     onPress={() => p && navigate({ name: 'product', productId: p.id })}
                   >
                     <Text style={{ fontSize: 15, color: p ? colors.pinkSoft : colors.muted, paddingVertical: 3 }}>
@@ -253,9 +269,13 @@ function ProductCard({ product, contentWidth }: { product: Product; contentWidth
   const { navigate } = useApp();
   const imageHeight = contentWidth >= 900 ? 210 : contentWidth >= 560 ? 180 : 150;
   const lowStock = product.stock >= 1 && product.stock <= 3;
+  const accessibilitySummary = `${product.name}, ${product.category}, ${product.stock > 0 ? String(product.stock) + ' available' : 'sold out'}`;
   return (
     <TouchableOpacity
       onPress={() => navigate({ name: 'product', productId: product.id })}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilitySummary}
+      accessibilityHint="Opens product details"
       style={{
         flex: 1,
         backgroundColor: colors.blush,
@@ -270,6 +290,7 @@ function ProductCard({ product, contentWidth }: { product: Product; contentWidth
       {product.imageUrl ? (
         <Image
           source={{ uri: product.imageUrl }}
+          accessibilityLabel={`${product.name} photo`}
           style={{ width: '100%', height: imageHeight, backgroundColor: colors.blush }}
           resizeMode="cover"
         />
