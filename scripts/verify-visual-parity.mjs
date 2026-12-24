@@ -91,6 +91,7 @@ const webRequirements = [
   ["web reservation card", webSource.includes("Reserve. Pick up. Make it yours.")],
   ["web responsive catalog grid", webSource.includes("grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));")],
   ["web staging banner", webSource.includes('<div class="staging-bar">')],
+  ["web live catalog hero art", webSource.includes('id="hero-art"') && webSource.includes('id="hero-art-image"') && webSource.includes('var featured = products.find')],
 ];
 
 for (const [label, passed] of webRequirements) {
