@@ -144,6 +144,18 @@ describe("catalog (seed truth)", () => {
     assert.equal(business.phone, "(806) 495-2648");
   });
 
+  test("public looks omit hidden products", async () => {
+    const { call, ownerToken } = await setup();
+    const hidden = await call("POST", "/products", { id: 8, hidden: true }, ownerToken);
+    assert.equal(hidden.status, 200);
+
+    const res = await call("GET", "/looks");
+    assert.equal(res.status, 200);
+    const looks = (res.body as { looks: { products: { id: number }[] }[] }).looks;
+    const rodeoNight = looks.find((look) => look.products.some((product) => product.id === 8));
+    assert.equal(rodeoNight, undefined);
+  });
+
   test("health reports business 1 in memory mode", async () => {
     const { call } = await setup();
     const res = await call("GET", "/health");
