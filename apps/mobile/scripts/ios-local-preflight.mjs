@@ -10,8 +10,10 @@ const fail = (message) => {
   process.exit(1);
 };
 
-const apiBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL || "";
-const environment = process.env.EXPO_PUBLIC_ENVIRONMENT || "";
+const apiBaseUrl =
+  process.env.EXPO_PUBLIC_API_BASE_URL || (configOnly ? STAGING_API : "");
+const environment =
+  process.env.EXPO_PUBLIC_ENVIRONMENT || (configOnly ? "staging" : "");
 
 if (apiBaseUrl !== STAGING_API) {
   fail(`EXPO_PUBLIC_API_BASE_URL must be ${STAGING_API}; refusing a non-staging build.`);
