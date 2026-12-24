@@ -2,11 +2,12 @@
 
 This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is the authoritative current status and test count. It records gates; it does not authorize production writes, live cards, or store submission.
 
-## Current candidate — December 23, 2026
+## Current candidate — December 24, 2026
 
-- Branch: `main`; application code candidate [1c5bd52f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1c5bd52face8bd905a0212a1520358cd93348d33); last tested mobile/workflow source [2f67def8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/2f67def82f8e182e78197ea34a05a0242f34a96c).
-- [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
-- [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
+- Branch: `main`; current source [6347147d](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6347147d255d582866e6a494e2754cab4326a880).
+- [CI run 51484698520](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51484698520) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity on current `main`.
+- [Staging smoke run 51483043135](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51483043135) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
+- [Database verification run 51483043153](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51483043153) and [backup/restore run 51483043118](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51483043118) passed on the canonical staging environment.
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the current staging release APK successfully; build job [157341670912](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157341670912) passed.
 - Hosted Android emulator job [157344873736](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157344873736) failed with guest DNS resolution and slow-install timeout; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained. It is not a UI pass.
 - Corrected Android revalidation [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) completed successfully with the expanded DNS/network and timeout settings. [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) contains the passing hosted UI evidence.
@@ -18,7 +19,7 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 - [x] API/source CI, typecheck, Expo config, web export, mobile validation, route guards, and visual parity.
 - [x] Canonical staging health, durable Postgres, approved seed, public reads, and protected admin guards.
-- [x] Inventory migration and retained backup/restore evidence. Re-run backup/restore after a later schema or seed change.
+- [x] Inventory migration and retained backup/restore evidence: [database run 51483043153](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51483043153), [backup/restore run 51483043118](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51483043118). Re-run backup/restore after a later schema or seed change.
 - [x] Current-source Android release APK packaging.
 - [x] Latest hosted Android emulator terminal evidence for Android [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); [retry job 157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) verified the API-connected marker and [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277).
 - [ ] Physical Android installation and business-flow evidence.
