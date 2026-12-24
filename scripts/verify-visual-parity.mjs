@@ -46,7 +46,7 @@ for (const [label, value, pattern] of webTokens) {
 }
 
 const nativeRequirements = [
-  ["native light catalog surface", mobileSource.includes("backgroundColor: colors.background") && mobileSource.includes("Customer-facing storefront header")],
+  ["native light catalog surface", mobileSource.includes("Customer-facing storefront header") && mobileTheme.includes("backgroundColor: colors.background")],
   ["native La Posta wordmark", mobileSource.includes(">La Posta</Text>")],
   ["native Boutique lockup", mobileSource.includes(">BOUTIQUE</Text>")],
   ["native quote and address block", mobileSource.includes("In order to be irreplaceable one must be different.") && mobileSource.includes("8.2K followers")],
@@ -80,7 +80,7 @@ const webRequirements = [
   ["web responsive catalog grid", webSource.includes("grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));")],
   ["web staging marker", webSource.includes("Staging storefront")],
   ["web live catalog hero art", webSource.includes('id="hero-art"') && webSource.includes('id="hero-art-image"') && webSource.includes("var featured = products.find")],
-  ["web photo placeholder", webSource.includes('class="product-placeholder"') && webSource.includes("photo pending")],
+  ["web photo placeholder", webSource.includes('class="product-placeholder"') && webSource.includes("no photo yet")],
 ];
 
 for (const [label, passed] of webRequirements) {
