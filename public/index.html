@@ -3,31 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#c9185b">
+  <meta name="theme-color" content="#0a0a0c">
   <meta name="description" content="La Posta Boutique — shop the catalog, reserve an item, and pay in store in Post, Texas.">
   <title>La Posta Boutique | Post, Texas</title>
   <style>
     :root {
-      --pink: #c9185b;
-      --pink-dark: #8d1042;
-      --ink: #20131a;
-      --muted: #715e68;
-      --blush: #fff1f6;
-      --cream: #fffaf7;
+      --pink: #e91e63;
+      --pink-dark: #c2185b;
+      --hot: #ff2e7e;
+      --pink-soft: #ff7eb0;
+      --ink: #141114;
+      --ink-soft: #5c4f56;
+      --muted: #b3a1ab;
+      --grey: #b8aeb4;
+      --blush: #fdeef2;
+      --bg: #0a0a0c;
       --white: #ffffff;
-      --line: #ead8e0;
-      --teal: #0c726e;
+      --card: #1d161d;
+      --panel: #171217;
+      --line: #3a3038;
+      --teal: #0b7c6e;
+      --teal-dark: #095c51;
+      --teal-bright: #43e0cb;
       --gold: #bd7c18;
-      --danger: #a32635;
-      --shadow: 0 22px 60px rgba(72, 16, 42, .12);
+      --danger: #f28b82;
+      --shadow: 0 22px 60px rgba(0, 0, 0, .45);
       --radius: 24px;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      color: var(--ink);
-      background: var(--cream);
+      color: var(--white);
+      background: var(--bg);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.5;
     }
@@ -53,12 +61,12 @@
       justify-content: space-between;
       gap: 20px;
       padding: 18px clamp(20px, 5vw, 76px);
-      background: rgba(255, 250, 247, .92);
-      border-bottom: 1px solid rgba(234, 216, 224, .9);
+      background: rgba(10, 10, 12, .92);
+      border-bottom: 1px solid var(--line);
       backdrop-filter: blur(16px);
     }
     .brand {
-      color: var(--pink-dark);
+      color: var(--white);
       text-decoration: none;
       font-family: Georgia, "Times New Roman", serif;
       font-size: clamp(28px, 3vw, 40px);
@@ -86,13 +94,13 @@
     }
     .nav a {
       padding: 9px 12px;
-      color: var(--pink-dark);
+      color: var(--white);
       border-radius: 999px;
       font-size: 13px;
       font-weight: 800;
       text-decoration: none;
     }
-    .nav a:hover, .nav a:focus-visible { background: var(--blush); }
+    .nav a:hover, .nav a:focus-visible { background: var(--pink); color: var(--white); }
     .hero {
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr);
@@ -102,12 +110,13 @@
       padding: clamp(56px, 9vw, 120px) clamp(20px, 7vw, 110px);
       color: var(--white);
       background:
-        radial-gradient(circle at 80% 15%, rgba(255, 255, 255, .24), transparent 30%),
-        linear-gradient(135deg, #8d1042 0%, #c9185b 54%, #ed6b95 100%);
+        radial-gradient(circle at 80% 15%, rgba(67, 224, 203, .16), transparent 30%),
+        linear-gradient(135deg, #0a0a0c 0%, #141114 100%);
+      border-bottom: 3px solid var(--teal-bright);
     }
     .eyebrow {
       margin: 0 0 16px;
-      color: #ffd3e2;
+      color: var(--pink-soft);
       font-size: 12px;
       font-weight: 900;
       letter-spacing: .2em;
@@ -124,7 +133,7 @@
     }
     .hero-copy {
       max-width: 700px;
-      color: #fff3f7;
+      color: var(--grey);
       font-size: clamp(18px, 2vw, 24px);
     }
     .button-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
@@ -141,37 +150,37 @@
       transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
     }
     .button:hover { transform: translateY(-2px); }
-    .button-primary { color: var(--pink-dark); background: var(--white); box-shadow: 0 14px 28px rgba(40, 4, 20, .16); }
+    .button-primary { color: var(--white); background: var(--hot); box-shadow: 0 14px 28px rgba(255, 46, 126, .28); }
     .button-dark { color: var(--white); background: var(--ink); }
     .button-pink { color: var(--white); background: var(--pink); }
-    .button-soft { color: var(--pink-dark); background: var(--blush); }
+    .button-soft { color: var(--white); background: transparent; border: 2px solid var(--white); }
     .button:disabled { cursor: not-allowed; opacity: .5; transform: none; }
     .hero-card {
       padding: 30px;
       color: var(--ink);
-      background: rgba(255, 255, 255, .95);
-      border: 1px solid rgba(255, 255, 255, .75);
+      background: var(--blush);
+      border: 1px solid var(--pink-soft);
       border-radius: 30px;
       box-shadow: var(--shadow);
     }
     .hero-card h2 { margin-bottom: 10px; font-family: Georgia, "Times New Roman", serif; font-size: 30px; }
-    .hero-card p { color: var(--muted); }
+    .hero-card p { color: var(--ink-soft); }
     .hero-stat {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-top: 22px;
     }
-    .stat { padding: 15px; background: var(--blush); border-radius: 16px; }
+    .stat { padding: 15px; background: var(--white); border-radius: 16px; }
     .stat strong { display: block; color: var(--pink-dark); font-size: 24px; }
-    .stat span { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .stat span { color: var(--ink-soft); font-size: 12px; font-weight: 700; }
     main { overflow: hidden; }
     .section {
       max-width: 1320px;
       margin: 0 auto;
       padding: clamp(58px, 8vw, 110px) clamp(20px, 5vw, 72px);
     }
-    .section-kicker { margin-bottom: 10px; color: var(--pink); font-size: 12px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
+    .section-kicker { margin-bottom: 10px; color: var(--pink-soft); font-size: 12px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
     .section-title { max-width: 850px; margin-bottom: 14px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px, 5vw, 68px); letter-spacing: -.06em; line-height: .96; }
     .section-intro { max-width: 700px; color: var(--muted); font-size: 17px; }
     .status-line { min-height: 24px; margin: 20px 0; color: var(--muted); font-size: 14px; font-weight: 700; }
@@ -186,10 +195,11 @@
       flex-direction: column;
       min-width: 0;
       overflow: hidden;
-      background: var(--white);
-      border: 1px solid var(--line);
+      color: var(--ink);
+      background: var(--blush);
+      border: 1px solid var(--pink-soft);
       border-radius: var(--radius);
-      box-shadow: 0 10px 28px rgba(72, 16, 42, .05);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
     }
     .product-image {
       display: grid;
@@ -205,46 +215,47 @@
     .product-content { display: flex; flex: 1; flex-direction: column; padding: 18px; }
     .product-category { margin-bottom: 5px; color: var(--pink); font-size: 11px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
     .product-name { margin-bottom: 8px; font-family: Georgia, "Times New Roman", serif; font-size: 26px; line-height: 1; }
-    .product-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 16px; color: var(--muted); font-size: 13px; }
+    .product-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 16px; color: var(--ink-soft); font-size: 13px; }
     .product-price { margin-bottom: 16px; color: var(--pink-dark); font-size: 21px; font-weight: 900; }
-    .price-muted { color: var(--gold); font-size: 16px; }
+    .price-muted { color: var(--pink-dark); font-size: 16px; }
     .product-content .button { width: 100%; margin-top: auto; }
+    .product-content .button-soft { color: var(--pink-dark); background: transparent; border: 2px solid var(--pink-dark); }
     .look-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 18px;
       margin-top: 28px;
     }
-    .look-card { padding: 24px; background: var(--ink); border-radius: var(--radius); color: var(--white); }
-    .look-card h3 { margin-bottom: 12px; color: #ffd3e2; font-family: Georgia, "Times New Roman", serif; font-size: 28px; }
-    .look-card p { margin-bottom: 0; color: #ead8e0; }
+    .look-card { padding: 24px; background: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); color: var(--white); }
+    .look-card h3 { margin-bottom: 12px; color: var(--pink-soft); font-family: Georgia, "Times New Roman", serif; font-size: 28px; }
+    .look-card p { margin-bottom: 0; color: var(--grey); }
     .split {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 24px;
       align-items: stretch;
     }
-    .panel { padding: clamp(24px, 4vw, 46px); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .panel { padding: clamp(24px, 4vw, 46px); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
     .panel-pink { color: var(--white); background: var(--pink-dark); border: 0; }
     .panel h2 { margin-bottom: 12px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px, 4vw, 48px); line-height: 1; }
     .panel p { color: var(--muted); }
     .panel-pink p { color: #ffe7ef; }
     .form-grid { display: grid; gap: 12px; }
-    label { display: grid; gap: 6px; color: var(--pink-dark); font-size: 13px; font-weight: 900; }
+    label { display: grid; gap: 6px; color: var(--pink-soft); font-size: 13px; font-weight: 900; }
     input, select {
       width: 100%;
       min-height: 48px;
       padding: 10px 13px;
-      color: var(--ink);
-      background: var(--white);
+      color: var(--white);
+      background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 12px;
       outline: none;
     }
-    input:focus, select:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(201, 24, 91, .12); }
+    input:focus, select:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(233, 30, 99, .35); }
     .check-row { display: flex; grid-template-columns: none; align-items: flex-start; gap: 10px; margin: 4px 0; color: var(--muted); font-size: 13px; font-weight: 600; }
     .check-row input { width: 20px; min-height: 20px; margin-top: 1px; accent-color: var(--pink); }
-    .form-message { min-height: 22px; margin: 6px 0 0; color: var(--teal); font-size: 14px; font-weight: 800; }
+    .form-message { min-height: 22px; margin: 6px 0 0; color: var(--teal-bright); font-size: 14px; font-weight: 800; }
     .form-message.error { color: var(--danger); }
     .visit-list { display: grid; gap: 12px; margin: 22px 0 0; }
     .visit-item { padding: 15px 17px; background: var(--blush); border-radius: 15px; }
@@ -252,12 +263,13 @@
     .visit-item span { display: block; margin-top: 3px; color: var(--ink); }
     .footer {
       padding: 38px 20px;
-      color: #ead8e0;
+      color: var(--grey);
       background: var(--ink);
+      border-top: 1px solid var(--line);
       text-align: center;
     }
-    .footer .brand { color: #ffd3e2; font-size: 32px; }
-    .footer p { margin: 10px 0 0; color: #cdb7c1; font-size: 13px; }
+    .footer .brand { color: var(--white); font-size: 32px; }
+    .footer p { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -265,7 +277,7 @@
       display: grid;
       place-items: center;
       padding: 18px;
-      background: rgba(32, 19, 26, .72);
+      background: rgba(10, 10, 12, .78);
     }
     .modal-backdrop[hidden] { display: none; }
     .modal {
@@ -273,7 +285,7 @@
       max-height: calc(100vh - 36px);
       overflow: auto;
       padding: 28px;
-      background: var(--cream);
+      background: var(--bg);
       border-radius: 26px;
       box-shadow: 0 30px 90px rgba(0, 0, 0, .26);
     }
@@ -281,7 +293,7 @@
     .close-button { width: 40px; height: 40px; color: var(--pink-dark); background: var(--blush); border: 0; border-radius: 50%; font-size: 22px; }
     .order-summary { margin: 18px 0; padding: 16px; background: var(--blush); border-radius: 15px; }
     .order-summary strong { display: block; color: var(--pink-dark); font-family: Georgia, "Times New Roman", serif; font-size: 24px; }
-    .order-summary span { display: block; color: var(--muted); font-size: 14px; }
+    .order-summary span { display: block; color: var(--ink-soft); font-size: 14px; }
     @media (max-width: 780px) {
       .site-header { align-items: flex-start; }
       .nav { max-width: 55%; }
@@ -350,7 +362,7 @@
     <section class="section" id="rewards">
       <div class="split">
         <div class="panel panel-pink">
-          <p class="section-kicker" style="color:#ffd3e2">03 · Rewards</p>
+          <p class="section-kicker" style="color:#ff7eb0">03 · Rewards</p>
           <h2>Keep coming back to La Posta.</h2>
           <p>Join with your phone and consent to rewards messages. Add an email if you want the shop to have another way to reach you. You can opt out any time by replying STOP.</p>
         </div>
@@ -560,7 +572,7 @@
         } catch (error) {
           status.textContent = error.message || "The staging catalog is unavailable. Please call the shop.";
           status.className = "status-line error";
-          renderCatalog();
+          if (state.products.length) renderCatalog();
           renderLooks();
           renderBusiness();
         }
@@ -638,8 +650,6 @@
       });
 
       renderBusiness();
-      renderCatalog();
-      renderLooks();
       load();
     }());
   </script>

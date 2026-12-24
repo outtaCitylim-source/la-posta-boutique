@@ -12,10 +12,21 @@ staging only; it does not deploy the API or submit the app to Apple.
 2. Install Node.js 22, Git, and CocoaPods. Confirm that `node --version` and
    `pod --version` work in Terminal. If necessary, select Xcode with
    `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`.
+   With Homebrew installed, you can run:
+
+   ```sh
+   brew install node@22 cocoapods
+   export PATH="$(brew --prefix node@22)/bin:$PATH"
+   node --version
+   pod --version
+   git --version
+   ```
+
+   The PATH change applies to the current Terminal window. Git is also
+   available through the Xcode command-line tools (`xcode-select --install`).
 3. Clone the repository on the Mac and check out the branch you intend to
-   test. The receiving reliability fixes are on
-   `fix/inventory-receiving-reliability`; they are not necessarily on `main`.
-   From the repository root, install the mobile dependencies:
+   test. The receiving reliability fixes are included in `main`. From the
+   repository root, install the mobile dependencies:
 
    ```sh
    cd apps/mobile
@@ -61,9 +72,8 @@ plugins for changes that must survive regeneration.
    press **Run**. If the development client asks for a server, connect to the
    Metro server shown in the terminal.
 3. Confirm the app says **STAGING** and that catalog and login requests reach
-   the staging API. The database migration is in place, but the latest
-   receiving API fixes have not been confirmed deployed; don't rely on that
-   workflow until deployment and a staging probe are complete.
+   the staging API. Confirm the deployed API version and receiving probe
+   evidence before relying on the receiving workflow.
 
 ## Run on an iPhone or iPad
 

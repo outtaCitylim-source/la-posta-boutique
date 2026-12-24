@@ -26,8 +26,7 @@ for reference only.
 4. Run: select the `app` configuration → Run. The app opens on the Shop
    (customer, no sign-in) with a Staff sign-in link to Today behind the PIN.
 5. API base: the app reads `EXPO_PUBLIC_API_BASE_URL` and falls back to a
-   labelled seed preview when unset. Point it at the deployed Vercel API
-   once Vercel team access is approved (currently blocked — see README).
+   labelled seed preview when unset. Point it at the verified staging API: `https://la-posta-boutique-staging.vercel.app`. The staging project is already deployed and reachable; no separate Vercel team-access step is required for this workflow.
 
 ## Regenerating
 `android/` is generated, not hand-written. If `app.json`, `package.json`,

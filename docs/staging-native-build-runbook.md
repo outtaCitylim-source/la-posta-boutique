@@ -1,54 +1,48 @@
-# La Posta Native Build and Device Runbook
+# La Posta native build and device runbook
 
-**Current snapshot:** December 15, 2026  
+**Current snapshot:** December 24, 2026  
 **Scope:** staging only; no production writes and no store submission.
 
-Current status and the authoritative test count live in [docs/launch-readiness.md](launch-readiness.md). The authoritative source run is [CI 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150), with 43/43 tests passed; the latest post-hardening validation is [CI 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150). The authoritative smoke is [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719); the latest smoke is [49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719).
+- [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) — **52/52 API tests passed** and mobile/source guards are green.
+- [staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
+- Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker, and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. Hosted evidence is not physical-device proof.
+- The prior run 50966606850 failed hosted UI evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
 
 ## Build sequence
 
 ### Android
 
-1. Open the [Android local development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml).
-2. Click **Run workflow**. It is pinned to codex/staging-native-final and the canonical staging API.
-3. Retain the APK, SHA-256, staging manifest, workflow URL, and artifact URL.
-4. Run the [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml).
-5. Install the current APK on a real Android device and complete the Android section of [docs/device-test-checklist.md](device-test-checklist.md).
+1. Record [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) as a hosted-emulator PASS and retain [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) plus [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805).
+2. Move to physical Android installation and business-flow evidence; hosted evidence does not substitute for a real device.
+3. After a current APK artifact is uploaded, install it on a real Android device.
+4. Confirm the visible staging/development label, canonical API host, catalog, register, login, offline cash/check queue, receipt, restart, duplicate-tap, photo, permissions, and closeout behavior.
+5. Record the physical test in [docs/device-test-checklist.md](device-test-checklist.md).
 
-EAS Android is currently blocked by the Expo Free-plan quota. Do not retry it until capacity is available.
+Do not submit the APK to Google Play. Do not retry EAS Android while the quota is exhausted.
 
 ### iPhone and iPad
 
-1. Activate Apple Developer membership for the signing Apple Account.
+1. Activate Apple Developer membership.
 2. Connect each device to the Mac, trust the Mac, and enable Developer Mode.
-3. From apps/mobile, run npm ci and npm run validate.
-4. Register devices with npx eas-cli@latest device:create and confirm with device:list.
-5. Run npx eas-cli@latest credentials -p ios interactively.
-6. Build with npx eas-cli@latest build --platform ios --profile development --wait, or use the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) with ios/development.
-7. Install the internal IPA, then complete iPhone and iPad sections of the device checklist.
+3. From \`apps/mobile\`, run \`npm ci\` and \`npm run validate\`.
+4. Register each device with \`npx eas-cli@latest device:create\`, then confirm with \`device:list\`.
+5. Run \`npx eas-cli@latest credentials -p ios\` interactively.
+6. Run \`npm run build:ios:device\`, or use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml).
+7. Install the internal IPA and complete the iPhone/iPad sections of the device checklist.
 
-The existing iOS Simulator build is not physical-device evidence.
+### Guarded staging evidence
 
-## Guarded staging evidence
+After device paths are available, run the [staging write workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml) and [photo workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml) with synthetic credentials and explicit \`YES\`. Verify cash/check, receiving, duplicate tap, reservations, refund, void, closeout, photo restore, and final 11/81 invariants.
 
-After the current native build paths are available, run:
+### Evidence and release rule
 
-- [Staging write evidence](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml)
-- [Staging photo evidence](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml)
+Record device model, OS, build ID, profile, tester, timestamp, screenshots, receipt IDs, and pass/fail. A CI pass, simulator, APK artifact, hosted emulator, or Muse preview never replaces physical-device evidence. Do not call the pilot ready until native/device evidence, guarded staging evidence, and Dana's approval are complete. Do not activate live cards or submit to Apple/Google from this runbook.
 
-Use synthetic owner secrets and enter YES. The updated verifiers assert the final approved catalog state: 11 products, 81 units, one priced belt, and ten unpriced products. Inspect artifacts for secrets before linking them.
+## Current blocker update
 
-## Device evidence
+The latest simulator attempt [51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093) used the explicit `macos-sonoma-14.6-xcode-16.1` image and still failed at `INSTALL_PODS` with `spawn pod ENOENT`; [artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490) is the sanitized record. This is a remote EAS tool-path failure before Xcode compilation. Automatic EAS push triggers are disabled. Proceed with local Mac/Xcode/CocoaPods testing after Apple Developer access, or manually retry EAS only after the builder issue is resolved.
 
-Record model, OS, build ID, profile, tester, timestamp, screenshots, receipt IDs, and pass/fail for:
 
-- iPhone.
-- iPad.
-- Android.
-- Mac browser.
+## Mobile dependency alignment — December 24, 2026
 
-A successful CI, simulator build, hosted emulator compile, or design preview does not replace physical-device evidence.
-
-## Release boundary
-
-Do not call the internal pilot ready until native/device evidence, guarded staging evidence, and Dana's business-data approval are complete. Do not activate card payments or submit to Apple/Google from this runbook.
+[Mobile dependency alignment run 51475945691](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51475945691) passed React Native `0.76.9` lockfile regeneration, `npm ci`, typecheck, Expo config, and web export. The active branch now uses the Expo SDK 52-compatible React Native patch; the earlier `0.76.5` warning is resolved.

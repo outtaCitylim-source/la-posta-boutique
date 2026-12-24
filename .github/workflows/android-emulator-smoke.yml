@@ -1,35 +1,40 @@
 name: La Posta Android emulator smoke
 
 'on':
-  # Manual dispatch remains available. The push path is a one-shot staging evidence kickoff.
   workflow_dispatch:
   push:
     branches:
-      - codex/staging-native-final
+      - main
     paths:
       - .github/workflows/android-emulator-smoke.yml
+      - apps/mobile/src/**
+      - apps/mobile/app.json
+      - apps/mobile/app.config.js
+      - apps/mobile/src/runtimeConfig.ts
+      - apps/mobile/eas.json
+      - apps/mobile/package.json
+      - apps/mobile/package-lock.json
+      - apps/mobile/android/**
+      - scripts/verify-eas-staging-config.mjs
+      - scripts/android-emulator-inspect.sh
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  smoke:
-    name: Android staging emulator launch and evidence
-    # Ubuntu 24.04 never exposed emulator-5554; use Ubuntu 22.04 and let the hosted runner provide KVM acceleration.
-    runs-on: ubuntu-22.04
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: apps/mobile
+  build-apk:
+    name: Build staging Android release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
-      # GitHub's hosted Ubuntu runner has no KVM; allow the emulator's TCG software fallback.
-      ANDROID_I_WANT_MY_TCG: "yes"
+      NODE_ENV: development
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: codex/staging-native-final
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@v5
         with:
@@ -39,6 +44,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Cache Gradle dependencies and wrapper
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-laposta-gradle-${{ hashFiles('apps/mobile/android/**/*.gradle*', 'apps/mobile/android/**/gradle-wrapper.properties', 'apps/mobile/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-laposta-gradle-
 
       - name: Check canonical staging target
         run: |
@@ -50,14 +65,16 @@ jobs:
           grep -q '"durableStoreReady":true' /tmp/la-posta-health.json
 
       - name: Verify EAS and app staging configuration
-        run: node ../../scripts/verify-eas-staging-config.mjs
+        run: node scripts/verify-eas-staging-config.mjs
 
       - name: Install mobile dependencies
+        working-directory: apps/mobile
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           test -s package-lock.json
 
       - name: Validate mobile source before native build
+        working-directory: apps/mobile
         run: npm run validate
 
       - name: Generate Gradle wrapper from isolated project
@@ -82,48 +99,245 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US"
           test -s android/app/debug.keystore
 
-      - name: Build debug APK
+      - name: Build staging release APK with embedded JavaScript bundle
+        working-directory: apps/mobile/android
         run: |
           set -euo pipefail
-          chmod +x android/gradlew
-          cd android
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          chmod +x gradlew
+          if command -v gtimeout >/dev/null 2>&1; then
+            gtimeout --signal=TERM --kill-after=30 900 env NODE_ENV=production ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain
+          else
+            timeout --signal=TERM --kill-after=30s 900 env NODE_ENV=production ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain
+          fi
 
-      - name: Prepare emulator evidence directory
-        working-directory: .
-        run: mkdir -p artifacts
+      - name: Verify compiled JS contains canonical staging API target
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          bundle="$(find android/app/build/generated/assets -type f -name index.android.bundle -print -quit)"
+          test -n "$bundle"
+          grep -a -q "la-posta-boutique-staging.vercel.app" "$bundle"
+
+      - name: Verify release APK output
+        working-directory: apps/mobile/android
+        run: |
+          set -euo pipefail
+          find app/build/outputs/apk -maxdepth 2 -type f -name '*.apk' -print
+          test -s app/build/outputs/apk/release/app-release.apk
+
+      - name: Prepare Android APK artifact
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk artifacts/la-posta-staging-release.apk
+          shasum -a 256 artifacts/la-posta-staging-release.apk | tee artifacts/la-posta-staging-release.apk.sha256
+          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-build-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",buildType:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: la-posta-staging-release-apk-${{ github.run_id }}
+          path: artifacts
+          if-no-files-found: error
+          retention-days: 30
+
+  smoke:
+    name: Android staging emulator launch and evidence
+    needs: build-apk
+    # Hosted Linux runners do not guarantee /dev/kvm access. Use the
+    # host-matching x86_64 image with explicit software emulation and the TCG
+    # opt-in so the staging evidence job does not require /dev/kvm.
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+      EXPO_PUBLIC_ENVIRONMENT: staging
+      NODE_ENV: development
+      ANDROID_I_WANT_MY_TCG: "yes"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Check canonical staging target
+        run: |
+          set -euo pipefail
+          test "${EXPO_PUBLIC_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
+          test "${EXPO_PUBLIC_ENVIRONMENT}" = "staging"
+          curl -fsS "${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
+          grep -q '"schemaReady":true' /tmp/la-posta-health.json
+          grep -q '"durableStoreReady":true' /tmp/la-posta-health.json
+
+      - name: Verify EAS and app staging configuration
+        run: node scripts/verify-eas-staging-config.mjs
+
+      - name: Download Linux-built staging APK
+        uses: actions/download-artifact@v5
+        with:
+          name: la-posta-staging-release-apk-${{ github.run_id }}
+          path: artifacts
+
+      - name: Stage APK for emulator helper
+        run: |
+          set -euo pipefail
+          test -s artifacts/la-posta-staging-release.apk
+          mkdir -p apps/mobile/android/app/build/outputs/apk/release
+          cp artifacts/la-posta-staging-release.apk apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          test -s apps/mobile/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Launch and inspect Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          force-avd-creation: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data
-          disable-animations: true
-          cores: 2
-          ram-size: 2048M
-          heap-size: 512M
-          disk-size: 4G
-          emulator-boot-timeout: 900
-          script: |
-            set -euo pipefail
-            adb install -r apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell am force-stop com.laposta.boutique || true
-            adb shell monkey -p com.laposta.boutique 1
-            sleep 8
-            adb shell uiautomator dump /sdcard/window.xml
-            adb pull /sdcard/window.xml artifacts/android-window.xml
-            adb exec-out screencap -p > artifacts/android-home.png
-            grep -q "La Posta" artifacts/android-window.xml
+        id: emulator_inspect
+        timeout-minutes: 60
+        continue-on-error: true
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/android-avd
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts "$ANDROID_AVD_HOME"
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$sdk_root"
+          export ANDROID_SDK_ROOT="$sdk_root"
+          export PATH="$sdk_root/platform-tools:$sdk_root/emulator:$sdk_root/cmdline-tools/latest/bin:$sdk_root/cmdline-tools/bin:$PATH"
+          preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"
+          {
+            echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "--- host ---"
+            uname -a
+            df -h "$PWD" || true
+            echo "--- Android SDK ---"
+            echo "ANDROID_HOME=$ANDROID_HOME"
+            command -v adb || true
+            command -v emulator || true
+            command -v sdkmanager || true
+            command -v avdmanager || true
+            emulator -version || true
+          } > "$preflight" 2>&1
+          echo "preflight=$preflight"
+          test -x "$sdk_root/platform-tools/adb"
+          if [ -x "$sdk_root/cmdline-tools/latest/bin/sdkmanager" ]; then
+            sdkmanager_bin="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+            avdmanager_bin="$sdk_root/cmdline-tools/latest/bin/avdmanager"
+          else
+            sdkmanager_bin="$sdk_root/cmdline-tools/bin/sdkmanager"
+            avdmanager_bin="$sdk_root/cmdline-tools/bin/avdmanager"
+          fi
+          test -x "$sdkmanager_bin"
+          test -x "$avdmanager_bin"
+          set +e
+          yes | timeout --signal=TERM --kill-after=30s 120 "$sdkmanager_bin" --licenses >/tmp/la-posta-sdkmanager-licenses.log 2>&1
+          licenses_status=$?
+          set -e
+          echo "sdkmanager_licenses_status=$licenses_status" >> "$preflight"
+          timeout --signal=TERM --kill-after=30s 900 "$sdkmanager_bin" \
+            "platform-tools" \
+            "emulator" \
+            "platforms;android-34" \
+            "system-images;android-34;google_apis;x86_64"
+          emulator_bin="$sdk_root/emulator/emulator"
+          test -x "$emulator_bin"
+          echo "emulator_bin=$emulator_bin" >> "$preflight"
+          echo "no" | "$avdmanager_bin" create avd \
+            --name la-posta-api34 \
+            --package "system-images;android-34;google_apis;x86_64" \
+            --device "pixel_7" \
+            --force
+          echo "avd_created=la-posta-api34" >> "$preflight"
+          "$emulator_bin" -avd la-posta-api34 \
+            -accel off \
+            -no-window \
+            -gpu swiftshader \
+            -noaudio \
+            -no-boot-anim \
+            -no-snapshot \
+            -wipe-data \
+            -dns-server "2001:4860:4860::8844,2001:4860:4860::8888,8.8.8.8,8.8.4.4" \
+            -netdelay none \
+            -netspeed full \
+            -no-metrics \
+            > artifacts/android-emulator-console.log 2>&1 &
+          emulator_pid=$!
+          cleanup() {
+            status=$?
+            set +e
+            echo "emulator_pid=$emulator_pid" >> "$preflight"
+            echo "helper_status=$status" >> "$preflight"
+            adb emu kill >> artifacts/android-emulator-console.log 2>&1 || true
+            kill "$emulator_pid" 2>/dev/null || true
+            wait "$emulator_pid" 2>/dev/null || true
+            exit "$status"
+          }
+          trap cleanup EXIT
+          if ! timeout --signal=TERM --kill-after=30s 1800 adb wait-for-device; then
+            echo "adb_wait_for_device_failed=1" >> "$preflight"
+            echo "--- emulator console (tail) ---"
+            tail -n 200 artifacts/android-emulator-console.log || true
+            exit 124
+          fi
+          if ! kill -0 "$emulator_pid" 2>/dev/null; then
+            echo "emulator_process_exited_before_boot=1" >> "$preflight"
+            echo "--- emulator console (tail) ---"
+            tail -n 200 artifacts/android-emulator-console.log || true
+            exit 1
+          fi
+          boot_ready=0
+          for attempt in $(seq 1 180); do
+            boot_completed=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)
+            dev_boot_completed=$(adb shell getprop dev.bootcomplete 2>/dev/null | tr -d '\\r' || true)
+            if [ "$boot_completed" = "1" ] && [ "$dev_boot_completed" = "1" ]; then
+              boot_ready=1
+              break
+            fi
+            sleep 5
+          done
+          test "$boot_ready" -eq 1
+          timeout --signal=TERM --kill-after=30s 1800 sh scripts/android-emulator-inspect.sh
+
+      - name: Fail if Android emulator inspection failed
+        if: ${{ always() }}
+        run: |
+          if [ "${{ steps.emulator_inspect.outcome }}" != "success" ]; then
+            echo "Android emulator inspection did not pass; see the uploaded diagnostics."
+            exit 1
+          fi
+
+      - name: Report emulator evidence diagnostics
+        if: ${{ always() }}
+        run: |
+          set +e
+          preflight="${RUNNER_TEMP:-/tmp}/la-posta-android-emulator-preflight.txt"
+          if [ -f "$preflight" ]; then
+            cp "$preflight" artifacts/android-emulator-preflight.txt
+          fi
+          echo "workspace=${GITHUB_WORKSPACE:-unknown}"
+          pwd
+          find "${GITHUB_WORKSPACE:-.}" -maxdepth 4 -type f -path "*/artifacts/*" -print 2>/dev/null || true
+          for file in artifacts/android-emulator-preflight.txt artifacts/android-network-preflight.txt artifacts/android-launch-runtime.txt artifacts/android-uiautomator.log artifacts/android-uiautomator-diagnostics.txt artifacts/android-emulator-diagnostics.txt artifacts/android-logcat.txt; do
+            if [ -f "$file" ]; then
+              echo "===== $file ====="
+              tail -n 160 "$file"
+            else
+              echo "===== $file (missing) ====="
+            fi
+          done
+          if [ -f artifacts/android-window.xml ]; then
+            echo "===== artifacts/android-window.xml (first 8000 bytes) ====="
+            head -c 8000 artifacts/android-window.xml
+            echo
+          fi
+          if [ -f artifacts/android-home.png ]; then
+            file artifacts/android-home.png || true
+            wc -c artifacts/android-home.png || true
+          fi
 
       - name: Write emulator evidence manifest
         if: ${{ always() }}
-        working-directory: .
         run: |
-          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 34 Google APIs x86_64 Pixel 2",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
+          mkdir -p artifacts
+          node -e 'const fs=require("fs"); fs.writeFileSync("artifacts/android-emulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,package:"com.laposta.boutique",emulator:"Android API 34 Google APIs x86_64 Pixel 7 software-emulated",apk:"release-embedded-js",run:process.env.GITHUB_RUN_ID,commit:process.env.GITHUB_SHA}, null, 2)+"\\n")'
 
       - name: Upload Android emulator evidence
         if: ${{ always() }}

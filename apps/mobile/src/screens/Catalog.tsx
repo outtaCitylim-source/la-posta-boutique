@@ -2,10 +2,10 @@
 // staff tabs visible. Data from the API; approved seed catalog is the
 // labelled fallback only. Prices: null = "PRICE IN STORE", never invented.
 import React, { useMemo, useState } from 'react';
-import { FlatList, Image, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { FlatList, Image, Platform, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Product, SHOP_THE_LOOK } from '../api';
 import { useApp } from '../store';
-import { colors, money, s, type } from '../theme';
+import { colors, layout, money, s, type } from '../theme';
 import { Empty, Loading, ScrollScreen, SeedBanner, SecondaryButton } from '../components/ui';
 
 const CATEGORIES = ['All', 'Jeans', 'Jackets', 'Boots', 'Tops', 'Sweaters', 'Accessories'];
@@ -19,7 +19,11 @@ const REWARDS_TIERS = [
 export default function Catalog() {
   const { products, productsLoading, usingSeedFallback, navigate, business, settings, staff, refreshCatalog } = useApp();
   const { width } = useWindowDimensions();
-  const columns = width >= 1100 ? 4 : width >= 700 ? 3 : 2;
+  // The iPad business rail consumes 220pt. Choose columns from the usable
+  // content width so portrait iPad stays spacious instead of becoming cramped.
+  const hasBusinessRail = Platform.OS === 'ios' ? width >= 768 : width >= 900;
+  const contentWidth = hasBusinessRail ? Math.max(320, width - layout.businessRailWidth) : width;
+  const columns = contentWidth >= 900 ? 4 : contentWidth >= 560 ? 3 : 2;
   const [category, setCategory] = useState('All');
   const [looksOpen, setLooksOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
@@ -28,6 +32,8 @@ export default function Catalog() {
     () => (category === 'All' ? products : products.filter((p) => p.category === category)),
     [products, category],
   );
+
+  const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
 
   const answers = settings.launchAnswers;
   const faqItems: { q: string; a: string | null }[] = [
@@ -39,20 +45,53 @@ export default function Catalog() {
 
   return (
     <ScrollScreen>
-      {/* Hero / shop sign */}
-      <View style={{ alignItems: 'center', paddingTop: 24, paddingBottom: 8 }}>
-        <Text style={type.wordmark}>La Posta</Text>
-        <Text style={{ fontSize: 15, letterSpacing: 4, color: colors.hotPinkDark, fontWeight: '700', marginTop: 2 }}>
-          B O U T I Q U E
+      {/* Hero / shop sign — the agreed dark look: black ground, white
+          script wordmark with hot-pink period, pink spaced tagline,
+          turquoise border, BOOTS/DENIM headline. */}
+      <View style={[s.hero, { borderWidth: 3, borderColor: colors.tealBright }]}>
+        <Text style={{ fontSize: 12, letterSpacing: 3, color: '#ffd3e2', fontWeight: '800', marginBottom: 10 }}>
+          WESTERN STYLE · SMALL-TOWN HEART
         </Text>
-        <Text style={[type.small, { marginTop: 10, textAlign: 'center', fontStyle: 'italic' }]}>
-          “In order to be irreplaceable one must be different.” — Coco Chanel
+        <Text style={[type.wordmark, { color: colors.white, fontSize: 48 }]}>
+          La Posta<Text style={{ color: colors.hot }}>.</Text>
         </Text>
-        <Text style={[type.caption, { marginTop: 8, textAlign: 'center' }]}>
+        <Text style={{ fontSize: 12, letterSpacing: 3, color: colors.pinkSoft, fontWeight: '800', marginTop: 2 }}>
+          BOUTIQUE · POST, TEXAS
+        </Text>
+        <Text style={[type.sectionScript, { textAlign: 'center', marginTop: 22 }]}>welcome in, y’all</Text>
+        <Text style={{ fontSize: 36, lineHeight: 39, color: colors.white, fontWeight: '800', marginTop: 6, textAlign: 'center' }}>
+          BOOTS, DENIM & TURQUOISE — STRAIGHT FROM POST, TEXAS
+        </Text>
+        <Text style={{ fontSize: 16, lineHeight: 23, color: '#fff3f7', marginTop: 12 }}>
+          Browse the La Posta catalog, reserve an available item, and pay in store when you pick it up.
+        </Text>
+        <View style={[s.row, { marginTop: 18 }]}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 16, padding: 14, marginRight: 8 }}>
+            <Text style={{ color: colors.white, fontSize: 25, fontWeight: '800' }}>{products.length || '—'}</Text>
+            <Text style={{ color: '#ffe7ef', fontSize: 12, fontWeight: '700' }}>catalog pieces</Text>
+          </View>
+          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 16, padding: 14, marginLeft: 8 }}>
+            <Text style={{ color: colors.white, fontSize: 25, fontWeight: '800' }}>{totalStock || '—'}</Text>
+            <Text style={{ color: '#ffe7ef', fontSize: 12, fontWeight: '700' }}>pieces in stock</Text>
+          </View>
+        </View>
+        <View style={{ backgroundColor: colors.white, borderRadius: 22, padding: 18, marginTop: 18 }}>
+          <Text style={{ fontSize: 22, lineHeight: 25, color: colors.ink, fontWeight: '800' }}>
+            Reserve. Pick up. Make it yours.
+          </Text>
+          <Text style={{ fontSize: 14, lineHeight: 20, color: colors.inkSoft, marginTop: 7 }}>
+            No card is charged online. Reserve an available piece and pay in store when you pick it up.
+          </Text>
+        </View>
+        <Text style={{ color: '#ffd3e2', fontSize: 13, marginTop: 18, lineHeight: 19 }}>
           {business.address} · {business.hours}{'\n'}
-          {business.phone} · 8.2K followers · 92% recommend (49 reviews)
+          {business.phone}
         </Text>
       </View>
+
+      <Text style={[type.small, { marginBottom: 12, textAlign: 'center', fontStyle: 'italic' }]}>
+        “In order to be irreplaceable one must be different.” — Coco Chanel
+      </Text>
 
       <SeedBanner />
 
@@ -66,7 +105,7 @@ export default function Catalog() {
       )}
       {staff && (
         <View style={{ alignSelf: 'center', paddingVertical: 6 }}>
-          <Text style={{ fontSize: 14, color: colors.teal, fontWeight: '700' }}>
+          <Text style={{ fontSize: 14, color: colors.tealBright, fontWeight: '700' }}>
             Signed in as {staff.name} ({staff.role})
           </Text>
         </View>
@@ -78,9 +117,13 @@ export default function Catalog() {
           <TouchableOpacity
             key={c}
             onPress={() => setCategory(c)}
-            style={[s.pill, category === c ? s.pillActive : null]}
+            style={[
+              s.pill,
+              { backgroundColor: '#000000', borderColor: colors.white, borderWidth: 2 },
+              category === c ? { backgroundColor: colors.hot, borderColor: colors.hot } : null,
+            ]}
           >
-            <Text style={[s.pillText, category === c ? s.pillTextActive : null]}>{c}</Text>
+            <Text style={[s.pillText, { color: colors.white }, category === c ? s.pillTextActive : null]}>{c}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -103,7 +146,7 @@ export default function Catalog() {
       )}
 
       <TouchableOpacity onPress={() => void refreshCatalog()} style={{ alignSelf: 'center', paddingVertical: 8 }}>
-        <Text style={{ color: colors.hotPinkDark, fontWeight: '600' }}>
+        <Text style={{ color: colors.tealBright, fontWeight: '600' }}>
           {usingSeedFallback ? 'Retry live catalog' : 'Refresh catalog'}
         </Text>
       </TouchableOpacity>
@@ -130,7 +173,7 @@ export default function Catalog() {
                     disabled={!p}
                     onPress={() => p && navigate({ name: 'product', productId: p.id })}
                   >
-                    <Text style={{ fontSize: 15, color: p ? colors.hotPinkDark : colors.muted, paddingVertical: 3 }}>
+                    <Text style={{ fontSize: 15, color: p ? colors.pinkSoft : colors.muted, paddingVertical: 3 }}>
                       • {name}
                       {p ? (p.priceCents !== null ? ` — ${money(p.priceCents)}` : ' — PRICE IN STORE') : ' — not in catalog'}
                     </Text>
@@ -150,7 +193,7 @@ export default function Catalog() {
         {REWARDS_TIERS.map((t) => (
           <View key={t.label} style={[s.rowBetween, { paddingVertical: 6 }]}>
             <Text style={type.body}>{t.label}</Text>
-            <Text style={[type.body, { fontWeight: '700', color: colors.hotPinkDark }]}>{t.pct}</Text>
+            <Text style={[type.body, { fontWeight: '700', color: colors.pinkSoft }]}>{t.pct}</Text>
           </View>
         ))}
         <SecondaryButton label="Join rewards" onPress={() => navigate({ name: 'loyalty' })} />
@@ -191,10 +234,10 @@ function ProductCard({ product }: { product: Product }) {
       onPress={() => navigate({ name: 'product', productId: product.id })}
       style={{
         flex: 1,
-        backgroundColor: colors.card,
+        backgroundColor: colors.blush,
         borderRadius: 18,
         borderWidth: 1,
-        borderColor: colors.border,
+        borderColor: colors.pinkSoft,
         marginBottom: 12,
         marginHorizontal: 4,
         overflow: 'hidden',
@@ -216,14 +259,14 @@ function ProductCard({ product }: { product: Product }) {
           }}
         >
           <Text style={{ fontSize: 40 }}>👗</Text>
-          <Text style={[type.caption, { marginTop: 6 }]}>No photo yet</Text>
+          <Text style={[type.caption, { marginTop: 6, color: colors.inkSoft }]}>No photo yet</Text>
         </View>
       )}
       <View style={{ padding: 12 }}>
         <Text style={{ fontSize: 16, fontWeight: '700', color: colors.ink }} numberOfLines={2}>
           {product.name}
         </Text>
-        <Text style={type.caption}>{product.category}</Text>
+        <Text style={[type.caption, { color: colors.inkSoft }]}>{product.category}</Text>
         <Text style={{ fontSize: 13, color: colors.inkSoft, marginTop: 4 }}>
           Sizes: {product.sizes.join(', ')}
         </Text>

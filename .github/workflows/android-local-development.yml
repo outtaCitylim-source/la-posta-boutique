@@ -1,13 +1,23 @@
 name: La Posta Android local development build
 
 'on':
-  # Manual dispatch remains available. The push path is a one-shot staging evidence kickoff.
+  # Manual dispatch remains available. Mobile-source changes also produce a fresh
+  # quota-independent staging APK so retained evidence cannot silently lag code.
   workflow_dispatch:
   push:
     branches:
-      - codex/staging-native-final
+      - main
     paths:
       - .github/workflows/android-local-development.yml
+      - apps/mobile/src/**
+      - apps/mobile/app.json
+      - apps/mobile/app.config.js
+      - apps/mobile/src/runtimeConfig.ts
+      - apps/mobile/eas.json
+      - apps/mobile/package.json
+      - apps/mobile/package-lock.json
+      - apps/mobile/android/**
+      - scripts/verify-eas-staging-config.mjs
 
 permissions:
   contents: read
@@ -23,10 +33,11 @@ jobs:
     env:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
       EXPO_PUBLIC_ENVIRONMENT: staging
+      NODE_ENV: development
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: codex/staging-native-final
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@v5
         with:
@@ -37,6 +48,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+
+      - name: Cache Gradle dependencies and wrapper
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-laposta-gradle-${{ hashFiles('apps/mobile/android/**/*.gradle*', 'apps/mobile/android/**/gradle-wrapper.properties', 'apps/mobile/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-laposta-gradle-
       - name: Check canonical staging target
         run: |
           set -euo pipefail

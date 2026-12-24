@@ -1,0 +1,61 @@
+name: La Posta web visual evidence
+
+'on':
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/staging-native-rebased
+    paths:
+      - .github/workflows/web-visual-evidence.yml
+      - public/**
+      - scripts/verify-web-visual.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: Responsive staging storefront capture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      STAGING_WEB_URL: https://la-posta-boutique-staging.vercel.app
+      OUTPUT_DIR: artifacts/web-visual
+      PLAYWRIGHT_ROOT: /tmp/laposta-playwright
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Verify canonical staging health
+        run: |
+          set -euo pipefail
+          curl -fsS "${STAGING_WEB_URL}/api/v1/health" > /tmp/la-posta-health.json
+          node -e 'const x=require("/tmp/la-posta-health.json"); const db=x.db||{}; if (!x.ok || x.configuredStoreMode !== "postgres" || db.schemaReady !== true || db.products !== 11 || db.units !== 81 || db.beltPriceCents !== 9890) { console.error(x); process.exit(1); } console.log("staging health ready", x.configuredStoreMode, db);'
+
+      - name: Install isolated Playwright
+        run: |
+          set -euo pipefail
+          mkdir -p "${PLAYWRIGHT_ROOT}"
+          cd "${PLAYWRIGHT_ROOT}"
+          npm init -y >/dev/null 2>&1
+          npm install --no-package-lock --no-save playwright@1.51.1
+          "${PLAYWRIGHT_ROOT}/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Capture responsive public storefront evidence
+        run: node scripts/verify-web-visual.mjs
+
+      - name: Upload sanitized visual evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: la-posta-web-visual-evidence-${{ github.run_id }}
+          path: artifacts/web-visual
+          if-no-files-found: warn
+          retention-days: 30
+
+# Public-read visual evidence only. No production writes, payment credentials, or store submissions.

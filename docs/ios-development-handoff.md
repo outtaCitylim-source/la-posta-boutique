@@ -4,13 +4,14 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 
 ## What is already prepared
 
-- Canonical branch: codex/staging-native-final.
+- Active staging verification branch: `codex/staging-native-rebased`. The native application remains on the validated staging baseline; the current branch also contains the responsive visual-evidence workflow and synchronized release documentation.
+- The former codex/staging-native-final branch is not the active build source; current staging workflows and this iOS handoff use codex/staging-native-rebased.
 - Canonical staging API: https://la-posta-boutique-staging.vercel.app.
 - Mobile bundle identifier: com.laposta.boutique.
 - Expo project: drich710/la-posta-boutique.
 - EAS profile for a physical device: development. It is an internal development build and is not a store submission.
 - EAS profile for a simulator: development-simulator. This is simulator-only and cannot be treated as iPhone/iPad evidence.
-- The manual workflow is .github/workflows/eas-development.yml. Its default target is now iOS with the development profile.
+- The dedicated iOS workflow is .github/workflows/eas-ios-device.yml. It always requests the physical-device iOS development profile and is the preferred GitHub Actions path for this handoff.
 - The source gate must pass before EAS starts: npm run validate plus the staging API guard.
 - A previous iOS Simulator artifact exists, but physical iPhone/iPad evidence is still open.
 
@@ -39,12 +40,9 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 
 6. Run the first physical-device build locally, or use the GitHub workflow after the interactive credential setup has succeeded:
 
-    npx eas-cli@latest build --platform ios --profile development --wait
+    npm run build:ios:device
 
-   In GitHub Actions, open the La Posta EAS development build workflow on codex/staging-native-final and choose exactly:
-
-    Platform: ios
-    Profile: development
+   In GitHub Actions, open the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**. It is already hardcoded to `codex/staging-native-rebased`, `ios`, and the `development` profile; there are no platform/profile selectors to change.
 
    The workflow already uses the staging API secret and refuses a non-canonical API URL. It does not submit to either store.
 

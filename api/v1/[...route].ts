@@ -40,7 +40,14 @@ function readBody(req: VercelRequest): Promise<unknown> {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const route = req.query.route;
-  const segments = Array.isArray(route) ? route : route ? [route] : [];
+  const fromQuery = Array.isArray(route) ? route : route ? [route] : [];
+  // Nested paths arrive via the vercel.json splat rewrite, which does not
+  // populate req.query.route; recover segments from the request URL then.
+  const urlPath = (req.url ?? "").split("?")[0];
+  const fromUrl = urlPath.startsWith("/api/v1/")
+    ? urlPath.slice("/api/v1/".length).split("/").filter(Boolean).map(decodeURIComponent)
+    : [];
+  const segments = fromQuery.length > 0 && fromQuery[0] !== "[...]" ? fromQuery : fromUrl;
   const path = "/" + segments.join("/");
   const query: Record<string, string | string[] | undefined> = {};
   for (const [k, v] of Object.entries(req.query)) {

@@ -7,7 +7,7 @@ import React from 'react';
 import { Platform, SafeAreaView, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { AppProvider, StaffTab, useApp } from './src/store';
 import { APP_ENVIRONMENT, APP_ENVIRONMENT_LABEL } from './src/environment';
-import { colors, s, type } from './src/theme';
+import { colors, layout, s, type } from './src/theme';
 import Catalog from './src/screens/Catalog';
 import ProductDetail from './src/screens/ProductDetail';
 import Reserve from './src/screens/Reserve';
@@ -58,7 +58,9 @@ function EnvironmentBanner() {
         backgroundColor:
           isProduction || apiConnection === 'unavailable' || apiConnection === 'schema-missing'
             ? colors.danger
-            : colors.warning,
+            : apiConnection === 'live'
+              ? colors.ink
+              : colors.warning,
         paddingVertical: 4,
         alignItems: 'center',
       }}
@@ -152,10 +154,10 @@ function StaffShell() {
   const rail = wide ? (
     <View
       style={{
-        width: 220,
+        width: layout.businessRailWidth,
         borderRightWidth: 1,
         borderRightColor: colors.border,
-        backgroundColor: colors.white,
+        backgroundColor: colors.dark,
         paddingHorizontal: 12,
         paddingTop: 14,
         paddingBottom: 12,
@@ -163,7 +165,7 @@ function StaffShell() {
     >
       <View style={{ paddingHorizontal: 8 }}>
         <Text style={type.wordmark}>La Posta</Text>
-        <Text style={{ fontSize: 11, letterSpacing: 2, color: colors.hotPinkDark, fontWeight: '800' }}>
+        <Text style={{ fontSize: 11, letterSpacing: 2, color: colors.pinkSoft, fontWeight: '800' }}>
           BUSINESS DESK
         </Text>
       </View>
@@ -207,7 +209,7 @@ function StaffShell() {
         <Text style={{ fontSize: 13, color: colors.muted, textAlign: 'center' }}>
           Signed in as {staff?.name}
         </Text>
-        <Text style={{ fontSize: 13, color: colors.hotPinkDark, fontWeight: '700', textAlign: 'center', marginTop: 3 }}>
+        <Text style={{ fontSize: 13, color: colors.pinkSoft, fontWeight: '700', textAlign: 'center', marginTop: 3 }}>
           Sign out
         </Text>
       </TouchableOpacity>
@@ -231,7 +233,7 @@ function StaffShell() {
             style={{
               borderTopWidth: 1,
               borderTopColor: colors.border,
-              backgroundColor: colors.white,
+              backgroundColor: colors.dark,
               paddingTop: 8,
               paddingBottom: 10,
             }}

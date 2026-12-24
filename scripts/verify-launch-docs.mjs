@@ -50,12 +50,52 @@ for (const stale of [
   }
 }
 
-for (const required of [
-  "49478899697",
-  "49478620531",
-  "16851320339",
-]) {
-  if (!authority.includes(required)) throw new Error(`launch-readiness.md is missing current evidence ${required}`);
+const alignedWorkflowPaths = [
+  ".github/workflows/android-emulator-smoke.yml",
+  ".github/workflows/android-local-development.yml",
+  ".github/workflows/eas-android-nonblocking.yml",
+  ".github/workflows/eas-android-retry.yml",
+  ".github/workflows/eas-development.yml",
+  ".github/workflows/eas-ios-device.yml",
+  ".github/workflows/staging-backup-restore.yml",
+  ".github/workflows/staging-db-verify.yml",
+  ".github/workflows/staging-photo-evidence.yml",
+  ".github/workflows/staging-smoke.yml",
+  ".github/workflows/staging-write-evidence.yml",
+];
+for (const path of alignedWorkflowPaths) {
+  const content = read(path);
+  for (const staleBranch of [
+    "codex/staging-native-final",
+    "codex/staging-native-build-prep",
+    "codex/staging-native-rebased",
+  ]) {
+    if (content.includes(staleBranch)) {
+      throw new Error(`${path} still points at retired ${staleBranch}`);
+    }
+  }
 }
 
-console.log(`LAUNCH_DOCS_PASSED: authoritative=${testCount}/${testCount}, ci=${ci.id}, smoke=${smoke.id}, migration=49478899697, backup=49478620531`);
+const serializedStagingWorkflows = [
+  ".github/workflows/staging-backup-restore.yml",
+  ".github/workflows/staging-db-verify.yml",
+  ".github/workflows/staging-photo-evidence.yml",
+  ".github/workflows/staging-receiving-evidence.yml",
+  ".github/workflows/staging-write-evidence.yml",
+];
+for (const path of serializedStagingWorkflows) {
+  const content = read(path);
+  if (!content.includes("group: la-posta-staging-database-operations")) {
+    throw new Error(`${path} is missing the shared staging database operations lock`);
+  }
+  if (!content.includes("cancel-in-progress: false")) {
+    throw new Error(`${path} must not cancel an active staging operation`);
+  }
+}
+
+const migrationMatch = authority.match(/staging database verification run (\d+)/);
+const backupMatch = authority.match(/backup\/restore evidence is \[run (\d+)\][^\n]*artifact (\d+)/);
+if (!migrationMatch) throw new Error("launch-readiness.md is missing current migration evidence");
+if (!backupMatch) throw new Error("launch-readiness.md is missing current backup/restore evidence");
+
+console.log(`LAUNCH_DOCS_PASSED: authoritative=${testCount}/${testCount}, ci=${ci.id}, smoke=${smoke.id}, migration=${migrationMatch[1]}, backup=${backupMatch[1]}, artifact=${backupMatch[2]}`);

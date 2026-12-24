@@ -1,59 +1,55 @@
-# La Posta P0 Launch System (staging handoff — December 15, 2026)
+# La Posta P0 Launch System — staging handoff
 
-P0 only: shared catalog, customer registration, staff registration (invite-only),
-product management, inventory movement ledger, cash/check register,
-payment-ready architecture (provider connections intentionally disconnected in P0), receipts, refunds, voids, daily closeout,
-customer signup persistence, role-based access.
+## Current status
 
-Explicitly OUT of P0: AI platform, multi-client SaaS layer, full accounting
-system, full offline synchronization. AI intake drafts already in the Muse
-app stay held; Books exports stay operational reporting only.
+The authoritative status and automated test count are in [docs/launch-readiness.md](docs/launch-readiness.md).
 
-Approved data only. Ten product prices, real photos, policies, and Launch
-Answers are Dana-owned business-data gates and remain incomplete — never
-invented. Payment credentials are not a P0 implementation requirement:
-Stripe/Square/Clover remain intentionally not_connected until a separate
-provider test-mode authorization and matrix. Only verified price: Turquoise
-Belt $98.90 (9890c), S-XL. Business: La Posta Boutique, 412 N Broadway St,
-Post, TX 79356, (806) 495-2648, Mon-Sat 10-5 (holiday hours NEED DANA).
+- [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store checks, 11 products, 81 units, public reads, and protected admin-route checks.
+- Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry after a transient guest-DNS failure. [Evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the APK-installed UI hierarchy and screenshot with the exact `STAGING · Development build · API connected` marker; [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained.
+- **Decision: NO-GO** for public release and Dana's internal pilot until device, guarded-write/photo, Dana, payment-approval, and release gates pass.
+
+P0 includes the shared catalog, customer/staff registration, product management, inventory movement ledger, cash/check register, payment-ready truthful states, receipts, refunds, voids, closeout, consent, roles, and audit behavior. Stripe, Square, and Clover remain intentionally \`not_connected\` in P0.
+
+Approved data only. The seed remains 11 products and 81 units; only the Turquoise Belt is priced at $98.90. Ten prices, real photos, policies, launch answers, and other business inputs are Dana-owned and must not be invented.
 
 ## Layout
 
-- db/ canonical Postgres schema + approved seed (11 products, 81 units)
-- server/src/ pure money/tax/ledger/permission logic (tested)
-- apps/mobile/ Expo React Native + TypeScript source; source validation is green; physical-device evidence remains open
-- docs/ content map, registration, architecture, payments, launch checklists
-- api/ Vercel serverless API implementing docs/api-contract.yaml (see api/README.md)
+- \`db/\`: canonical Postgres schema and approved seed
+- \`server/src/\`: money, tax, ledger, permission, and API logic
+- \`apps/mobile/\`: Expo React Native + TypeScript client
+- \`api/\`: Vercel serverless API
+- \`docs/\`: contract, visual parity, native build, device, pilot, and release evidence
 
-## Current staging handoff
+Dana's primary business surface is Apple-first: iPhone, iPad, and Mac usability receive the deepest physical review. Android uses the same API, catalog, register, permissions, inventory, and offline cash/check behavior.
 
-The authoritative launch status and test count live in [docs/launch-readiness.md](docs/launch-readiness.md). The current verified baseline is [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150): **43/43 API tests passed**, with typecheck, route/isolation guards, Expo config, web export, and mobile validation green. [Staging smoke run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719) is green.
+## Validation
 
-The canonical staging API is deployed at [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). Live health reports Postgres ready, schema ready, durable storage ready, and zero missing tables; the approved seed remains 11 products / 81 units with one priced belt. The protected [staging migration run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) applied the inventory-sync migration without reseeding, and [backup/restore run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531) attempt 2 retained artifact [16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339) with the same schema evidence.
+From the repository root:
 
-A prior Android EAS development artifact [workflow 48473153065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48473153065) is available as historical staging packaging evidence. The current-code Android rebuild [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. The iOS Simulator build [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd) is simulator-only. The quota-independent manual [Android local Gradle workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) can produce the current staging APK, and the manual [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml) can retain hosted launch evidence. Physical Android/iPhone/iPad/Mac evidence remains open; use [docs/device-test-checklist.md](docs/device-test-checklist.md) and [docs/ios-development-handoff.md](docs/ios-development-handoff.md).
+    npm install
+    npm test
+    npm run typecheck
 
-No production writes, live payment activation, App Store submission, or Google Play submission is part of this handoff.
+From \`apps/mobile/\`:
 
-Run the [staging database verification workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-db-verify.yml) only with staging secrets and explicit confirmation. Then run the [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) after EXPO_TOKEN and EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app are configured. For a physical iPhone/iPad build choose platform ios and profile development. The EAS workflow validates the mobile source, builds development clients only, waits for completion, and uploads JSON evidence; it never submits to Apple or Google.
+    npm ci --ignore-scripts --no-audit --no-fund
+    npm run validate
 
-## API (Vercel, P0 staging)
+The current authoritative count is 52/52 in [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580). These are source/config/export checks, not physical-device proof.
 
-api/ is the native-app backend: GET /api/v1/health, staff PIN auth
-(POST /auth/staff/claim|login|logout), products, inventory ledger,
-sales (idempotent on clientRef), orders, closeout, books CSVs, signups
-with stored marketing consent, customers, business/settings, Launch
-Answers (https URLs validated), launch readiness, payments connections
-(stripe/square/clover always not_connected), audit events, devices,
-dashboard, tasks, looks (4 verified), Faire orders, holds, alerts.
+## Native handoff
 
-- Run: npm install && npm run dev (http://localhost:3000), npm test (42 tests; current authority: docs/launch-readiness.md), npm run typecheck.
-- Env vars (names only): DATABASE_URL (Postgres; without it the API runs
-  on the seed-backed in-memory store — per-instance, staging/demo only,
-  never production), PORT (local dev only).
-- Deploy: the staging Vercel project exists and has its managed Neon DATABASE_URL. The deployed runtime can bootstrap the canonical core schema on an empty staging database with concurrency-safe tolerance; the manual migration and backup/restore workflows remain the release evidence. Never point this process at production.
-- Money rules: integer cents, tax 8.25% snapshotted per order; only the
-  Turquoise Belt is priced ($98.90 -> $107.06 total, $2.94 change on $110);
-  unpriced products can never be sold; check stays pending;
-  card-terminal is recorded, never paid; stock changes go through the
-  ledger only. No PIN/secret/token value lives in this repo.
+- [Native build pack](docs/native-build-pack.md)
+- [Device checklist](docs/device-test-checklist.md)
+- [Internal pilot matrix](docs/internal-pilot-readiness.md)
+- [Release evidence index](docs/release-evidence-index.md)
+- [iOS development handoff](docs/ios-development-handoff.md)
+- [Visual parity specification](docs/visual-parity-spec.md)
+- [La Posta Muse reference](https://muse.ai/s/la-posta-boutique-ei74x0uxe6xyxzm/SNnjcUBqNZNqz_3zJPjaxXfgcHsUE3rPpOhkx9-N9lw)
+
+After Apple Developer access is active, register the iPhone/iPad, establish EAS-managed iOS credentials, and run the iOS development profile. Android EAS remains quota-limited; the local Gradle APK path is the current staging route.
+
+## API and safety
+
+Canonical staging API: [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). Never point local or CI work at production. Do not put tokens, PINs, database URLs, certificates, private keys, or payment credentials in chat, source, screenshots, or artifacts. Do not submit to Apple App Store or Google Play.

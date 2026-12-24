@@ -1,55 +1,38 @@
 # La Posta Mobile (Expo)
 
-Stock receipts are retained on the device until the API confirms them, so
-retries reuse the same reference. Apply the receiving migration and deploy the
-updated API before using this flow on staging. If a receipt cannot be retried,
-reconcile its reference and stock against the ledger before explicitly clearing
-it; clearing an unconfirmed receipt can permit duplicate stock if re-entered.
+## Current source and staging evidence
 
-The mobile app is an Expo SDK 52 staging client for the shared La Posta API. Dana's primary business surface is Apple-first: iPad/iPhone layout and physical-device verification are the release priority, while Android uses the same API, permissions, catalog, register, inventory, and offline cash/check behavior.
+- [PR #19 CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- [staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
+- Canonical branch: `main`; current deployment baseline [711295c0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/711295c0ea292180ffa73948687a588a7fa3d812); latest tested mobile/workflow candidate [6d13c0e2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6d13c0e2bc7c487082f7ea8dec8edad0d4ad1131) from PR #19.
+- Canonical API: `https://la-posta-boutique-staging.vercel.app`.
+- Previous Android candidate [run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the APK but failed hosted UI evidence because the guest could not resolve the staging hostname and software installation exceeded the helper wrapper; [diagnostics artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
+- Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry after a transient hosted-emulator DNS failure. [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker and screenshot; [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. This is not physical-device evidence.
+- The earlier ARM64 experiment failed because that image architecture was unsupported on the x86_64 host; the workflow now uses the host-matching x86_64 image.
+- Existing iOS Simulator build is [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd); simulator-only.
+- Expo Android EAS remains quota-blocked until January 1, 2027. Use the quota-independent local Gradle path and do not repeatedly retry EAS Android.
 
-## Current staging build state
+The app is an Expo SDK 52 staging client. Dana's primary business surface is Apple-first: iPhone, iPad, and Mac receive the deepest visual and workflow review. Android uses the same API, permissions, catalog, register, inventory, and offline cash/check behavior. The cross-platform visual contract is [docs/visual-parity-spec.md](../../docs/visual-parity-spec.md), with the Muse design reference listed in [docs/device-test-checklist.md](../../docs/device-test-checklist.md).
 
-- Branch: codex/staging-native-final.
-- Canonical branch: codex/staging-native-final. It includes the durable inventory-reference migration, staging workflow hardening, mobile build validation guard, launch-documentation drift guard, and post-evidence approved-catalog assertions.
-- API: https://la-posta-boutique-staging.vercel.app.
-- Current source baseline: [CI run 49489802150](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489802150), 43/43 API tests passed, typecheck/config/export validation passed.
-- Current staging smoke: [run 49489789719](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49489789719), Postgres/schema/durable-store ready, 11 products / 81 units, public reads passed, admin guards protected.
-- Live schema evidence: [migration run 49478899697](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478899697) and successful [backup/restore run 49478620531](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/49478620531), artifact [16851320339](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/16851320339).
-- Expo project: drich710/la-posta-boutique.
-- Bundle/package identity: com.laposta.boutique. Treat it as a staging placeholder until Dana approves the final identity.
-- Existing iOS Simulator development build: [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd). Simulator-only; it is not physical-device evidence.
-- Current-code Android rebuild: [workflow 48733759559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/48733759559) was refused before build start because the Expo Free-plan Android quota is exhausted until January 1, 2027. Do not keep retrying it. Use the quota-independent [Android local Gradle workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-local-development.yml) for a current debug APK and the manual [Android emulator smoke workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/android-emulator-smoke.yml) for hosted launch evidence.
-- No App Store Connect or Google Play submission has been made. Production remains untouched.
-
-## Repeatable source validation
-
-From apps/mobile:
+## Source validation
 
     npm ci --ignore-scripts --no-audit --no-fund
     npm run validate
 
-npm run validate runs, in order:
+This runs TypeScript typecheck, Expo config validation, and web export. A passing source gate is not physical-device evidence.
 
-1. npm run typecheck
-2. npx expo config --json
-3. npx expo export --platform web
-
-The repository CI workflow runs the same command. This is a source/config/export gate, not physical-device evidence.
-
-## Repeatable native build commands
-
-These commands are staging development builds only and require the Expo token in the local environment or CI secret manager. Never paste the token into source or chat.
+## Native build commands
 
     export EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
     export EXPO_PUBLIC_ENVIRONMENT=staging
-    npx eas-cli@latest build --platform ios --profile development --wait
-    npx eas-cli@latest build --platform ios --profile development-simulator --wait
-    npx eas-cli@latest build --platform android --profile development --wait
+    npm run build:ios:device
+    npm run build:ios:simulator
 
-Use development for a physical iPhone/iPad internal build. Use development-simulator only for an iOS Simulator. Android EAS development is currently blocked by the Expo Free-plan quota; the quota-independent local Gradle workflow remains available now.
+Use \`development\` for a physical iPhone/iPad and \`development-simulator\` only for Simulator. Do not put Expo tokens, Apple credentials, certificates, private keys, or UDIDs in chat/source.
 
-## Apple-first physical-device path
+For Android, use the local Gradle workflow and the current APK artifact while EAS Android quota is unavailable. Hosted-emulator evidence is not physical-device proof.
+
+## Apple-first device path
 
 To generate and open the existing app in Xcode on a Mac, including simulator
 and local device setup, see [docs/ios-xcode.md](../../docs/ios-xcode.md).
@@ -57,35 +40,28 @@ The `ios/` directory is generated locally and is not committed.
 
 Read [docs/ios-development-handoff.md](../../docs/ios-development-handoff.md) before building a physical iPhone/iPad version.
 
-The one-time order is:
-
-1. Activate Apple Developer membership for the signing account.
+1. Activate Apple Developer membership.
 2. Connect each iPhone/iPad to the Mac, trust the Mac, and enable Developer Mode.
-3. From this project, run npx eas-cli@latest device:create for each device and confirm with npx eas-cli@latest device:list.
-4. Run npx eas-cli@latest credentials -p ios interactively and let EAS manage the development credentials.
-5. Run the physical build with platform ios and profile development.
-6. Install the internal .ipa from the EAS build page or Expo Orbit.
-7. Record device model, OS, build ID, staging label/API host, test results, and sanitized screenshots in [docs/device-test-checklist.md](../../docs/device-test-checklist.md).
+3. Run \`npx eas-cli@latest device:create\` and \`device:list\`.
+4. Run \`npx eas-cli@latest credentials -p ios\` interactively.
+5. Run \`npx eas-cli@latest build --platform ios --profile development --wait\`, or use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml).
+6. Install the internal IPA and complete [docs/device-test-checklist.md](../../docs/device-test-checklist.md).
 
-Apple passwords, certificates, private keys, UDIDs, and Expo tokens stay in the secure prompts/secret manager. They do not belong in chat, source, or artifacts.
+The workflow is staging-only and never submits to Apple or Google.
 
-## CI build path
+## App behavior contract
 
-The [EAS development workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-development.yml) is manual and staging-only. It validates the source, refuses a non-canonical API host, waits for EAS completion, and uploads JSON evidence. To prepare the physical iOS build, choose:
+The client must show a visible staging/development label. \`API connected\` is accepted only when the canonical staging health/catalog request succeeds. \`Seed preview\` is a labelled offline fallback, not live evidence. Register and Products use the authenticated full catalog; public Shop uses public catalog data. Cash/check offline retries preserve the same client reference and sync idempotently. Card/processor tenders never become a false successful payment.
 
-    Branch: codex/staging-native-final
-    Platform: ios
-    Profile: development
+## Evidence
 
-The workflow never submits to Apple or Google. The Android nonblocking workflow must not be treated as a current-build pass while the Expo quota is exhausted.
+For each device record model, OS, build ID, branch/commit, profile, API host, tester, timestamp, screenshots, receipt IDs, and pass/fail. Keep evidence sanitized and staging-only.
 
-## Device-testing milestone
+## Current iOS build finding — December 24, 2026
 
-The app is not release-ready until a tester records real-device/browser evidence:
+The iOS simulator workflow reached Expo with the token and the project linked correctly. [Run 51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093) used `macos-sonoma-14.6-xcode-16.1` and failed before compilation in `INSTALL_PODS` with `spawn pod ENOENT`; [artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490) contains the redacted phase log. This is not a La Posta API/UI failure. Use the local Mac path after Apple Developer/Xcode/CocoaPods setup, and do not keep retrying cloud builds automatically.
 
-- Android: install a current APK when Expo capacity allows it; verify staging label/API host, login through SecureStore, camera/photo flow, offline cash/check queue, receipt, restart, and duplicate-tap behavior.
-- iPhone: install a signed internal development build and run the same business flow.
-- iPad: verify the wide business layout, rotation, keyboard-safe register, camera/photo flow, and staff permissions.
-- Mac: run the responsive storefront and business workflow against staging and retain screenshots/receipt IDs.
 
-Card and processor-backed tenders remain disabled or truthful until the separate authorized payment matrix passes.
+## Mobile dependency alignment — December 24, 2026
+
+[Mobile dependency alignment run 51475945691](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51475945691) passed React Native `0.76.9` lockfile regeneration, `npm ci`, typecheck, Expo config, and web export. The active branch now uses the Expo SDK 52-compatible React Native patch; the earlier `0.76.5` warning is resolved.

@@ -3,7 +3,7 @@ name: La Posta staging backup and restore evidence
 'on':
   push:
     branches:
-      - codex/staging-native-final
+      - main
     paths:
       - .github/workflows/staging-backup-restore.yml
       - db/schema.sql
@@ -15,6 +15,10 @@ name: La Posta staging backup and restore evidence
 
 permissions:
   contents: read
+
+concurrency:
+  group: la-posta-staging-database-operations
+  cancel-in-progress: false
 
 jobs:
   verify:
@@ -41,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: codex/staging-native-final
+          ref: main
 
       - name: Require explicit staging-only input
         run: |

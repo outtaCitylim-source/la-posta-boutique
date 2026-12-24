@@ -10,17 +10,17 @@ name: La Posta guarded staging write and photo evidence
       confirmation:
         description: Type YES to authorize the synthetic staging evidence run
         required: true
-        default: NO
+        default: "NO"
         type: choice
         options:
-          - NO
-          - YES
+          - "NO"
+          - "YES"
 
 permissions:
   contents: read
 
 concurrency:
-  group: la-posta-staging-write-evidence
+  group: la-posta-staging-database-operations
   cancel-in-progress: false
 
 jobs:
@@ -36,7 +36,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: codex/staging-native-final
+          # Staging deploys from main; never run evidence against the retired
+          # diverged native branch.
+          ref: main
 
       - uses: actions/setup-node@v5
         with:

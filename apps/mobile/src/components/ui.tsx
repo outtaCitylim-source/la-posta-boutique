@@ -3,6 +3,8 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -17,8 +19,14 @@ export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => 
   const back = onBack ?? goBack;
   return (
     <View style={[s.rowBetween, { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 }]}>
-      <TouchableOpacity onPress={back} style={{ padding: 8, marginLeft: -8 }}>
-        <Text style={{ fontSize: 17, color: colors.hotPinkDark, fontWeight: '700' }}>‹ Back</Text>
+      <TouchableOpacity
+        onPress={back}
+        accessibilityRole="button"
+        accessibilityLabel="Go back"
+        hitSlop={8}
+        style={{ padding: 8, marginLeft: -8 }}
+      >
+        <Text style={{ fontSize: 17, color: colors.pinkSoft, fontWeight: '700' }}>‹ Back</Text>
       </TouchableOpacity>
       <Text style={type.h2}>{title}</Text>
       <View style={{ width: 52 }} />
@@ -41,6 +49,11 @@ export function PrimaryButton({
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      hitSlop={6}
+      activeOpacity={0.82}
       style={[danger ? s.dangerButton : s.primaryButton, disabled ? s.disabledButton : null, { marginTop: 12 }]}
     >
       <Text style={s.primaryButtonText}>{label}</Text>
@@ -61,6 +74,11 @@ export function SecondaryButton({
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      hitSlop={6}
+      activeOpacity={0.82}
       style={[s.secondaryButton, disabled ? s.disabledButton : null, { marginTop: 12 }]}
     >
       <Text style={s.secondaryButtonText}>{label}</Text>
@@ -70,11 +88,17 @@ export function SecondaryButton({
 
 /** Banner shown whenever the catalog is the seed fallback, not live API data. */
 export function SeedBanner() {
-  const { usingSeedFallback, apiConnection } = useApp();
+  const { usingSeedFallback, apiConnection, apiError } = useApp();
   if (!usingSeedFallback) return null;
   const schemaMissing = apiConnection === 'schema-missing';
   return (
     <View
+      accessibilityLabel={[
+        schemaMissing
+          ? 'Staging database setup is incomplete'
+          : 'Staging preview: the live shop API is unavailable',
+        apiError ? `Connection detail: ${apiError}` : null,
+      ].filter(Boolean).join('. ')}
       style={{
         backgroundColor: colors.blush,
         borderColor: colors.border,
@@ -122,13 +146,28 @@ export function ScrollScreen({
   return (
     <View style={s.screen}>
       {header}
-      <ScrollView
-        style={s.scroll}
-        contentContainerStyle={[s.pad, { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' }]}
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
       >
-        {children}
-      </ScrollView>
+        <ScrollView
+          style={s.scroll}
+          contentContainerStyle={[
+            s.pad,
+            {
+              width: '100%',
+              maxWidth: contentMaxWidth,
+              alignSelf: 'center',
+              paddingBottom: 48,
+            },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        >
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
