@@ -5,7 +5,7 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 ## Current candidate — December 23, 2026
 
 - Branch: `feat/eas-android-development-build-main` (draft PR #27); candidate head [e9920445](https://github.com/outtaCitylim-source/la-posta-boutique/commit/e9920445bb220ce39b26bec676118b8bf44ede58); canonical deployment remains on `main`.
-- [CI run 51538673878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51538673878) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- [CI run 51539393249](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51539393249) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
 - [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the current staging release APK successfully; build job [157341670912](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157341670912) passed.
 - Hosted Android emulator job [157344873736](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157344873736) failed with guest DNS resolution and slow-install timeout; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained. It is not a UI pass.
