@@ -1,8 +1,8 @@
 # La Posta device test checklist
 
 **Current baseline (December 24, 2026):** branch [codex/staging-native-rebased](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/staging-native-rebased)  
-**Source gate:** [CI run 51476289011](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476289011) — **52/52 API tests passed**  
-**Staging gate:** [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) — Postgres ready, 11 products, 81 units  
+**Source gate:** [CI run 51478436915](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51478436915) — **52/52 API tests passed**  
+**Staging gate:** [Staging smoke run 51478436895](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51478436895) — Postgres ready, 11 products, 81 units  
 **Android hosted revalidation:** [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker and screenshot. This closes the hosted-emulator gate only.  
 **Visual reference:** [La Posta Muse reference](https://muse.ai/s/la-posta-boutique-ei74x0uxe6xyxzm/SNnjcUBqNZNqz_3zJPjaxXfgcHsUE3rPpOhkx9-N9lw) and [visual parity specification](visual-parity-spec.md)
 
