@@ -16,6 +16,10 @@ name: La Posta staging database verification
 permissions:
   contents: read
 
+concurrency:
+  group: la-posta-staging-database-operations
+  cancel-in-progress: false
+
 jobs:
   verify:
     name: Verify isolated staging database
