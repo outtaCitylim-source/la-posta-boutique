@@ -36,6 +36,8 @@ jobs:
           TEST_DATABASE_URL: postgresql://postgres:localtest@127.0.0.1:5432/inventory_test
       - run: npm run typecheck
       - run: node scripts/verify-eas-staging-config.mjs
+      - name: Validate Android emulator helper syntax
+        run: sh -n scripts/android-emulator-inspect.sh
       - run: node --check scripts/verify-staging-writes.mjs
       - run: node --check scripts/verify-staging-receiving.mjs
       - run: node --check scripts/verify-staging-photo.mjs

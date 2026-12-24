@@ -24,6 +24,7 @@ export default function Catalog() {
   const hasBusinessRail = Platform.OS === 'ios' ? width >= 768 : width >= 900;
   const contentWidth = hasBusinessRail ? Math.max(320, width - layout.businessRailWidth) : width;
   const columns = contentWidth >= 900 ? 4 : contentWidth >= 560 ? 3 : 2;
+  const imageHeight = contentWidth >= 900 ? 210 : contentWidth >= 560 ? 180 : 150;
   const [category, setCategory] = useState('All');
   const [looksOpen, setLooksOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
@@ -46,7 +47,32 @@ export default function Catalog() {
   return (
     <ScrollScreen>
       {/* Hero / shop sign — mirrors the web storefront's branded opening. */}
-      <View style={s.hero}>
+      <View style={s.hero} accessibilityLabel="La Posta Boutique storefront hero">
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            width: 260,
+            height: 260,
+            borderRadius: 130,
+            backgroundColor: 'rgba(237,107,149,0.38)',
+            top: -110,
+            right: -50,
+          }}
+        />
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            width: 180,
+            height: 180,
+            borderRadius: 90,
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.35)',
+            top: 30,
+            right: -30,
+          }}
+        />
         <Text style={{ fontSize: 12, letterSpacing: 3, color: '#ffd3e2', fontWeight: '800', marginBottom: 10 }}>
           WESTERN STYLE · SMALL-TOWN HEART
         </Text>
@@ -132,7 +158,7 @@ export default function Catalog() {
           numColumns={columns}
           scrollEnabled={false}
           columnWrapperStyle={{ justifyContent: 'flex-start' }}
-          renderItem={({ item }) => <ProductCard product={item} />}
+          renderItem={({ item }) => <ProductCard product={item} imageHeight={imageHeight} />}
         />
       )}
 
@@ -217,7 +243,7 @@ export default function Catalog() {
   );
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product, imageHeight }: { product: Product; imageHeight: number }) {
   const { navigate } = useApp();
   const lowStock = product.stock >= 1 && product.stock <= 3;
   return (
@@ -237,13 +263,13 @@ function ProductCard({ product }: { product: Product }) {
       {product.imageUrl ? (
         <Image
           source={{ uri: product.imageUrl }}
-          style={{ width: '100%', height: 150, backgroundColor: colors.blush }}
+          style={{ width: '100%', height: imageHeight, backgroundColor: colors.blush }}
           resizeMode="cover"
         />
       ) : (
         <View
           style={{
-            height: 150,
+            height: imageHeight,
             backgroundColor: colors.blush,
             alignItems: 'center',
             justifyContent: 'center',

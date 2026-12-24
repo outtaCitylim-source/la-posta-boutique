@@ -10,12 +10,12 @@ The authoritative status and count are in [docs/launch-readiness.md](launch-read
 
 | Gate | Status | Evidence |
 |---|---|---|
-| API/source contract | PASS | [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) — **52/52 API tests passed** |
+| API/source contract | PASS | [CI run 51484698520](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51484698520) — **52/52 API tests passed** on canonical main |
 | Expo/mobile source validation | PASS | Same CI run passed typecheck, Expo config, web export, and mobile validation |
-| Canonical staging API | PASS | [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) — health, catalog, public reads, and protected-route checks |
+| Canonical staging API | PASS | [Staging smoke run 51483043135](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51483043135) — health, catalog, public reads, and protected-route checks |
 | Durable Postgres staging | PASS | Postgres/schema/durable store ready, zero missing tables, 11 products, 81 units |
-| Inventory migration | PASS | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive migration without reseeding |
-| Backup/restore | PASS | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) retained [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) |
+| Inventory migration | PASS | [Run 51483043153](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51483043153) verified the current canonical staging database |
+| Backup/restore | PASS | [Run 51483043118](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51483043118) retained [artifact 17725232854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17725232854) |
 | P0 payment truth | PASS | Cash/check path exists; provider connections remain \`not_connected\`; no real card data |
 | Android release APK | [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) | **PASS** — staging APK build completed; [artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained |
 | Android hosted emulator | [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) | **PASS** — retry job [157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) installed and launched `com.laposta.boutique`; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains `STAGING · Development build · API connected` and the 11/81 catalog view. Hosted evidence does not replace physical-device testing. |
