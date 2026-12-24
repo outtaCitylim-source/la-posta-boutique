@@ -90,6 +90,7 @@ export const s = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.md,
     marginBottom: spacing.md,
+    overflow: 'hidden',
     shadowColor: colors.hotPinkDark,
     shadowOpacity: 0.08,
     shadowRadius: 18,
