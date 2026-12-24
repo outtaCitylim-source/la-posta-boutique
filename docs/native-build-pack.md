@@ -5,7 +5,7 @@
 
 ## Canonical targets
 
-- Candidate branch: [feat/eas-android-development-build-main](https://github.com/outtaCitylim-source/la-posta-boutique/tree/feat/eas-android-development-build-main); head [9c76128](https://github.com/outtaCitylim-source/la-posta-boutique/commit/9c761281adb3a84897e8b46c1a91464aab8a3907). Canonical deployment remains on `main`.
+- Candidate branch: [feat/eas-android-development-build-main](https://github.com/outtaCitylim-source/la-posta-boutique/tree/feat/eas-android-development-build-main); current head [68dfdbf](https://github.com/outtaCitylim-source/la-posta-boutique/commit/68dfdbfcdc54415dd1c497540d8fc131ca4a19b4) (documentation/CI sync after source baseline `9c76128`). Canonical deployment remains on `main`.
 - API: \`https://la-posta-boutique-staging.vercel.app\`.
 - Expo project: \`drich710/la-posta-boutique\`.
 - Package/bundle placeholder: \`com.laposta.boutique\`.
