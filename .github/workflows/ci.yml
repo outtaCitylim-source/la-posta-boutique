@@ -37,6 +37,7 @@ jobs:
       - run: npm run typecheck
       - run: node scripts/verify-eas-staging-config.mjs
       - run: node --check scripts/verify-staging-writes.mjs
+      - run: node --check scripts/verify-staging-receiving.mjs
       - run: node --check scripts/verify-staging-photo.mjs
       - run: node --check scripts/verify-staging-isolation.mjs
       - run: node scripts/verify-staging-isolation.mjs
@@ -61,6 +62,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/eas-build-pre-install.test.mjs
       - run: npm run validate
+      - run: node --check scripts/vercel-build.mjs
       - name: Verify staging build guard
         run: node scripts/assert-staging-env.mjs
         env:

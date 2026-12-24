@@ -190,10 +190,29 @@ try {
     reason: "Automated staging concurrent receiving verification (will restore immediately)",
     clientRef: raceRef,
   };
+  const settleRaceCall = (promise) =>
+    promise.catch(() => ({ status: 0, body: {} }));
   const [raceA, raceB] = await Promise.all([
-    call("/api/v1/inventory/receive", { method: "POST", token, body: racePayload }),
-    call("/api/v1/inventory/receive", { method: "POST", token, body: racePayload }),
+    settleRaceCall(call("/api/v1/inventory/receive", {
+      method: "POST",
+      token,
+      body: racePayload,
+      allowFailure: true,
+    })),
+    settleRaceCall(call("/api/v1/inventory/receive", {
+      method: "POST",
+      token,
+      body: racePayload,
+      allowFailure: true,
+    })),
   ]);
+  // Count successful non-duplicate creations before asserting the race contract
+  // so finally can restore stock even when a concurrent response is unexpectedly
+  // bad or one request fails after the other has committed.
+  const raceCreations = [raceA, raceB].filter(
+    (res) => (res.status === 200 || res.status === 201) && res.body.duplicate === false,
+  ).length;
+  addedUnits += raceCreations;
   expect(
     (raceA.status === 200 || raceA.status === 201) && (raceB.status === 200 || raceB.status === 201),
     `Concurrent receiving retries returned unexpected statuses ${raceA.status} and ${raceB.status}.`,
@@ -201,7 +220,6 @@ try {
   const dupCount = [raceA, raceB].filter((res) => res.body.duplicate === true).length;
   expect(dupCount === 1, `Expected exactly 1 duplicate=true across concurrent retries, got ${dupCount}.`);
   expect(Number(raceA.body.movement?.id) === Number(raceB.body.movement?.id), "Concurrent retries returned different movement ids.");
-  addedUnits += 1;
   evidence.concurrentProbe = {
     clientRef: raceRef,
     statuses: [raceA.status, raceB.status],

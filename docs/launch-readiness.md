@@ -1,20 +1,21 @@
 # La Posta launch readiness
 
-## Current authoritative status — December 23, 2026
+## Current authoritative status — December 24, 2026
 
 This file is the single source of truth for the current launch decision and automated test count. Other README, checklist, runbook, and evidence files must link here rather than inventing a competing status.
 
 **Environment:** canonical staging only  
-**Active branch:** \`codex/staging-native-rebased\`  
-**Code/config/documentation baseline:** [f1578854](https://github.com/outtaCitylim-source/la-posta-boutique/commit/f15788548ec62e8330aaf50bfb83d7c35529d8d9)  
-**Latest CI-tested source:** [f1578854](https://github.com/outtaCitylim-source/la-posta-boutique/commit/f15788548ec62e8330aaf50bfb83d7c35529d8d9)  
-**Latest CI-tested mobile/workflow source:** [f1578854](https://github.com/outtaCitylim-source/la-posta-boutique/commit/f15788548ec62e8330aaf50bfb83d7c35529d8d9)  
+**Active branch:** \`main\`  
+**Code/config/documentation baseline:** [711295c0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/711295c0ea292180ffa73948687a588a7fa3d812)  
+**Latest CI-tested source:** [6d13c0e2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6d13c0e2bc7c487082f7ea8dec8edad0d4ad1131)  
+**Latest CI-tested mobile/workflow source:** [6d13c0e2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6d13c0e2bc7c487082f7ea8dec8edad0d4ad1131)  
 **Application hardening baseline:** [d2b9a03e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d2b9a03e13ce63c355e285686247e76bb3659c55)  
-**Canonical API:** [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)
+**Canonical API:** [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)  
+**Canonical main deployment:** [Vercel deployment B41seZT3zq7hnXkWZfcpz75yrVoq](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/B41seZT3zq7hnXkWZfcpz75yrVoq) is READY from main commit `711295c0`.
 
 ### What is verified now
 
-- [CI run 51476289011](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476289011) passed **52 API tests, 0 failed**, API typecheck, Expo config validation, web export, mobile validation, staging isolation/health/payment/public-storefront guards, and the visual-parity guard on source/test commit `e605281d10bf1b133ec708de9e539377b4af7038` (documentation commits follow).
+- [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) passed **52 API tests, 0 failed**, API typecheck, Expo config validation, web export, mobile validation, all staging safety guards, and the visual-parity guard on PR #19 candidate commit `6d13c0e2`.
 - [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed against the canonical alias. It verified Postgres mode, schema-ready and durable-store-ready status, zero missing tables, 11 products, 81 units, the Turquoise Belt at 9890 cents, public reads, and protected admin routes returning 401.
 - [Android run 50960529910](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960529910) built the staging release APK successfully from `e38ba5e0`. Its ARM64 emulator attempt is retained as a failed compatibility experiment; it is not device evidence.
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the staging release APK successfully on workflow head `a82d7974`, but its emulator evidence job failed. The diagnostic artifact is [17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619). It recorded guest DNS failure (`unknown host la-posta-boutique-staging.vercel.app`) and the slow software install exceeded the helper wrapper; it did not produce a valid API-connected UI pass.
@@ -39,7 +40,7 @@ The backend and source gates are green, but release readiness still requires cur
 
 ## Authoritative automated count
 
-**52 API tests passed, 0 failed** in [CI run 51476289011](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476289011). Use **52/52** as the current automated count.
+**52 API tests passed, 0 failed** in [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580). Use **52/52** as the current automated count.
 
 The same run passed typecheck, Expo config, web export, mobile validation, route/isolation guards, payment truth guards, public storefront checks, staging-target checks, and visual parity. Older counts such as 23, 29, 37, 42, and 43 are historical snapshots and do not override 52/52. The latest hosted Android validation is run 50988698303; it does not replace the physical-device gate.
 

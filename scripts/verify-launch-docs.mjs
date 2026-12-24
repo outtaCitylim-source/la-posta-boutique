@@ -65,14 +65,31 @@ const alignedWorkflowPaths = [
 ];
 for (const path of alignedWorkflowPaths) {
   const content = read(path);
-  if (content.includes("codex/staging-native-final")) {
-    throw new Error(`${path} still points at the untouched staging-native-final branch`);
+  for (const staleBranch of [
+    "codex/staging-native-final",
+    "codex/staging-native-build-prep",
+    "codex/staging-native-rebased",
+  ]) {
+    if (content.includes(staleBranch)) {
+      throw new Error(`${path} still points at retired ${staleBranch}`);
+    }
   }
-  if (!content.includes("codex/staging-native-rebased")) {
-    throw new Error(`${path} is missing the active staging-native-rebased branch`);
+}
+
+const serializedStagingWorkflows = [
+  ".github/workflows/staging-backup-restore.yml",
+  ".github/workflows/staging-db-verify.yml",
+  ".github/workflows/staging-photo-evidence.yml",
+  ".github/workflows/staging-receiving-evidence.yml",
+  ".github/workflows/staging-write-evidence.yml",
+];
+for (const path of serializedStagingWorkflows) {
+  const content = read(path);
+  if (!content.includes("group: la-posta-staging-database-operations")) {
+    throw new Error(`${path} is missing the shared staging database operations lock`);
   }
-  if (/^[ \t]*-[ \t]*codex\/staging-native-rebased[ \t]*\r?\n[ \t]*-[ \t]*codex\/staging-native-rebased/m.test(content)) {
-    throw new Error(`${path} lists the active staging branch more than once`);
+  if (!content.includes("cancel-in-progress: false")) {
+    throw new Error(`${path} must not cancel an active staging operation`);
   }
 }
 
