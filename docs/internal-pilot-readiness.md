@@ -10,9 +10,9 @@ The authoritative status and count are in [docs/launch-readiness.md](launch-read
 
 | Gate | Status | Evidence |
 |---|---|---|
-| API/source contract | PASS | [CI run 51476289011](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476289011) — **52/52 API tests passed** |
+| API/source contract | PASS | [CI run 51478436915](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51478436915) — **52/52 API tests passed** |
 | Expo/mobile source validation | PASS | Same CI run passed typecheck, Expo config, web export, and mobile validation |
-| Canonical staging API | PASS | [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) — health, catalog, public reads, and protected-route checks |
+| Canonical staging API | PASS | [Staging smoke run 51478436895](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51478436895) — health, catalog, public reads, and protected-route checks |
 | Durable Postgres staging | PASS | Postgres/schema/durable store ready, zero missing tables, 11 products, 81 units |
 | Inventory migration | PASS | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive migration without reseeding |
 | Backup/restore | PASS | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) retained [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) |
