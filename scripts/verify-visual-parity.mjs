@@ -72,6 +72,7 @@ const nativeRequirements = [
   ["native camera modal token", productsSource.includes("backgroundColor: colors.darkPanel")],
   ["responsive product imagery", mobileSource.includes("const imageHeight = contentWidth >= 900 ? 210 : contentWidth >= 560 ? 180 : 150;")],
   ["native live catalog hero art", mobileSource.includes("const featuredProduct = useMemo") && mobileSource.includes("source={{ uri: featuredProduct.imageUrl }}") && mobileSource.includes("LIVE CATALOG")],
+  ["native catalog accessibility", mobileSource.includes('accessibilityLabel={`Filter catalog by ${c}`') && mobileSource.includes('accessibilityState={{ selected: category === c }}') && mobileSource.includes('accessibilityHint="Opens product details"')],
 ];
 
 for (const [label, passed] of nativeRequirements) {
