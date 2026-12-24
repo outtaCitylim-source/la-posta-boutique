@@ -49,7 +49,7 @@ export default function Catalog() {
           script wordmark with hot-pink period, pink spaced tagline,
           turquoise border, BOOTS/DENIM headline. */}
       <View style={[s.hero, { borderWidth: 3, borderColor: colors.tealBright }]}>
-        <Text style={{ fontSize: 12, letterSpacing: 3, color: '#ffd3e2', fontWeight: '800', marginBottom: 10 }}>
+        <Text style={{ fontSize: 12, letterSpacing: 3, color: colors.heroRose, fontWeight: '800', marginBottom: 10 }}>
           WESTERN STYLE · SMALL-TOWN HEART
         </Text>
         <Text style={[type.wordmark, { color: colors.white, fontSize: 48 }]}>
@@ -62,17 +62,17 @@ export default function Catalog() {
         <Text style={{ fontSize: 36, lineHeight: 39, color: colors.white, fontWeight: '800', marginTop: 6, textAlign: 'center' }}>
           BOOTS, DENIM & TURQUOISE — STRAIGHT FROM POST, TEXAS
         </Text>
-        <Text style={{ fontSize: 16, lineHeight: 23, color: '#fff3f7', marginTop: 12 }}>
+        <Text style={{ fontSize: 16, lineHeight: 23, color: colors.heroCopy, marginTop: 12 }}>
           Browse the La Posta catalog, reserve an available item, and pay in store when you pick it up.
         </Text>
         <View style={[s.row, { marginTop: 18 }]}>
-          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 16, padding: 14, marginRight: 8 }}>
+          <View style={{ flex: 1, backgroundColor: colors.heroGlass, borderRadius: 16, padding: 14, marginRight: 8 }}>
             <Text style={{ color: colors.white, fontSize: 25, fontWeight: '800' }}>{products.length || '—'}</Text>
-            <Text style={{ color: '#ffe7ef', fontSize: 12, fontWeight: '700' }}>catalog pieces</Text>
+            <Text style={{ color: colors.heroSoft, fontSize: 12, fontWeight: '700' }}>catalog pieces</Text>
           </View>
-          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 16, padding: 14, marginLeft: 8 }}>
+          <View style={{ flex: 1, backgroundColor: colors.heroGlass, borderRadius: 16, padding: 14, marginLeft: 8 }}>
             <Text style={{ color: colors.white, fontSize: 25, fontWeight: '800' }}>{totalStock || '—'}</Text>
-            <Text style={{ color: '#ffe7ef', fontSize: 12, fontWeight: '700' }}>pieces in stock</Text>
+            <Text style={{ color: colors.heroSoft, fontSize: 12, fontWeight: '700' }}>pieces in stock</Text>
           </View>
         </View>
         <View style={{ backgroundColor: colors.white, borderRadius: 22, padding: 18, marginTop: 18 }}>
@@ -83,7 +83,7 @@ export default function Catalog() {
             No card is charged online. Reserve an available piece and pay in store when you pick it up.
           </Text>
         </View>
-        <Text style={{ color: '#ffd3e2', fontSize: 13, marginTop: 18, lineHeight: 19 }}>
+        <Text style={{ color: colors.heroRose, fontSize: 13, marginTop: 18, lineHeight: 19 }}>
           {business.address} · {business.hours}{'\n'}
           {business.phone}
         </Text>
@@ -119,7 +119,7 @@ export default function Catalog() {
             onPress={() => setCategory(c)}
             style={[
               s.pill,
-              { backgroundColor: '#000000', borderColor: colors.white, borderWidth: 2 },
+              { backgroundColor: colors.dark, borderColor: colors.white, borderWidth: 2 },
               category === c ? { backgroundColor: colors.hot, borderColor: colors.hot } : null,
             ]}
           >
@@ -141,7 +141,7 @@ export default function Catalog() {
           numColumns={columns}
           scrollEnabled={false}
           columnWrapperStyle={{ justifyContent: 'flex-start' }}
-          renderItem={({ item }) => <ProductCard product={item} />}
+          renderItem={({ item }) => <ProductCard product={item} contentWidth={contentWidth} />}
         />
       )}
 
@@ -226,8 +226,9 @@ export default function Catalog() {
   );
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product, contentWidth }: { product: Product; contentWidth: number }) {
   const { navigate } = useApp();
+  const imageHeight = contentWidth >= 900 ? 210 : contentWidth >= 560 ? 180 : 150;
   const lowStock = product.stock >= 1 && product.stock <= 3;
   return (
     <TouchableOpacity
@@ -246,13 +247,13 @@ function ProductCard({ product }: { product: Product }) {
       {product.imageUrl ? (
         <Image
           source={{ uri: product.imageUrl }}
-          style={{ width: '100%', height: 150, backgroundColor: colors.blush }}
+          style={{ width: '100%', height: imageHeight, backgroundColor: colors.blush }}
           resizeMode="cover"
         />
       ) : (
         <View
           style={{
-            height: 150,
+            height: imageHeight,
             backgroundColor: colors.blush,
             alignItems: 'center',
             justifyContent: 'center',
