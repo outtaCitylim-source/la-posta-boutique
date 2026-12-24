@@ -134,6 +134,16 @@ describe("catalog (seed truth)", () => {
     assert.equal((await call("GET", "/looks")).status, 200);
   });
 
+  test("public business read omits private business email", async () => {
+    const { call } = await setup();
+    const res = await call("GET", "/business");
+    assert.equal(res.status, 200);
+    const business = (res.body as { business: Record<string, unknown> }).business;
+    assert.equal("email" in business, false);
+    assert.equal(business.name, "La Posta Boutique");
+    assert.equal(business.phone, "(806) 495-2648");
+  });
+
   test("health reports business 1 in memory mode", async () => {
     const { call } = await setup();
     const res = await call("GET", "/health");
