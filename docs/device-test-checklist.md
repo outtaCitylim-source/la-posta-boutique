@@ -1,8 +1,9 @@
 # La Posta device test checklist
 
-**Current baseline (December 24, 2026):** branch [main](https://github.com/outtaCitylim-source/la-posta-boutique/tree/main)  
-**Source gate:** [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) — **52/52 API tests passed**  
-**Staging gate:** [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) — Postgres ready, 11 products, 81 units  
+**Current baseline (December 24, 2026):** branch [main](https://github.com/outtaCitylim-source/la-posta-boutique/tree/main), commit [6347147d](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6347147d255d582866e6a494e2754cab4326a880)  
+**Source gate:** [CI run 51484698520](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51484698520) — **52/52 API tests passed**  
+**Staging gate:** [Staging smoke run 51483043135](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51483043135) — Postgres ready, 11 products, 81 units  
+**Database gate:** [run 51483043153](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51483043153) and [backup/restore run 51483043118](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51483043118) passed  
 **Android hosted revalidation:** [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker and screenshot. This closes the hosted-emulator gate only.  
 **Visual reference:** [La Posta Muse reference](https://muse.ai/s/la-posta-boutique-ei74x0uxe6xyxzm/SNnjcUBqNZNqz_3zJPjaxXfgcHsUE3rPpOhkx9-N9lw) and [visual parity specification](visual-parity-spec.md)
 
