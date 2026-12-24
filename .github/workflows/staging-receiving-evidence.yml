@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: la-posta-staging-database-operations
+  cancel-in-progress: false
+
 jobs:
   verify-receiving:
     name: Synthetic staging receiving & idempotency verification
@@ -24,6 +28,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Set up Node
         uses: actions/setup-node@v5
@@ -37,6 +43,7 @@ jobs:
           test -n "$STAGING_OWNER_ID"
           test -n "$STAGING_OWNER_PIN"
           test "$STAGING_WRITE_CONFIRMATION" = "YES"
+          echo "Synthetic receiving evidence authorized; owner PIN is not printed."
 
       - name: Run staging receiving probe and restore baseline stock
         shell: bash
