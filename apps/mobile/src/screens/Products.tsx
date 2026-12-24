@@ -389,7 +389,7 @@ export default function Products() {
             onCameraReady={() => setCameraReady(true)}
           />
           <View style={{ padding: 16, backgroundColor: colors.darkPanel }}>
-            <Text style={{ color: colors.white, textAlign: 'center', marginBottom: 8 }}>
+            <Text style={{ color: colors.ink, textAlign: 'center', marginBottom: 8 }}>
               Frame the item, then capture. Capture saves the compressed photo to staging after you approve it.
             </Text>
             <PrimaryButton
