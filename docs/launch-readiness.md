@@ -62,6 +62,12 @@ The same run passed typecheck, Expo config, web export, mobile validation, route
 5. **Payment approval.** P0 is cash/check-first. A public card-payment launch needs Dana/provider approval, test-mode credentials in the secret manager, a complete Stripe test matrix, and truthful connected/succeeded wording. Do not use real card data.
 6. **Release metadata and approval.** Confirm the final icon, splash, bundle/package identity, privacy/support metadata, Apple signing, Google Play/Apple account readiness, and written release approval. Submission remains outside this workstream.
 
+## Receiving verification gate
+
+The receiving implementation is now present on the canonical staging branch in [commit 69f0dfa](https://github.com/outtaCitylim-source/la-posta-boutique/commit/69f0dfa42f4320bba936217350a47dbfc53d9456). The guarded command is `npm run verify:staging:receiving`; the manual-only [staging receiving evidence workflow](../actions/workflows/staging-receiving-evidence.yml) performs the same check from the canonical branch. It verifies authenticated receiving, sequential replay idempotency, concurrent duplicate-tap idempotency, ledger rows, payment-provider `not_connected` truth, and exact stock restoration.
+
+This gate remains **OPEN** until a real staging owner ID and PIN are supplied through the local prompt or GitHub Actions secrets and the verifier produces sanitized evidence. No PIN is stored in the repository, printed in logs, or requested in chat. Missing secrets intentionally cause a safe zero-write stop.
+
 ## Evidence rule
 
 A source CI pass, APK artifact, iOS Simulator build, hosted emulator compile, browser design preview, or Muse screenshot is not physical-device proof. Every closed device gate needs the build ID, platform/profile, device model, OS, tester, timestamp, sanitized screenshots or logs, and the workflow/artifact URL.
