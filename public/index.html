@@ -171,6 +171,57 @@
       gap: 10px;
       margin-top: 22px;
     }
+    .hero-art {
+      position: relative;
+      overflow: hidden;
+      min-height: 172px;
+      margin-top: 18px;
+      background: linear-gradient(135deg, var(--ink), var(--pink-dark));
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 20px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, .2);
+    }
+    .hero-art[hidden] { display: none; }
+    .hero-art img {
+      display: block;
+      width: 100%;
+      height: 172px;
+      object-fit: cover;
+      filter: saturate(1.05) contrast(1.02);
+    }
+    .hero-art::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background: linear-gradient(180deg, rgba(10, 10, 12, 0) 18%, rgba(10, 10, 12, .82) 100%);
+      pointer-events: none;
+    }
+    .hero-art-label {
+      position: absolute;
+      right: 16px;
+      bottom: 14px;
+      left: 16px;
+      z-index: 1;
+      color: var(--white);
+    }
+    .hero-art-label span {
+      display: block;
+      color: var(--teal-bright);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .hero-art-label strong {
+      display: block;
+      margin-top: 3px;
+      overflow: hidden;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      line-height: 1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .stat { padding: 15px; background: var(--white); border-radius: 16px; }
     .stat strong { display: block; color: var(--pink-dark); font-size: 24px; }
     .stat span { color: var(--ink-soft); font-size: 12px; font-weight: 700; }
@@ -341,6 +392,13 @@
           <div class="stat"><strong id="hero-product-count">—</strong><span>catalog pieces</span></div>
           <div class="stat"><strong id="hero-stock-count">—</strong><span>pieces in stock</span></div>
         </div>
+        <div class="hero-art" id="hero-art" hidden>
+          <img id="hero-art-image" alt="">
+          <div class="hero-art-label">
+            <span>Live catalog</span>
+            <strong id="hero-art-name"></strong>
+          </div>
+        </div>
       </aside>
     </section>
 
@@ -486,6 +544,24 @@
         document.getElementById("hero-stock-count").textContent = products.reduce(function (total, product) {
           return total + Number(product.stock || 0);
         }, 0);
+        var heroArt = document.getElementById("hero-art");
+        var heroArtImage = document.getElementById("hero-art-image");
+        var heroArtName = document.getElementById("hero-art-name");
+        var featured = products.find(function (product) { return !!safeImage(product.imageUrl); });
+        if (heroArt && heroArtImage && heroArtName) {
+          if (featured) {
+            var featuredUrl = safeImage(featured.imageUrl);
+            heroArtImage.src = featuredUrl;
+            heroArtImage.alt = featured.name + " from the live La Posta catalog";
+            heroArtName.textContent = featured.name;
+            heroArt.hidden = false;
+          } else {
+            heroArtImage.removeAttribute("src");
+            heroArtImage.alt = "";
+            heroArtName.textContent = "";
+            heroArt.hidden = true;
+          }
+        }
         if (!products.length) {
           grid.innerHTML = '<div class="panel"><p>No catalog pieces are available right now. Please call the shop.</p></div>';
           return;
