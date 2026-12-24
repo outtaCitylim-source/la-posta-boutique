@@ -297,7 +297,7 @@ export default function Products() {
           {photoNotice ? (
             <Text
               accessibilityLabel={photoNotice}
-              style={[type.small, { marginTop: 6, color: colors.turquoise }]}
+              style={[type.small, { marginTop: 6, color: colors.tealBright }]}
             >
               {photoNotice}
             </Text>
