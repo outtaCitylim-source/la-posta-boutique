@@ -31,7 +31,7 @@ Use the mobile values in `apps/mobile/src/theme.ts`; do not introduce one-off co
 
 ## Current implementation baseline
 
-The native customer hero now follows the inspectable storefront composition: Western-style eyebrow, La Posta wordmark, the “Your next favorite piece is waiting.” headline, catalog/inventory stats, and the truthful “Reserve. Pick up. Make it yours.” card. The native app keeps the same customer-first entry and staff separation while using native controls for device-safe interaction.
+The native customer hero now follows the inspectable storefront composition: Western-style eyebrow, La Posta wordmark, the “Your next favorite piece is waiting.” headline, catalog/inventory stats, and the truthful “Reserve. Pick up. Make it yours.” card. It also uses a restrained berry glow/outline treatment and responsive product imagery so the composition reads cleanly on iPhone, iPad, and Mac-width layouts. The native app keeps the same customer-first entry and staff separation while using native controls for device-safe interaction.
 
 The Muse space itself was not accessible to the current connector, so this is an evidence-backed parity improvement, not a claim of pixel-perfect equivalence. Any remaining visual difference must be reviewed on a real iPhone, iPad, Android device, and Mac browser and recorded with screenshots.
 
@@ -63,6 +63,7 @@ The Muse space itself was not accessible to the current connector, so this is an
 - Keep register, inventory, people, orders, money, payments, and guide available without forcing deep navigation.
 - Support portrait and landscape, wide register layouts, keyboard-safe forms, and camera/photo flows.
 - Do not merely stretch the phone layout; use the rail and wider content max-width.
+- Scale catalog product imagery by usable content width: 150pt on phone, 180pt on tablet, and 210pt on desktop-width content; keep the hero accents clipped to the hero surface.
 
 ### Android
 
