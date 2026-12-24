@@ -12,6 +12,7 @@ This file is the single source of truth for the current launch decision and auto
 **Latest CI-tested mobile/workflow source:** [9c76128](https://github.com/outtaCitylim-source/la-posta-boutique/commit/9c761281adb3a84897e8b46c1a91464aab8a3907)  
 **Application hardening baseline:** [d2b9a03e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d2b9a03e13ce63c355e285686247e76bb3659c55)  
 **Canonical API:** [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)  
+**Candidate deployment boundary:** The latest visible branch preview is at commit `a134d35`, not the current PR head. Vercel refused a fresh staging deployment at the free-plan daily limit; do not use that older preview as current-head evidence.  
 **Canonical main deployment:** [Vercel deployment dpl_FWGB14STEVWBM8fxmo73WnCMCLU7](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_FWGB14STEVWBM8fxmo73WnCMCLU7) is READY from main commit `6347147d`; draft PR #27 is not deployed.
 
 ### What is verified now
