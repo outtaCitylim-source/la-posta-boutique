@@ -15,6 +15,7 @@ import {
   CONSENT_TEXT_V1,
   CONSENT_VERSION,
   CONSENT_OPT_OUT,
+  publicBusiness,
   publicStaff,
   verifyPin,
   type Store,
@@ -394,7 +395,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
     }
 
     if (method === "GET" && segments.length === 1 && segments[0] === "business") {
-      return ok(200, { business: await store.getBusiness() });
+      return ok(200, { business: publicBusiness(await store.getBusiness()) });
     }
 
     if (method === "GET" && segments.length === 1 && segments[0] === "settings") {
