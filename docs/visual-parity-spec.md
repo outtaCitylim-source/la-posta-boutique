@@ -62,6 +62,7 @@ The gold values intentionally differ because the native warning token is tuned f
 
 - Use the dark web hero gradient `linear-gradient(135deg, #0a0a0c 0%, #141114 100%)` with the turquoise lower edge `border-bottom: 3px solid var(--teal-bright)`.
 - Keep the browser headline `Your next favorite piece is waiting.` and the reservation message `Reserve. Pick up. Make it yours.`.
+- When a live catalog image exists, the hero reservation card may surface it as optional hero art; it must come from the staging API and remain hidden when no approved image exists.
 - Keep the responsive catalog grid and the visible staging banner. A staging page must not look like production.
 - Customer-facing copy must not promise an online card charge when card payments are disconnected. Reservation means hold for pickup and pay in store.
 
