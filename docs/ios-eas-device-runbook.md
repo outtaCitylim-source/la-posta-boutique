@@ -53,7 +53,7 @@ If the workflow has already been registered on `main` and you have authenticated
 
 `gh workflow run eas-ios-device.yml --ref feat/eas-android-development-build-main`
 
-Apple Developer enrollment has been submitted, but activation/signing access still must be confirmed before calling the iOS build ready.
+Owner-supplied evidence dated Dec. 24, 2026 shows App Store Connect API access is approved. The API key has not been generated or configured in this repository session; Apple signing credentials, device registration, and an installed iOS build still must be confirmed before calling the iOS build ready.
 
 Known cloud limitation: the previous iOS cloud attempt reached Expo but stopped before compilation when the runner could not find CocoaPods (`spawn pod ENOENT`). If that repeats, use the local Mac path after opening Xcode and installing CocoaPods, then record the exact error rather than repeatedly spending cloud build attempts.
 
