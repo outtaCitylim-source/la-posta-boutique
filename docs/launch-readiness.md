@@ -31,6 +31,10 @@ This file is the single source of truth for the current launch decision and auto
 - Physical iOS remains open for two separate reasons: Apple internal-distribution credentials are not configured, and the current EAS builder has the CocoaPods tool-path failure. The safe next route is a local Mac build after Apple Developer access and CocoaPods/Xcode are ready; cloud EAS should be manually retried only after Expo resolves the image/tool issue.
 - [Mobile dependency alignment run 51475945691](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51475945691) passed React Native `0.76.9` lockfile regeneration, `npm ci`, typecheck, Expo config, and web export. The active branch now uses the Expo SDK 52-compatible React Native patch; the earlier `0.76.5` warning is resolved.
 
+### Secondary web-preview status
+
+The secondary Vercel project `la-posta-boutique-web` is a protected browser preview, not the canonical staging API and not a production release. Its build had been failing with `MODULE_NOT_FOUND: /vercel/build/apps/mobile/scripts/vercel-build.mjs`. The repository now contains a repeatable Expo web entrypoint in [commit 8c1956b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/8c1956b1c44da218e58f3f3cee87d3cf703f6fd1), and the resulting Vercel deployment reached [READY](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-web/CGJpDqFx1pRJxZXNbR7UhAHLkcVS). This closes the secondary build-error blocker; it does not replace real-device testing or native iOS signing evidence.
+
 ### Decision
 
 **NO-GO for public release and NO-GO for Dana's internal pilot at this snapshot.**
