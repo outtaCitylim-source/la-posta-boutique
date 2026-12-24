@@ -33,6 +33,19 @@ if (!mobileTheme.includes("hero:") || !mobileSource.includes("style={s.hero}")) 
 if (!mobileSource.includes(heroCopy) || !webSource.includes(heroCopy)) {
   failures.push("shared hero copy is not present in both mobile and web surfaces");
 }
+const nativeParityRequirements = [
+  ["responsive iPad/Mac product sizing", "const imageHeight = contentWidth >= 900 ? 210 : contentWidth >= 560 ? 180 : 150;"],
+  ["hero accessibility label", 'accessibilityLabel="La Posta Boutique storefront hero"'],
+  ["hero glow treatment", "backgroundColor: 'rgba(237,107,149,0.38)'"],
+  ["hero outline treatment", "borderColor: 'rgba(255,255,255,0.35)'"],
+];
+
+for (const [label, requiredText] of nativeParityRequirements) {
+  if (!mobileSource.includes(requiredText)) {
+    failures.push(`native visual requirement missing: ${label}`);
+  }
+}
+
 
 if (failures.length) {
   console.error("La Posta visual parity check failed:");
