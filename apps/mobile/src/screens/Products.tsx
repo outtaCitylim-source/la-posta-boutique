@@ -368,14 +368,14 @@ export default function Products() {
         animationType="slide"
         onRequestClose={() => setCameraOpen(false)}
       >
-        <View style={{ flex: 1, backgroundColor: '#111' }}>
+        <View style={{ flex: 1, backgroundColor: colors.darkPanel }}>
           <CameraView
             ref={cameraRef}
             style={{ flex: 1 }}
             facing="back"
             onCameraReady={() => setCameraReady(true)}
           />
-          <View style={{ padding: 16, backgroundColor: '#111' }}>
+          <View style={{ padding: 16, backgroundColor: colors.darkPanel }}>
             <Text style={{ color: colors.white, textAlign: 'center', marginBottom: 8 }}>
               Frame the item, then capture. The compressed photo is saved to staging.
             </Text>
