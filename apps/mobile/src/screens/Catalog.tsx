@@ -5,7 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, Image, Platform, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Product, SHOP_THE_LOOK } from '../api';
 import { useApp } from '../store';
-import { colors, layout, money, s, type } from '../theme';
+import { colors, fonts, layout, money, s, type } from '../theme';
 import { Empty, Loading, ScrollScreen, SeedBanner, SecondaryButton } from '../components/ui';
 
 const CATEGORIES = ['All', 'Jeans', 'Jackets', 'Boots', 'Tops', 'Sweaters', 'Accessories'];
