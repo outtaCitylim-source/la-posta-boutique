@@ -405,7 +405,8 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
     if (method === "GET" && segments.length === 1 && segments[0] === "looks") {
       const looks = await store.listLooks();
       const products = await store.listProducts();
-      const byId = new Map(products.map((p) => [idString(p.id), p]));
+      const visibleProducts = products.filter((product) => !product.hidden);
+      const byId = new Map(visibleProducts.map((p) => [idString(p.id), p]));
       return ok(200, {
         looks: looks.map((l) => ({
           ...l,
