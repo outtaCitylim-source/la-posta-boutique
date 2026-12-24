@@ -89,7 +89,7 @@ for (const [label, passed] of webRequirements) {
 
 const sharedBrandLanguage = [
   ["shared pink brand", mobileSource.includes("BOUTIQUE") && webSource.includes("Boutique")],
-  ["shared reservation promise", mobileSource.includes("Reserve. Pick up. Make it yours.") && webSource.includes("Reserve. Pick up. Make it yours.")],
+  ["shared staff boundary", mobileSource.includes("Staff sign-in") && webSource.includes("Staff use the La Posta development app")],
   ["shared staging truth", appSource.includes("Development build") && webSource.includes("No real card payments")],
 ];
 
