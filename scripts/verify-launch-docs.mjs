@@ -76,6 +76,23 @@ for (const path of alignedWorkflowPaths) {
   }
 }
 
+const serializedStagingWorkflows = [
+  ".github/workflows/staging-backup-restore.yml",
+  ".github/workflows/staging-db-verify.yml",
+  ".github/workflows/staging-photo-evidence.yml",
+  ".github/workflows/staging-receiving-evidence.yml",
+  ".github/workflows/staging-write-evidence.yml",
+];
+for (const path of serializedStagingWorkflows) {
+  const content = read(path);
+  if (!content.includes("group: la-posta-staging-database-operations")) {
+    throw new Error(`${path} is missing the shared staging database operations lock`);
+  }
+  if (!content.includes("cancel-in-progress: false")) {
+    throw new Error(`${path} must not cancel an active staging operation`);
+  }
+}
+
 const migrationMatch = authority.match(/staging database verification run (\d+)/);
 const backupMatch = authority.match(/backup\/restore evidence is \[run (\d+)\][^\n]*artifact (\d+)/);
 if (!migrationMatch) throw new Error("launch-readiness.md is missing current migration evidence");
