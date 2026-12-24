@@ -13,6 +13,7 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 - EAS profile for a simulator: development-simulator. This is simulator-only and cannot be treated as iPhone/iPad evidence.
 - The dedicated iOS workflow is .github/workflows/eas-ios-device.yml. It always requests the physical-device iOS development profile and is the preferred GitHub Actions path for this handoff.
 - The source gate must pass before EAS starts: npm run validate plus the staging API guard.
+- The local Mac route is documented in [ios-local-development-runbook.md](ios-local-development-runbook.md) and starts with `npm run ios:preflight`; it is staging-locked and does not submit to either store.
 - A previous iOS Simulator artifact exists, but physical iPhone/iPad evidence is still open.
 
 ## What Dillon does after Apple Developer access is active
