@@ -596,7 +596,7 @@
           var image = safeImage(product.imageUrl);
           var imageHtml = image
             ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name) + '">'
-            : '<span class="product-placeholder"><strong>La Posta</strong><small>' + escapeHtml(product.category || "Boutique piece") + ' · photo pending</small></span>';
+            : '<span class="product-placeholder"><strong>👗</strong><small>' + escapeHtml(product.category || "Boutique piece") + ' · no photo yet</small></span>';
           var priced = product.priceCents != null;
           var available = Number(product.stock || 0) > 0;
           var action = priced && available
