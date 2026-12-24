@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-node@v5
         with:
@@ -31,6 +31,10 @@ jobs:
           set -euo pipefail
           test -n "$EXPO_TOKEN"
           test "$EXPO_PUBLIC_API_BASE_URL" = "https://la-posta-boutique-staging.vercel.app"
+          test "$EXPO_PUBLIC_ENVIRONMENT" = "staging"
+          curl -fsS "$EXPO_PUBLIC_API_BASE_URL/api/v1/health" | tee /tmp/la-posta-ios-health.json
+          grep -q '"schemaReady":true' /tmp/la-posta-ios-health.json
+          grep -q '"durableStoreReady":true' /tmp/la-posta-ios-health.json
 
       - name: Install mobile dependencies from the committed lockfile
         run: |
@@ -113,7 +117,7 @@ jobs:
           {
             echo "## La Posta iOS development build"
             echo "- Environment: staging"
-            echo "- Branch: main"
+            echo "- Branch: ${GITHUB_REF_NAME}"
             echo "- Profile: development"
             if [ -n "${BUILD_ID:-}" ]; then
               echo "- EAS build: https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/$BUILD_ID"
@@ -138,7 +142,7 @@ jobs:
         env:
           BUILD_ID: ${{ steps.start.outputs.build_id }}
         run: |
-          node -e 'const fs=require("fs"); fs.writeFileSync("eas-ios-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,platform:"ios",bundleIdentifier:"com.laposta.boutique",buildId:process.env.BUILD_ID || "",commit:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID}, null, 2)+"\n")'
+          node -e 'const fs=require("fs"); fs.writeFileSync("eas-ios-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,platform:"ios",bundleIdentifier:"com.laposta.boutique",buildId:process.env.BUILD_ID || "",branch:process.env.GITHUB_REF_NAME,commit:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID}, null, 2)+"\n")'
 
       - name: Upload iOS EAS evidence
         if: ${{ always() }}
