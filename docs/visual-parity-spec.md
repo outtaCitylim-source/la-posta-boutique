@@ -38,7 +38,7 @@ The native source is `apps/mobile/src/theme.ts`. The web CSS source is `public/i
 | Muted text | `muted` | `#b3a1ab` | `--muted` | `#b3a1ab` |
 | Grey text | `greyText` | `#b8aeb4` | `--grey` | `#b8aeb4` |
 | Blush accent | `blush` | `#fdeef2` | `--blush` | `#fdeef2` |
-| Dark ground | `background` | `#0a0a0c` | `--cream` | `#0a0a0c` |
+| Dark ground | `background` | `#0a0a0c` | `--bg` | `#0a0a0c` |
 | Card | `card` | `#1d161d` | `--card` | `#1d161d` |
 | Secondary panel | `darkPanel` | `#171217` | `--panel` | `#171217` |
 | Line | `border` | `#3a3038` | `--line` | `#3a3038` |
