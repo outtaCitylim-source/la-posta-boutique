@@ -54,7 +54,7 @@ export default function ProductDetail({ productId }: { productId: number }) {
           }}
         >
           <Text style={{ fontSize: 64 }}>👗</Text>
-          <Text style={[type.caption, { marginTop: 8 }]}>No photo has been added yet. Dana can add one from the staff Products screen.</Text>
+          <Text style={[type.caption, { marginTop: 8, color: colors.inkSoft }]}>No photo has been added yet. Dana can add one from the staff Products screen.</Text>
         </View>
       )}
 
@@ -62,9 +62,9 @@ export default function ProductDetail({ productId }: { productId: number }) {
       <Text style={[type.caption, { marginTop: 4 }]}>{product.category}</Text>
 
       {product.priceCents !== null ? (
-        <Text style={[type.price, { fontSize: 22, marginTop: 8 }]}>{money(product.priceCents)}</Text>
+        <Text style={[type.price, { fontSize: 22, marginTop: 8, color: colors.pinkSoft }]}>{money(product.priceCents)}</Text>
       ) : (
-        <Text style={[type.priceMissing, { fontSize: 19, marginTop: 8 }]}>PRICE IN STORE</Text>
+        <Text style={[type.priceMissing, { fontSize: 19, marginTop: 8, color: colors.pinkSoft }]}>PRICE IN STORE</Text>
       )}
 
       <Text style={[type.bodySoft, { marginTop: 10 }]}>
