@@ -34,6 +34,11 @@ export default function Catalog() {
   );
 
   const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
+  const featuredProduct = useMemo(
+    () => products.find((product) => typeof product.imageUrl === 'string' && product.imageUrl.length > 0),
+    [products],
+  );
+  const heroImageHeight = contentWidth >= 900 ? 220 : contentWidth >= 560 ? 190 : 160;
 
   const answers = settings.launchAnswers;
   const faqItems: { q: string; a: string | null }[] = [
@@ -75,6 +80,24 @@ export default function Catalog() {
             <Text style={{ color: colors.heroSoft, fontSize: 12, fontWeight: '700' }}>pieces in stock</Text>
           </View>
         </View>
+        {featuredProduct?.imageUrl ? (
+          <View style={{ marginTop: 18, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: colors.heroRose, backgroundColor: colors.darkPanel }}>
+            <Image
+              source={{ uri: featuredProduct.imageUrl }}
+              style={{ width: '100%', height: heroImageHeight }}
+              resizeMode="cover"
+              accessibilityLabel={`${featuredProduct.name} from the live La Posta catalog`}
+            />
+            <View style={{ padding: 14 }}>
+              <Text style={{ color: colors.tealBright, fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>
+                LIVE CATALOG
+              </Text>
+              <Text style={{ color: colors.white, fontSize: 22, fontWeight: '800', marginTop: 3 }}>
+                {featuredProduct.name}
+              </Text>
+            </View>
+          </View>
+        ) : null}
         <View style={{ backgroundColor: colors.white, borderRadius: 22, padding: 18, marginTop: 18 }}>
           <Text style={{ fontSize: 22, lineHeight: 25, color: colors.ink, fontWeight: '800' }}>
             Reserve. Pick up. Make it yours.
