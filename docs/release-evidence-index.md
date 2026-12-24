@@ -1,6 +1,6 @@
 # La Posta release evidence index
 
-**Current snapshot:** December 22, 2026  
+**Current snapshot:** December 23, 2026  
 **Environment:** canonical staging only  
 **Decision:** **NO-GO** for public release and Dana's internal pilot until the open gates in [launch-readiness.md](launch-readiness.md) close.
 
@@ -10,8 +10,8 @@ Use [docs/launch-readiness.md](launch-readiness.md) as the only current authorit
 
 | Area | Evidence | Status |
 |---|---|---|
-| API and source CI | [CI run 51225071005](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51225071005) | **PASS** — 52/52 API tests, typecheck, Expo config, web export, mobile validation, isolation/health/payment/public-storefront guards, visual parity |
-| Canonical staging smoke | [Staging smoke run 51225071022](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51225071022) | **PASS** — Postgres/schema/durable store ready, 11 products, 81 units, public reads, protected admin routes |
+| API and source CI | [CI run 51232333129](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333129) | **PASS** — 52/52 API tests, typecheck, Expo config, web export, mobile validation, isolation/health/payment/public-storefront guards, visual parity |
+| Canonical staging smoke | [Staging smoke run 51232333065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333065) | **PASS** — Postgres/schema/durable store ready, 11 products, 81 units, public reads, protected admin routes |
 | Live durable storage | [Canonical health](https://la-posta-boutique-staging.vercel.app/api/v1/health) | **PASS** — zero missing tables and approved seed invariants |
 | Inventory migration | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) | **PASS** — additive migration applied without reseeding |
 | Backup and restore | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) | **PASS** — source and restored schema/invariants verified |
