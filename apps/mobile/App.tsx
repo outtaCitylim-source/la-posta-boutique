@@ -157,7 +157,7 @@ function StaffShell() {
         width: layout.businessRailWidth,
         borderRightWidth: 1,
         borderRightColor: colors.border,
-        backgroundColor: colors.white,
+        backgroundColor: colors.dark,
         paddingHorizontal: 12,
         paddingTop: 14,
         paddingBottom: 12,
@@ -165,7 +165,7 @@ function StaffShell() {
     >
       <View style={{ paddingHorizontal: 8 }}>
         <Text style={type.wordmark}>La Posta</Text>
-        <Text style={{ fontSize: 11, letterSpacing: 2, color: colors.hotPinkDark, fontWeight: '800' }}>
+        <Text style={{ fontSize: 11, letterSpacing: 2, color: colors.pinkSoft, fontWeight: '800' }}>
           BUSINESS DESK
         </Text>
       </View>
@@ -209,7 +209,7 @@ function StaffShell() {
         <Text style={{ fontSize: 13, color: colors.muted, textAlign: 'center' }}>
           Signed in as {staff?.name}
         </Text>
-        <Text style={{ fontSize: 13, color: colors.hotPinkDark, fontWeight: '700', textAlign: 'center', marginTop: 3 }}>
+        <Text style={{ fontSize: 13, color: colors.pinkSoft, fontWeight: '700', textAlign: 'center', marginTop: 3 }}>
           Sign out
         </Text>
       </TouchableOpacity>
@@ -233,7 +233,7 @@ function StaffShell() {
             style={{
               borderTopWidth: 1,
               borderTopColor: colors.border,
-              backgroundColor: colors.white,
+              backgroundColor: colors.dark,
               paddingTop: 8,
               paddingBottom: 10,
             }}

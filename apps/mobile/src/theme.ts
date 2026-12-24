@@ -1,26 +1,35 @@
 // La Posta Boutique — brand tokens (P0).
-// Palette: blush pink + hot pink, turquoise/teal accent, near-black ink.
+// Palette: the agreed Dec 10, 2026 look, ported onto current main —
+// black ground, white script, pink/deep/hot, turquoise; blush is for
+// accents and product cards only, never the main background.
 // Never invent prices/photos/policies: these tokens are presentation only.
 import { StyleSheet } from 'react-native';
 
 export const colors = {
-  hotPink: '#c9185b',
-  hotPinkDark: '#8d1042',
-  blush: '#fff1f6',
-  background: '#fffaf7',
-  ink: '#20131a',
-  inkSoft: '#715e68',
-  muted: '#8c7480',
-  teal: '#0c726e',
+  hotPink: '#e91e63',
+  hotPinkDark: '#c2185b',
+  hot: '#ff2e7e',
+  blush: '#fdeef2',
+  background: '#0a0a0c',
+  ink: '#141114',
+  inkSoft: '#5c4f56',
+  muted: '#b3a1ab',
+  teal: '#0b7c6e',
+  tealDark: '#095c51',
   tealBright: '#43e0cb',
   white: '#ffffff',
-  card: '#ffffff',
-  border: '#ead8e0',
-  danger: '#a32635',
+  card: '#1d161d',
+  border: '#3a3038',
+  danger: '#f28b82',
   success: '#0b7c6e',
-  warning: '#bd7c18',
+  warning: '#e0b34c',
   chipBg: '#fdeef2',
-  overlay: 'rgba(32,19,26,0.45)',
+  overlay: 'rgba(20,17,20,0.45)',
+  dark: '#0a0a0c',
+  darkPanel: '#171217',
+  darkCard: '#1d161d',
+  greyText: '#b8aeb4',
+  pinkSoft: '#ff7eb0',
 } as const;
 
 export const radius = {
@@ -51,14 +60,15 @@ export const fonts = {
 } as const;
 
 export const type = {
-  wordmark: { fontFamily: fonts.script, fontSize: 44, fontStyle: 'italic' as const, fontWeight: '700' as const, color: colors.hotPinkDark },
-  h1: { fontSize: 26, fontWeight: '700' as const, color: colors.ink },
-  h2: { fontSize: 20, fontWeight: '700' as const, color: colors.ink },
-  h3: { fontSize: 17, fontWeight: '700' as const, color: colors.ink },
-  body: { fontSize: 16, color: colors.ink },
-  bodySoft: { fontSize: 16, color: colors.inkSoft },
-  small: { fontSize: 14, color: colors.inkSoft },
-  caption: { fontSize: 13, color: colors.muted },
+  wordmark: { fontFamily: fonts.script, fontSize: 44, fontStyle: 'italic' as const, fontWeight: '700' as const, color: colors.white },
+  sectionScript: { fontFamily: fonts.script, fontSize: 40, lineHeight: 46, color: colors.hot },
+  h1: { fontSize: 26, fontWeight: '700' as const, color: colors.white },
+  h2: { fontSize: 20, fontWeight: '700' as const, color: colors.white },
+  h3: { fontSize: 17, fontWeight: '700' as const, color: colors.white },
+  body: { fontSize: 16, color: colors.white },
+  bodySoft: { fontSize: 16, color: colors.greyText },
+  small: { fontSize: 14, color: colors.greyText },
+  caption: { fontSize: 13, color: colors.greyText },
   price: { fontSize: 17, fontWeight: '700' as const, color: colors.hotPinkDark },
   priceMissing: { fontSize: 15, fontWeight: '700' as const, color: colors.hotPink },
 } as const;
@@ -97,7 +107,7 @@ export const s = StyleSheet.create({
     elevation: 2,
   },
   hero: {
-    backgroundColor: colors.hotPinkDark,
+    backgroundColor: colors.dark,
     borderRadius: 28,
     padding: spacing.lg,
     marginTop: spacing.md,
@@ -131,17 +141,17 @@ export const s = StyleSheet.create({
     fontWeight: '700',
   },
   secondaryButton: {
-    backgroundColor: colors.blush,
+    backgroundColor: 'transparent',
     borderRadius: radius.button,
     minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: colors.white,
   },
   secondaryButtonText: {
-    color: colors.hotPinkDark,
+    color: colors.white,
     fontSize: 17,
     fontWeight: '700',
   },
@@ -165,11 +175,11 @@ export const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.button,
-    backgroundColor: colors.white,
+    backgroundColor: colors.darkCard,
     minHeight: 52,
     paddingHorizontal: spacing.md,
     fontSize: 17,
-    color: colors.ink,
+    color: colors.white,
   },
   pill: {
     borderRadius: radius.pill,
@@ -211,14 +221,14 @@ export const s = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: colors.inkSoft,
+    color: colors.greyText,
     textAlign: 'center',
   },
   tabBar: {
     flexDirection: 'row',
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.dark,
     paddingBottom: 10,
     paddingTop: 6,
   },
@@ -234,6 +244,6 @@ export const s = StyleSheet.create({
     marginTop: 2,
   },
   tabLabelActive: {
-    color: colors.hotPinkDark,
+    color: colors.pinkSoft,
   },
 });

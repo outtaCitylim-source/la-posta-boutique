@@ -76,7 +76,7 @@ export default function Today() {
                   }}
                   style={{ paddingVertical: 8 }}
                 >
-                  <Text style={{ fontSize: 16, color: colors.hotPinkDark, fontWeight: '600' }}>
+                  <Text style={{ fontSize: 16, color: colors.pinkSoft, fontWeight: '600' }}>
                     • {b.label} — tap to fix ›
                   </Text>
                 </TouchableOpacity>
@@ -102,7 +102,7 @@ export default function Today() {
       )}
       {!loading && (
         <TouchableOpacity onPress={() => void load()} style={{ alignSelf: 'center', paddingVertical: 8 }}>
-          <Text style={{ color: colors.hotPinkDark, fontWeight: '600' }}>Refresh</Text>
+          <Text style={{ color: colors.pinkSoft, fontWeight: '600' }}>Refresh</Text>
         </TouchableOpacity>
       )}
       {dash === null && !loading && !error && <Empty label="No dashboard data yet." />}
@@ -125,7 +125,7 @@ function StatCard({ label, value }: { label: string; value: string }) {
       }}
     >
       <Text style={[type.caption, { marginBottom: 4 }]}>{label}</Text>
-      <Text style={{ fontSize: 20, fontWeight: '700', color: colors.ink }}>{value}</Text>
+      <Text style={{ fontSize: 20, fontWeight: '700', color: colors.white }}>{value}</Text>
     </View>
   );
 }

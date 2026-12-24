@@ -26,7 +26,7 @@ export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => 
         hitSlop={8}
         style={{ padding: 8, marginLeft: -8 }}
       >
-        <Text style={{ fontSize: 17, color: colors.hotPinkDark, fontWeight: '700' }}>‹ Back</Text>
+        <Text style={{ fontSize: 17, color: colors.pinkSoft, fontWeight: '700' }}>‹ Back</Text>
       </TouchableOpacity>
       <Text style={type.h2}>{title}</Text>
       <View style={{ width: 52 }} />
