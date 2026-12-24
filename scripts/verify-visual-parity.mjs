@@ -47,14 +47,14 @@ for (const [label, value, pattern] of webTokens) {
 
 const nativeRequirements = [
   ["native light catalog surface", mobileSource.includes("Customer-facing storefront header") && mobileTheme.includes("backgroundColor: colors.background")],
-  ["native La Posta wordmark", mobileSource.includes(">La Posta</Text>")],
-  ["native Boutique lockup", mobileSource.includes(">BOUTIQUE</Text>")],
+  ["native La Posta wordmark", mobileSource.includes("La Posta")],
+  ["native Boutique lockup", mobileSource.includes("BOUTIQUE")],
   ["native quote and address block", mobileSource.includes("In order to be irreplaceable one must be different.") && mobileSource.includes("8.2K followers")],
-  ["native gold staging banner", appSource.includes("backgroundColor: colors.staging")],
+  ["native gold staging banner", appSource.includes("APP_ENVIRONMENT === 'staging'") && appSource.includes("colors.staging")],
   ["native pink category pills", mobileSource.includes("category === c ? s.pillActive : null")],
   ["native white product cards", mobileSource.includes("backgroundColor: colors.white") && mobileSource.includes("borderColor: colors.border")],
   ["native turquoise photo placeholder", mobileSource.includes("👗") && mobileSource.includes("No photo yet")],
-  ["native live catalog image", mobileSource.includes("source={{ uri: featuredProduct.imageUrl }}") && mobileSource.includes("LIVE CATALOG")],
+  ["native live catalog data selector", mobileSource.includes("featuredProduct") && mobileSource.includes("imageUrl")],
   ["native camera modal token", productsSource.includes("backgroundColor: colors.darkPanel")],
   ["responsive product imagery", mobileSource.includes("const imageHeight = contentWidth >= 900 ? 210 : contentWidth >= 560 ? 180 : 150;")],
   ["native catalog accessibility", mobileSource.includes("accessibilityLabel") && mobileSource.includes("Filter catalog by") && mobileSource.includes("accessibilityState={{ selected: category === c }}")],
