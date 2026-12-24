@@ -1,39 +1,41 @@
-// La Posta Boutique — brand tokens (P0).
-// Palette: the agreed Dec 10, 2026 look, ported onto current main —
-// black ground, white script, pink/deep/hot, turquoise; blush is for
-// accents and product cards only, never the main background.
+// La Posta Boutique — screenshot-led brand tokens.
+// The customer-facing catalog follows the supplied iPhone reference:
+// warm white ground, pale blush cards, hot-pink brand actions, muted gray
+// copy, a gold staging strip, and turquoise placeholder accents.
 // Never invent prices/photos/policies: these tokens are presentation only.
 import { StyleSheet } from 'react-native';
 
 export const colors = {
   hotPink: '#e91e63',
   hotPinkDark: '#c2185b',
-  hot: '#ff2e7e',
-  heroRose: '#ffd3e2',
-  heroCopy: '#fff3f7',
-  heroSoft: '#ffe7ef',
-  heroGlass: 'rgba(255,255,255,0.16)',
-  blush: '#fdeef2',
-  background: '#0a0a0c',
-  ink: '#141114',
-  inkSoft: '#5c4f56',
-  muted: '#b3a1ab',
+  hot: '#f21a63',
+  heroRose: '#c2185b',
+  heroCopy: '#4e4449',
+  heroSoft: '#7f737a',
+  heroGlass: '#fff0f4',
+  blush: '#fff0f4',
+  background: '#fffafd',
+  ink: '#201b1e',
+  inkSoft: '#7f737a',
+  muted: '#8c8087',
   teal: '#0b7c6e',
   tealDark: '#095c51',
-  tealBright: '#43e0cb',
+  tealBright: '#16b8ad',
   white: '#ffffff',
-  card: '#1d161d',
-  border: '#3a3038',
-  danger: '#f28b82',
+  card: '#ffffff',
+  border: '#f1cbd7',
+  danger: '#c63a4c',
   success: '#0b7c6e',
-  warning: '#e0b34c',
-  chipBg: '#fdeef2',
-  overlay: 'rgba(20,17,20,0.45)',
-  dark: '#0a0a0c',
-  darkPanel: '#171217',
-  darkCard: '#1d161d',
-  greyText: '#b8aeb4',
-  pinkSoft: '#ff7eb0',
+  warning: '#9a7900',
+  staging: '#9a7900',
+  chipBg: '#fff0f4',
+  overlay: 'rgba(32,27,30,0.45)',
+  dark: '#fffafd',
+  darkPanel: '#fff0f4',
+  darkCard: '#ffffff',
+  greyText: '#8c8087',
+  pinkSoft: '#d9477e',
+  placeholderTeal: '#16b8ad',
 } as const;
 
 export const radius = {
@@ -55,21 +57,32 @@ export const layout = {
   businessRailWidth: 220,
 } as const;
 
-// Script-style wordmark stack: Expo has no bundled script font, so use the
-// platform script fallbacks first, then a serif fallback. Body is system.
+// The supplied reference uses a clean sans-serif wordmark. Keep a separate
+// script alias for legacy staff/product surfaces without forcing a script logo.
 export const fonts = {
-  script: 'Snell Roundhand, Bradley Hand, cursive, Georgia, serif',
+  script: 'System',
   body: 'System',
   bodyBold: 'System',
 } as const;
 
 export const type = {
-  wordmark: { fontFamily: fonts.script, fontSize: 44, fontStyle: 'italic' as const, fontWeight: '700' as const, color: colors.white },
-  sectionScript: { fontFamily: fonts.script, fontSize: 40, lineHeight: 46, color: colors.hot },
-  h1: { fontSize: 26, fontWeight: '700' as const, color: colors.white },
-  h2: { fontSize: 20, fontWeight: '700' as const, color: colors.white },
-  h3: { fontSize: 17, fontWeight: '700' as const, color: colors.white },
-  body: { fontSize: 16, color: colors.white },
+  wordmark: {
+    fontFamily: fonts.body,
+    fontSize: 44,
+    fontWeight: '400' as const,
+    color: colors.hotPinkDark,
+    letterSpacing: -1,
+  },
+  sectionScript: {
+    fontFamily: fonts.script,
+    fontSize: 40,
+    lineHeight: 46,
+    color: colors.hotPinkDark,
+  },
+  h1: { fontSize: 26, fontWeight: '700' as const, color: colors.ink },
+  h2: { fontSize: 20, fontWeight: '700' as const, color: colors.ink },
+  h3: { fontSize: 17, fontWeight: '700' as const, color: colors.ink },
+  body: { fontSize: 16, color: colors.ink },
   bodySoft: { fontSize: 16, color: colors.greyText },
   small: { fontSize: 14, color: colors.greyText },
   caption: { fontSize: 13, color: colors.greyText },
@@ -111,16 +124,16 @@ export const s = StyleSheet.create({
     elevation: 2,
   },
   hero: {
-    backgroundColor: colors.dark,
-    borderRadius: 28,
+    backgroundColor: colors.background,
+    borderRadius: 0,
     padding: spacing.lg,
     marginTop: spacing.md,
     marginBottom: spacing.md,
     shadowColor: colors.hotPinkDark,
-    shadowOpacity: 0.2,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 4,
+    shadowOpacity: 0.08,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 2,
   },
   row: {
     flexDirection: 'row',
@@ -145,17 +158,17 @@ export const s = StyleSheet.create({
     fontWeight: '700',
   },
   secondaryButton: {
-    backgroundColor: 'transparent',
+    backgroundColor: colors.white,
     borderRadius: radius.button,
     minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     borderWidth: 2,
-    borderColor: colors.white,
+    borderColor: colors.hotPinkDark,
   },
   secondaryButtonText: {
-    color: colors.white,
+    color: colors.hotPinkDark,
     fontSize: 17,
     fontWeight: '700',
   },
@@ -183,7 +196,7 @@ export const s = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: spacing.md,
     fontSize: 17,
-    color: colors.white,
+    color: colors.ink,
   },
   pill: {
     borderRadius: radius.pill,
@@ -232,7 +245,7 @@ export const s = StyleSheet.create({
     flexDirection: 'row',
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    backgroundColor: colors.dark,
+    backgroundColor: colors.white,
     paddingBottom: 10,
     paddingTop: 6,
   },
@@ -248,6 +261,6 @@ export const s = StyleSheet.create({
     marginTop: 2,
   },
   tabLabelActive: {
-    color: colors.pinkSoft,
+    color: colors.hotPinkDark,
   },
 });
