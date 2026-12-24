@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: la-posta-staging-database-operations
+  cancel-in-progress: false
+
 jobs:
   verify:
     name: Product photo persistence and restore
@@ -39,6 +43,7 @@ jobs:
           test -n "$STAGING_OWNER_ID"
           test -n "$STAGING_OWNER_PIN"
           test "$STAGING_WRITE_CONFIRMATION" = "YES"
+          echo "Synthetic photo evidence authorized; owner PIN is not printed."
 
       - name: Verify photo write, reload, and exact restore
         shell: bash
