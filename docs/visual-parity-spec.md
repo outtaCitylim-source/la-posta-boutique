@@ -2,102 +2,111 @@
 
 ## Purpose
 
-Keep the web storefront, iPhone, iPad, and Android app surfaces recognizable as one La Posta product. This specification is implementation guidance for Codex, GitHub Copilot, Muse, and future contributors. It does not authorize production data, real payment credentials, or store submission.
+Keep La Posta's web storefront and native business app recognizable as one product while allowing each surface to do its job well. This document is implementation guidance for Codex, GitHub Copilot, Muse, and future contributors. It does not authorize production data, real payment credentials, or submission to Apple or Google.
 
 Reference space supplied by the owner:
 
 [La Posta Muse reference](https://muse.ai/s/la-posta-boutique-ei74x0uxe6xyxzm/SNnjcUBqNZNqz_3zJPjaxXfgcHsUE3rPpOhkx9-N9lw)
 
-The exact Muse space was not accessible to the current browser connector, so this document does not claim pixel-perfect parity. The repository's existing `public/index.html` is the inspectable visual source of truth until screenshots or an export of the Muse space are supplied.
+The exact Muse space is not accessible to the current repository connector, so this specification does not claim pixel-perfect parity. Until an export or screenshots from that space are provided, the inspectable repository source and the live staging storefront are the verifiable visual baseline.
 
-## Canonical design tokens
+## Current product surface
 
-These values are shared by the storefront and mobile theme:
+La Posta currently uses one agreed dark brand direction across the native app and the browser storefront:
 
-| Token | Value | Use |
-|---|---|---|
-| La Posta pink | `#c9185b` | primary actions, active states |
-| Deep berry | `#8d1042` | wordmark, headings, emphasized labels |
-| Cream | `#fffaf7` | page/app background |
-| Blush | `#fff1f6` | secondary cards, chips, empty states |
-| Ink | `#20131a` | primary text and staging bar |
-| Muted | `#715e68` | supporting text |
-| Line | `#ead8e0` | borders and separators |
-| Teal | `#0c726e` | success and inventory accent |
-| Gold | `#bd7c18` | warning / attention |
-| Danger | `#a32635` | destructive or unavailable states |
+1. **Native business app for iPhone, iPad, and Android.** This is the register, inventory, receiving, customer, closeout, and staff workflow. It uses a dark, high-contrast operational layout with hot pink and turquoise accents. iPad uses the wider business rail and cards; Android exposes the same workflows and data even when the layout is narrower.
+2. **Web storefront for Mac and customer-facing browsing.** This is the dark catalog, reservation, rewards, and store-information experience. It is optimized for a browser on Mac and for customers who do not need staff permissions.
 
-Use the mobile values in `apps/mobile/src/theme.ts`; do not introduce one-off colors in individual screens without updating the token file.
+The surfaces share the token family, brand language, truthfulness, catalog data, reservation semantics, staging status, and API behavior. They intentionally use different compositions and headlines.
 
-## Current implementation baseline
+## Shared dark token baseline
 
-The native customer hero now follows the inspectable storefront composition: Western-style eyebrow, La Posta wordmark, the “Your next favorite piece is waiting.” headline, catalog/inventory stats, and the truthful “Reserve. Pick up. Make it yours.” card. The native app keeps the same customer-first entry and staff separation while using native controls for device-safe interaction.
+The native source is `apps/mobile/src/theme.ts`. The web CSS source is `public/index.html`. These values are the current Dec. 10 dark brand direction:
 
-The Muse space itself was not accessible to the current connector, so this is an evidence-backed parity improvement, not a claim of pixel-perfect equivalence. Any remaining visual difference must be reviewed on a real iPhone, iPad, Android device, and Mac browser and recorded with screenshots.
+| Concept | Native token | Native value | Web CSS token | Web value |
+|---|---|---:|---|---:|
+| Pink action | `hotPink` | `#e91e63` | `--pink` | `#e91e63` |
+| Deep pink | `hotPinkDark` | `#c2185b` | `--pink-dark` | `#c2185b` |
+| Hot accent | `hot` | `#ff2e7e` | `--hot` | `#ff2e7e` |
+| Soft pink | `pinkSoft` | `#ff7eb0` | `--pink-soft` | `#ff7eb0` |
+| Hero rose | `heroRose` | `#ffd3e2` | inline hero accent | `#ffd3e2` |
+| Hero copy | `heroCopy` | `#fff3f7` | inline hero copy | `#fff3f7` |
+| Hero soft | `heroSoft` | `#ffe7ef` | inline hero stat label | `#ffe7ef` |
+| Hero glass | `heroGlass` | `rgba(255,255,255,0.16)` | inline hero glass | `rgba(255,255,255,0.16)` |
+| Primary ink | `ink` | `#141114` | `--ink` | `#141114` |
+| Soft ink | `inkSoft` | `#5c4f56` | `--ink-soft` | `#5c4f56` |
+| Muted text | `muted` | `#b3a1ab` | `--muted` | `#b3a1ab` |
+| Grey text | `greyText` | `#b8aeb4` | `--grey` | `#b8aeb4` |
+| Blush accent | `blush` | `#fdeef2` | `--blush` | `#fdeef2` |
+| Dark ground | `background` | `#0a0a0c` | `--cream` | `#0a0a0c` |
+| Card | `card` | `#1d161d` | `--card` | `#1d161d` |
+| Secondary panel | `darkPanel` | `#171217` | `--panel` | `#171217` |
+| Line | `border` | `#3a3038` | `--line` | `#3a3038` |
+| Teal | `teal` | `#0b7c6e` | `--teal` | `#0b7c6e` |
+| Dark teal | `tealDark` | `#095c51` | `--teal-dark` | `#095c51` |
+| Bright teal | `tealBright` | `#43e0cb` | `--teal-bright` | `#43e0cb` |
+| Gold | `warning` | `#e0b34c` | `--gold` | `#bd7c18` |
+| Danger | `danger` | `#f28b82` | `--danger` | `#f28b82` |
 
-## Composition rules
+The gold values intentionally differ because the native warning token is tuned for dark operational text while the web reward/attention token remains the established browser value. Do not create new one-off colors without updating this specification and the source token file.
 
-- Preserve a warm cream canvas with blush support surfaces, dark berry brand type, and hot-pink primary actions.
-- Use rounded cards and pill buttons. The web storefront uses a 24px/30px card language and 999px pill actions; mobile tokens follow that language.
-- Keep the La Posta wordmark prominent but never let it compete with the action the user needs to take.
-- Use one clear primary action per screen.
-- Keep staging status visible and explicit. The app must say STAGING / Development build and must never imply a production payment state.
-- Keep unpriced products visibly unpriced. Never use placeholder prices or stock counts to improve the visual presentation.
-- Prefer large readable type, generous spacing, and high-contrast text for Dana's iPhone/iPad business use.
-- Do not add decorative imagery that is not in the approved catalog or supplied brand assets.
+## Native visual rules
 
-## Platform layout rules
+- The customer catalog hero uses the dark surface, the La Posta wordmark with a hot-pink period, the turquoise outline, and the headline `BOOTS, DENIM & TURQUOISE — STRAIGHT FROM POST, TEXAS`.
+- Keep `WESTERN STYLE · SMALL-TOWN HEART` and `Reserve. Pick up. Make it yours.` recognizable across native and web surfaces.
+- Keep text contrast high. Do not place muted text on the dark hero when it becomes difficult to read.
+- Preserve responsive sizing for iPhone and iPad. Wider iPad screens should gain useful layout width, not simply stretch a phone column.
+- The native app is staff-first. Do not turn the business shell into a customer-only marketing page.
 
-### iPhone
+## Web visual rules
 
-- Customer opens directly to Shop/Catalog.
-- Staff tools stay behind the staff entry and authenticated session.
-- Use bottom navigation only when staff is signed in and the device is narrow.
-- Keep the register keyboard-safe and keep primary totals visible above the keyboard.
-- Preserve readable tap targets of at least 44pt.
+- Use the dark web hero gradient `linear-gradient(135deg, #0a0a0c 0%, #141114 100%)` with the turquoise lower edge `border-bottom: 3px solid var(--teal-bright)`.
+- Keep the browser headline `Your next favorite piece is waiting.` and the reservation message `Reserve. Pick up. Make it yours.`.
+- Keep the responsive catalog grid and the visible staging banner. A staging page must not look like production.
+- Customer-facing copy must not promise an online card charge when card payments are disconnected. Reservation means hold for pickup and pay in store.
 
-### iPad
+## Shared behavior and truthfulness
 
-- Treat iPad as the primary business surface.
-- At widths of 768px and above, use the business rail with the La Posta wordmark and staff tabs.
-- Keep register, inventory, people, orders, money, payments, and guide available without forcing deep navigation.
-- Support portrait and landscape, wide register layouts, keyboard-safe forms, and camera/photo flows.
-- Do not merely stretch the phone layout; use the rail and wider content max-width.
+Both surfaces must:
 
-### Android
+- read the same staging catalog and inventory truth rather than inventing prices, photos, units, or policies;
+- display a clear staging or non-production status where appropriate;
+- preserve the cash/check pilot behavior and the approved belt math: $98.90 subtotal, $8.16 tax, $107.06 total, $110.00 cash, and $2.94 change;
+- keep card flows disabled or explicitly disconnected until Stripe test credentials and a complete test matrix are approved;
+- avoid exposing staff PINs, database URLs, access tokens, or payment secrets in source, logs, screenshots, or documentation;
+- keep Apple-first usability excellent on Mac, iPhone, and iPad while retaining equivalent Android workflows;
+- treat accessibility labels, readable contrast, keyboard/focus behavior on web, and usable touch targets as release requirements.
 
-- Keep the same Shop, Register, inventory, customer, and permission capabilities.
-- Use the narrow bottom tab bar on phones and switch to the wider rail only at the Android breakpoint.
-- Preserve the same colors, status banners, disabled payment truth, offline queue messaging, and accessibility labels.
-- Android is functionally equal to iPhone; iPad gets the wider business composition because Dana primarily works on Apple hardware.
+## Verification gate
 
-### Mac/browser
+`scripts/verify-visual-parity.mjs` is a source-level regression guard. It checks:
 
-- Use the existing responsive storefront as the browser reference.
-- Keep the sticky header, warm cream background, pink hero/CTA language, catalog grid, rewards, visit information, and staff separation.
-- Business writes remain authenticated and staging-only.
+- the documented native dark token set;
+- the documented web dark token set;
+- the native hero structure, wordmark, turquoise outline, reservation promise, and camera-modal theme token usage;
+- the absence of un-tokenized native screen color literals that could drift from the Muse-inspired dark system;
+- the web dark hero, turquoise edge, headline, reservation card, responsive grid, and staging banner;
+- shared Western-style and small-town brand language.
+
+This is a regression guard, not proof of pixel-perfect Muse reproduction and not a substitute for visual review. A release candidate still needs a real iPhone or iPad review, a real Android review, and a Mac/browser review with evidence.
 
 ## Acceptance checklist
 
-- [ ] Web, iPhone, iPad, and Android use the canonical token values.
-- [ ] The Shop/Catalog is the first customer surface.
-- [ ] Staff navigation is hidden until authenticated.
-- [ ] iPad uses the business rail at the intended width.
-- [ ] Android retains the same business capability set.
-- [ ] Staging banner is visible and truthful.
-- [ ] Unpriced catalog items remain visibly unpriced and cannot be sold.
-- [ ] Cash/check register states, card-disabled state, and offline queue state are readable.
-- [ ] No screenshot uses invented product photos, prices, customers, or receipts.
-- [ ] Visual review is performed on a real iPhone, iPad, Android device, and Mac browser.
-- [ ] Any exact Muse mismatch is recorded with a screenshot and a follow-up issue rather than hidden.
+- [x] Native and web surfaces have explicit dark token contracts.
+- [x] Native catalog hero reflects the current dark La Posta business design.
+- [x] Web storefront reflects the current dark La Posta catalog and reservation design.
+- [x] Shared brand language and reservation promise are present on both surfaces.
+- [x] Visual parity script tests both platform contracts without requiring identical composition.
+- [ ] Screenshots reviewed on a physical iPhone or iPad.
+- [ ] Screenshot reviewed on a physical Android phone.
+- [ ] Screenshot reviewed on a Mac browser.
+- [ ] Muse reference export or screenshots supplied for pixel-level comparison.
 
-## Change discipline
+## Contributor workflow
 
-When changing the visual system:
-
-1. Update the canonical token file first.
-2. Keep web and mobile wording aligned.
-3. Run `npm run validate` in `apps/mobile`.
-4. Run the staging smoke and CI workflows.
-5. Record device screenshots in the physical-device test record template.
-6. Do not call the visual gate complete from a simulator, design preview, or hosted emulator alone.
+1. Make visual changes through the relevant token file or documented web CSS variables.
+2. Run `node scripts/verify-visual-parity.mjs` and `npm run validate` before opening a pull request.
+3. Run the staging smoke and CI workflows and confirm the canonical staging URL before device testing.
+4. Record physical-device screenshots and behavior in the device-test evidence template.
+5. Do not call the visual gate complete from a simulator, design preview, or hosted emulator alone.
+6. Keep all changes staging-only until the internal pilot is signed off.
