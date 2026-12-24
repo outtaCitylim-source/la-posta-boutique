@@ -27,14 +27,32 @@ Run these commands from the repository root:
 
 ```bash
 cd apps/mobile
-export EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
-export EXPO_PUBLIC_ENVIRONMENT=staging
 npm ci --ignore-scripts --no-audit --no-fund
-npm run validate
-npx eas-cli@latest build --platform ios --profile development --wait
+
+# Create apps/mobile/.env.local with these two non-secret lines:
+# EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
+# EXPO_PUBLIC_ENVIRONMENT=staging
+
+npm run verify:ios:mac
+npx expo prebuild --platform ios --no-install
+cd ios
+pod install
+open LaPostaBoutique.xcworkspace
 ```
 
-Install the resulting internal build on the registered device. If EAS asks for credentials, complete that prompt locally in the authenticated terminal or Expo dashboard. Do not put certificates, private keys, Apple passwords, or device UDIDs in source or chat.
+The preflight command is intentionally local-only. It checks macOS, Node 22, Git, Xcode, the selected Xcode developer directory, CocoaPods, simulator tooling, the staging-only environment values, secret hygiene in `.env.local`, the lockfile, and whether the generated workspace exists. It does not read or print Apple credentials, tokens, PINs, certificates, or database URLs.
+
+In a second Terminal window, from `apps/mobile`, start Metro:
+
+```bash
+npx expo start --dev-client
+```
+
+For a simulator, select the La Posta scheme and an iPhone or iPad simulator in Xcode, then press Run. For a physical device, connect it, trust the Mac, enable Developer Mode, select the Apple development team under Signing & Capabilities, leave automatic signing on, and press Run.
+
+If the preflight reports that Node is not 22.x, CocoaPods is missing, Xcode is selected to Command Line Tools, or the staging environment is wrong, fix that issue before generating the workspace. Do not use `--clean` when an existing generated directory contains native changes that must be preserved.
+
+Install the resulting development build only on staging devices. Confirm the app shows STAGING and reaches the canonical staging API before recording evidence.
 
 ## GitHub Actions path
 
