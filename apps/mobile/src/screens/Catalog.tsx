@@ -145,11 +145,10 @@ export default function Catalog() {
             accessibilityState={{ selected: category === c }}
             style={[
               s.pill,
-              { backgroundColor: colors.dark, borderColor: colors.white, borderWidth: 2 },
-              category === c ? { backgroundColor: colors.hot, borderColor: colors.hot } : null,
+              category === c ? s.pillActive : null,
             ]}
           >
-            <Text style={[s.pillText, { color: colors.white }, category === c ? s.pillTextActive : null]}>{c}</Text>
+            <Text style={[s.pillText, category === c ? s.pillTextActive : null]}>{c}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -177,7 +176,7 @@ export default function Catalog() {
         accessibilityLabel={usingSeedFallback ? 'Retry live catalog' : 'Refresh catalog'}
         style={{ alignSelf: 'center', paddingVertical: 8 }}
       >
-        <Text style={{ color: colors.tealBright, fontWeight: '600' }}>
+        <Text style={{ color: colors.hotPinkDark, fontWeight: '600' }}>
           {usingSeedFallback ? 'Retry live catalog' : 'Refresh catalog'}
         </Text>
       </TouchableOpacity>
@@ -273,10 +272,10 @@ function ProductCard({ product, contentWidth }: { product: Product; contentWidth
       accessibilityHint="Opens product details"
       style={{
         flex: 1,
-        backgroundColor: colors.blush,
-        borderRadius: 18,
+        backgroundColor: colors.white,
+        borderRadius: 24,
         borderWidth: 1,
-        borderColor: colors.pinkSoft,
+        borderColor: colors.border,
         marginBottom: 12,
         marginHorizontal: 4,
         overflow: 'hidden',
@@ -293,20 +292,17 @@ function ProductCard({ product, contentWidth }: { product: Product; contentWidth
         <View
           style={{
             height: imageHeight,
-            backgroundColor: colors.darkPanel,
+            backgroundColor: colors.blush,
             alignItems: 'center',
             justifyContent: 'center',
             borderBottomWidth: 1,
-            borderBottomColor: colors.heroRose,
+            borderBottomColor: colors.border,
           }}
         >
-          <Text style={{ fontFamily: fonts.script, fontSize: 40, fontStyle: 'italic', fontWeight: '700', color: colors.white }}>
-            La Posta
+          <Text style={{ fontSize: 46, lineHeight: 56 }} accessibilityLabel="No product photo">
+            👗
           </Text>
-          <Text style={{ color: colors.tealBright, fontSize: 10, fontWeight: '900', letterSpacing: 2, marginTop: 8 }}>
-            {product.category.toUpperCase()}
-          </Text>
-          <Text style={[type.caption, { marginTop: 6, color: colors.heroRose }]}>Photo pending</Text>
+          <Text style={[type.caption, { marginTop: 6, color: colors.muted, fontSize: 15 }]}>No photo yet</Text>
         </View>
       )}
       <View style={{ padding: 12 }}>
