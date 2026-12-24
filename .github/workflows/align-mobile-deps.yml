@@ -1,0 +1,59 @@
+name: Align mobile React Native patch
+
+'on':
+  push:
+    branches:
+      - codex/staging-native-rebased
+    paths:
+      - .github/workflows/align-mobile-deps.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  align:
+    name: Align Expo SDK 52 mobile dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out active staging branch
+        uses: actions/checkout@v5
+        with:
+          ref: codex/staging-native-rebased
+          fetch-depth: 0
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Update React Native and lockfile
+        working-directory: apps/mobile
+        run: |
+          npm install react-native@0.76.9 --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Validate the regenerated mobile dependency graph
+        working-directory: apps/mobile
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run typecheck
+          npx expo config --json >/dev/null
+          npx expo export --platform web
+
+      - name: Commit the aligned mobile package files
+        run: |
+          if git diff --quiet -- apps/mobile/package.json apps/mobile/package-lock.json; then
+            echo "Mobile dependency files were already aligned."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/mobile/package.json apps/mobile/package-lock.json
+          git commit -m "Align React Native with Expo SDK 52"
+          git push origin "HEAD:\${GITHUB_REF_NAME}"
+
+# This workflow changes source dependencies only. It never deploys or submits an app.
