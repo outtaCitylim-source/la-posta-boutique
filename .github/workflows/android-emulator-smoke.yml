@@ -5,6 +5,7 @@ name: La Posta Android emulator smoke
   push:
     branches:
       - main
+      - test/release-candidate-android
     paths:
       - .github/workflows/android-emulator-smoke.yml
       - apps/mobile/src/**
