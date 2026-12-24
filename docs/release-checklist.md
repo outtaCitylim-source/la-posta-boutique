@@ -4,7 +4,7 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 ## Current candidate — December 23, 2026
 
-- Branch: `feat/eas-android-development-build-main` (draft PR #27); candidate head [9c76128](https://github.com/outtaCitylim-source/la-posta-boutique/commit/9c761281adb3a84897e8b46c1a91464aab8a3907); canonical deployment remains on `main`.
+- Branch: `feat/eas-android-development-build-main` (draft PR #27); current head [68dfdbf](https://github.com/outtaCitylim-source/la-posta-boutique/commit/68dfdbfcdc54415dd1c497540d8fc131ca4a19b4) (documentation/CI sync after source baseline `9c76128`); canonical deployment remains on `main`.
 - [CI run 51544976417](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51544976417) passed **53/53 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
 - [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the current staging release APK successfully; build job [157341670912](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157341670912) passed.
