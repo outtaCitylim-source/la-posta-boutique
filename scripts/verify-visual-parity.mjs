@@ -73,6 +73,7 @@ const nativeRequirements = [
   ["responsive product imagery", mobileSource.includes("const imageHeight = contentWidth >= 900 ? 210 : contentWidth >= 560 ? 180 : 150;")],
   ["native live catalog hero art", mobileSource.includes("const featuredProduct = useMemo") && mobileSource.includes("source={{ uri: featuredProduct.imageUrl }}") && mobileSource.includes("LIVE CATALOG")],
   ["native catalog accessibility", mobileSource.includes('accessibilityLabel={`Filter catalog by ${c}`') && mobileSource.includes('accessibilityState={{ selected: category === c }}') && mobileSource.includes('accessibilityHint="Opens product details"')],
+  ["native photo pending placeholder", mobileSource.includes("Photo pending") && mobileSource.includes("colors.darkPanel") && mobileSource.includes("fonts.script")],
 ];
 
 for (const [label, passed] of nativeRequirements) {
@@ -94,6 +95,7 @@ const webRequirements = [
   ["web responsive catalog grid", webSource.includes("grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));")],
   ["web staging banner", webSource.includes('<div class="staging-bar">')],
   ["web live catalog hero art", webSource.includes('id="hero-art"') && webSource.includes('id="hero-art-image"') && webSource.includes('var featured = products.find')],
+  ["web photo pending placeholder", webSource.includes('class="product-placeholder"') && webSource.includes("photo pending")],
 ];
 
 for (const [label, passed] of webRequirements) {
