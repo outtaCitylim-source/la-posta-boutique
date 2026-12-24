@@ -47,6 +47,19 @@ for (const [label, requiredText] of nativeParityRequirements) {
 }
 
 
+const webParityRequirements = [
+  ["web hero gradient", "linear-gradient(135deg, #8d1042 0%, #c9185b 54%, #ed6b95 100%)"],
+  ["web reservation card", "Reserve. Pick up. Make it yours."],
+  ["web responsive catalog grid", "grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));"],
+  ["web staging banner", '<div class="staging-bar">'],
+];
+
+for (const [label, requiredText] of webParityRequirements) {
+  if (!webSource.includes(requiredText)) {
+    failures.push(`web visual requirement missing: ${label}`);
+  }
+}
+
 if (failures.length) {
   console.error("La Posta visual parity check failed:");
   for (const failure of failures) console.error(`- ${failure}`);
