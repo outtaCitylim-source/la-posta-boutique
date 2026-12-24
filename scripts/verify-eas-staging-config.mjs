@@ -77,6 +77,15 @@ try {
 } catch (error) {
   failures.push("docs/ios-eas-device-runbook.md: " + (error instanceof Error ? error.message : "could not read iOS runbook"));
 }
+const mobilePackage = readJson("apps/mobile/package.json");
+const iosMacPreflightPath = path.join(root, "apps/mobile/scripts/verify-ios-mac.mjs");
+let iosMacPreflight = "";
+try {
+  iosMacPreflight = fs.readFileSync(iosMacPreflightPath, "utf8");
+} catch (error) {
+  failures.push("apps/mobile/scripts/verify-ios-mac.mjs: " + (error instanceof Error ? error.message : "could not read iOS Mac preflight"));
+}
+
 const androidDeviceWorkflowPath = path.join(root, ".github/workflows/eas-android-development.yml");
 let androidDeviceWorkflow = "";
 try {
@@ -138,6 +147,17 @@ requireThat(iosWorkflow.includes("build:view"), "iOS device workflow must poll t
 requireThat(iosWorkflow.includes("build:download"), "iOS device workflow must download the finished internal artifact");
 requireThat(iosWorkflow.includes("actions/upload-artifact@v5"), "iOS device workflow must upload sanitized staging evidence");
 requireThat(!iosWorkflow.includes("eas submit"), "iOS device workflow must not submit to an app store");
+
+requireThat(
+  mobilePackage.scripts?.["verify:ios:mac"] === "node scripts/verify-ios-mac.mjs",
+  "apps/mobile/package.json must expose the Mac iOS preflight command",
+);
+requireThat(iosMacPreflight.includes("process.platform !== \"darwin\""), "Mac iOS preflight must refuse non-macOS hosts");
+requireThat(iosMacPreflight.includes("Node.js 22.x"), "Mac iOS preflight must enforce Node.js 22.x");
+requireThat(iosMacPreflight.includes("CocoaPods"), "Mac iOS preflight must check CocoaPods");
+requireThat(iosMacPreflight.includes("EXPO_PUBLIC_ENVIRONMENT"), "Mac iOS preflight must check the staging environment");
+requireThat(iosMacPreflight.includes("LaPostaBoutique.xcworkspace"), "Mac iOS preflight must identify the generated Xcode workspace");
+requireThat(iosRunbook.includes("npm run verify:ios:mac"), "iOS runbook must use the Mac iOS preflight command");
 
 requireThat(androidDeviceWorkflow.includes("workflow_dispatch:"), "Android device workflow must remain manually dispatchable");
 requireThat(androidDeviceWorkflow.includes("EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}"), "Android device workflow must use the EXPO_TOKEN secret");
