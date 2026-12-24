@@ -145,9 +145,8 @@ describe("catalog (seed truth)", () => {
   });
 
   test("public looks omit hidden products", async () => {
-    const { call, ownerToken } = await setup();
-    const hidden = await call("POST", "/products", { id: 8, hidden: true }, ownerToken);
-    assert.equal(hidden.status, 200);
+    const { call, store } = await setup();
+    await store.saveProduct({ id: 8, hidden: true });
 
     const res = await call("GET", "/looks");
     assert.equal(res.status, 200);
