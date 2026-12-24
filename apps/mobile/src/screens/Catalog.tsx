@@ -50,71 +50,66 @@ export default function Catalog() {
 
   return (
     <ScrollScreen>
-      {/* Hero / shop sign — the agreed dark look: black ground, white
-          script wordmark with hot-pink period, pink spaced tagline,
-          turquoise border, BOOTS/DENIM headline. */}
-      <View style={[s.hero, { borderWidth: 3, borderColor: colors.tealBright }]}>
-        <Text style={{ fontSize: 12, letterSpacing: 3, color: colors.heroRose, fontWeight: '800', marginBottom: 10 }}>
-          WESTERN STYLE · SMALL-TOWN HEART
+      {/* Customer-facing storefront header — matches the supplied iPhone reference. */}
+      <View
+        style={{
+          alignItems: 'center',
+          paddingTop: 42,
+          paddingBottom: 10,
+        }}
+      >
+        <Text
+          style={{
+            color: colors.hotPinkDark,
+            fontFamily: fonts.body,
+            fontSize: 54,
+            fontWeight: '400',
+            letterSpacing: -2,
+            lineHeight: 60,
+          }}
+        >
+          La Posta
         </Text>
-        <Text style={[type.wordmark, { color: colors.white, fontSize: 48 }]}>
-          La Posta<Text style={{ color: colors.hot }}>.</Text>
+        <Text
+          style={{
+            color: colors.hotPinkDark,
+            fontSize: 14,
+            fontWeight: '800',
+            letterSpacing: 10,
+            lineHeight: 18,
+            marginLeft: 10,
+            marginTop: 1,
+          }}
+        >
+          BOUTIQUE
         </Text>
-        <Text style={{ fontSize: 12, letterSpacing: 3, color: colors.pinkSoft, fontWeight: '800', marginTop: 2 }}>
-          BOUTIQUE · POST, TEXAS
+        <Text
+          style={{
+            color: colors.inkSoft,
+            fontSize: 17,
+            fontStyle: 'italic',
+            lineHeight: 23,
+            marginTop: 28,
+            paddingHorizontal: 8,
+            textAlign: 'center',
+          }}
+        >
+          “In order to be irreplaceable one must be different.” —
+          {'\n'}Coco Chanel
         </Text>
-        <Text style={[type.sectionScript, { textAlign: 'center', marginTop: 22 }]}>welcome in, y’all</Text>
-        <Text style={{ fontSize: 36, lineHeight: 39, color: colors.white, fontWeight: '800', marginTop: 6, textAlign: 'center' }}>
-          BOOTS, DENIM & TURQUOISE — STRAIGHT FROM POST, TEXAS
-        </Text>
-        <Text style={{ fontSize: 16, lineHeight: 23, color: colors.heroCopy, marginTop: 12 }}>
-          Browse the La Posta catalog, reserve an available item, and pay in store when you pick it up.
-        </Text>
-        <View style={[s.row, { marginTop: 18 }]}>
-          <View style={{ flex: 1, backgroundColor: colors.heroGlass, borderRadius: 16, padding: 14, marginRight: 8 }}>
-            <Text style={{ color: colors.white, fontSize: 25, fontWeight: '800' }}>{products.length || '—'}</Text>
-            <Text style={{ color: colors.heroSoft, fontSize: 12, fontWeight: '700' }}>catalog pieces</Text>
-          </View>
-          <View style={{ flex: 1, backgroundColor: colors.heroGlass, borderRadius: 16, padding: 14, marginLeft: 8 }}>
-            <Text style={{ color: colors.white, fontSize: 25, fontWeight: '800' }}>{totalStock || '—'}</Text>
-            <Text style={{ color: colors.heroSoft, fontSize: 12, fontWeight: '700' }}>pieces in stock</Text>
-          </View>
-        </View>
-        {featuredProduct?.imageUrl ? (
-          <View style={{ marginTop: 18, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: colors.heroRose, backgroundColor: colors.darkPanel }}>
-            <Image
-              source={{ uri: featuredProduct.imageUrl }}
-              style={{ width: '100%', height: heroImageHeight }}
-              resizeMode="cover"
-              accessibilityLabel={`${featuredProduct.name} from the live La Posta catalog`}
-            />
-            <View style={{ padding: 14 }}>
-              <Text style={{ color: colors.tealBright, fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>
-                LIVE CATALOG
-              </Text>
-              <Text style={{ color: colors.white, fontSize: 22, fontWeight: '800', marginTop: 3 }}>
-                {featuredProduct.name}
-              </Text>
-            </View>
-          </View>
-        ) : null}
-        <View style={{ backgroundColor: colors.white, borderRadius: 22, padding: 18, marginTop: 18 }}>
-          <Text style={{ fontSize: 22, lineHeight: 25, color: colors.ink, fontWeight: '800' }}>
-            Reserve. Pick up. Make it yours.
-          </Text>
-          <Text style={{ fontSize: 14, lineHeight: 20, color: colors.inkSoft, marginTop: 7 }}>
-            No card is charged online. Reserve an available piece and pay in store when you pick it up.
-          </Text>
-        </View>
-        <Text style={{ color: colors.heroRose, fontSize: 13, marginTop: 18, lineHeight: 19 }}>
+        <Text
+          style={{
+            color: colors.muted,
+            fontSize: 16,
+            lineHeight: 22,
+            marginTop: 18,
+            textAlign: 'center',
+          }}
+        >
           {business.address} · {business.hours}{'\n'}
-          {business.phone}
+          {business.phone} · 8.2K followers · 92% recommend (49 reviews)
         </Text>
       </View>
-
-      <Text style={[type.small, { marginBottom: 12, textAlign: 'center', fontStyle: 'italic' }]}>
-        “In order to be irreplaceable one must be different.” — Coco Chanel
-      </Text>
 
       <SeedBanner />
 
