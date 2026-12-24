@@ -61,6 +61,7 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/eas-build-pre-install.test.mjs
+      - run: node --check scripts/vercel-build.mjs
       - run: npm run validate
       - name: Verify staging build guard
         run: node scripts/assert-staging-env.mjs
