@@ -57,6 +57,7 @@ The gold values intentionally differ because the native warning token is tuned f
 - Keep text contrast high. Do not place muted text on the dark hero when it becomes difficult to read.
 - Preserve responsive sizing for iPhone and iPad. Wider iPad screens should gain useful layout width, not simply stretch a phone column.
 - When a live catalog image exists, the native hero may surface it as optional live-catalog art; it must come from the API and remain absent when no approved image exists.
+- Native product cards use the same branded `Photo pending` state when no approved image exists; never substitute stock, generated, or invented product photography.
 - The native app is staff-first. Do not turn the business shell into a customer-only marketing page.
 
 ## Web visual rules
@@ -64,6 +65,7 @@ The gold values intentionally differ because the native warning token is tuned f
 - Use the dark web hero gradient `linear-gradient(135deg, #0a0a0c 0%, #141114 100%)` with the turquoise lower edge `border-bottom: 3px solid var(--teal-bright)`.
 - Keep the browser headline `Your next favorite piece is waiting.` and the reservation message `Reserve. Pick up. Make it yours.`.
 - When a live catalog image exists, the hero reservation card may surface it as optional hero art; it must come from the staging API and remain hidden when no approved image exists.
+- When a product has no approved image, use the branded `photo pending` placeholder; never substitute stock, generated, or invented product photography.
 - Keep the responsive catalog grid and the visible staging banner. A staging page must not look like production.
 - Customer-facing copy must not promise an online card charge when card payments are disconnected. Reservation means hold for pickup and pay in store.
 
