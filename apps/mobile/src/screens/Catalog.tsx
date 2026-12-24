@@ -298,13 +298,20 @@ function ProductCard({ product, contentWidth }: { product: Product; contentWidth
         <View
           style={{
             height: imageHeight,
-            backgroundColor: colors.blush,
+            backgroundColor: colors.darkPanel,
             alignItems: 'center',
             justifyContent: 'center',
+            borderBottomWidth: 1,
+            borderBottomColor: colors.heroRose,
           }}
         >
-          <Text style={{ fontSize: 40 }}>👗</Text>
-          <Text style={[type.caption, { marginTop: 6, color: colors.inkSoft }]}>No photo yet</Text>
+          <Text style={{ fontFamily: fonts.script, fontSize: 40, fontStyle: 'italic', fontWeight: '700', color: colors.white }}>
+            La Posta
+          </Text>
+          <Text style={{ color: colors.tealBright, fontSize: 10, fontWeight: '900', letterSpacing: 2, marginTop: 8 }}>
+            {product.category.toUpperCase()}
+          </Text>
+          <Text style={[type.caption, { marginTop: 6, color: colors.heroRose }]}>Photo pending</Text>
         </View>
       )}
       <View style={{ padding: 12 }}>
