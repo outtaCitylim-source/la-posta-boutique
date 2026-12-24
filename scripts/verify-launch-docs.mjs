@@ -65,14 +65,14 @@ const alignedWorkflowPaths = [
 ];
 for (const path of alignedWorkflowPaths) {
   const content = read(path);
-  if (content.includes("codex/staging-native-final")) {
-    throw new Error(`${path} still points at the untouched staging-native-final branch`);
-  }
-  if (!content.includes("codex/staging-native-rebased")) {
-    throw new Error(`${path} is missing the active staging-native-rebased branch`);
-  }
-  if (/^[ \t]*-[ \t]*codex\/staging-native-rebased[ \t]*\r?\n[ \t]*-[ \t]*codex\/staging-native-rebased/m.test(content)) {
-    throw new Error(`${path} lists the active staging branch more than once`);
+  for (const staleBranch of [
+    "codex/staging-native-final",
+    "codex/staging-native-build-prep",
+    "codex/staging-native-rebased",
+  ]) {
+    if (content.includes(staleBranch)) {
+      throw new Error(`${path} still points at retired ${staleBranch}`);
+    }
   }
 }
 
