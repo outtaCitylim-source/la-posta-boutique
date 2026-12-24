@@ -1,9 +1,9 @@
 # La Posta native build and device runbook
 
-**Current snapshot:** December 23, 2026  
+**Current snapshot:** December 24, 2026  
 **Scope:** staging only; no production writes and no store submission.
 
-- [CI run 51232333129](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333129) — **52/52 API tests passed** and mobile/source guards are green.
+- [CI run 51476289011](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476289011) — **52/52 API tests passed** and mobile/source guards are green.
 - [staging smoke run 51232333065](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333065) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
 - Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker, and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. Hosted evidence is not physical-device proof.
 - The prior run 50966606850 failed hosted UI evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
