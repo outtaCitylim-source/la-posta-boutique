@@ -12,9 +12,7 @@ name: La Posta guarded staging write and photo evidence
         required: true
         default: NO
         type: choice
-        options:
-          - NO
-          - YES
+        options: ["NO", "YES"]
 
 permissions:
   contents: read
