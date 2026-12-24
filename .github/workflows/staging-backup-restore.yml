@@ -16,6 +16,10 @@ name: La Posta staging backup and restore evidence
 permissions:
   contents: read
 
+concurrency:
+  group: la-posta-staging-database-operations
+  cancel-in-progress: false
+
 jobs:
   verify:
     name: Backup staging and restore into an ephemeral database
