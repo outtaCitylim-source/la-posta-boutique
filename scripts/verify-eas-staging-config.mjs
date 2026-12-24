@@ -62,6 +62,28 @@ try {
   failures.push(".github/workflows/eas-ios-device.yml: " + (error instanceof Error ? error.message : "could not read iOS workflow"));
 }
 
+const androidRunbookPath = path.join(root, "docs/android-eas-development-runbook.md");
+let androidRunbook = "";
+try {
+  androidRunbook = fs.readFileSync(androidRunbookPath, "utf8");
+} catch (error) {
+  failures.push("docs/android-eas-development-runbook.md: " + (error instanceof Error ? error.message : "could not read Android runbook"));
+}
+
+const iosRunbookPath = path.join(root, "docs/ios-eas-device-runbook.md");
+let iosRunbook = "";
+try {
+  iosRunbook = fs.readFileSync(iosRunbookPath, "utf8");
+} catch (error) {
+  failures.push("docs/ios-eas-device-runbook.md: " + (error instanceof Error ? error.message : "could not read iOS runbook"));
+}
+const androidDeviceWorkflowPath = path.join(root, ".github/workflows/eas-android-development.yml");
+let androidDeviceWorkflow = "";
+try {
+  androidDeviceWorkflow = fs.readFileSync(androidDeviceWorkflowPath, "utf8");
+} catch (error) {
+  failures.push(".github/workflows/eas-android-development.yml: " + (error instanceof Error ? error.message : "could not read Android device workflow"));
+}
 function requireStagingEnv(profileName, profile) {
   requireThat(
     profile.env?.EXPO_PUBLIC_API_BASE_URL === canonicalStagingUrl,
@@ -105,7 +127,10 @@ requireThat(iosWorkflow.includes("workflow_dispatch:"), "iOS device workflow mus
 requireThat(iosWorkflow.includes("EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}"), "iOS device workflow must use the EXPO_TOKEN secret");
 requireThat(iosWorkflow.includes("EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}"), "iOS device workflow must use the staging API secret");
 requireThat(iosWorkflow.includes("EXPO_PUBLIC_ENVIRONMENT: staging"), "iOS device workflow must set EXPO_PUBLIC_ENVIRONMENT=staging");
-requireThat(iosWorkflow.includes("ref: main"), "iOS device workflow must check out the canonical main staging branch");
+requireThat(iosWorkflow.includes("GITHUB_REF_NAME"), "iOS device workflow must record the selected branch");
+requireThat(iosWorkflow.includes("ref: ${{ github.ref_name }}"), "iOS device workflow must build the selected staging branch");
+requireThat(iosWorkflow.includes("schemaReady"), "iOS device workflow must verify staging schema readiness");
+requireThat(iosWorkflow.includes("durableStoreReady"), "iOS device workflow must verify durable staging storage");
 requireThat(/--platform\s+ios/.test(iosWorkflow), "iOS device workflow must request the iOS platform");
 requireThat(/--profile\s+development/.test(iosWorkflow), "iOS device workflow must request the physical-device development profile");
 requireThat(iosWorkflow.includes("--no-wait"), "iOS device workflow must submit asynchronously and poll the exact build ID");
@@ -114,6 +139,25 @@ requireThat(iosWorkflow.includes("build:download"), "iOS device workflow must do
 requireThat(iosWorkflow.includes("actions/upload-artifact@v5"), "iOS device workflow must upload sanitized staging evidence");
 requireThat(!iosWorkflow.includes("eas submit"), "iOS device workflow must not submit to an app store");
 
+requireThat(androidDeviceWorkflow.includes("workflow_dispatch:"), "Android device workflow must remain manually dispatchable");
+requireThat(androidDeviceWorkflow.includes("EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}"), "Android device workflow must use the EXPO_TOKEN secret");
+requireThat(androidDeviceWorkflow.includes("EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}"), "Android device workflow must use the staging API secret");
+requireThat(androidDeviceWorkflow.includes("EXPO_PUBLIC_ENVIRONMENT: staging"), "Android device workflow must set EXPO_PUBLIC_ENVIRONMENT=staging");
+requireThat(androidDeviceWorkflow.includes("ref: ${{ github.ref_name }}"), "Android device workflow must build the selected staging branch");
+requireThat(androidDeviceWorkflow.includes("schemaReady"), "Android device workflow must verify staging schema readiness");
+requireThat(androidDeviceWorkflow.includes("durableStoreReady"), "Android device workflow must verify durable staging storage");
+requireThat(/--platform\s+android/.test(androidDeviceWorkflow), "Android device workflow must request the Android platform");
+requireThat(/--profile\s+development/.test(androidDeviceWorkflow), "Android device workflow must request the development profile");
+requireThat(androidDeviceWorkflow.includes("build:view"), "Android device workflow must poll the exact EAS build");
+requireThat(androidDeviceWorkflow.includes("actions/upload-artifact@v5"), "Android device workflow must upload sanitized staging evidence");
+requireThat(!androidDeviceWorkflow.includes("eas submit"), "Android device workflow must not submit to an app store");
+
+
+const workflowRegistrationWarning = "workflow file exists on the repository's default branch";
+requireThat(androidRunbook.includes(workflowRegistrationWarning), "Android runbook must explain default-branch workflow registration");
+requireThat(iosRunbook.includes(workflowRegistrationWarning), "iOS runbook must explain default-branch workflow registration");
+requireThat(androidRunbook.includes("draft PR #27"), "Android runbook must identify the current draft PR state");
+requireThat(iosRunbook.includes("draft PR #27"), "iOS runbook must identify the current draft PR state");
 
 if (failures.length > 0) {
   console.error(JSON.stringify({ ok: false, failures }, null, 2));
