@@ -41,3 +41,8 @@ Record device model, OS, build ID, profile, tester, timestamp, screenshots, rece
 ## Current blocker update
 
 The latest simulator attempt [51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093) used the explicit `macos-sonoma-14.6-xcode-16.1` image and still failed at `INSTALL_PODS` with `spawn pod ENOENT`; [artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490) is the sanitized record. This is a remote EAS tool-path failure before Xcode compilation. Automatic EAS push triggers are disabled. Proceed with local Mac/Xcode/CocoaPods testing after Apple Developer access, or manually retry EAS only after the builder issue is resolved.
+
+
+## Mobile dependency alignment — December 24, 2026
+
+[Mobile dependency alignment run 51475945691](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51475945691) passed React Native `0.76.9` lockfile regeneration, `npm ci`, typecheck, Expo config, and web export. The active branch now uses the Expo SDK 52-compatible React Native patch; the earlier `0.76.5` warning is resolved.
