@@ -7,16 +7,16 @@ This file is the single source of truth for the current launch decision and auto
 **Environment:** canonical staging only  
 **Active branch:** \`feat/eas-android-development-build-main\` (draft PR #27)  
 **Canonical deployed branch:** \`main\`
-**Code/config/documentation baseline:** [4f63a1b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/4f63a1bedd0e56fa7fb37c5de41e29fd0ef63182)  
-**Latest CI-tested source:** [4f63a1b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/4f63a1bedd0e56fa7fb37c5de41e29fd0ef63182)  
-**Latest CI-tested mobile/workflow source:** [4f63a1b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/4f63a1bedd0e56fa7fb37c5de41e29fd0ef63182)  
+**Code/config/documentation baseline:** [80c13a3](https://github.com/outtaCitylim-source/la-posta-boutique/commit/80c13a33ab27896bfcd3c12533ffa88da7b9a7ee)  
+**Latest CI-tested source:** [80c13a3](https://github.com/outtaCitylim-source/la-posta-boutique/commit/80c13a33ab27896bfcd3c12533ffa88da7b9a7ee)  
+**Latest CI-tested mobile/workflow source:** [80c13a3](https://github.com/outtaCitylim-source/la-posta-boutique/commit/80c13a33ab27896bfcd3c12533ffa88da7b9a7ee)  
 **Application hardening baseline:** [d2b9a03e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d2b9a03e13ce63c355e285686247e76bb3659c55)  
 **Canonical API:** [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)  
 **Canonical main deployment:** [Vercel deployment dpl_FWGB14STEVWBM8fxmo73WnCMCLU7](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_FWGB14STEVWBM8fxmo73WnCMCLU7) is READY from main commit `6347147d`; draft PR #27 is not deployed.
 
 ### What is verified now
 
-- [CI run 51541557009](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51541557009) passed **52 API tests, 0 failed**, API typecheck, Expo config validation, web export, mobile validation, all staging safety guards, and the visual-parity guard on draft PR #27 candidate commit `4f63a1b`.
+- [CI run 51542477176](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51542477176) passed **53 API tests, 0 failed**, API typecheck, Expo config validation, web export, mobile validation, all staging safety guards, and the visual-parity guard on draft PR #27 candidate commit `80c13a3`.
 - [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed against the canonical alias. It verified Postgres mode, schema-ready and durable-store-ready status, zero missing tables, 11 products, 81 units, the Turquoise Belt at 9890 cents, public reads, and protected admin routes returning 401.
 - [Android run 50960529910](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960529910) built the staging release APK successfully from `e38ba5e0`. Its ARM64 emulator attempt is retained as a failed compatibility experiment; it is not device evidence.
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the staging release APK successfully on workflow head `a82d7974`, but its emulator evidence job failed. The diagnostic artifact is [17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619). It recorded guest DNS failure (`unknown host la-posta-boutique-staging.vercel.app`) and the slow software install exceeded the helper wrapper; it did not produce a valid API-connected UI pass.
@@ -41,9 +41,9 @@ The backend and source gates are green, but release readiness still requires cur
 
 ## Authoritative automated count
 
-**52 API tests passed, 0 failed** in [CI run 51541557009](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51541557009). Use **52/52** as the current automated count.
+**53 API tests passed, 0 failed** in [CI run 51542477176](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51542477176). Use **53/53** as the current automated count.
 
-The same run passed typecheck, Expo config, web export, mobile validation, route/isolation guards, payment truth guards, public storefront checks, staging-target checks, and visual parity. Older counts such as 23, 29, 37, 42, and 43 are historical snapshots and do not override 52/52. The latest hosted Android validation is run 50988698303; it does not replace the physical-device gate.
+The same run passed typecheck, Expo config, web export, mobile validation, route/isolation guards, payment truth guards, public storefront checks, staging-target checks, and visual parity. Older counts such as 23, 29, 37, 42, and 43 are historical snapshots and do not override 53/53. The latest hosted Android validation is run 50988698303; it does not replace the physical-device gate.
 
 ## Verified staging state
 
@@ -80,7 +80,7 @@ A source CI pass, APK artifact, iOS Simulator build, hosted emulator compile, br
 
 ## Draft PR #27 verification snapshot
 
-- [Draft PR #27 CI run 51541557009](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51541557009) passed both API/typecheck and Expo config/mobile jobs after the current dark web/native visual contract and launch-document reconciliation.
+- [Draft PR #27 CI run 51542477176](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51542477176) passed both API/typecheck and Expo config/mobile jobs after the current dark web/native visual contract and launch-document reconciliation.
 - [Android staging run 51493541298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51493541298) built the staging APK successfully and launched `com.laposta.boutique` in the hosted emulator, but the strict inspection did not produce a terminal UI evidence pass. The helper timed out while the emulator reported intermittent DNS/partial-connectivity to the staging host. [Diagnostic artifact 17733291278](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17733291278) is retained.
 - This is classified as **inconclusive hosted network evidence**, not a source crash, not physical-device evidence, and not a replacement for the earlier API-connected hosted record. The next Android gate is a real Android phone test.
 - PR #27 remains draft and is not deployed to the canonical staging alias.
