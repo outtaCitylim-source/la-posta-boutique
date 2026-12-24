@@ -56,6 +56,7 @@ The gold values intentionally differ because the native warning token is tuned f
 - Keep `WESTERN STYLE · SMALL-TOWN HEART` and `Reserve. Pick up. Make it yours.` recognizable across native and web surfaces.
 - Keep text contrast high. Do not place muted text on the dark hero when it becomes difficult to read.
 - Preserve responsive sizing for iPhone and iPad. Wider iPad screens should gain useful layout width, not simply stretch a phone column.
+- When a live catalog image exists, the native hero may surface it as optional live-catalog art; it must come from the API and remain absent when no approved image exists.
 - The native app is staff-first. Do not turn the business shell into a customer-only marketing page.
 
 ## Web visual rules
