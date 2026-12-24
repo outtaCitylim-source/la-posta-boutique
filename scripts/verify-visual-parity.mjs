@@ -71,6 +71,7 @@ const nativeRequirements = [
   ["native reservation promise", mobileSource.includes("Reserve. Pick up. Make it yours.")],
   ["native camera modal token", productsSource.includes("backgroundColor: colors.darkPanel")],
   ["responsive product imagery", mobileSource.includes("const imageHeight = contentWidth >= 900 ? 210 : contentWidth >= 560 ? 180 : 150;")],
+  ["native live catalog hero art", mobileSource.includes("const featuredProduct = useMemo") && mobileSource.includes("source={{ uri: featuredProduct.imageUrl }}") && mobileSource.includes("LIVE CATALOG")],
 ];
 
 for (const [label, passed] of nativeRequirements) {
