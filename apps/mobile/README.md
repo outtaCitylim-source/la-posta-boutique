@@ -6,10 +6,10 @@ Staging-only Expo SDK 52 client for the La Posta business system. The app is des
 
 - Canonical staging API: `https://la-posta-boutique-staging.vercel.app`.
 - Live health is Postgres-backed and ready: `schemaReady: true`, `durableStoreReady: true`, 11 products, 81 units, and the approved belt price of $98.90.
-- [CI run 51547785957](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51547785957) passed **54/54 API tests**, API typecheck, Expo config validation, web export, mobile validation, and the visual-parity guard.
+- [CI run 51554326210](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51554326210) passed **55/55 API tests**, API typecheck, Expo config validation, web export, mobile validation, and the visual-parity guard.
 - [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin-route checks.
 - Draft PR #27 adds the manual staging-only Android EAS development workflow and the physical-device runbook.
-- [PR #27 CI run 51547785957](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51547785957) passed API/typecheck plus Expo config and TypeScript validation after the visual contract was corrected.
+- [PR #27 CI run 51554326210](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51554326210) passed API/typecheck plus Expo config and TypeScript validation after the visual contract was corrected.
 - [Draft PR #27](https://github.com/outtaCitylim-source/la-posta-boutique/pull/27) is not merged. Do not deploy it to the canonical staging alias until it is reviewed and explicitly approved.
 - [Android hosted emulator run 51493541298](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51493541298) launched the APK/package, but strict inspection ended inconclusive after DNS/partial connectivity and helper timeout; it is not physical-device evidence.
 - The canonical Vercel alias is still serving an older ready deployment from `main`. That is intentional while PR #27 remains draft; the candidate is not deployed.
