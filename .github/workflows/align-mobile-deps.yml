@@ -54,6 +54,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add apps/mobile/package.json apps/mobile/package-lock.json
           git commit -m "Align React Native with Expo SDK 52"
-          git push origin "HEAD:\${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
 # This workflow changes source dependencies only. It never deploys or submits an app.
