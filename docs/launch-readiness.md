@@ -46,6 +46,7 @@ The same run passed typecheck, Expo config, web export, mobile validation, route
 
 ## Verified staging state
 
+- Direct runtime recheck at 2026-12-24 02:02 UTC: [health](https://la-posta-boutique-staging.vercel.app/api/v1/health) returned HTTP 200 with Postgres/schema/durable-store readiness, zero missing tables, 11 products, 81 units, and the 9890-cent belt price; unauthenticated [staff catalog access](https://la-posta-boutique-staging.vercel.app/api/v1/products) returned the expected 401; the [public storefront](https://la-posta-boutique-staging.vercel.app/) returned HTTP 200. These were read-only checks.
 - Health reports \`configuredStoreMode=postgres\`, \`schemaReady=true\`, \`durableStoreReady=true\`, \`missingTableCount=0\`, 11 products, 81 units, and the belt price 9890 cents.
 - The approved seed remains 11 products and 81 units. Only the Turquoise Belt is priced at $98.90; ten prices remain intentionally blank.
 - Cash/check P0 behavior is implemented. Stripe, Square, and Clover remain \`not_connected\`; no live card tender may be presented as a succeeded processor payment.
