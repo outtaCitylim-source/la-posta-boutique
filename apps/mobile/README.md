@@ -51,6 +51,10 @@ Use development for a physical iPhone/iPad internal build. Use development-simul
 
 ## Apple-first physical-device path
 
+To generate and open the existing app in Xcode on a Mac, including simulator
+and local device setup, see [docs/ios-xcode.md](../../docs/ios-xcode.md).
+The `ios/` directory is generated locally and is not committed.
+
 Read [docs/ios-development-handoff.md](../../docs/ios-development-handoff.md) before building a physical iPhone/iPad version.
 
 The one-time order is:
