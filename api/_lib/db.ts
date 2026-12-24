@@ -541,12 +541,24 @@ export class PostgresStore implements Store {
   async setProductPhoto(id: number, imageKey: string | null): Promise<Product | null> {
     const vid = await this.variantIdFor(id);
     if (!vid) return null;
-    if (imageKey === null) {
-      await this.q("DELETE FROM media_assets WHERE business_id=$1 AND variant_id=$2 AND kind='approved'", [BUSINESS_ID, vid]);
-    } else {
-      await this.q("INSERT INTO media_assets (business_id, variant_id, kind, url) VALUES ($1,$2,'approved',$3)", [BUSINESS_ID, vid, imageKey]);
-    }
-    return this.productRow(id);
+
+    // Keep one approved photo per variant and make the write atomic. The
+    // response must come from the same persisted media row that catalog
+    // reloads use, so mobile evidence cannot pass on an optimistic local copy.
+    await this.withTransaction(async (query) => {
+      await query(
+        "DELETE FROM media_assets WHERE business_id=$1 AND variant_id=$2 AND kind='approved'",
+        [BUSINESS_ID, vid],
+      );
+      if (imageKey !== null) {
+        await query(
+          "INSERT INTO media_assets (business_id, variant_id, kind, url) VALUES ($1,$2,'approved',$3)",
+          [BUSINESS_ID, vid, imageKey],
+        );
+      }
+    });
+
+    return this.getProduct(id);
   }
 
   async stockOf(productId: number): Promise<number> {
