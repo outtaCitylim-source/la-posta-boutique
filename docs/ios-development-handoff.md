@@ -4,8 +4,8 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 
 ## What is already prepared
 
-- Active staging verification branch: `codex/staging-native-rebased`. The native application remains on the validated staging baseline; the current branch also contains the responsive visual-evidence workflow and synchronized release documentation.
-- The former codex/staging-native-final branch is not the active build source; current staging workflows and this iOS handoff use codex/staging-native-rebased.
+- Active staging verification branch: `main` at [6347147d](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6347147d255d582866e6a494e2754cab4326a880). The native application, staging workflows, and synchronized release documentation are all aligned to this canonical branch.
+- Retired branch references are intentionally excluded from this handoff; do not build or test from an older branch.
 - Canonical staging API: https://la-posta-boutique-staging.vercel.app.
 - Mobile bundle identifier: com.laposta.boutique.
 - Expo project: drich710/la-posta-boutique.
@@ -42,7 +42,7 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 
     npm run build:ios:device
 
-   In GitHub Actions, open the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**. It is already hardcoded to `codex/staging-native-rebased`, `ios`, and the `development` profile; there are no platform/profile selectors to change.
+   In GitHub Actions, open the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**. It is already hardcoded to `main`, `ios`, and the `development` profile; there are no platform/profile selectors to change.
 
    The workflow already uses the staging API secret and refuses a non-canonical API URL. It does not submit to either store.
 
