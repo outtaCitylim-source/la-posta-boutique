@@ -4,7 +4,7 @@
 
 The authoritative status and automated test count are in [docs/launch-readiness.md](docs/launch-readiness.md).
 
-- [CI run 51538673878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51538673878) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- [CI run 51539393249](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51539393249) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
 - [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store checks, 11 products, 81 units, public reads, and protected admin-route checks.
 - Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry after a transient guest-DNS failure. [Evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the APK-installed UI hierarchy and screenshot with the exact `STAGING · Development build · API connected` marker; [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained.
 - **Decision: NO-GO** for public release and Dana's internal pilot until device, guarded-write/photo, Dana, payment-approval, and release gates pass.
@@ -36,7 +36,7 @@ From \`apps/mobile/\`:
     npm ci --ignore-scripts --no-audit --no-fund
     npm run validate
 
-The current authoritative count is 52/52 in [CI run 51538673878](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51538673878). These are source/config/export checks, not physical-device proof.
+The current authoritative count is 52/52 in [CI run 51539393249](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51539393249). These are source/config/export checks, not physical-device proof.
 
 ## Native handoff
 
