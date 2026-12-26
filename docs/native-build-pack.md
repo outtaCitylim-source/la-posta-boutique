@@ -9,6 +9,8 @@
 - API: `https://la-posta-boutique-staging.vercel.app`.
 - Expo project: `drich710/la-posta-boutique`.
 - Package/bundle placeholder: `com.laposta.boutique`.
+- Current SDK54 local Android build: [run 51922982624](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922982624), [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448), SHA-256 `de041774e6dc06e14ead8bab18042b0cc03748ba9621bdc75d8137a496812ec1`.
+- The canonical staging runtime remains deployed from `main` until this candidate is reviewed and deliberately deployed; the smoke links below are runtime evidence, not proof that this candidate is live.
 - [CI run 51925580699](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580699) is the current source authority at **52/52 API tests**.
 - [staging smoke run 51925580844](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580844) is the current staging authority.
 - Migration: [run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764).
