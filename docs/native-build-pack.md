@@ -11,8 +11,8 @@
 - Package/bundle placeholder: `com.laposta.boutique`.
 - Current SDK54 local Android build: [run 51922982624](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922982624), [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448), SHA-256 `de041774e6dc06e14ead8bab18042b0cc03748ba9621bdc75d8137a496812ec1`.
 - The canonical staging runtime remains deployed from `main` until this candidate is reviewed and deliberately deployed; the smoke links below are runtime evidence, not proof that this candidate is live.
-- [CI run 51925580699](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580699) is the current source authority at **52/52 API tests**.
-- [staging smoke run 51925580844](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580844) is the current staging authority.
+- [CI run 51927770162](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51927770162) is the current source authority at **52/52 API tests**.
+- [staging smoke run 51927766479](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51927766479) is the current staging authority.
 - Migration: [run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764).
 - Backup/restore: [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
 
@@ -57,7 +57,7 @@ Native packaging is not pilot readiness. Physical devices, guarded writes/photos
 
 ## Historical native cloud result — December 24, 2026
 
-The source/config gate remains green at [CI run 51925580699](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580699) and staging remains green at [staging smoke run 51925580844](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580844). The latest iOS simulator diagnostic is [EAS run 51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093), [artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490): Expo accepted the project and explicit `macos-sonoma-14.6-xcode-16.1`, but its `INSTALL_PODS` phase failed with `spawn pod ENOENT`. The failure occurs before Xcode compilation and is not evidence of an app-source failure. Cloud EAS is now manual-dispatch only to prevent repeated quota/build consumption.
+The source/config gate remains green at [CI run 51927770162](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51927770162) and staging remains green at [staging smoke run 51927766479](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51927766479). The latest iOS simulator diagnostic is [EAS run 51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093), [artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490): Expo accepted the project and explicit `macos-sonoma-14.6-xcode-16.1`, but its `INSTALL_PODS` phase failed with `spawn pod ENOENT`. The failure occurs before Xcode compilation and is not evidence of an app-source failure. Cloud EAS is now manual-dispatch only to prevent repeated quota/build consumption.
 
 The next valid iOS evidence is a local Mac build after Apple Developer access, Xcode, and CocoaPods are available, or one deliberate EAS retry after Expo confirms the builder fix. Do not call the iOS gate passed until a simulator or physical device actually installs and runs the staging build.
 

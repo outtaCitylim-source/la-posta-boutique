@@ -5,9 +5,9 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 ## Current candidate — December 26, 2026
 
 - Branch: `codex/expo-sdk54-api36-staging-v2`; current candidate [11790c96](https://github.com/outtaCitylim-source/la-posta-boutique/commit/11790c96152bbefb999b8980d11ca10f9e18f4a2). It remains a staging candidate and is not merged or deployed.
-- [CI run 51925580699](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580699) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- [CI run 51927770162](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51927770162) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
 - [SDK 54 Android Gradle run 51922982624](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922982624) passed and uploaded [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448); SHA-256 is `de041774e6dc06e14ead8bab18042b0cc03748ba9621bdc75d8137a496812ec1`. This is ready for physical Android installation, not physical-device proof by itself.
-- [Staging smoke run 51925580844](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580844) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
+- [Staging smoke run 51927766479](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51927766479) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the current staging release APK successfully; build job [157341670912](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157341670912) passed.
 - Hosted Android emulator job [157344873736](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157344873736) failed with guest DNS resolution and slow-install timeout; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained. It is not a UI pass.
 - Corrected Android revalidation [run 50972214418](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50972214418) completed successfully with the expanded DNS/network and timeout settings. [evidence artifact 17512354222](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17512354222) contains the passing hosted UI evidence.
@@ -28,7 +28,7 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 - [ ] Guarded synthetic write evidence: receiving, cash/check, receipt, duplicate tap, reservation oversell, refund, void, closeout, and final seed invariants.
 - [ ] Guarded synthetic photo persist/reload/remove evidence.
 - [ ] Dana's ten prices, real photos, policies, launch answers, URLs/hours, staff/PIN setup, and pilot approval.
-- [x] P0 payment truth: Stripe/Square/Clover remain \`not_connected\`; card-terminal behavior never reports processor success.
+- [x] P0 payment truth: Stripe/Square/Clover remain `not_connected`; card-terminal behavior never reports processor success.
 - [ ] Public card-payment matrix after separate Dana/provider test-mode approval.
 - [ ] Final icon, splash, package/bundle identity, privacy/support metadata, signing, store-account readiness, and written release approval.
 
@@ -36,7 +36,7 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 1. Treat hosted Android evidence as closed from [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303).
 2. Install the retained APK from [artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) on a physical Android device and complete the Android checklist.
-3. Activate Apple Developer access, register iPhone/iPad, build \`ios/development\`, install, and complete the iPhone/iPad checklist.
+3. Activate Apple Developer access, register iPhone/iPad, build `ios/development`, install, and complete the iPhone/iPad checklist.
 4. Test Mac browser storefront and business workflows.
 5. Run guarded write/photo workflows with synthetic credentials and explicit YES.
 6. Restore and verify the approved seed; inspect artifacts for secrets.
