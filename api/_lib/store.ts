@@ -14,7 +14,7 @@
 //   PINs are set only by Dana herself via POST /auth/staff/claim and are
 //   hashed with node:crypto scrypt — never stored, returned, or logged.
 
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { SEED_APPROVED } from "./seed.js";
 
 export const BUSINESS_ID = 1;
@@ -89,6 +89,9 @@ export interface StaffPlace {
   isActive: boolean;
   /** scrypt hash string (`scrypt$v1$<saltHex>$<hashHex>`) or null while unclaimed. NEVER returned by the API. */
   pinHash: string | null;
+  /** SHA-256 claim-code digest. Null after successful consumption. NEVER returned by the API. */
+  claimCodeHash: string | null;
+  claimCodeExpiresAt: string | null;
   lastLoginAt: string | null;
   createdAt: string;
 }
@@ -352,6 +355,10 @@ export function verifyPin(pin: string, stored: string): boolean {
   );
 }
 
+export function hashClaimCode(code: string): string {
+  return createHash("sha256").update(code, "utf8").digest("hex");
+}
+
 export function newToken(): string {
   return randomBytes(32).toString("hex");
 }
@@ -391,6 +398,7 @@ export interface Store {
   getStaff(id: number): Promise<StaffPlace | null>;
   inviteStaff(name: string, role: Role): Promise<StaffPlace>;
   setStaffActive(id: number, active: boolean): Promise<StaffPlace | null>;
+  consumeStaffClaimCode(id: number, code: string): Promise<boolean>;
   claimStaff(id: number, pin: string): Promise<StaffPlace | null>;
   setLastLogin(id: number): Promise<void>;
   createSession(staffId: number): Promise<Session>;
@@ -465,7 +473,7 @@ export class MemoryStore implements Store {
   private alerts: Alert[] = [];
   private expenses: Expense[] = [];
 
-  constructor() {
+  constructor(options: { claimCodes?: Record<number, { code: string; expiresAt?: string }> } = {}) {
     const b = SEED.business;
     this.business = {
       id: BUSINESS_ID,
@@ -535,6 +543,8 @@ export class MemoryStore implements Store {
         role: "owner",
         isActive: true,
         pinHash: null,
+        claimCodeHash: options.claimCodes?.[1] ? hashClaimCode(options.claimCodes[1].code) : null,
+        claimCodeExpiresAt: options.claimCodes?.[1] ? (options.claimCodes[1].expiresAt ?? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()) : null,
         lastLoginAt: null,
         createdAt: nowIso(),
       },
@@ -545,6 +555,8 @@ export class MemoryStore implements Store {
         role: "staff",
         isActive: true,
         pinHash: null,
+        claimCodeHash: options.claimCodes?.[2] ? hashClaimCode(options.claimCodes[2].code) : null,
+        claimCodeExpiresAt: options.claimCodes?.[2] ? (options.claimCodes[2].expiresAt ?? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()) : null,
         lastLoginAt: null,
         createdAt: nowIso(),
       },
@@ -661,6 +673,8 @@ export class MemoryStore implements Store {
       role,
       isActive: true,
       pinHash: null,
+      claimCodeHash: null,
+      claimCodeExpiresAt: null,
       lastLoginAt: null,
       createdAt: nowIso(),
     };
@@ -672,6 +686,17 @@ export class MemoryStore implements Store {
     if (!s) return null;
     s.isActive = active;
     return { ...s };
+  }
+  async consumeStaffClaimCode(id: number, code: string): Promise<boolean> {
+    const s = this.staff.find((x) => x.id === id);
+    if (!s || s.claimCodeHash === null) return false;
+    if (s.claimCodeExpiresAt && new Date(s.claimCodeExpiresAt).getTime() <= Date.now()) return false;
+    const actual = Buffer.from(hashClaimCode(code), "hex");
+    const expected = Buffer.from(s.claimCodeHash, "hex");
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return false;
+    s.claimCodeHash = null;
+    s.claimCodeExpiresAt = null;
+    return true;
   }
   async claimStaff(id: number, pin: string): Promise<StaffPlace | null> {
     const s = this.staff.find((x) => x.id === id);

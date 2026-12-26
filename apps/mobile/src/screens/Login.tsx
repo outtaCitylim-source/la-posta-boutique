@@ -15,6 +15,7 @@ export default function Login() {
   const [staffIdText, setStaffIdText] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [pin, setPin] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [claimMode, setClaimMode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -41,15 +42,15 @@ export default function Login() {
   const pinValid = /^\d{4,8}$/.test(pin);
 
   const submit = async () => {
-    if (!staffId || !pinValid) {
-      setError('Pick your staff place and enter your 4–8 digit PIN.');
+    if (!staffId || !pinValid || (claimMode && !/^[A-Za-z0-9_-]{16,128}$/.test(inviteCode))) {
+      setError(claimMode ? 'Pick your staff place, enter the invite code, and choose a 4–8 digit PIN.' : 'Pick your staff place and enter your 4–8 digit PIN.');
       return;
     }
     setBusy(true);
     setError('');
     try {
       const res = claimMode
-        ? await api.claimStaff(staffId, pin)
+        ? await api.claimStaff(staffId, pin, inviteCode)
         : await api.loginStaff(staffId, pin, 'La Posta app');
       await signIn({ staffId: res.staff.id, name: res.staff.name, role: res.staff.role, token: res.token });
     } catch (e) {
@@ -128,6 +129,22 @@ export default function Login() {
         secureTextEntry
         maxLength={8}
       />
+
+      {claimMode && (
+        <>
+          <Text style={[type.h3, { marginTop: 14, marginBottom: 8 }]}>One-time invite code</Text>
+          <TextInput
+            style={s.input}
+            placeholder="Enter the code from the owner"
+            placeholderTextColor={colors.muted}
+            value={inviteCode}
+            onChangeText={setInviteCode}
+            autoCapitalize="none"
+            autoCorrect={false}
+            secureTextEntry
+          />
+        </>
+      )}
 
       <TouchableOpacity
         onPress={() => {

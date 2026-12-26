@@ -40,12 +40,14 @@ per-instance and loses writes — staging/demo only.
 | `DATABASE_URL` | No (yes for shared state) | Postgres connection string. Read from the environment only; never hardcoded, never committed. |
 | `PORT` | No | Local dev server port (default 3000). |
 
-No secrets, PINs, or tokens live in this repo. PINs are set only by Dana
-via `POST /auth/staff/claim` and stored as scrypt hashes.
+No secrets, PINs, invite codes, or tokens live in this repo. A private
+one-time, expiring invite code must be provisioned for the staff place before
+the user can set a PIN through `POST /auth/staff/claim`. The code is stored
+only as a SHA-256 digest and the PIN as a scrypt hash.
 
 ## Auth
 
-Bearer token from `POST /auth/staff/claim` (invite-only, 4–8 digit PIN,
+Bearer token from `POST /auth/staff/claim` (one-time invite code plus a 4–8 digit PIN,
 30-day token) or `POST /auth/staff/login`. Every endpoint except `GET
 /health`, `POST /auth/staff/claim`, `POST /auth/staff/login`, and `POST
 /signups` requires a staff token. `business_id` is always 1, enforced
@@ -61,7 +63,7 @@ devices, staff invite/activate. Staff may ring sales and adjust inventory
 | Route | Notes |
 | ----- | ----- |
 | `GET /health` | Public. `{ok, businessId: 1, mode}` |
-| `POST /auth/staff/claim` | Claim an invited place with a PIN (409 if claimed) |
+| `POST /auth/staff/claim` | Claim an invited place with a one-time invite code and PIN (401 invalid/expired; 409 if claimed) |
 | `POST /auth/staff/login` | PIN login + optional device registration |
 | `POST /auth/staff/logout` | Revokes the token |
 | `GET /staff`, `POST /staff` | List / invite (owner only) |

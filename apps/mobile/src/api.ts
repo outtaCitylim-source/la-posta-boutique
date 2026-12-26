@@ -409,8 +409,8 @@ export class ApiClient {
   }
 
   // ---- auth & staff ----
-  claimStaff(staffId: number, pin: string): Promise<{ token: string; staff: StaffPlace }> {
-    return this.request('/auth/staff/claim', { method: 'POST', body: { staffId, pin }, auth: false });
+  claimStaff(staffId: number, pin: string, inviteCode: string): Promise<{ token: string; staff: StaffPlace }> {
+    return this.request('/auth/staff/claim', { method: 'POST', body: { staffId, pin, inviteCode }, auth: false });
   }
   loginStaff(
     staffId: number,

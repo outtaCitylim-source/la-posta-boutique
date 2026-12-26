@@ -7,7 +7,7 @@
 // suites concurrently, so no state is shared between tests.
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { randomInt } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { MemoryStore, type Store } from "../_lib/store.ts";
 import { handleRequest, type ApiRequest, type ApiResponse } from "../_lib/router.ts";
 
@@ -15,6 +15,10 @@ import { handleRequest, type ApiRequest, type ApiResponse } from "../_lib/router
 // The claim/login tests only ever use PINs created inside the test itself.
 function randomPin(): string {
   return String(randomInt(1000, 10000));
+}
+
+function randomInviteCode(): string {
+  return randomBytes(18).toString("base64url");
 }
 
 interface Ctx {
@@ -32,7 +36,14 @@ interface Ctx {
 }
 
 async function setup(): Promise<Ctx> {
-  const store: Store = new MemoryStore();
+  const ownerInviteCode = randomInviteCode();
+  const staffInviteCode = randomInviteCode();
+  const store: Store = new MemoryStore({
+    claimCodes: {
+      1: { code: ownerInviteCode },
+      2: { code: staffInviteCode },
+    },
+  });
   const call = async (
     method: string,
     path: string,
@@ -51,10 +62,10 @@ async function setup(): Promise<Ctx> {
   };
   // Dana (owner, staff id 1) claims her place; test staff (id 2) claims too.
   const ownerPin = randomPin();
-  const dana = await call("POST", "/auth/staff/claim", { staffId: 1, pin: ownerPin });
+  const dana = await call("POST", "/auth/staff/claim", { staffId: 1, pin: ownerPin, inviteCode: ownerInviteCode });
   assert.equal(dana.status, 200);
   const ownerToken = (dana.body as { token: string }).token;
-  const staff = await call("POST", "/auth/staff/claim", { staffId: 2, pin: randomPin() });
+  const staff = await call("POST", "/auth/staff/claim", { staffId: 2, pin: randomPin(), inviteCode: staffInviteCode });
   assert.equal(staff.status, 200);
   const staffToken = (staff.body as { token: string }).token;
   return { store, ownerToken, staffToken, ownerPin, call };
@@ -323,8 +334,35 @@ describe("roles", () => {
 
   test("claiming an already-claimed place returns 409", async () => {
     const { call } = await setup();
-    const res = await call("POST", "/auth/staff/claim", { staffId: 1, pin: randomPin() });
+    const res = await call("POST", "/auth/staff/claim", { staffId: 1, pin: randomPin(), inviteCode: randomInviteCode() });
     assert.equal(res.status, 409);
+  });
+
+  test("claim codes are required, scoped, expiring, and single-use", async () => {
+    const valid = randomInviteCode();
+    const other = randomInviteCode();
+    const expired = randomInviteCode();
+    const store: Store = new MemoryStore({
+      claimCodes: {
+        1: { code: valid },
+        2: { code: other },
+      },
+    });
+    const call = (body: unknown) => handleRequest(store, {
+      method: "POST",
+      path: "/auth/staff/claim",
+      query: {},
+      headers: {},
+      body,
+    });
+    assert.equal((await call({ staffId: 1, pin: randomPin() })).status, 400);
+    assert.equal((await call({ staffId: 1, pin: randomPin(), inviteCode: randomInviteCode() })).status, 401);
+    const expiredStore: Store = new MemoryStore({ claimCodes: { 1: { code: expired, expiresAt: new Date(Date.now() - 1000).toISOString() } } });
+    const expiredRes = await handleRequest(expiredStore, { method: "POST", path: "/auth/staff/claim", query: {}, headers: {}, body: { staffId: 1, pin: randomPin(), inviteCode: expired } });
+    assert.equal(expiredRes.status, 401);
+    assert.equal((await call({ staffId: 1, pin: randomPin(), inviteCode: other })).status, 401);
+    assert.equal((await call({ staffId: 1, pin: randomPin(), inviteCode: valid })).status, 200);
+    assert.equal((await call({ staffId: 1, pin: randomPin(), inviteCode: valid })).status, 409);
   });
 
   test("wrong PIN login returns 401", async () => {

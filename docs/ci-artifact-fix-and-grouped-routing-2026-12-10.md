@@ -52,12 +52,20 @@ Scope: staging database only. No production data, no customer record, no payment
 
 Remediation, run by Dillon or Dana against staging:
 
+The reset must be performed only against the isolated staging database after private authorization. It must clear the exposed PIN and any consumed claim state, then provision a new hashed, expiring code through the private onboarding path. The exact reset shape is:
+
 ```sql
-UPDATE users SET password_hash = NULL WHERE id = 1;
-DELETE FROM audit_events WHERE action = 'staff.claim' AND detail->>'staffId' = '1';
+UPDATE users
+   SET password_hash = NULL,
+       claim_code_hash = NULL,
+       claim_code_expires_at = NULL,
+       claim_code_used_at = NULL
+ WHERE business_id = 1 AND id = 1 AND kind = 'staff';
+DELETE FROM audit_events
+ WHERE action = 'staff.claim' AND detail->>'staffId' = '1';
 ```
 
-Dana then claims her own place with her own PIN in the app. The PIN used in the probe should be treated as public.
+The code is never sent to the builder or placed in SQL text. Dana receives it through the approved private onboarding channel and enters it directly into the app. The PIN used by the probe is exposed and must not be reused.
 
 This is also a security finding, not only an accident. `auth/staff/claim` accepts any known `staffId` with no invite code, no expiry, and no owner approval, so anyone who guesses `1` can seize the owner account before Dana claims it. Treat this as a P0 gate: add a one-time claim code issued by the owner, or restrict claim to an authenticated owner session, before any public exposure.
 
@@ -65,47 +73,49 @@ This is also a security finding, not only an accident. `auth/staff/claim` accept
 
 Direct files under `api/` become one function each, and Hobby allows twelve per deployment. Grouping keeps the count flat while preserving every existing URL.
 
-Route the families through rewrites in `vercel.json`:
+Route the families through rewrites in `vercel.json`. The repository now uses one wildcard handler rather than one handler per family:
 
 ```json
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "node scripts/vercel-build.mjs",
   "rewrites": [
-    { "source": "/api/v1/products/:path*", "destination": "/api/v1/group/products?sub=:path*" },
-    { "source": "/api/v1/inventory/:path*", "destination": "/api/v1/group/inventory?sub=:path*" },
-    { "source": "/api/v1/sales/:path*", "destination": "/api/v1/group/sales?sub=:path*" },
-    { "source": "/api/v1/orders/:path*", "destination": "/api/v1/group/orders?sub=:path*" },
-    { "source": "/api/v1/closeout/:path*", "destination": "/api/v1/group/closeout?sub=:path*" },
-    { "source": "/api/v1/customers/:path*", "destination": "/api/v1/group/customers?sub=:path*" },
-    { "source": "/api/v1/tasks/:path*", "destination": "/api/v1/group/tasks?sub=:path*" },
-    { "source": "/api/v1/holds/:path*", "destination": "/api/v1/group/holds?sub=:path*" },
-    { "source": "/api/v1/expenses/:path*", "destination": "/api/v1/group/expenses?sub=:path*" },
-    { "source": "/api/v1/faire/:path*", "destination": "/api/v1/group/faire?sub=:path*" },
-    { "source": "/api/v1/staff/:path*", "destination": "/api/v1/group/staff?sub=:path*" },
-    { "source": "/api/v1/launch-:path*", "destination": "/api/v1/group/launch?sub=:path*" }
+    { "source": "/api/v1/products/:path*", "destination": "/api/v1/group/products/:path*" },
+    { "source": "/api/v1/inventory/:path*", "destination": "/api/v1/group/inventory/:path*" },
+    { "source": "/api/v1/sales/:path*", "destination": "/api/v1/group/sales/:path*" },
+    { "source": "/api/v1/orders/:path*", "destination": "/api/v1/group/orders/:path*" },
+    { "source": "/api/v1/closeout/:path*", "destination": "/api/v1/group/closeout/:path*" },
+    { "source": "/api/v1/customers/:path*", "destination": "/api/v1/group/customers/:path*" },
+    { "source": "/api/v1/tasks/:path*", "destination": "/api/v1/group/tasks/:path*" },
+    { "source": "/api/v1/holds/:path*", "destination": "/api/v1/group/holds/:path*" },
+    { "source": "/api/v1/expenses/:path*", "destination": "/api/v1/group/expenses/:path*" },
+    { "source": "/api/v1/faire/:path*", "destination": "/api/v1/group/faire/:path*" },
+    { "source": "/api/v1/staff/:path*", "destination": "/api/v1/group/staff/:path*" },
+    { "source": "/api/v1/launch/:path*", "destination": "/api/v1/group/launch/:path*" },
+    { "source": "/api/v1/launch-answers/:path*", "destination": "/api/v1/group/launch/answers/:path*" },
+    { "source": "/api/v1/launch-readiness/:path*", "destination": "/api/v1/group/launch/readiness/:path*" }
   ]
 }
 ```
 
-Each group handler is a thin adapter over the existing router, with no business logic of its own:
+The single file `api/v1/group/[...group].ts` is a thin adapter over the existing router, with no business logic of its own:
 
 ```ts
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { dispatch } from "../../_lib/vercel-router.js";
+import { invoke } from "../../_lib/vercel-router.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const sub = String(req.query.sub ?? "");
-  const path = `/products${sub ? `/${sub}` : ""}`;
-  return dispatch({ ...req, path }, res);
+  const parts = Array.isArray(req.query.group) ? req.query.group : [req.query.group];
+  const path = `/${parts.filter(Boolean).join("/")}`;
+  return invoke(req, res, path);
 }
 ```
 
-The adapter rebuilds the original path from the rewrite parameter and hands it to the same framework-free router, so authentication, body parsing, validation, money rules, and response shapes stay unchanged. `req.query.sub` may arrive as an array; normalize it to a joined string before building the path.
+The actual adapter maps the `launch/answers` and `launch/readiness` aliases back to `/launch-answers` and `/launch-readiness`. It accepts array-valued dynamic parameters, rejects traversal segments, preserves the original query and body, and calls the same framework-free router. Authentication, validation, money rules, and response shapes remain shared.
 
 Constraints to respect:
 
-- Function count becomes the existing explicit routes plus roughly twelve group handlers. Prune redundant explicit files or merge groups to stay at or below twelve.
+- Function count is the existing eleven entrypoints plus one wildcard group handler: twelve total.
 - `vercel.json` rewrites are counted as routes, with a 2048 per-deployment cap that this design is far below.
 - Rewrites must not shadow the dedicated auth and payment files; place explicit sources after the specific routes and probe each one.
 - Query strings on the original request must survive the rewrite. Test a request that already carries `?status=pending`.

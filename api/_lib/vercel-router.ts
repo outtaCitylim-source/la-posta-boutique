@@ -31,7 +31,7 @@ function readBody(req: VercelRequest): Promise<unknown> {
   });
 }
 
-async function invoke(req: VercelRequest, res: VercelResponse, path: string): Promise<void> {
+export async function invoke(req: VercelRequest, res: VercelResponse, path: string): Promise<void> {
   const query: Record<string, string | string[] | undefined> = {};
   for (const [key, value] of Object.entries(req.query)) query[key] = value as string | string[] | undefined;
   const headers: Record<string, string | undefined> = {};

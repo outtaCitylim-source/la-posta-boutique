@@ -13,7 +13,7 @@
 //   place (unclaimed). NO PIN values exist anywhere in this codebase.
 //   PINs are set only by Dana herself via POST /auth/staff/claim and are
 //   hashed with node:crypto scrypt — never stored, returned, or logged.
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { SEED_APPROVED } from "./seed.js";
 export const BUSINESS_ID = 1;
 export const TAX_RATE_PCT = 8.25;
@@ -51,6 +51,9 @@ export function verifyPin(pin, stored) {
     const actual = scryptSync(pin, salt, 64);
     return (actual.length === expected.length && timingSafeEqual(actual, expected));
 }
+export function hashClaimCode(code) {
+    return createHash("sha256").update(code, "utf8").digest("hex");
+}
 export function newToken() {
     return randomBytes(32).toString("hex");
 }
@@ -83,7 +86,7 @@ export class MemoryStore {
     holds = [];
     alerts = [];
     expenses = [];
-    constructor() {
+    constructor(options = {}) {
         const b = SEED.business;
         this.business = {
             id: BUSINESS_ID,
@@ -152,6 +155,8 @@ export class MemoryStore {
             role: "owner",
             isActive: true,
             pinHash: null,
+            claimCodeHash: options.claimCodes?.[1] ? hashClaimCode(options.claimCodes[1].code) : null,
+            claimCodeExpiresAt: options.claimCodes?.[1] ? (options.claimCodes[1].expiresAt ?? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()) : null,
             lastLoginAt: null,
             createdAt: nowIso(),
         }, {
@@ -161,6 +166,8 @@ export class MemoryStore {
             role: "staff",
             isActive: true,
             pinHash: null,
+            claimCodeHash: options.claimCodes?.[2] ? hashClaimCode(options.claimCodes[2].code) : null,
+            claimCodeExpiresAt: options.claimCodes?.[2] ? (options.claimCodes[2].expiresAt ?? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()) : null,
             lastLoginAt: null,
             createdAt: nowIso(),
         });
@@ -276,6 +283,8 @@ export class MemoryStore {
             role,
             isActive: true,
             pinHash: null,
+            claimCodeHash: null,
+            claimCodeExpiresAt: null,
             lastLoginAt: null,
             createdAt: nowIso(),
         };
@@ -288,6 +297,20 @@ export class MemoryStore {
             return null;
         s.isActive = active;
         return { ...s };
+    }
+    async consumeStaffClaimCode(id, code) {
+        const s = this.staff.find((x) => x.id === id);
+        if (!s || s.claimCodeHash === null)
+            return false;
+        if (s.claimCodeExpiresAt && new Date(s.claimCodeExpiresAt).getTime() <= Date.now())
+            return false;
+        const actual = Buffer.from(hashClaimCode(code), "hex");
+        const expected = Buffer.from(s.claimCodeHash, "hex");
+        if (actual.length !== expected.length || !timingSafeEqual(actual, expected))
+            return false;
+        s.claimCodeHash = null;
+        s.claimCodeExpiresAt = null;
+        return true;
     }
     async claimStaff(id, pin) {
         const s = this.staff.find((x) => x.id === id);

@@ -24,7 +24,7 @@ paths:
         '405': { description: Method not allowed }
   /auth/staff/claim:
     post:
-      summary: Claim an invited staff place by setting a PIN (claimstaffaccount)
+      summary: Claim an invited staff place once with an expiring invite code and a new PIN (claimstaffaccount)
       security: []
       requestBody:
         required: true
@@ -32,12 +32,14 @@ paths:
           application/json:
             schema:
               type: object
-              required: [staffId, pin]
+              required: [staffId, pin, inviteCode]
               properties:
                 staffId: { type: integer, minimum: 1 }
                 pin: { type: string, minLength: 4, maxLength: 8, pattern: '^[0-9]+$' }
+                inviteCode: { type: string, minLength: 16, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$' }
       responses:
         '200': { description: Token issued (30 days), staff summary; PIN never returned }
+        '401': { description: Invite code is invalid, expired, or already consumed }
         '409': { description: Place already claimed }
   /auth/staff/login:
     post:

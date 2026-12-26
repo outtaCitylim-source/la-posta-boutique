@@ -26,7 +26,7 @@
 //   a restart signs everyone out. PINs are scrypt hashes in users.password_hash.
 // - One product_variant per product (sku LP-<product id>); stock is the
 //   inventory_movements ledger balance, exactly like the memory store.
-import { BUSINESS_ID, LOOKS, hashPin, newToken, nowIso, } from "./store.js";
+import { BUSINESS_ID, LOOKS, hashClaimCode, hashPin, newToken, nowIso, } from "./store.js";
 import { SEED_APPROVED } from "./seed.js";
 const AUX_SCHEMA = `
 CREATE TABLE IF NOT EXISTS tasks (
@@ -189,7 +189,8 @@ export class PostgresStore {
         return (await this.getSetting(`staff.${userId}.name`)) ?? `Staff #${userId}`;
     }
     async staffRow(id) {
-        const rows = await this.q(`SELECT u.id, u.role_id, u.password_hash, u.is_active, u.last_login_at, u.created_at, r.name AS role_name
+        const rows = await this.q(`SELECT u.id, u.role_id, u.password_hash, u.claim_code_hash, u.claim_code_expires_at,
+              u.is_active, u.last_login_at, u.created_at, r.name AS role_name
        FROM users u LEFT JOIN roles r ON r.id = u.role_id
        WHERE u.business_id=$1 AND u.kind='staff' AND u.id=$2`, [BUSINESS_ID, id]);
         if (!rows.length)
@@ -203,6 +204,8 @@ export class PostgresStore {
             role: (roleName === "consultant_admin" ? "consultant" : roleName),
             isActive: r.is_active,
             pinHash: r.password_hash ?? null,
+            claimCodeHash: r.claim_code_hash ?? null,
+            claimCodeExpiresAt: r.claim_code_expires_at ? new Date(r.claim_code_expires_at).toISOString() : null,
             lastLoginAt: r.last_login_at ? new Date(r.last_login_at).toISOString() : null,
             createdAt: new Date(r.created_at).toISOString(),
         };
@@ -434,6 +437,17 @@ export class PostgresStore {
     async setStaffActive(id, active) {
         await this.q("UPDATE users SET is_active=$1 WHERE business_id=$2 AND id=$3", [active, BUSINESS_ID, id]);
         return this.staffRow(id);
+    }
+    async consumeStaffClaimCode(id, code) {
+        const rows = await this.q(`UPDATE users
+          SET claim_code_hash=NULL, claim_code_used_at=now()
+        WHERE business_id=$1 AND id=$2 AND kind='staff'
+          AND password_hash IS NULL
+          AND claim_code_hash=$3
+          AND claim_code_expires_at > now()
+          AND claim_code_used_at IS NULL
+        RETURNING id`, [BUSINESS_ID, id, hashClaimCode(code)]);
+        return rows.length === 1;
     }
     async claimStaff(id, pin) {
         await this.q("UPDATE users SET password_hash=$1 WHERE business_id=$2 AND id=$3", [hashPin(pin), BUSINESS_ID, id]);

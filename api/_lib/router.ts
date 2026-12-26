@@ -308,7 +308,11 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
       const b = bodyObj(req);
       const staffId = reqInt(b.staffId, "staffId");
       const pin = reqStr(b.pin, "pin");
-      if (!/^[0-9]{4,8}$/.test(pin)) {
+      const inviteCode = reqStr(b.inviteCode, "inviteCode", 128);
+      if (!/^[A-Za-z0-9_-]{16,128}$/.test(inviteCode)) {
+        throw err(401, "INVALID_INVITE", "The invite code is invalid or expired.");
+      }
+      if (!/^\d{4,8}$/.test(pin)) {
         throw err(400, "BAD_PIN", "PIN must be 4–8 digits.");
       }
       const staff = await store.getStaff(staffId);
@@ -317,6 +321,8 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
       if (staff.pinHash !== null) {
         throw err(409, "ALREADY_CLAIMED", "That staff place is already claimed. Use login.");
       }
+      const consumed = await store.consumeStaffClaimCode(staffId, inviteCode);
+      if (!consumed) throw err(401, "INVALID_INVITE", "The invite code is invalid or expired.");
       await store.claimStaff(staffId, pin);
       const session = await store.createSession(staffId);
       await audit(store, staff, "staff.claim", { staffId });

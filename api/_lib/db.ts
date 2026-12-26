@@ -30,6 +30,7 @@
 import {
   BUSINESS_ID,
   LOOKS,
+  hashClaimCode,
   hashPin,
   newToken,
   nowIso,
@@ -261,7 +262,8 @@ export class PostgresStore implements Store {
 
   private async staffRow(id: number): Promise<StaffPlace | null> {
     const rows = await this.q(
-      `SELECT u.id, u.role_id, u.password_hash, u.is_active, u.last_login_at, u.created_at, r.name AS role_name
+      `SELECT u.id, u.role_id, u.password_hash, u.claim_code_hash, u.claim_code_expires_at,
+              u.is_active, u.last_login_at, u.created_at, r.name AS role_name
        FROM users u LEFT JOIN roles r ON r.id = u.role_id
        WHERE u.business_id=$1 AND u.kind='staff' AND u.id=$2`,
       [BUSINESS_ID, id],
@@ -276,6 +278,8 @@ export class PostgresStore implements Store {
       role: (roleName === "consultant_admin" ? "consultant" : roleName) as Role,
       isActive: r.is_active as boolean,
       pinHash: (r.password_hash as string | null) ?? null,
+      claimCodeHash: (r.claim_code_hash as string | null) ?? null,
+      claimCodeExpiresAt: r.claim_code_expires_at ? new Date(r.claim_code_expires_at as string).toISOString() : null,
       lastLoginAt: r.last_login_at ? new Date(r.last_login_at as string).toISOString() : null,
       createdAt: new Date(r.created_at as string).toISOString(),
     };
@@ -528,6 +532,20 @@ export class PostgresStore implements Store {
   async setStaffActive(id: number, active: boolean): Promise<StaffPlace | null> {
     await this.q("UPDATE users SET is_active=$1 WHERE business_id=$2 AND id=$3", [active, BUSINESS_ID, id]);
     return this.staffRow(id);
+  }
+  async consumeStaffClaimCode(id: number, code: string): Promise<boolean> {
+    const rows = await this.q(
+      `UPDATE users
+          SET claim_code_hash=NULL, claim_code_used_at=now()
+        WHERE business_id=$1 AND id=$2 AND kind='staff'
+          AND password_hash IS NULL
+          AND claim_code_hash=$3
+          AND claim_code_expires_at > now()
+          AND claim_code_used_at IS NULL
+        RETURNING id`,
+      [BUSINESS_ID, id, hashClaimCode(code)],
+    );
+    return rows.length === 1;
   }
   async claimStaff(id: number, pin: string): Promise<StaffPlace | null> {
     await this.q("UPDATE users SET password_hash=$1 WHERE business_id=$2 AND id=$3", [hashPin(pin), BUSINESS_ID, id]);
