@@ -94,16 +94,20 @@ jobs:
           test -s gradle/wrapper/gradle-wrapper.jar
           sha256sum gradle/wrapper/gradle-wrapper.jar
 
-      - name: Generate ephemeral debug signing keystore
+      - name: Ensure ephemeral debug signing keystore
         working-directory: apps/mobile
         run: |
           set -euo pipefail
-          keytool -genkeypair -v -storetype JKS \
-            -keystore android/app/debug.keystore \
-            -storepass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -alias androiddebugkey -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US"
+          if [ -s android/app/debug.keystore ]; then
+            keytool -list -keystore android/app/debug.keystore -storepass android >/dev/null
+          else
+            keytool -genkeypair -v -storetype JKS \
+              -keystore android/app/debug.keystore \
+              -storepass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias androiddebugkey -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
           test -s android/app/debug.keystore
 
       - name: Build debug development APK
