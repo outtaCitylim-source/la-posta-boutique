@@ -6,6 +6,7 @@ const mobileTheme = readFileSync(join(root, "apps/mobile/src/theme.ts"), "utf8")
 const mobileSource = readFileSync(join(root, "apps/mobile/src/screens/Catalog.tsx"), "utf8");
 const productsSource = readFileSync(join(root, "apps/mobile/src/screens/Products.tsx"), "utf8");
 const appSource = readFileSync(join(root, "apps/mobile/App.tsx"), "utf8");
+const appConfig = readFileSync(join(root, "apps/mobile/app.json"), "utf8");
 const webSource = readFileSync(join(root, "public/index.html"), "utf8");
 
 const failures = [];
@@ -22,6 +23,7 @@ const nativeTokens = [
   ["native border", "#f1cbd7", /border:\s*['"]#f1cbd7['"]/i],
   ["native turquoise", "#16b8ad", /tealBright:\s*['"]#16b8ad['"]/i],
   ["native staging gold", "#9a7900", /staging:\s*['"]#9a7900['"]/i],
+  ["native light splash background", "#fffafd", /"backgroundColor":\s*"#fffafd"/i],
 ];
 
 const webTokens = [
@@ -51,6 +53,7 @@ const nativeRequirements = [
   ["native Boutique lockup", mobileSource.includes("BOUTIQUE")],
   ["native quote and address block", mobileSource.includes("In order to be irreplaceable one must be different.") && mobileSource.includes("8.2K followers")],
   ["native gold staging banner", appSource.includes("APP_ENVIRONMENT === 'staging'") && appSource.includes("colors.staging")],
+  ["native light splash background", appConfig.includes('"backgroundColor": "#fffafd"')],
   ["native pink category pills", mobileSource.includes("category === c ? s.pillActive : null")],
   ["native white product cards", mobileSource.includes("backgroundColor: colors.white") && mobileSource.includes("borderColor: colors.border")],
   ["native turquoise photo placeholder", mobileSource.includes("👗") && mobileSource.includes("No photo yet")],
