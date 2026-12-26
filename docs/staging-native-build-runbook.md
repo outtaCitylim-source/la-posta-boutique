@@ -1,10 +1,13 @@
 # La Posta native build and device runbook
 
-**Current snapshot:** December 24, 2026  
+**Current snapshot:** December 26, 2026  
 **Scope:** staging only; no production writes and no store submission.
+**Candidate:** [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [`0cd6a8b`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/0cd6a8b841eac6ff0de627c8d63989fc36679d3d).
+**Runtime note:** the canonical staging alias remains deployed from `main` until the candidate is reviewed and deliberately deployed.
 
 - [CI run 51925580699](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580699) — **52/52 API tests passed** and mobile/source guards are green.
 - [staging smoke run 51925580844](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580844) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
+- Current SDK54 Android Gradle build: [run 51922982624](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922982624), [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448), SHA-256 `de041774e6dc06e14ead8bab18042b0cc03748ba9621bdc75d8137a496812ec1`. This is a build artifact, not physical-device proof.
 - Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker, and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. Hosted evidence is not physical-device proof.
 - The prior run 50966606850 failed hosted UI evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
 
@@ -14,7 +17,7 @@
 
 1. Record [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) as a hosted-emulator PASS and retain [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) plus [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805).
 2. Move to physical Android installation and business-flow evidence; hosted evidence does not substitute for a real device.
-3. After a current APK artifact is uploaded, install it on a real Android device.
+3. Install the current SDK54 APK from [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448) on a real Android device.
 4. Confirm the visible staging/development label, canonical API host, catalog, register, login, offline cash/check queue, receipt, restart, duplicate-tap, photo, permissions, and closeout behavior.
 5. Record the physical test in [docs/device-test-checklist.md](device-test-checklist.md).
 
@@ -24,15 +27,15 @@ Do not submit the APK to Google Play. Do not retry EAS Android while the quota i
 
 1. Activate Apple Developer membership.
 2. Connect each device to the Mac, trust the Mac, and enable Developer Mode.
-3. From \`apps/mobile\`, run \`npm ci\` and \`npm run validate\`.
-4. Register each device with \`npx eas-cli@latest device:create\`, then confirm with \`device:list\`.
-5. Run \`npx eas-cli@latest credentials -p ios\` interactively.
-6. Run \`npm run build:ios:device\`, or use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml).
+3. From `apps/mobile`, run `npm ci` and `npm run validate`.
+4. Register each device with `npx eas-cli@latest device:create`, then confirm with `device:list`.
+5. Run `npx eas-cli@latest credentials -p ios` interactively.
+6. Run `npm run build:ios:device`, or use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml).
 7. Install the internal IPA and complete the iPhone/iPad sections of the device checklist.
 
 ### Guarded staging evidence
 
-After device paths are available, run the [staging write workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml) and [photo workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml) with synthetic credentials and explicit \`YES\`. Verify cash/check, receiving, duplicate tap, reservations, refund, void, closeout, photo restore, and final 11/81 invariants.
+After device paths are available, run the [staging write workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml) and [photo workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml) with synthetic credentials and explicit `YES`. Verify cash/check, receiving, duplicate tap, reservations, refund, void, closeout, photo restore, and final 11/81 invariants.
 
 ### Evidence and release rule
 

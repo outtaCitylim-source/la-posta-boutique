@@ -1,14 +1,14 @@
 # La Posta Native Build Pack
 
-**Current snapshot:** December 24, 2026  
+**Current snapshot:** December 26, 2026  
 **Scope:** canonical staging only; no store submission.
 
 ## Canonical targets
 
-- Branch: [main](https://github.com/outtaCitylim-source/la-posta-boutique/tree/main); branch head [1c5bd52f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1c5bd52face8bd905a0212a1520358cd93348d33).
-- API: \`https://la-posta-boutique-staging.vercel.app\`.
-- Expo project: \`drich710/la-posta-boutique\`.
-- Package/bundle placeholder: \`com.laposta.boutique\`.
+- Candidate branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`11790c96`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/11790c96152bbefb999b8980d11ca10f9e18f4a2), current branch head [`0cd6a8b`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/0cd6a8b841eac6ff0de627c8d63989fc36679d3d).
+- API: `https://la-posta-boutique-staging.vercel.app`.
+- Expo project: `drich710/la-posta-boutique`.
+- Package/bundle placeholder: `com.laposta.boutique`.
 - [CI run 51925580699](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580699) is the current source authority at **52/52 API tests**.
 - [staging smoke run 51925580844](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580844) is the current staging authority.
 - Migration: [run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764).
@@ -53,13 +53,13 @@ Record build ID, URL, branch/commit, platform/profile, API host, device model/OS
 
 Native packaging is not pilot readiness. Physical devices, guarded writes/photos, Dana approval, payment authorization, metadata, and final release approval remain open. No App Store Connect or Google Play submission.
 
-## Current native cloud result — December 24, 2026
+## Historical native cloud result — December 24, 2026
 
 The source/config gate remains green at [CI run 51925580699](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580699) and staging remains green at [staging smoke run 51925580844](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51925580844). The latest iOS simulator diagnostic is [EAS run 51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093), [artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490): Expo accepted the project and explicit `macos-sonoma-14.6-xcode-16.1`, but its `INSTALL_PODS` phase failed with `spawn pod ENOENT`. The failure occurs before Xcode compilation and is not evidence of an app-source failure. Cloud EAS is now manual-dispatch only to prevent repeated quota/build consumption.
 
 The next valid iOS evidence is a local Mac build after Apple Developer access, Xcode, and CocoaPods are available, or one deliberate EAS retry after Expo confirms the builder fix. Do not call the iOS gate passed until a simulator or physical device actually installs and runs the staging build.
 
 
-## Mobile dependency alignment — December 24, 2026
+## Historical mobile dependency alignment — December 24, 2026
 
 [Mobile dependency alignment run 51475945691](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51475945691) passed React Native `0.76.9` lockfile regeneration, `npm ci`, typecheck, Expo config, and web export. The active branch uses Expo SDK 54 with React Native 0.81.5; the earlier SDK52/React Native 0.76.x wording is historical and does not describe this candidate.
