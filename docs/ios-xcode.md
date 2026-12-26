@@ -69,7 +69,9 @@ From `apps/mobile`:
 npx expo prebuild --platform ios --no-install
 cd ios
 pod install
-open LaPostaBoutique.xcworkspace
+cd ..
+npm run ios:preflight:workspace
+open ios/LaPostaBoutique.xcworkspace
 ```
 
 Open the `.xcworkspace`, not the `.xcodeproj`, so CocoaPods is included. The `ios/` directory is generated and ignored by Git. Do not use `--clean` if you have native changes you need to keep.
