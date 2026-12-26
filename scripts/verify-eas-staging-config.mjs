@@ -107,6 +107,7 @@ requireThat(iosWorkflow.includes("EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}"), "iOS 
 requireThat(iosWorkflow.includes("EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}"), "iOS device workflow must use the staging API secret");
 requireThat(iosWorkflow.includes("EXPO_PUBLIC_ENVIRONMENT: staging"), "iOS device workflow must set EXPO_PUBLIC_ENVIRONMENT=staging");
 requireThat(iosWorkflow.includes(`ref: ${canonicalStagingBranch}`), "iOS device workflow must check out the canonical SDK 54 staging branch");
+requireThat(iosWorkflow.includes(`echo "- Branch: ${canonicalStagingBranch}"`), "iOS device workflow summary must report the canonical SDK 54 staging branch");
 requireThat(/--platform\s+ios/.test(iosWorkflow), "iOS device workflow must request the iOS platform");
 requireThat(/--profile\s+development/.test(iosWorkflow), "iOS device workflow must request the physical-device development profile");
 requireThat(iosWorkflow.includes("--no-wait"), "iOS device workflow must submit asynchronously and poll the exact build ID");
