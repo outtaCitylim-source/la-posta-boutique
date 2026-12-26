@@ -7,6 +7,7 @@ name: La Posta Android local development build
   push:
     branches:
       - main
+      - codex/expo-sdk54-api36-staging-v2
     paths:
       - .github/workflows/android-local-development.yml
       - apps/mobile/src/**
