@@ -76,6 +76,13 @@ jobs:
       - name: Validate mobile source before native build
         run: npm run validate
 
+      - name: Regenerate Android project from Expo config
+        run: |
+          set -euo pipefail
+          npx expo prebuild --platform android --clean --no-install
+          test -f android/app/src/main/AndroidManifest.xml
+          find android/app/src/main/res -type f -name 'ic_launcher*' -print | grep -q .
+
       - name: Generate Gradle wrapper from isolated project
         working-directory: apps/mobile/android
         run: |
