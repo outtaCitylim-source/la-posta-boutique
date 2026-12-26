@@ -45,7 +45,7 @@ The backend and source gates are green, but release readiness still requires cur
 
 ## Authoritative automated count
 
-**52 API tests passed, 0 failed** in [CI run 51930549359](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930549359). Use **52/52** as the current automated count.
+**52 API tests passed, 0 failed** in [CI run 51930767676](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930767676). Use **52/52** as the current automated count.
 
 The same run passed typecheck, Expo config, web export, mobile validation, route/isolation guards, payment truth guards, public storefront checks, staging-target checks, and visual parity. Older counts such as 23, 29, 37, 42, and 43 are historical snapshots and do not override 52/52. The latest hosted Android validation is run 50988698303; it does not replace the physical-device gate.
 
