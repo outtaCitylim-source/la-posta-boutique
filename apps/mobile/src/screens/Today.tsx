@@ -125,7 +125,7 @@ function StatCard({ label, value }: { label: string; value: string }) {
       }}
     >
       <Text style={[type.caption, { marginBottom: 4 }]}>{label}</Text>
-      <Text style={{ fontSize: 20, fontWeight: '700', color: colors.white }}>{value}</Text>
+      <Text style={{ fontSize: 20, fontWeight: '700', color: colors.ink }}>{value}</Text>
     </View>
   );
 }
