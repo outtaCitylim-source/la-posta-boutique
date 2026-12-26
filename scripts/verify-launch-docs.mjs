@@ -50,6 +50,20 @@ for (const stale of [
   }
 }
 
+const iosHandoff = read("docs/ios-development-handoff.md");
+if (!iosHandoff.includes("Active staging verification branch: `main`")) {
+  throw new Error("docs/ios-development-handoff.md must identify main as the active staging branch");
+}
+for (const retiredBranch of [
+  "codex/staging-native-final",
+  "codex/staging-native-build-prep",
+  "codex/staging-native-rebased",
+]) {
+  if (iosHandoff.includes(retiredBranch)) {
+    throw new Error(`docs/ios-development-handoff.md still points at retired ${retiredBranch}`);
+  }
+}
+
 const alignedWorkflowPaths = [
   ".github/workflows/android-emulator-smoke.yml",
   ".github/workflows/android-local-development.yml",
