@@ -35,6 +35,11 @@ git pull --ff-only origin codex/expo-sdk54-api36-staging-v2
 cd apps/mobile
 npm ci
 npm run validate
+
+# Run this on the Mac before generating native files.
+export EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
+export EXPO_PUBLIC_ENVIRONMENT=staging
+npm run ios:preflight
 ```
 
 If the repository already exists, do not use a destructive reset. Fetch and switch to the branch explicitly:
