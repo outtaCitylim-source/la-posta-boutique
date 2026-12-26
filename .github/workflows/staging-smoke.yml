@@ -4,9 +4,11 @@ name: La Posta staging API smoke
 
 'on':
   push:
+    # Read-only checks against the canonical staging alias. The SDK 54 branch
+    # trigger refreshes live baseline evidence without writing data or deploying.
     branches:
       - main
-      - main
+      - codex/expo-sdk54-api36-staging-v2
   workflow_dispatch:
 
 jobs:
