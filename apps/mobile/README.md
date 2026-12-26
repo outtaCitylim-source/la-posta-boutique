@@ -34,6 +34,12 @@ For Android, use the local Gradle workflow and the current APK artifact while EA
 
 ## Apple-first device path
 
+To generate and open the existing app in Xcode on a Mac, including simulator
+and local device setup, see [docs/ios-xcode.md](../../docs/ios-xcode.md).
+The `ios/` directory is generated locally and is not committed.
+
+Read [docs/ios-development-handoff.md](../../docs/ios-development-handoff.md) before building a physical iPhone/iPad version.
+
 1. Activate Apple Developer membership.
 2. Connect each iPhone/iPad to the Mac, trust the Mac, and enable Developer Mode.
 3. Run \`npx eas-cli@latest device:create\` and \`device:list\`.
