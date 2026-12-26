@@ -7,7 +7,7 @@ The authoritative status and automated test count are in [docs/launch-readiness.
 - Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [fb8dfeab](https://github.com/outtaCitylim-source/la-posta-boutique/commit/fb8dfeab94e03d890635d692288ea49f3e52bae4).
 - [CI run 51922276636](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922276636) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
 - [Staging smoke run 51922276668](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922276668) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin-route checks.
-- [SDK 54 Android Gradle run 51920235371](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51920235371) produced [artifact 17901054976](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17901054976) for staging-only physical Android installation.
+- [SDK 54 Android Gradle run 51922982624](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922982624) produced [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448) for staging-only physical Android installation. SHA-256: `de041774e6dc06e14ead8bab18042b0cc03748ba9621bdc75d8137a496812ec1`.
 - **Decision: NO-GO** for public release and Dana's internal pilot until physical-device, guarded-write/photo, Dana, payment-approval, and release gates pass.
 
 ## Layout
