@@ -94,6 +94,28 @@ for (const path of serializedStagingWorkflows) {
   }
 }
 
+const currentStatusStaleMarkers = [
+  "d6f24ab8",
+  "51930549359",
+  "51930544493",
+  "LIVE CHECK PENDING",
+  "candidate is not deployed to Vercel",
+];
+for (const stale of currentStatusStaleMarkers) {
+  if (authority.includes(stale)) {
+    throw new Error(`launch-readiness.md contains stale current-status marker ${stale}`);
+  }
+}
+for (const path of ["README.md", "apps/mobile/README.md", "docs/release-evidence-index.md"]) {
+  const content = read(path);
+  if (content.includes("d6f24ab8")) {
+    throw new Error(`${path} contains stale current source reference d6f24ab8`);
+  }
+  if (content.includes("LIVE CHECK PENDING")) {
+    throw new Error(`${path} contains stale deployment-identity status`);
+  }
+}
+
 const migrationMatch = authority.match(/staging database verification run (\d+)/);
 const backupMatch = authority.match(/backup\/restore evidence is \[run (\d+)\][^\n]*artifact (\d+)/);
 if (!migrationMatch) throw new Error("launch-readiness.md is missing current migration evidence");
