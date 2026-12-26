@@ -5,8 +5,8 @@
 The authoritative status and automated test count are in [docs/launch-readiness.md](docs/launch-readiness.md).
 
 - Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [d6f24ab8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d6f24ab8e99dd53aec60e24e62d16b9c9ee564c3).
-- [CI run 51930000960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930000960) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
-- [Staging smoke run 51929996885](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51929996885) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin-route checks.
+- [CI run 51930549359](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930549359) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
+- [Staging smoke run 51930544493](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930544493) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin-route checks.
 - The candidate also has a read-only [deployment identity workflow](.github/workflows/staging-deployment-identity.yml) to compare the live Vercel commit SHA after deployment.
 - [SDK 54 Android Gradle run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) produced [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326) for staging-only physical Android installation. SHA-256: `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`.
 - **Decision: NO-GO** for public release and Dana's internal pilot until physical-device, guarded-write/photo, Dana, payment-approval, and release gates pass.
@@ -34,7 +34,7 @@ From `apps/mobile/`:
     npm ci --ignore-scripts --no-audit --no-fund
     npm run validate
 
-The current authoritative count is 52/52 in [CI run 51930000960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930000960). These are source/config/export checks, not physical-device proof.
+The current authoritative count is 52/52 in [CI run 51930549359](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930549359). These are source/config/export checks, not physical-device proof.
 
 ## Native handoff
 
