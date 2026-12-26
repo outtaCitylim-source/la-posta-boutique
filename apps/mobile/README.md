@@ -2,10 +2,10 @@
 
 ## Current source and staging evidence
 
-- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [4bf2da18](https://github.com/outtaCitylim-source/la-posta-boutique/commit/4bf2da18c792463ff4f2c8757e9e9db94e5c7412).
-- [CI run 51920235304](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51920235304) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
+- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [fb8dfeab](https://github.com/outtaCitylim-source/la-posta-boutique/commit/fb8dfeab94e03d890635d692288ea49f3e52bae4).
+- [CI run 51922276636](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922276636) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
 - Canonical staging API: [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The SDK 54 branch is a staging candidate; it has not been deployed to the canonical runtime.
-- [Staging smoke run 51921657092](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51921657092) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin routes.
+- [Staging smoke run 51922276668](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922276668) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin routes.
 - [Android Gradle run 51920235371](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51920235371) passed and uploaded [artifact 17901054976](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17901054976), containing `la-posta-android-development-local.apk`, its SHA-256 file, and a staging manifest. This is not physical-device evidence.
 - Physical iOS remains open until Apple signing and a real-device install are verified.
 - EAS Android cloud builds remain quota-limited; use the quota-independent Gradle path for staging and do not submit to Google Play.
