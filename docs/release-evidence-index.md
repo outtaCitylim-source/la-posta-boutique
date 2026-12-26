@@ -10,8 +10,8 @@ Use [docs/launch-readiness.md](launch-readiness.md) as the only current authorit
 
 | Area | Evidence | Status |
 |---|---|---|
-| API and source CI | [CI run 51930549359](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930549359) | **PASS** — 52/52 API tests, typecheck, Expo config, web export, mobile validation, isolation/health/payment/public-storefront guards, visual parity |
-| Canonical staging smoke | [Staging smoke run 51930544493](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930544493) | **PASS** — Postgres/schema/durable store ready, 11 products, 81 units, public reads, protected admin routes |
+| API and source CI | [CI run 51930767676](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930767676) | **PASS** — 52/52 API tests, typecheck, Expo config, web export, mobile validation, isolation/health/payment/public-storefront guards, visual parity |
+| Canonical staging smoke | [Staging smoke run 51930764154](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930764154) | **PASS** — Postgres/schema/durable store ready, 11 products, 81 units, public reads, protected admin routes |
 | Candidate deployment identity | [d6f24ab8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d6f24ab8e99dd53aec60e24e62d16b9c9ee564c3) and [manual workflow](../actions/workflows/staging-deployment-identity.yml) | **READY, LIVE CHECK PENDING** — compares the exact Vercel commit SHA read-only after candidate deployment; no writes or secrets |
 | Live durable storage | [Canonical health](https://la-posta-boutique-staging.vercel.app/api/v1/health) | **PASS** — zero missing tables and approved seed invariants |
 | Inventory migration | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) | **PASS** — additive migration applied without reseeding |
@@ -32,4 +32,4 @@ Use [docs/launch-readiness.md](launch-readiness.md) as the only current authorit
 
 ## Historical evidence
 
-Older reports and workflow artifacts remain useful for chronology and troubleshooting. They do not override the current CI 51930549359, staging smoke 51930544493, or hosted Android run 50988698303. The old hosted Android failures remain historical. Run 50972214418 remains a prior passing hosted-emulator record; run 50988698303 is the latest passing revalidation in this snapshot. Neither substitutes for physical-device evidence.
+Older reports and workflow artifacts remain useful for chronology and troubleshooting. They do not override the current CI 51930767676, staging smoke 51930764154, or hosted Android run 50988698303. The old hosted Android failures remain historical. Run 50972214418 remains a prior passing hosted-emulator record; run 50988698303 is the latest passing revalidation in this snapshot. Neither substitutes for physical-device evidence.
