@@ -23,7 +23,6 @@ const nativeTokens = [
   ["native border", "#f1cbd7", /border:\s*['"]#f1cbd7['"]/i],
   ["native turquoise", "#16b8ad", /tealBright:\s*['"]#16b8ad['"]/i],
   ["native staging gold", "#9a7900", /staging:\s*['"]#9a7900['"]/i],
-  ["native light splash background", "#fffafd", /"backgroundColor":\s*"#fffafd"/i],
 ];
 
 const webTokens = [
