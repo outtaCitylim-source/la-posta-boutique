@@ -62,6 +62,7 @@ const alignedWorkflowPaths = [
   ".github/workflows/staging-photo-evidence.yml",
   ".github/workflows/staging-smoke.yml",
   ".github/workflows/staging-write-evidence.yml",
+  ".github/workflows/web-visual-evidence.yml",
 ];
 for (const path of alignedWorkflowPaths) {
   const content = read(path);
