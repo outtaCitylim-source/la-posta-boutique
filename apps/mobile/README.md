@@ -16,10 +16,12 @@ Staging-only Expo SDK 52 client for the La Posta business system. The app is des
 
 ## Visual contract
 
-The native app uses the current dark La Posta business palette and the web storefront uses the berry/cream reservation palette. They share brand language and behavior but are not forced to use one background color.
+The native app and web storefront use the screenshot-led light La Posta palette: warm white, blush surfaces, magenta branding, a gold staging strip, readable ink, and turquoise no-photo art. They share brand language, behavior, and staging truth.
 
 - [Visual parity specification](../../docs/visual-parity-spec.md)
 - [iOS staging device-build runbook](../../docs/ios-eas-device-runbook.md)
+- [Local Mac/Xcode staging runbook](../../docs/ios-xcode.md)
+- [iOS physical-device handoff](../../docs/ios-development-handoff.md)
 - [Device-test checklist](../../docs/device-test-checklist.md)
 
 Run the source-level visual gate from the repository root:
