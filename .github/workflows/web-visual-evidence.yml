@@ -4,7 +4,7 @@ name: La Posta web visual evidence
   workflow_dispatch:
   push:
     branches:
-      - codex/staging-native-rebased
+      - codex/expo-sdk54-api36-staging-v2
     paths:
       - .github/workflows/web-visual-evidence.yml
       - public/**
