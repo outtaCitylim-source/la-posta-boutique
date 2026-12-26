@@ -7,7 +7,7 @@
 - Canonical staging API: [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The SDK 54 branch is a staging candidate; it has not been deployed to the canonical runtime.
 - [Staging smoke run 51929996885](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51929996885) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin routes.
 - The candidate includes a read-only [deployment identity workflow](../.github/workflows/staging-deployment-identity.yml) for confirming the exact Vercel commit after deployment.
-- [Android Gradle run 51922982624](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922982624) passed and uploaded [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448), containing `la-posta-android-development-local.apk`, its SHA-256 file, and a staging manifest. SHA-256: `de041774e6dc06e14ead8bab18042b0cc03748ba9621bdc75d8137a496812ec1`. This is not physical-device evidence.
+- [Android Gradle run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) passed and uploaded [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326), containing `la-posta-android-development-local.apk`, its SHA-256 file, and a staging manifest. SHA-256: `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`. This is not physical-device evidence.
 - Physical iOS remains open until Apple signing and a real-device install are verified.
 - EAS Android cloud builds remain quota-limited; use the quota-independent Gradle path for staging and do not submit to Google Play.
 

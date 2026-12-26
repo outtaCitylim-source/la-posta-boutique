@@ -8,7 +8,7 @@ The authoritative status and automated test count are in [docs/launch-readiness.
 - [CI run 51930000960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930000960) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
 - [Staging smoke run 51929996885](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51929996885) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin-route checks.
 - The candidate also has a read-only [deployment identity workflow](.github/workflows/staging-deployment-identity.yml) to compare the live Vercel commit SHA after deployment.
-- [SDK 54 Android Gradle run 51922982624](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922982624) produced [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448) for staging-only physical Android installation. SHA-256: `de041774e6dc06e14ead8bab18042b0cc03748ba9621bdc75d8137a496812ec1`.
+- [SDK 54 Android Gradle run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) produced [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326) for staging-only physical Android installation. SHA-256: `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`.
 - **Decision: NO-GO** for public release and Dana's internal pilot until physical-device, guarded-write/photo, Dana, payment-approval, and release gates pass.
 
 ## Layout

@@ -17,7 +17,7 @@ The authoritative status and count are in [docs/launch-readiness.md](launch-read
 | Inventory migration | PASS | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive migration without reseeding |
 | Backup/restore | PASS | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) retained [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) |
 | P0 payment truth | PASS | Cash/check path exists; provider connections remain `not_connected`; no real card data |
-| Android release APK | [run 51922982624](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922982624) | **PASS** — current SDK54 staging APK completed; [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448) contains the APK, SHA-256, and manifest. This is not physical-device proof. |
+| Android release APK | [run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) | **PASS** — current SDK54 staging APK completed; [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326) contains the APK, SHA-256, and manifest. This is not physical-device proof. |
 | Android hosted emulator | [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) | **PASS** — retry job [157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) installed and launched `com.laposta.boutique`; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains `STAGING · Development build · API connected` and the 11/81 catalog view. Hosted evidence does not replace physical-device testing. |
 
 ## Open pilot gates
@@ -36,7 +36,7 @@ The authoritative status and count are in [docs/launch-readiness.md](launch-read
 
 ## Exact order
 
-1. Record the hosted Android gate as passed from [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); use the current SDK54 APK from [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448) for the real-device installation.
+1. Record the hosted Android gate as passed from [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); use the current SDK54 APK from [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326) for the real-device installation.
 2. Run the Android section of [device-test-checklist.md](device-test-checklist.md) and retain sanitized physical-device evidence.
 3. Activate Apple Developer access, register the iPhone/iPad, build the iOS development profile, install it, and run the iPhone/iPad sections.
 4. Run the Mac browser check.
