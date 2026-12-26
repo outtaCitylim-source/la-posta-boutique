@@ -12,7 +12,9 @@
     "validate": "npm run typecheck && npx expo config --json >/dev/null && npx expo export --platform web",
     "build:android:staging": "node scripts/assert-staging-env.mjs && npx eas-cli@latest build --platform android --profile development --wait --non-interactive",
     "build:ios:simulator": "node scripts/assert-staging-env.mjs && npx eas-cli@latest build --platform ios --profile development-simulator --wait --non-interactive",
-    "build:ios:device": "node scripts/assert-staging-env.mjs && npx eas-cli@latest build --platform ios --profile development --wait --non-interactive"
+    "build:ios:device": "node scripts/assert-staging-env.mjs && npx eas-cli@latest build --platform ios --profile development --wait --non-interactive",
+    "ios:preflight": "node scripts/ios-preflight.mjs",
+    "ios:preflight:workspace": "node scripts/ios-preflight.mjs --require-workspace"
   },
   "dependencies": {
     "expo": "~54.0.0",
