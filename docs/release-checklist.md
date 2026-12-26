@@ -2,10 +2,11 @@
 
 This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is the authoritative current status and test count. It records gates; it does not authorize production writes, live cards, or store submission.
 
-## Current candidate — December 23, 2026
+## Current candidate — December 26, 2026
 
-- Branch: `main`; application code candidate [1c5bd52f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1c5bd52face8bd905a0212a1520358cd93348d33); last tested mobile/workflow source [2f67def8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/2f67def82f8e182e78197ea34a05a0242f34a96c).
-- [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- Branch: `codex/expo-sdk54-api36-staging-v2`; current candidate [f3439b6e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/f3439b6eac00c19b413fda4295b7e305fef5751b). It remains a staging candidate and is not merged or deployed.
+- [CI run 51918449920](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51918449920) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- [SDK 54 Android Gradle run 51918449895](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51918449895) passed and uploaded [artifact 17901205481](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17901205481); this is ready for physical Android installation, not physical-device proof by itself.
 - [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the current staging release APK successfully; build job [157341670912](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157341670912) passed.
 - Hosted Android emulator job [157344873736](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157344873736) failed with guest DNS resolution and slow-install timeout; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained. It is not a UI pass.
@@ -21,7 +22,7 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 - [x] Inventory migration and retained backup/restore evidence. Re-run backup/restore after a later schema or seed change.
 - [x] Current-source Android release APK packaging.
 - [x] Latest hosted Android emulator terminal evidence for Android [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); [retry job 157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) verified the API-connected marker and [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277).
-- [ ] Physical Android installation and business-flow evidence.
+- [ ] Install the current SDK 54 APK from artifact 17901205481 on a physical Android device and record business-flow evidence.
 - [ ] Apple Developer access, registered iPhone/iPad, iOS credentials, and physical iOS development build.
 - [ ] Physical iPhone/iPad and Mac browser evidence.
 - [ ] Guarded synthetic write evidence: receiving, cash/check, receipt, duplicate tap, reservation oversell, refund, void, closeout, and final seed invariants.

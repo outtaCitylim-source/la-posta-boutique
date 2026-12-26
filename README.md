@@ -4,14 +4,11 @@
 
 The authoritative status and automated test count are in [docs/launch-readiness.md](docs/launch-readiness.md).
 
-- [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
-- [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store checks, 11 products, 81 units, public reads, and protected admin-route checks.
-- Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry after a transient guest-DNS failure. [Evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the APK-installed UI hierarchy and screenshot with the exact `STAGING · Development build · API connected` marker; [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained.
-- **Decision: NO-GO** for public release and Dana's internal pilot until device, guarded-write/photo, Dana, payment-approval, and release gates pass.
-
-P0 includes the shared catalog, customer/staff registration, product management, inventory movement ledger, cash/check register, payment-ready truthful states, receipts, refunds, voids, closeout, consent, roles, and audit behavior. Stripe, Square, and Clover remain intentionally \`not_connected\` in P0.
-
-Approved data only. The seed remains 11 products and 81 units; only the Turquoise Belt is priced at $98.90. Ten prices, real photos, policies, launch answers, and other business inputs are Dana-owned and must not be invented.
+- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [f3439b6e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/f3439b6eac00c19b413fda4295b7e305fef5751b).
+- [CI run 51918449920](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51918449920) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
+- [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin-route checks.
+- [SDK 54 Android Gradle run 51918449895](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51918449895) produced [artifact 17901205481](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17901205481) for staging-only physical Android installation.
+- **Decision: NO-GO** for public release and Dana's internal pilot until physical-device, guarded-write/photo, Dana, payment-approval, and release gates pass.
 
 ## Layout
 
@@ -36,7 +33,7 @@ From \`apps/mobile/\`:
     npm ci --ignore-scripts --no-audit --no-fund
     npm run validate
 
-The current authoritative count is 52/52 in [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580). These are source/config/export checks, not physical-device proof.
+The current authoritative count is 52/52 in [CI run 51918449920](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51918449920). These are source/config/export checks, not physical-device proof.
 
 ## Native handoff
 

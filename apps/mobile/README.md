@@ -2,17 +2,12 @@
 
 ## Current source and staging evidence
 
-- [PR #19 CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
-- [staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
-- Canonical branch: `main`; current deployment baseline [711295c0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/711295c0ea292180ffa73948687a588a7fa3d812); latest tested mobile/workflow candidate [6d13c0e2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6d13c0e2bc7c487082f7ea8dec8edad0d4ad1131) from PR #19.
-- Canonical API: `https://la-posta-boutique-staging.vercel.app`.
-- Previous Android candidate [run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the APK but failed hosted UI evidence because the guest could not resolve the staging hostname and software installation exceeded the helper wrapper; [diagnostics artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
-- Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry after a transient hosted-emulator DNS failure. [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker and screenshot; [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. This is not physical-device evidence.
-- The earlier ARM64 experiment failed because that image architecture was unsupported on the x86_64 host; the workflow now uses the host-matching x86_64 image.
-- Existing iOS Simulator build is [Expo build fc4af5be-e72c-4569-a6a0-7a0efd0e87cd](https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/fc4af5be-e72c-4569-a6a0-7a0efd0e87cd); simulator-only.
-- Expo Android EAS remains quota-blocked until January 1, 2027. Use the quota-independent local Gradle path and do not repeatedly retry EAS Android.
-
-The app is an Expo SDK 52 staging client. Dana's primary business surface is Apple-first: iPhone, iPad, and Mac receive the deepest visual and workflow review. Android uses the same API, permissions, catalog, register, inventory, and offline cash/check behavior. The cross-platform visual contract is [docs/visual-parity-spec.md](../../docs/visual-parity-spec.md), with the Muse design reference listed in [docs/device-test-checklist.md](../../docs/device-test-checklist.md).
+- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [f3439b6e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/f3439b6eac00c19b413fda4295b7e305fef5751b).
+- [CI run 51918449920](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51918449920) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
+- Canonical staging API: [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The SDK 54 branch is a staging candidate; it has not been deployed to the canonical runtime.
+- [Android Gradle run 51918449895](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51918449895) passed and uploaded [artifact 17901205481](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17901205481), containing `la-posta-android-development-local.apk`, its SHA-256 file, and a staging manifest. This is not physical-device evidence.
+- Physical iOS remains open until Apple signing and a real-device install are verified.
+- EAS Android cloud builds remain quota-limited; use the quota-independent Gradle path for staging and do not submit to Google Play.
 
 ## Source validation
 
@@ -56,6 +51,6 @@ For each device record model, OS, build ID, branch/commit, profile, API host, te
 The iOS simulator workflow reached Expo with the token and the project linked correctly. [Run 51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093) used `macos-sonoma-14.6-xcode-16.1` and failed before compilation in `INSTALL_PODS` with `spawn pod ENOENT`; [artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490) contains the redacted phase log. This is not a La Posta API/UI failure. Use the local Mac path after Apple Developer/Xcode/CocoaPods setup, and do not keep retrying cloud builds automatically.
 
 
-## Mobile dependency alignment — December 24, 2026
+## Mobile dependency alignment — December 26, 2026
 
-[Mobile dependency alignment run 51475945691](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51475945691) passed React Native `0.76.9` lockfile regeneration, `npm ci`, typecheck, Expo config, and web export. The active branch now uses the Expo SDK 52-compatible React Native patch; the earlier `0.76.5` warning is resolved.
+[Mobile dependency alignment run 51475945691](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51475945691) passed React Native `0.76.9` lockfile regeneration, `npm ci`, typecheck, Expo config, and web export. The SDK 54 branch uses React Native 0.81.5; its regenerated lockfile, npm ci, typecheck, Expo config, web export, and Android Gradle build are green.
