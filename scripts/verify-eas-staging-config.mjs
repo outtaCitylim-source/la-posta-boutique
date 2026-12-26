@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const canonicalStagingUrl = "https://la-posta-boutique-staging.vercel.app";
+const canonicalStagingBranch = "codex/expo-sdk54-api36-staging-v2";
 const failures = [];
 
 function readJson(relativePath) {
@@ -105,7 +106,7 @@ requireThat(iosWorkflow.includes("workflow_dispatch:"), "iOS device workflow mus
 requireThat(iosWorkflow.includes("EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}"), "iOS device workflow must use the EXPO_TOKEN secret");
 requireThat(iosWorkflow.includes("EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}"), "iOS device workflow must use the staging API secret");
 requireThat(iosWorkflow.includes("EXPO_PUBLIC_ENVIRONMENT: staging"), "iOS device workflow must set EXPO_PUBLIC_ENVIRONMENT=staging");
-requireThat(iosWorkflow.includes("ref: main"), "iOS device workflow must check out the canonical main staging branch");
+requireThat(iosWorkflow.includes(`ref: ${canonicalStagingBranch}`), "iOS device workflow must check out the canonical SDK 54 staging branch");
 requireThat(/--platform\s+ios/.test(iosWorkflow), "iOS device workflow must request the iOS platform");
 requireThat(/--profile\s+development/.test(iosWorkflow), "iOS device workflow must request the physical-device development profile");
 requireThat(iosWorkflow.includes("--no-wait"), "iOS device workflow must submit asynchronously and poll the exact build ID");
