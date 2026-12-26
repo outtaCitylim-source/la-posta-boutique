@@ -10,6 +10,8 @@ const checks = [
   [health.includes("storePromise = null;"), "health clears a rejected warm-lambda store promise"],
   [!health.includes('from "../_lib/db.ts";'), "health has no Vercel runtime import ending in .ts"],
   [!health.includes('import("pg")'), "health does not open a second pg module/pool"],
+  [health.includes("VERCEL_GIT_COMMIT_SHA"), "health exposes Vercel deployment identity"],
+  [health.includes("commitRef: process.env.VERCEL_GIT_COMMIT_REF"), "health exposes the deployed commit ref"],
   [db.includes('pool.on?.("error"'), "the Postgres pool has an idle-client error listener"],
 ];
 
