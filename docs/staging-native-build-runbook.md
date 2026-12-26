@@ -3,8 +3,8 @@
 **Current snapshot:** December 24, 2026  
 **Scope:** staging only; no production writes and no store submission.
 
-- [CI run 51920235304](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51920235304) — **52/52 API tests passed** and mobile/source guards are green.
-- [staging smoke run 51921657092](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51921657092) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
+- [CI run 51922276636](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922276636) — **52/52 API tests passed** and mobile/source guards are green.
+- [staging smoke run 51922276668](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922276668) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
 - Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker, and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. Hosted evidence is not physical-device proof.
 - The prior run 50966606850 failed hosted UI evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
 
@@ -45,4 +45,4 @@ The latest simulator attempt [51232333093](https://github.com/outtaCitylim-sourc
 
 ## Mobile dependency alignment — December 24, 2026
 
-[Mobile dependency alignment run 51475945691](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51475945691) passed React Native `0.76.9` lockfile regeneration, `npm ci`, typecheck, Expo config, and web export. The active branch now uses the Expo SDK 52-compatible React Native patch; the earlier `0.76.5` warning is resolved.
+[Mobile dependency alignment run 51475945691](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51475945691) passed React Native `0.76.9` lockfile regeneration, `npm ci`, typecheck, Expo config, and web export. The active branch uses Expo SDK 54 with React Native 0.81.5; the earlier SDK52/React Native 0.76.x wording is historical and does not describe this candidate.
