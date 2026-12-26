@@ -4,8 +4,8 @@ This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is
 
 ## Current candidate — December 23, 2026
 
-- Branch: `main`; application code candidate [1c5bd52f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1c5bd52face8bd905a0212a1520358cd93348d33); last tested mobile/workflow source [2f67def8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/2f67def82f8e182e78197ea34a05a0242f34a96c).
-- [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
+- Branch: `feat/eas-android-development-build-main` (draft PR #27); current head [07722f3](https://github.com/outtaCitylim-source/la-posta-boutique/commit/07722f37e1810f927409e39886d14638e9eb16e6) (public business privacy hardening and CI/documentation sync); canonical deployment remains on `main`.
+- [CI run 51554326210](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51554326210) passed **55/55 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
 - [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes.
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the current staging release APK successfully; build job [157341670912](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157341670912) passed.
 - Hosted Android emulator job [157344873736](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157344873736) failed with guest DNS resolution and slow-install timeout; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained. It is not a UI pass.

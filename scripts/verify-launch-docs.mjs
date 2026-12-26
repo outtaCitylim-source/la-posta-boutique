@@ -17,6 +17,8 @@ const link = (label) => {
 
 const ci = link("CI run");
 const smoke = link("Staging smoke run");
+if (!ci.url.endsWith("/actions/runs/" + ci.id)) throw new Error("launch-readiness CI label and URL do not match");
+if (!smoke.url.endsWith("/actions/runs/" + smoke.id)) throw new Error("launch-readiness staging-smoke label and URL do not match");
 
 for (const path of [
   "README.md",
@@ -30,6 +32,7 @@ for (const path of [
 ]) {
   const content = read(path);
   if (!content.includes(ci.url)) throw new Error(`${path} is missing current CI link ${ci.id}`);
+  if (!content.includes(ci.id)) throw new Error(`${path} is missing current CI run id ${ci.id}`);
   if (!content.includes(smoke.url)) throw new Error(`${path} is missing current staging smoke link ${smoke.id}`);
   if (!content.includes(currentPair)) throw new Error(`${path} is missing current test count ${currentPair}`);
 }

@@ -1132,3 +1132,15 @@ export function publicStaff(s: StaffPlace) {
     createdAt: s.createdAt,
   };
 }
+
+/** Public business shape — the storefront does not expose Dana's private email. */
+export function publicBusiness(b: Business): Omit<Business, "email"> {
+  return {
+    id: b.id,
+    name: b.name,
+    address: b.address,
+    phone: b.phone,
+    hours: b.hours,
+    hoursNote: b.hoursNote,
+  };
+}

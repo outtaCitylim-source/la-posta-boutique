@@ -134,6 +134,27 @@ describe("catalog (seed truth)", () => {
     assert.equal((await call("GET", "/looks")).status, 200);
   });
 
+  test("public business read omits private business email", async () => {
+    const { call } = await setup();
+    const res = await call("GET", "/business");
+    assert.equal(res.status, 200);
+    const business = (res.body as { business: Record<string, unknown> }).business;
+    assert.equal("email" in business, false);
+    assert.equal(business.name, "La Posta Boutique");
+    assert.equal(business.phone, "(806) 495-2648");
+  });
+
+  test("public looks omit hidden products", async () => {
+    const { call, store } = await setup();
+    await store.saveProduct({ id: 8, hidden: true });
+
+    const res = await call("GET", "/looks");
+    assert.equal(res.status, 200);
+    const looks = (res.body as { looks: { products: { id: number }[] }[] }).looks;
+    const rodeoNight = looks.find((look) => look.products.some((product) => product.id === 8));
+    assert.equal(rodeoNight, undefined);
+  });
+
   test("health reports business 1 in memory mode", async () => {
     const { call } = await setup();
     const res = await call("GET", "/health");
@@ -737,6 +758,73 @@ describe("postgres bootstrap (in-runtime schema, Dec 7)", () => {
       () => store.listProducts(),
       (e: unknown) => (e as { code?: string }).code === "28P01",
     );
+  });
+});
+
+describe("postgres photo persistence", () => {
+  class PhotoPool {
+    imageKey: string | null = null;
+
+    async query(text: string, params: unknown[] = []): Promise<{ rows: Record<string, unknown>[] }> {
+      if (text.includes("to_regclass")) return { rows: [{ t: "businesses" }] };
+      if (text.startsWith("SELECT id FROM businesses")) return { rows: [{ id: 1 }] };
+      if (text.startsWith("SELECT id FROM product_variants")) return { rows: [{ id: 108 }] };
+      if (text.includes("FROM products p LEFT JOIN")) {
+        return {
+          rows: [{
+            id: 8,
+            name: "Turquoise Belt",
+            category: "Accessories",
+            description: null,
+            hidden: false,
+            created_at: "2026-12-08T00:26:05.520Z",
+            price_cents: 9890,
+          }],
+        };
+      }
+      if (text.startsWith("SELECT value FROM business_settings")) return { rows: [{ value: '["S","M"]' }] };
+      if (text.includes("SELECT url FROM media_assets")) {
+        return { rows: this.imageKey === null ? [] : [{ url: this.imageKey }] };
+      }
+      if (text.startsWith("DELETE FROM media_assets")) {
+        this.imageKey = null;
+        return { rows: [] };
+      }
+      if (text.startsWith("INSERT INTO media_assets")) {
+        this.imageKey = String(params[2]);
+        return { rows: [] };
+      }
+      return { rows: [] };
+    }
+
+    async connect() {
+      return {
+        query: (text: string, params: unknown[] = []) => this.query(text, params),
+        release: () => {},
+      };
+    }
+
+    async end(): Promise<void> {}
+  }
+
+  test("returns persisted photo state and replaces approved media", async () => {
+    const pool = new PhotoPool();
+    const store = new PostgresStore(pool as never);
+    const first = "data:image/jpeg;base64,ZmFrZTE=";
+    const second = "data:image/jpeg;base64,ZmFrZTI=";
+
+    const saved = await store.setProductPhoto(8, first);
+    assert.equal(saved?.imageKey, first);
+    assert.equal(saved?.imageUrl, first);
+
+    const replaced = await store.setProductPhoto(8, second);
+    assert.equal(replaced?.imageKey, second);
+    assert.equal(replaced?.imageUrl, second);
+
+    const removed = await store.setProductPhoto(8, null);
+    assert.equal(removed?.imageKey, null);
+    assert.equal(removed?.imageUrl, null);
+    assert.equal(pool.imageKey, null);
   });
 });
 

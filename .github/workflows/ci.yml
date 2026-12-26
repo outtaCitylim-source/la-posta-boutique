@@ -62,6 +62,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/eas-build-pre-install.test.mjs
       - run: npm run validate
+      - run: node --check scripts/verify-ios-mac.mjs
       - run: node --check scripts/vercel-build.mjs
       - name: Verify staging build guard
         run: node scripts/assert-staging-env.mjs

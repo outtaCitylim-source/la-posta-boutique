@@ -5,7 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, Image, Platform, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Product, SHOP_THE_LOOK } from '../api';
 import { useApp } from '../store';
-import { colors, layout, money, s, type } from '../theme';
+import { colors, fonts, layout, money, s, type } from '../theme';
 import { Empty, Loading, ScrollScreen, SeedBanner, SecondaryButton } from '../components/ui';
 
 const CATEGORIES = ['All', 'Jeans', 'Jackets', 'Boots', 'Tops', 'Sweaters', 'Accessories'];
@@ -34,6 +34,11 @@ export default function Catalog() {
   );
 
   const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
+  const featuredProduct = useMemo(
+    () => products.find((product) => typeof product.imageUrl === 'string' && product.imageUrl.length > 0),
+    [products],
+  );
+  const heroImageHeight = contentWidth >= 900 ? 220 : contentWidth >= 560 ? 190 : 160;
 
   const answers = settings.launchAnswers;
   const faqItems: { q: string; a: string | null }[] = [
@@ -45,59 +50,77 @@ export default function Catalog() {
 
   return (
     <ScrollScreen>
-      {/* Hero / shop sign — the agreed dark look: black ground, white
-          script wordmark with hot-pink period, pink spaced tagline,
-          turquoise border, BOOTS/DENIM headline. */}
-      <View style={[s.hero, { borderWidth: 3, borderColor: colors.tealBright }]}>
-        <Text style={{ fontSize: 12, letterSpacing: 3, color: '#ffd3e2', fontWeight: '800', marginBottom: 10 }}>
-          WESTERN STYLE · SMALL-TOWN HEART
+      {/* Customer-facing storefront header — matches the supplied iPhone reference. */}
+      <View
+        style={{
+          alignItems: 'center',
+          paddingTop: 42,
+          paddingBottom: 10,
+        }}
+      >
+        <Text
+          style={{
+            color: colors.hotPinkDark,
+            fontFamily: fonts.body,
+            fontSize: 54,
+            fontWeight: '400',
+            letterSpacing: -2,
+            lineHeight: 60,
+          }}
+        >
+          La Posta
         </Text>
-        <Text style={[type.wordmark, { color: colors.white, fontSize: 48 }]}>
-          La Posta<Text style={{ color: colors.hot }}>.</Text>
+        <Text
+          style={{
+            color: colors.hotPinkDark,
+            fontSize: 14,
+            fontWeight: '800',
+            letterSpacing: 10,
+            lineHeight: 18,
+            marginLeft: 10,
+            marginTop: 1,
+          }}
+        >
+          BOUTIQUE
         </Text>
-        <Text style={{ fontSize: 12, letterSpacing: 3, color: colors.pinkSoft, fontWeight: '800', marginTop: 2 }}>
-          BOUTIQUE · POST, TEXAS
+        <Text
+          style={{
+            color: colors.inkSoft,
+            fontSize: 17,
+            fontStyle: 'italic',
+            lineHeight: 23,
+            marginTop: 28,
+            paddingHorizontal: 8,
+            textAlign: 'center',
+          }}
+        >
+          “In order to be irreplaceable one must be different.” —
+          {'\n'}Coco Chanel
         </Text>
-        <Text style={[type.sectionScript, { textAlign: 'center', marginTop: 22 }]}>welcome in, y’all</Text>
-        <Text style={{ fontSize: 36, lineHeight: 39, color: colors.white, fontWeight: '800', marginTop: 6, textAlign: 'center' }}>
-          BOOTS, DENIM & TURQUOISE — STRAIGHT FROM POST, TEXAS
-        </Text>
-        <Text style={{ fontSize: 16, lineHeight: 23, color: '#fff3f7', marginTop: 12 }}>
-          Browse the La Posta catalog, reserve an available item, and pay in store when you pick it up.
-        </Text>
-        <View style={[s.row, { marginTop: 18 }]}>
-          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 16, padding: 14, marginRight: 8 }}>
-            <Text style={{ color: colors.white, fontSize: 25, fontWeight: '800' }}>{products.length || '—'}</Text>
-            <Text style={{ color: '#ffe7ef', fontSize: 12, fontWeight: '700' }}>catalog pieces</Text>
-          </View>
-          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 16, padding: 14, marginLeft: 8 }}>
-            <Text style={{ color: colors.white, fontSize: 25, fontWeight: '800' }}>{totalStock || '—'}</Text>
-            <Text style={{ color: '#ffe7ef', fontSize: 12, fontWeight: '700' }}>pieces in stock</Text>
-          </View>
-        </View>
-        <View style={{ backgroundColor: colors.white, borderRadius: 22, padding: 18, marginTop: 18 }}>
-          <Text style={{ fontSize: 22, lineHeight: 25, color: colors.ink, fontWeight: '800' }}>
-            Reserve. Pick up. Make it yours.
-          </Text>
-          <Text style={{ fontSize: 14, lineHeight: 20, color: colors.inkSoft, marginTop: 7 }}>
-            No card is charged online. Reserve an available piece and pay in store when you pick it up.
-          </Text>
-        </View>
-        <Text style={{ color: '#ffd3e2', fontSize: 13, marginTop: 18, lineHeight: 19 }}>
+        <Text
+          style={{
+            color: colors.muted,
+            fontSize: 16,
+            lineHeight: 22,
+            marginTop: 18,
+            textAlign: 'center',
+          }}
+        >
           {business.address} · {business.hours}{'\n'}
-          {business.phone}
+          {business.phone} · 8.2K followers · 92% recommend (49 reviews)
         </Text>
       </View>
-
-      <Text style={[type.small, { marginBottom: 12, textAlign: 'center', fontStyle: 'italic' }]}>
-        “In order to be irreplaceable one must be different.” — Coco Chanel
-      </Text>
 
       <SeedBanner />
 
       {/* Staff entry — slim link only, never a tab or chooser */}
       {!staff && (
-        <TouchableOpacity onPress={() => navigate({ name: 'login' })} style={{ alignSelf: 'center', paddingVertical: 6 }}>
+        <TouchableOpacity
+          onPress={() => navigate({ name: 'login' })}
+          accessibilityRole="link"
+          accessibilityLabel="Staff sign-in"
+          style={{ alignSelf: 'center', paddingVertical: 6 }}
+        >
           <Text style={{ fontSize: 14, color: colors.muted, textDecorationLine: 'underline' }}>
             I work here — Staff sign-in
           </Text>
@@ -117,13 +140,15 @@ export default function Catalog() {
           <TouchableOpacity
             key={c}
             onPress={() => setCategory(c)}
+            accessibilityRole="button"
+            accessibilityLabel={`Filter catalog by ${c}`}
+            accessibilityState={{ selected: category === c }}
             style={[
               s.pill,
-              { backgroundColor: '#000000', borderColor: colors.white, borderWidth: 2 },
-              category === c ? { backgroundColor: colors.hot, borderColor: colors.hot } : null,
+              category === c ? s.pillActive : null,
             ]}
           >
-            <Text style={[s.pillText, { color: colors.white }, category === c ? s.pillTextActive : null]}>{c}</Text>
+            <Text style={[s.pillText, category === c ? s.pillTextActive : null]}>{c}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -141,12 +166,17 @@ export default function Catalog() {
           numColumns={columns}
           scrollEnabled={false}
           columnWrapperStyle={{ justifyContent: 'flex-start' }}
-          renderItem={({ item }) => <ProductCard product={item} />}
+          renderItem={({ item }) => <ProductCard product={item} contentWidth={contentWidth} />}
         />
       )}
 
-      <TouchableOpacity onPress={() => void refreshCatalog()} style={{ alignSelf: 'center', paddingVertical: 8 }}>
-        <Text style={{ color: colors.tealBright, fontWeight: '600' }}>
+      <TouchableOpacity
+        onPress={() => void refreshCatalog()}
+        accessibilityRole="button"
+        accessibilityLabel={usingSeedFallback ? 'Retry live catalog' : 'Refresh catalog'}
+        style={{ alignSelf: 'center', paddingVertical: 8 }}
+      >
+        <Text style={{ color: colors.hotPinkDark, fontWeight: '600' }}>
           {usingSeedFallback ? 'Retry live catalog' : 'Refresh catalog'}
         </Text>
       </TouchableOpacity>
@@ -171,6 +201,9 @@ export default function Catalog() {
                   <TouchableOpacity
                     key={name}
                     disabled={!p}
+                    accessibilityRole="button"
+                    accessibilityLabel={p ? `View ${name}` : `${name}, not in catalog`}
+                    accessibilityState={{ disabled: !p }}
                     onPress={() => p && navigate({ name: 'product', productId: p.id })}
                   >
                     <Text style={{ fontSize: 15, color: p ? colors.pinkSoft : colors.muted, paddingVertical: 3 }}>
@@ -226,18 +259,23 @@ export default function Catalog() {
   );
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product, contentWidth }: { product: Product; contentWidth: number }) {
   const { navigate } = useApp();
+  const imageHeight = contentWidth >= 900 ? 210 : contentWidth >= 560 ? 180 : 150;
   const lowStock = product.stock >= 1 && product.stock <= 3;
+  const accessibilitySummary = `${product.name}, ${product.category}, ${product.stock > 0 ? String(product.stock) + ' available' : 'sold out'}`;
   return (
     <TouchableOpacity
       onPress={() => navigate({ name: 'product', productId: product.id })}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilitySummary}
+      accessibilityHint="Opens product details"
       style={{
         flex: 1,
-        backgroundColor: colors.blush,
-        borderRadius: 18,
+        backgroundColor: colors.white,
+        borderRadius: 24,
         borderWidth: 1,
-        borderColor: colors.pinkSoft,
+        borderColor: colors.border,
         marginBottom: 12,
         marginHorizontal: 4,
         overflow: 'hidden',
@@ -246,20 +284,25 @@ function ProductCard({ product }: { product: Product }) {
       {product.imageUrl ? (
         <Image
           source={{ uri: product.imageUrl }}
-          style={{ width: '100%', height: 150, backgroundColor: colors.blush }}
+          accessibilityLabel={`${product.name} photo`}
+          style={{ width: '100%', height: imageHeight, backgroundColor: colors.blush }}
           resizeMode="cover"
         />
       ) : (
         <View
           style={{
-            height: 150,
+            height: imageHeight,
             backgroundColor: colors.blush,
             alignItems: 'center',
             justifyContent: 'center',
+            borderBottomWidth: 1,
+            borderBottomColor: colors.border,
           }}
         >
-          <Text style={{ fontSize: 40 }}>👗</Text>
-          <Text style={[type.caption, { marginTop: 6, color: colors.inkSoft }]}>No photo yet</Text>
+          <Text style={{ fontSize: 46, lineHeight: 56 }} accessibilityLabel="No product photo">
+            👗
+          </Text>
+          <Text style={[type.caption, { marginTop: 6, color: colors.muted, fontSize: 15 }]}>No photo yet</Text>
         </View>
       )}
       <View style={{ padding: 12 }}>
