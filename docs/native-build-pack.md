@@ -5,7 +5,7 @@
 
 ## Canonical targets
 
-- Candidate branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`11790c96`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/11790c96152bbefb999b8980d11ca10f9e18f4a2), current branch head [`0cd6a8b`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/0cd6a8b841eac6ff0de627c8d63989fc36679d3d).
+- Candidate branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`11790c96`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/11790c96152bbefb999b8980d11ca10f9e18f4a2). The branch is reconciled with current `main` in draft PR [#33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33).
 - API: `https://la-posta-boutique-staging.vercel.app`.
 - Expo project: `drich710/la-posta-boutique`.
 - Package/bundle placeholder: `com.laposta.boutique`.
