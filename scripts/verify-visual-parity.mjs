@@ -3,41 +3,106 @@ import { join } from "node:path";
 
 const root = process.cwd();
 const mobileTheme = readFileSync(join(root, "apps/mobile/src/theme.ts"), "utf8");
+const mobileSource = readFileSync(join(root, "apps/mobile/src/screens/Catalog.tsx"), "utf8");
+const productsSource = readFileSync(join(root, "apps/mobile/src/screens/Products.tsx"), "utf8");
+const appSource = readFileSync(join(root, "apps/mobile/App.tsx"), "utf8");
+const appConfig = readFileSync(join(root, "apps/mobile/app.json"), "utf8");
 const webSource = readFileSync(join(root, "public/index.html"), "utf8");
 
-const checks = [
-  ["hot pink", "#c9185b", /hotPink:\s*['"]#c9185b['"]/i, /--pink:\s*#c9185b\s*;/i],
-  ["deep berry", "#8d1042", /hotPinkDark:\s*['"]#8d1042['"]/i, /--pink-dark:\s*#8d1042\s*;/i],
-  ["cream", "#fffaf7", /background:\s*['"]#fffaf7['"]/i, /--cream:\s*#fffaf7\s*;/i],
-  ["blush", "#fff1f6", /blush:\s*['"]#fff1f6['"]/i, /--blush:\s*#fff1f6\s*;/i],
-  ["ink", "#20131a", /ink:\s*['"]#20131a['"]/i, /--ink:\s*#20131a\s*;/i],
-  ["muted", "#715e68", /inkSoft:\s*['"]#715e68['"]/i, /--muted:\s*#715e68\s*;/i],
-  ["line", "#ead8e0", /border:\s*['"]#ead8e0['"]/i, /--line:\s*#ead8e0\s*;/i],
-  ["teal", "#0c726e", /teal:\s*['"]#0c726e['"]/i, /--teal:\s*#0c726e\s*;/i],
-  ["gold", "#bd7c18", /warning:\s*['"]#bd7c18['"]/i, /--gold:\s*#bd7c18\s*;/i],
-  ["danger", "#a32635", /danger:\s*['"]#a32635['"]/i, /--danger:\s*#a32635\s*;/i],
+const failures = [];
+
+const nativeTokens = [
+  ["native warm white ground", "#fffafd", /background:\s*['"]#fffafd['"]/i],
+  ["native hot pink", "#e91e63", /hotPink:\s*['"]#e91e63['"]/i],
+  ["native deep pink", "#c2185b", /hotPinkDark:\s*['"]#c2185b['"]/i],
+  ["native action pink", "#f21a63", /hot:\s*['"]#f21a63['"]/i],
+  ["native blush", "#fff0f4", /blush:\s*['"]#fff0f4['"]/i],
+  ["native white card", "#ffffff", /card:\s*['"]#ffffff['"]/i],
+  ["native ink", "#201b1e", /ink:\s*['"]#201b1e['"]/i],
+  ["native muted copy", "#8c8087", /muted:\s*['"]#8c8087['"]/i],
+  ["native border", "#f1cbd7", /border:\s*['"]#f1cbd7['"]/i],
+  ["native turquoise", "#16b8ad", /tealBright:\s*['"]#16b8ad['"]/i],
+  ["native staging gold", "#9a7900", /staging:\s*['"]#9a7900['"]/i],
 ];
 
-const failures = [];
-for (const [label, value, mobilePattern, webPattern] of checks) {
-  if (!mobilePattern.test(mobileTheme) || !webPattern.test(webSource)) {
-    failures.push(`${label} token drifted (expected ${value})`);
+const webTokens = [
+  ["web warm white ground", "#fffafd", /--bg:\s*#fffafd\s*;/i],
+  ["web deep pink", "#c2185b", /--pink-dark:\s*#c2185b\s*;/i],
+  ["web action pink", "#f21a63", /--hot:\s*#f21a63\s*;/i],
+  ["web blush", "#fff0f4", /--blush:\s*#fff0f4\s*;/i],
+  ["web white card", "#ffffff", /--card:\s*#ffffff\s*;/i],
+  ["web ink", "#201b1e", /--ink:\s*#201b1e\s*;/i],
+  ["web muted copy", "#8c8087", /--muted:\s*#8c8087\s*;/i],
+  ["web border", "#f1cbd7", /--line:\s*#f1cbd7\s*;/i],
+  ["web turquoise", "#16b8ad", /--teal-bright:\s*#16b8ad\s*;/i],
+  ["web staging gold", "#9a7900", /--staging:\s*#9a7900\s*;/i],
+];
+
+for (const [label, value, pattern] of nativeTokens) {
+  if (!pattern.test(mobileTheme)) failures.push(label + " drifted (expected " + value + ")");
+}
+
+for (const [label, value, pattern] of webTokens) {
+  if (!pattern.test(webSource)) failures.push(label + " drifted (expected " + value + ")");
+}
+
+const nativeRequirements = [
+  ["native light catalog surface", mobileSource.includes("Customer-facing storefront header") && mobileTheme.includes("backgroundColor: colors.background")],
+  ["native La Posta wordmark", mobileSource.includes("La Posta")],
+  ["native Boutique lockup", mobileSource.includes("BOUTIQUE")],
+  ["native quote and address block", mobileSource.includes("In order to be irreplaceable one must be different.") && mobileSource.includes("8.2K followers")],
+  ["native gold staging banner", appSource.includes("APP_ENVIRONMENT === 'staging'") && appSource.includes("colors.staging")],
+  ["native light splash background", appConfig.includes('"backgroundColor": "#fffafd"')],
+  ["native pink category pills", mobileSource.includes("category === c ? s.pillActive : null")],
+  ["native white product cards", mobileSource.includes("backgroundColor: colors.white") && mobileSource.includes("borderColor: colors.border")],
+  ["native turquoise photo placeholder", mobileSource.includes("👗") && mobileSource.includes("No photo yet")],
+  ["native live catalog data selector", mobileSource.includes("featuredProduct") && mobileSource.includes("imageUrl")],
+  ["native camera modal token", productsSource.includes("backgroundColor: colors.darkPanel")],
+  ["responsive product imagery", mobileSource.includes("const imageHeight = contentWidth >= 900 ? 210 : contentWidth >= 560 ? 180 : 150;")],
+  ["native catalog accessibility", mobileSource.includes("accessibilityLabel") && mobileSource.includes("Filter catalog by") && mobileSource.includes("accessibilityState={{ selected: category === c }}")],
+];
+
+for (const [label, passed] of nativeRequirements) {
+  if (!passed) failures.push("native visual requirement missing: " + label);
+}
+
+const forbiddenNativeLiterals = ["#0a0a0c", "#141114", "#1d161d", "#171217", "#000000", "#111"];
+for (const literal of forbiddenNativeLiterals) {
+  if (mobileSource.includes(literal) || productsSource.includes(literal) || appSource.includes(literal)) {
+    failures.push("native screen still uses old dark literal: " + literal);
   }
 }
 
-const heroCopy = "Your next favorite piece is waiting.";
-const mobileSource = readFileSync(join(root, "apps/mobile/src/screens/Catalog.tsx"), "utf8");
-if (!mobileTheme.includes("hero:") || !mobileSource.includes("style={s.hero}")) {
-  failures.push("mobile source no longer exposes the shared berry hero surface");
+const webRequirements = [
+  ["web light hero gradient", webSource.includes("linear-gradient(135deg, #fffafd 0%, #fff0f4 100%)")],
+  ["web staging gold strip", webSource.includes("background: var(--staging)")],
+  ["web pink brand", webSource.includes("color: var(--pink-dark)")],
+  ["web white product cards", webSource.includes("background: var(--white)")],
+  ["web turquoise accent", webSource.includes("border-bottom: 3px solid var(--teal-bright)")],
+  ["web responsive catalog grid", webSource.includes("grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));")],
+  ["web staging marker", webSource.includes("Staging storefront")],
+  ["web live catalog hero art", webSource.includes('id="hero-art"') && webSource.includes('id="hero-art-image"') && webSource.includes("var featured = products.find")],
+  ["web photo placeholder", webSource.includes('class="product-placeholder"') && webSource.includes("no photo yet")],
+];
+
+for (const [label, passed] of webRequirements) {
+  if (!passed) failures.push("web visual requirement missing: " + label);
 }
-if (!mobileSource.includes(heroCopy) || !webSource.includes(heroCopy)) {
-  failures.push("shared hero copy is not present in both mobile and web surfaces");
+
+const sharedBrandLanguage = [
+  ["shared pink brand", mobileSource.includes("BOUTIQUE") && webSource.includes("Boutique")],
+  ["shared staff boundary", mobileSource.includes("Staff sign-in") && webSource.includes("Staff use the La Posta development app")],
+  ["shared staging truth", appSource.includes("Development build") && webSource.includes("No real card payments")],
+];
+
+for (const [label, passed] of sharedBrandLanguage) {
+  if (!passed) failures.push("shared brand language missing: " + label);
 }
 
 if (failures.length) {
   console.error("La Posta visual parity check failed:");
-  for (const failure of failures) console.error(`- ${failure}`);
+  for (const failure of failures) console.error("- " + failure);
   process.exit(1);
 }
 
-console.log(`La Posta visual parity check passed: ${checks.length} shared tokens and hero copy are aligned.`);
+console.log("La Posta visual parity check passed: light storefront palette, gold staging status, pink brand hierarchy, turquoise placeholder accent, and responsive native/web structure are aligned.");

@@ -1,8 +1,9 @@
 # La Posta device test checklist
 
-**Current baseline (December 24, 2026):** branch [main](https://github.com/outtaCitylim-source/la-posta-boutique/tree/main)  
-**Source gate:** [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) — **52/52 API tests passed**  
-**Staging gate:** [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) — Postgres ready, 11 products, 81 units  
+**Current baseline (December 26, 2026):** branch [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2)  
+**Source gate:** [CI run 51930767676](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930767676) — **52/52 API tests passed**  
+**Staging gate:** [Staging smoke run 51930764154](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930764154) — Postgres ready, 11 products, 81 units  
+**SDK 54 Android Gradle build:** [run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) passed; [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326) contains the staging APK, SHA-256, and manifest. SHA-256: `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`. This is not physical-device proof.  
 **Android hosted revalidation:** [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker and screenshot. This closes the hosted-emulator gate only.  
 **Visual reference:** [La Posta Muse reference](https://muse.ai/s/la-posta-boutique-ei74x0uxe6xyxzm/SNnjcUBqNZNqz_3zJPjaxXfgcHsUE3rPpOhkx9-N9lw) and [visual parity specification](visual-parity-spec.md)
 
@@ -15,8 +16,8 @@ For each platform record: device model, OS version, app/build ID, branch/commit,
 ## 1. Install and environment
 
 - [ ] Install the current staging build and open La Posta Boutique.
-- [ ] Visible label says \`STAGING\` and \`Development build\`.
-- [ ] API host is \`https://la-posta-boutique-staging.vercel.app\`, never localhost or production.
+- [ ] Visible label says `STAGING` and `Development build`.
+- [ ] API host is `https://la-posta-boutique-staging.vercel.app`, never localhost or production.
 - [ ] Shop/catalog opens without an API error.
 - [ ] Force quit/reopen keeps the app usable.
 - [ ] Uninstall/reinstall clears the local session and requires a synthetic staging PIN.

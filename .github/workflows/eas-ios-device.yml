@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
+          ref: codex/expo-sdk54-api36-staging-v2
 
       - uses: actions/setup-node@v5
         with:
@@ -113,7 +113,7 @@ jobs:
           {
             echo "## La Posta iOS development build"
             echo "- Environment: staging"
-            echo "- Branch: main"
+            echo "- Branch: codex/expo-sdk54-api36-staging-v2"
             echo "- Profile: development"
             if [ -n "${BUILD_ID:-}" ]; then
               echo "- EAS build: https://expo.dev/accounts/drich710/projects/la-posta-boutique/builds/$BUILD_ID"

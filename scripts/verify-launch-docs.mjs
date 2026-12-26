@@ -62,6 +62,7 @@ const alignedWorkflowPaths = [
   ".github/workflows/staging-photo-evidence.yml",
   ".github/workflows/staging-smoke.yml",
   ".github/workflows/staging-write-evidence.yml",
+  ".github/workflows/web-visual-evidence.yml",
 ];
 for (const path of alignedWorkflowPaths) {
   const content = read(path);
@@ -90,6 +91,28 @@ for (const path of serializedStagingWorkflows) {
   }
   if (!content.includes("cancel-in-progress: false")) {
     throw new Error(`${path} must not cancel an active staging operation`);
+  }
+}
+
+const currentStatusStaleMarkers = [
+  "d6f24ab8",
+  "51930549359",
+  "51930544493",
+  "LIVE CHECK PENDING",
+  "candidate is not deployed to Vercel",
+];
+for (const stale of currentStatusStaleMarkers) {
+  if (authority.includes(stale)) {
+    throw new Error(`launch-readiness.md contains stale current-status marker ${stale}`);
+  }
+}
+for (const path of ["README.md", "apps/mobile/README.md", "docs/release-evidence-index.md"]) {
+  const content = read(path);
+  if (content.includes("d6f24ab8")) {
+    throw new Error(`${path} contains stale current source reference d6f24ab8`);
+  }
+  if (content.includes("LIVE CHECK PENDING")) {
+    throw new Error(`${path} contains stale deployment-identity status`);
   }
 }
 

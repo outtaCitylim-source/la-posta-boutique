@@ -114,6 +114,7 @@ type PoolLike = {
   on?: (event: "error", listener: (error: Error) => void) => void;
 };
 
+const INIT_ADVISORY_LOCK_KEY = 1946101274;
 const INVENTORY_SYNC_MIGRATION = `
 -- Additive inventory synchronization alignment. Safe on fresh and existing staging DBs.
 ALTER TABLE inventory_movements ADD COLUMN IF NOT EXISTS ref_sale_id BIGINT;
@@ -259,85 +260,112 @@ export class PostgresStore implements Store {
   }
 
   /** Bootstrap the core schema if missing, create aux tables, and seed business 1. */
-  private async init(): Promise<void> {
+  private async initWithQuery(query: QueryRunner): Promise<void> {
+    const db = {
+      query: async (text: string, params: unknown[] = []): Promise<QueryResult> => ({
+        rows: await query(text, params),
+      }),
+    };
+
     // Fresh Neon databases may be empty and integration-managed credentials
     // are not readable outside the runtime. Apply the embedded canonical
     // schema exactly once when the core table is absent.
-    const probe = await this.pool.query("SELECT to_regclass('public.businesses') AS t");
+    const probe = await db.query("SELECT to_regclass('public.businesses') AS t");
     if (probe.rows[0]?.t == null) {
       try {
-        await this.pool.query(CORE_SCHEMA_SQL);
+        await db.query(CORE_SCHEMA_SQL);
       } catch (error) {
         // Two cold starts can race. Only duplicate-table is safe to ignore.
         const code = (error as { code?: string })?.code;
         if (code !== "42P07") throw error;
       }
     }
-    await this.pool.query(AUX_SCHEMA);
-    await this.pool.query(INVENTORY_SYNC_MIGRATION);
-    const existing = await this.pool.query("SELECT id FROM businesses WHERE id = $1", [BUSINESS_ID]);
+    await db.query(AUX_SCHEMA);
+    await db.query(INVENTORY_SYNC_MIGRATION);
+    const existing = await db.query("SELECT id FROM businesses WHERE id = $1", [BUSINESS_ID]);
     if (existing.rows.length > 0) return;
     const seed = SEED_APPROVED as unknown as {
       business: { name: string; address: string; phone: string; email: string; hours: string; hours_note: string };
       settings: Record<string, number>;
       products: { id: number; name: string; category: string; price_cents: number | null; sizes: string[]; stock_seeded: number }[];
     };
-    await this.pool.query(
+    await db.query(
       "INSERT INTO businesses (id, name, address, phone, email, hours_json) VALUES ($1,$2,$3,$4,$5,$6)",
       [BUSINESS_ID, seed.business.name, seed.business.address, seed.business.phone, seed.business.email, JSON.stringify({ hours: seed.business.hours, note: seed.business.hours_note })],
     );
     for (const [key, value] of Object.entries(seed.settings)) {
       if (key === "note") continue;
-      await this.pool.query(
+      await db.query(
         "INSERT INTO business_settings (business_id, key, value, version) VALUES ($1,$2,$3,1)",
         [BUSINESS_ID, key, String(value)],
       );
     }
     for (const role of ["owner", "staff", "consultant_admin"]) {
-      await this.pool.query("INSERT INTO roles (business_id, name) VALUES ($1,$2)", [BUSINESS_ID, role]);
+      await db.query("INSERT INTO roles (business_id, name) VALUES ($1,$2)", [BUSINESS_ID, role]);
     }
-    const roleRows = await this.pool.query("SELECT id, name FROM roles WHERE business_id = $1", [BUSINESS_ID]);
+    const roleRows = await db.query("SELECT id, name FROM roles WHERE business_id = $1", [BUSINESS_ID]);
     const roleId = (name: string) => (roleRows.rows.find((r) => r.name === name)?.id as number);
     // Staff places: Dana Bird (owner, unclaimed) + test staff (unclaimed). No PINs.
-    await this.pool.query(
+    await db.query(
       "INSERT INTO users (business_id, role_id, kind, email, phone, is_active) VALUES ($1,$2,'staff',NULL,NULL,true)",
       [BUSINESS_ID, roleId("owner")],
     );
-    await this.pool.query(
+    await db.query(
       "INSERT INTO users (business_id, role_id, kind, email, phone, is_active) VALUES ($1,$2,'staff',NULL,NULL,true)",
       [BUSINESS_ID, roleId("staff")],
     );
     // Staff display names live in an aux-free way: users has no name column,
     // so names are kept in business_settings under staff.<id>.name. The two
     // seeded users are ids 1 (Dana Bird) and 2 (Test Staff) by insert order.
-    const staffNames = await this.pool.query("SELECT id FROM users WHERE business_id=$1 AND kind='staff' ORDER BY id", [BUSINESS_ID]);
+    const staffNames = await db.query("SELECT id FROM users WHERE business_id=$1 AND kind='staff' ORDER BY id", [BUSINESS_ID]);
     const [danaId, testId] = staffNames.rows.map((r) => r.id as number);
-    await this.pool.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [BUSINESS_ID, `staff.${danaId}.name`, "Dana Bird"]);
-    await this.pool.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [BUSINESS_ID, `staff.${testId}.name`, "Test Staff (staging only)"]);
+    await db.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [BUSINESS_ID, `staff.${danaId}.name`, "Dana Bird"]);
+    await db.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [BUSINESS_ID, `staff.${testId}.name`, "Test Staff (staging only)"]);
     for (const p of seed.products) {
-      const prod = await this.pool.query(
+      const prod = await db.query(
         "INSERT INTO products (business_id, name, category, description, hidden) VALUES ($1,$2,$3,NULL,false) RETURNING id",
         [BUSINESS_ID, p.name, p.category],
       );
       const productId = prod.rows[0].id as number;
-      const variant = await this.pool.query(
+      const variant = await db.query(
         "INSERT INTO product_variants (business_id, product_id, sku, size, price_cents, cost_cents) VALUES ($1,$2,$3,NULL,$4,NULL) RETURNING id",
         [BUSINESS_ID, productId, `LP-${p.id}`, p.price_cents],
       );
       const variantId = variant.rows[0].id as number;
-      await this.pool.query(
+      await db.query(
         "INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason) VALUES ($1,$2,'opening',$3,'Opening inventory (seed-approved)')",
         [BUSINESS_ID, variantId, p.stock_seeded],
       );
       // Sizes are not a schema column; keep them in business_settings.
-      await this.pool.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [
+      await db.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [
         BUSINESS_ID,
         `product.${productId}.sizes`,
         JSON.stringify(p.sizes),
       ]);
     }
+  
   }
 
+  private async init(): Promise<void> {
+    if (!this.pool.connect) {
+      await this.initWithQuery(async (text, params = []) => (await this.pool.query(text, params)).rows);
+      return;
+    }
+    const client = await this.pool.connect();
+    const query: QueryRunner = async (text, params = []) => (await client.query(text, params)).rows;
+    let locked = false;
+    try {
+      await query("SELECT pg_advisory_lock($1::bigint)", [INIT_ADVISORY_LOCK_KEY]);
+      locked = true;
+      await this.initWithQuery(query);
+    } finally {
+      try {
+        if (locked) await query("SELECT pg_advisory_unlock($1::bigint)", [INIT_ADVISORY_LOCK_KEY]);
+      } finally {
+        client.release();
+      }
+    }
+  }
   // -- settings helpers ------------------------------------------------------
   private async getSetting(key: string): Promise<string | null> {
     const rows = await this.q(

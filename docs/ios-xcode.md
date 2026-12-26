@@ -1,94 +1,105 @@
-# Run La Posta in Xcode
+# La Posta iOS development build on a Mac
 
-This uses the existing Expo/React Native app, not a separate Swift app. Xcode,
-the iOS Simulator, and native iOS builds require a Mac. This workflow targets
-staging only; it does not deploy the API or submit the app to Apple.
+Scope: staging only. This is the command-by-command path for the SDK 54 candidate. It does not authorize production writes, real payment data, App Store submission, or Google Play submission.
 
-## Prepare the Mac
+## 1. Prepare the Mac once
 
-1. Install Xcode from the Mac App Store, open it once, and complete its
-   first-run setup. Install an iOS Simulator runtime from Xcode Settings >
-   Platforms if needed.
-2. Install Node.js 22, Git, and CocoaPods. Confirm that `node --version` and
-   `pod --version` work in Terminal. If necessary, select Xcode with
-   `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`.
-   With Homebrew installed, you can run:
+Install Xcode from the Mac App Store, open it once, and finish the first-run setup. In Xcode, open Settings > Platforms and install an iOS Simulator runtime if one is missing.
 
-   ```sh
-   brew install node@22 cocoapods
-   export PATH="$(brew --prefix node@22)/bin:$PATH"
-   node --version
-   pod --version
-   git --version
-   ```
+Install Node.js 22, Git, and CocoaPods. Confirm the tools in Terminal:
 
-   The PATH change applies to the current Terminal window. Git is also
-   available through the Xcode command-line tools (`xcode-select --install`).
-3. Clone the repository on the Mac and check out the branch you intend to
-   test. The receiving reliability fixes are included in `main`. From the
-   repository root, install the mobile dependencies:
+```bash
+node --version
+git --version
+pod --version
+```
 
-   ```sh
-   cd apps/mobile
-   npm ci
-   ```
+If Xcode is not selected, run:
 
-4. Create `apps/mobile/.env.local` with these non-secret staging settings:
+```bash
+sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+```
 
-   ```dotenv
-   EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
-   EXPO_PUBLIC_ENVIRONMENT=staging
-   ```
+Do not paste Apple credentials, certificates, private keys, Expo tokens, or device UDIDs into chat or commit them to the repository.
 
-   Expo embeds `EXPO_PUBLIC_` values in the app; never put secrets there.
-   The file is local and ignored by Git.
+## 2. Check out the exact staging branch
 
-## Generate and open the iOS workspace
+From the Mac:
 
-From `apps/mobile` on the Mac:
+```bash
+cd "$HOME"
+git clone https://github.com/outtaCitylim-source/la-posta-boutique.git
+cd la-posta-boutique
+git checkout codex/expo-sdk54-api36-staging-v2
+git pull --ff-only origin codex/expo-sdk54-api36-staging-v2
+cd apps/mobile
+npm ci
+npm run validate
 
-```sh
+# Run this on the Mac before generating native files.
+export EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
+export EXPO_PUBLIC_ENVIRONMENT=staging
+npm run ios:preflight
+```
+
+If the repository already exists, do not use a destructive reset. Fetch and switch to the branch explicitly:
+
+```bash
+git fetch origin
+git checkout codex/expo-sdk54-api36-staging-v2
+git pull --ff-only origin codex/expo-sdk54-api36-staging-v2
+```
+
+## 3. Set only the local staging configuration
+
+Create `apps/mobile/.env.local` with these non-secret values:
+
+```dotenv
+EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
+EXPO_PUBLIC_ENVIRONMENT=staging
+```
+
+Expo embeds `EXPO_PUBLIC_` values in the app. Never put credentials or tokens in this file. The file is local and ignored by Git.
+
+## 4. Generate the iOS workspace
+
+From `apps/mobile`:
+
+```bash
 npx expo prebuild --platform ios --no-install
 cd ios
 pod install
-open LaPostaBoutique.xcworkspace
+cd ..
+npm run ios:preflight:workspace
+open ios/LaPostaBoutique.xcworkspace
 ```
 
-Open the **workspace**, not the `.xcodeproj`, so Xcode includes CocoaPods.
-The `ios/` directory is generated and ignored by Git. Don't use `--clean` on
-an existing directory containing native changes you need to keep. Changes made
-only in generated native files are local; use Expo configuration or config
-plugins for changes that must survive regeneration.
+Open the `.xcworkspace`, not the `.xcodeproj`, so CocoaPods is included. The `ios/` directory is generated and ignored by Git. Do not use `--clean` if you have native changes you need to keep.
 
-## Run on a simulator
+## 5. Run the simulator
 
-1. In a second Terminal window, from `apps/mobile`, start Metro:
+In a second Terminal window, from `apps/mobile`:
 
-   ```sh
-   npx expo start --dev-client
-   ```
+```bash
+npx expo start --dev-client
+```
 
-2. In Xcode, select the La Posta scheme and an iPhone or iPad simulator, then
-   press **Run**. If the development client asks for a server, connect to the
-   Metro server shown in the terminal.
-3. Confirm the app says **STAGING** and that catalog and login requests reach
-   the staging API. Confirm the deployed API version and receiving probe
-   evidence before relying on the receiving workflow.
+In Xcode, select the **La Posta** scheme and an iPhone or iPad simulator, then press Run. If the development client asks for a server, select the Metro server shown in Terminal.
 
-## Run on an iPhone or iPad
+Verify the visible label says `STAGING` and `Development build`, the host is the canonical staging URL, and catalog/login requests reach staging. A simulator result is not physical-device evidence.
 
-Connect the device to the Mac, trust the Mac, and enable Developer Mode if
-prompted. In Xcode's target **Signing & Capabilities**, select your Apple
-account's development team and enable automatic signing. The configured bundle
-identifier, `com.laposta.boutique`, is a staging placeholder; if Xcode reports
-a signing conflict, use a unique development identifier without changing the
-final release identity. A free Personal Team can support limited on-device
-development, while distribution and some capabilities require Apple Developer
-Program membership.
+## 6. Run on a real iPhone or iPad
 
-Select the connected device in Xcode and press **Run** with Metro running. On
-a physical device, the Mac and device must be able to reach each other and the
-staging API. Follow the [physical-device handoff](ios-development-handoff.md)
-and [device checklist](device-test-checklist.md) for pilot evidence. Do not
-enter real payment information or share Apple credentials, certificates, or
-tokens in chat.
+Apple Developer membership and signing access are required for this step.
+
+1. Connect the device to the Mac, choose Trust, and enable Developer Mode in Settings > Privacy & Security > Developer Mode.
+2. In Xcode, open the La Posta target's Signing & Capabilities and select the intended development team. Use automatic signing for the development build.
+3. If the placeholder bundle identifier conflicts, use a unique development identifier for testing only; do not change the final release identity without approval.
+4. Select the connected device and press Run while Metro is running.
+5. Complete the [device checklist](device-test-checklist.md), including catalog, login, register, cash/check, photo, offline/reconnect, restart, and truthful card-disabled behavior.
+
+Keep the test data synthetic. Do not use a real card. Do not submit the build to either store.
+
+## 7. Evidence required
+
+Record the build ID, branch/commit, device model, OS version, profile, timestamp, sanitized screenshots, receipt IDs, and pass/fail for each flow. Do not record secrets, PINs, UDIDs, certificates, or production identifiers. A green source CI or simulator build does not close the physical-device gate.

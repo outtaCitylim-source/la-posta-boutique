@@ -1,10 +1,13 @@
 # La Posta native build and device runbook
 
-**Current snapshot:** December 24, 2026  
+**Current snapshot:** December 26, 2026  
 **Scope:** staging only; no production writes and no store submission.
+**Candidate:** [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`11790c96`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/11790c96152bbefb999b8980d11ca10f9e18f4a2), reconciled with current `main` in draft PR [#33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33).
+**Runtime note:** the canonical staging alias remains deployed from `main` until the candidate is reviewed and deliberately deployed.
 
-- [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) — **52/52 API tests passed** and mobile/source guards are green.
-- [staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
+- [CI run 51930767676](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930767676) — **52/52 API tests passed** and mobile/source guards are green.
+- [staging smoke run 51930764154](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930764154) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
+- Current SDK54 Android Gradle build: [run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553), [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326), SHA-256 `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`. This is a build artifact, not physical-device proof.
 - Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker, and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. Hosted evidence is not physical-device proof.
 - The prior run 50966606850 failed hosted UI evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.
 
@@ -14,7 +17,7 @@
 
 1. Record [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) as a hosted-emulator PASS and retain [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) plus [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805).
 2. Move to physical Android installation and business-flow evidence; hosted evidence does not substitute for a real device.
-3. After a current APK artifact is uploaded, install it on a real Android device.
+3. Install the current SDK54 APK from [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326) on a real Android device.
 4. Confirm the visible staging/development label, canonical API host, catalog, register, login, offline cash/check queue, receipt, restart, duplicate-tap, photo, permissions, and closeout behavior.
 5. Record the physical test in [docs/device-test-checklist.md](device-test-checklist.md).
 
@@ -24,15 +27,15 @@ Do not submit the APK to Google Play. Do not retry EAS Android while the quota i
 
 1. Activate Apple Developer membership.
 2. Connect each device to the Mac, trust the Mac, and enable Developer Mode.
-3. From \`apps/mobile\`, run \`npm ci\` and \`npm run validate\`.
-4. Register each device with \`npx eas-cli@latest device:create\`, then confirm with \`device:list\`.
-5. Run \`npx eas-cli@latest credentials -p ios\` interactively.
-6. Run \`npm run build:ios:device\`, or use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml).
+3. From `apps/mobile`, run `npm ci` and `npm run validate`.
+4. Register each device with `npx eas-cli@latest device:create`, then confirm with `device:list`.
+5. Run `npx eas-cli@latest credentials -p ios` interactively.
+6. Run `npm run build:ios:device`, or use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml).
 7. Install the internal IPA and complete the iPhone/iPad sections of the device checklist.
 
 ### Guarded staging evidence
 
-After device paths are available, run the [staging write workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml) and [photo workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml) with synthetic credentials and explicit \`YES\`. Verify cash/check, receiving, duplicate tap, reservations, refund, void, closeout, photo restore, and final 11/81 invariants.
+After device paths are available, run the [staging write workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-write-evidence.yml) and [photo workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/staging-photo-evidence.yml) with synthetic credentials and explicit `YES`. Verify cash/check, receiving, duplicate tap, reservations, refund, void, closeout, photo restore, and final 11/81 invariants.
 
 ### Evidence and release rule
 
@@ -45,4 +48,4 @@ The latest simulator attempt [51232333093](https://github.com/outtaCitylim-sourc
 
 ## Mobile dependency alignment — December 24, 2026
 
-[Mobile dependency alignment run 51475945691](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51475945691) passed React Native `0.76.9` lockfile regeneration, `npm ci`, typecheck, Expo config, and web export. The active branch now uses the Expo SDK 52-compatible React Native patch; the earlier `0.76.5` warning is resolved.
+[Mobile dependency alignment run 51475945691](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51475945691) passed React Native `0.76.9` lockfile regeneration, `npm ci`, typecheck, Expo config, and web export. The active branch uses Expo SDK 54 with React Native 0.81.5; the earlier SDK52/React Native 0.76.x wording is historical and does not describe this candidate.

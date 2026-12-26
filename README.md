@@ -4,22 +4,20 @@
 
 The authoritative status and automated test count are in [docs/launch-readiness.md](docs/launch-readiness.md).
 
-- [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity.
-- [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) passed Postgres/schema/durable-store checks, 11 products, 81 units, public reads, and protected admin-route checks.
-- Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry after a transient guest-DNS failure. [Evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the APK-installed UI hierarchy and screenshot with the exact `STAGING · Development build · API connected` marker; [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained.
-- **Decision: NO-GO** for public release and Dana's internal pilot until device, guarded-write/photo, Dana, payment-approval, and release gates pass.
-
-P0 includes the shared catalog, customer/staff registration, product management, inventory movement ledger, cash/check register, payment-ready truthful states, receipts, refunds, voids, closeout, consent, roles, and audit behavior. Stripe, Square, and Clover remain intentionally \`not_connected\` in P0.
-
-Approved data only. The seed remains 11 products and 81 units; only the Turquoise Belt is priced at $98.90. Ten prices, real photos, policies, launch answers, and other business inputs are Dana-owned and must not be invented.
+- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [85c0086a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/85c0086a42c9f93bfcf8f857706e5cd805d13c6d).
+- [CI run 51930767676](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930767676) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
+- [Staging smoke run 51930764154](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930764154) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin-route checks.
+- The candidate also has a read-only [deployment identity workflow](.github/workflows/staging-deployment-identity.yml) to compare the live Vercel commit SHA after deployment.
+- [SDK 54 Android Gradle run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) produced [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326) for staging-only physical Android installation. SHA-256: `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`.
+- **Decision: NO-GO** for public release and Dana's internal pilot until physical-device, guarded-write/photo, Dana, payment-approval, and release gates pass.
 
 ## Layout
 
-- \`db/\`: canonical Postgres schema and approved seed
-- \`server/src/\`: money, tax, ledger, permission, and API logic
-- \`apps/mobile/\`: Expo React Native + TypeScript client
-- \`api/\`: Vercel serverless API
-- \`docs/\`: contract, visual parity, native build, device, pilot, and release evidence
+- `db/`: canonical Postgres schema and approved seed
+- `server/src/`: money, tax, ledger, permission, and API logic
+- `apps/mobile/`: Expo React Native + TypeScript client
+- `api/`: Vercel serverless API
+- `docs/`: contract, visual parity, native build, device, pilot, and release evidence
 
 Dana's primary business surface is Apple-first: iPhone, iPad, and Mac usability receive the deepest physical review. Android uses the same API, catalog, register, permissions, inventory, and offline cash/check behavior.
 
@@ -31,12 +29,12 @@ From the repository root:
     npm test
     npm run typecheck
 
-From \`apps/mobile/\`:
+From `apps/mobile/`:
 
     npm ci --ignore-scripts --no-audit --no-fund
     npm run validate
 
-The current authoritative count is 52/52 in [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580). These are source/config/export checks, not physical-device proof.
+The current authoritative count is 52/52 in [CI run 51930767676](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930767676). These are source/config/export checks, not physical-device proof.
 
 ## Native handoff
 

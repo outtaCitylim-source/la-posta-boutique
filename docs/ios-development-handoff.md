@@ -2,10 +2,12 @@
 
 Scope: staging only. This document prepares the first signed iPhone/iPad development build. It does not authorize production writes, real payment data, App Store submission, or Google Play submission.
 
+> Mac command-by-command setup: [docs/ios-xcode.md](ios-xcode.md).
+
 ## What is already prepared
 
-- Active staging verification branch: `codex/staging-native-rebased`. The native application remains on the validated staging baseline; the current branch also contains the responsive visual-evidence workflow and synchronized release documentation.
-- The former codex/staging-native-final branch is not the active build source; current staging workflows and this iOS handoff use codex/staging-native-rebased.
+- Active staging verification branch: `codex/expo-sdk54-api36-staging-v2`. The native application remains on the validated staging baseline; the current branch also contains the responsive visual-evidence workflow and synchronized release documentation.
+- The older SDK 52 native branches are historical; this iOS handoff uses the SDK 54 staging branch codex/expo-sdk54-api36-staging-v2.
 - Canonical staging API: https://la-posta-boutique-staging.vercel.app.
 - Mobile bundle identifier: com.laposta.boutique.
 - Expo project: drich710/la-posta-boutique.
@@ -13,7 +15,7 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 - EAS profile for a simulator: development-simulator. This is simulator-only and cannot be treated as iPhone/iPad evidence.
 - The dedicated iOS workflow is .github/workflows/eas-ios-device.yml. It always requests the physical-device iOS development profile and is the preferred GitHub Actions path for this handoff.
 - The source gate must pass before EAS starts: npm run validate plus the staging API guard.
-- A previous iOS Simulator artifact exists, but physical iPhone/iPad evidence is still open.
+- The source gate and Android Gradle artifact are green, but physical iPhone/iPad evidence is still open.
 
 ## What Dillon does after Apple Developer access is active
 
@@ -42,7 +44,7 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 
     npm run build:ios:device
 
-   In GitHub Actions, open the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**. It is already hardcoded to `codex/staging-native-rebased`, `ios`, and the `development` profile; there are no platform/profile selectors to change.
+   In GitHub Actions, open the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**. It is already hardcoded to `codex/expo-sdk54-api36-staging-v2`, `ios`, and the `development` profile; there are no platform/profile selectors to change.
 
    The workflow already uses the staging API secret and refuses a non-canonical API URL. It does not submit to either store.
 
