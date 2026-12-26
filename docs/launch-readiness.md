@@ -56,6 +56,8 @@ The same run passed typecheck, Expo config, web export, mobile validation, route
 - Cash/check P0 behavior is implemented. Stripe, Square, and Clover remain `not_connected`; no live card tender may be presented as a succeeded processor payment.
 - Inventory migration and backup/restore evidence remain valid. Re-run backup/restore after any later schema or seed change before pilot approval.
 - The [responsive storefront visual evidence run 51924283670](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51924283670) passed Chromium desktop/tablet/phone capture; its [sanitized artifact 17903075708](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903075708) is retained. The Muse reference remains a visual direction; it is not device evidence. Mac Safari, iPhone, iPad, and Android visual review still require recorded tests.
+- Candidate-triggered [web visual run 51928188539](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188539) is diagnostic, not a source regression: it rendered the canonical alias and stopped when the live alias lacked the candidate hero copy. The workflow now requires the exact deployment identity and runs automatically only from `main` or manually after deployment; candidate source styling remains covered by the CI visual-parity guard.
+  This is why the candidate is still a draft: a green source build is not the same as a deployed staging build.
 - Android package identity is `com.laposta.boutique`. The current APK is staging-only and signed for internal testing, not store release.
 
 ## Release blockers in exact order
