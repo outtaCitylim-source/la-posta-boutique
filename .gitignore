@@ -1,3 +1,5 @@
 node_modules/
 .expo/
 **/.expo/
+/apps/mobile/ios/
+/apps/mobile/.env.local
