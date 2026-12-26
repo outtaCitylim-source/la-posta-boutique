@@ -2,7 +2,7 @@
 
 ## Current source and staging evidence
 
-- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [d6f24ab8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d6f24ab8e99dd53aec60e24e62d16b9c9ee564c3).
+- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [85c0086a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/85c0086a42c9f93bfcf8f857706e5cd805d13c6d).
 - [CI run 51930767676](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930767676) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
 - Canonical staging API: [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The SDK 54 branch is a staging candidate; it has not been deployed to the canonical runtime.
 - [Staging smoke run 51930764154](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930764154) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin routes.
