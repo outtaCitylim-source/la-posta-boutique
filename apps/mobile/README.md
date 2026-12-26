@@ -3,9 +3,9 @@
 ## Current source and staging evidence
 
 - Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [d6f24ab8](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d6f24ab8e99dd53aec60e24e62d16b9c9ee564c3).
-- [CI run 51927770162](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51927770162) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
+- [CI run 51930000960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930000960) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
 - Canonical staging API: [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The SDK 54 branch is a staging candidate; it has not been deployed to the canonical runtime.
-- [Staging smoke run 51927766479](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51927766479) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin routes.
+- [Staging smoke run 51929996885](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51929996885) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin routes.
 - The candidate includes a read-only [deployment identity workflow](../.github/workflows/staging-deployment-identity.yml) for confirming the exact Vercel commit after deployment.
 - [Android Gradle run 51922982624](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922982624) passed and uploaded [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448), containing `la-posta-android-development-local.apk`, its SHA-256 file, and a staging manifest. SHA-256: `de041774e6dc06e14ead8bab18042b0cc03748ba9621bdc75d8137a496812ec1`. This is not physical-device evidence.
 - Physical iOS remains open until Apple signing and a real-device install are verified.

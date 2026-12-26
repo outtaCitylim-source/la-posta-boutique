@@ -18,8 +18,8 @@ This file is the single source of truth for the current launch decision and auto
 ### What is verified now
 
 - [SDK 54 Android Gradle run 51922982624](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51922982624) compiled and uploaded a staging-only development APK from `c869ab57`; [artifact 17903001448](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17903001448) contains the APK, SHA-256 file, and staging build manifest. SHA-256: `de041774e6dc06e14ead8bab18042b0cc03748ba9621bdc75d8137a496812ec1`. This is a build artifact, not physical-device evidence.
-- [CI run 51927770162](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51927770162) passed **52 API tests, 0 failed**, API typecheck, Expo config validation, web export, mobile validation, all staging safety guards, and the visual-parity guard on SDK54 candidate commit `d6f24ab8`.
-- [Staging smoke run 51927766479](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51927766479) passed against the canonical alias. It verified Postgres mode, schema-ready and durable-store-ready status, zero missing tables, 11 products, 81 units, the Turquoise Belt at 9890 cents, public reads, and protected admin routes returning 401.
+- [CI run 51930000960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930000960) passed **52 API tests, 0 failed**, API typecheck, Expo config validation, web export, mobile validation, all staging safety guards, and the visual-parity guard on SDK54 candidate commit `d6f24ab8`.
+- [Staging smoke run 51929996885](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51929996885) passed against the canonical alias. It verified Postgres mode, schema-ready and durable-store-ready status, zero missing tables, 11 products, 81 units, the Turquoise Belt at 9890 cents, public reads, and protected admin routes returning 401.
 - The candidate now includes a **read-only deployment identity verifier**. After deployment, dispatch [staging-deployment-identity.yml](../actions/workflows/staging-deployment-identity.yml) with the exact candidate SHA; it checks the live health endpoint, Postgres/schema readiness, and `deployment.commitSha` without PINs, secrets, or writes. The live identity comparison is still pending because the candidate is not deployed.
 - [Read-only staging smoke artifact 17902214859](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17902214859) retains the sanitized health/catalog/admin-guard JSON from that run.
 - [Android run 50960529910](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960529910) built the staging release APK successfully from `e38ba5e0`. Its ARM64 emulator attempt is retained as a failed compatibility experiment; it is not device evidence.
@@ -45,7 +45,7 @@ The backend and source gates are green, but release readiness still requires cur
 
 ## Authoritative automated count
 
-**52 API tests passed, 0 failed** in [CI run 51927770162](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51927770162). Use **52/52** as the current automated count.
+**52 API tests passed, 0 failed** in [CI run 51930000960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930000960). Use **52/52** as the current automated count.
 
 The same run passed typecheck, Expo config, web export, mobile validation, route/isolation guards, payment truth guards, public storefront checks, staging-target checks, and visual parity. Older counts such as 23, 29, 37, 42, and 43 are historical snapshots and do not override 52/52. The latest hosted Android validation is run 50988698303; it does not replace the physical-device gate.
 
