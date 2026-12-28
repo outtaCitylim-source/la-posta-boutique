@@ -34,6 +34,17 @@ for (const path of [
   if (!content.includes(currentPair)) throw new Error(`${path} is missing current test count ${currentPair}`);
 }
 
+const activeCountDocs = [
+  "api/README.md",
+  "docs/internal-pilot-launch-packet.md",
+  "docs/internal-pilot-remaining-requirements.md",
+];
+for (const path of activeCountDocs) {
+  if (!read(path).includes(currentPair)) {
+    throw new Error(`${path} is missing current test count ${currentPair}`);
+  }
+}
+
 for (const stale of [
   "49476637851",
   "49476637876",
