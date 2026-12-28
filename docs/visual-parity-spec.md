@@ -83,7 +83,7 @@ This guard is not proof of pixel-perfect Muse reproduction and is not a substitu
 - [x] Web storefront follows the same light palette and no-photo truth.
 - [x] Shared brand language and staging truth are documented on both surfaces.
 - [x] Visual parity script checks both platform contracts without requiring identical composition.
-- [ ] Current candidate branch passes CI after the latest visual changes.
+- [x] Current candidate branch passes CI; [PR CI run 52344179638](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52344179638) passed the visual-parity and source gates.
 - [ ] Mac/browser screenshot reviewed against the supplied reference.
 - [ ] Physical iPhone or iPad screenshot and workflow evidence recorded.
 - [ ] Physical Android screenshot and workflow evidence recorded.
