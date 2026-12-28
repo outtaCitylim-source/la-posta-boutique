@@ -9,7 +9,7 @@ no multi-client SaaS, no live Stripe, no public launch, no production writes.
 ```bash
 npm install
 npm run dev        # http://localhost:3000/api/v1/health
-npm test           # node:test suite (37 API tests)
+npm test           # node:test suite (52 API tests; see docs/launch-readiness.md for the current authority)
 npm run typecheck  # tsc --noEmit
 ```
 
@@ -144,6 +144,6 @@ the retry-safe receiving endpoint.
 - `api/_lib/db.ts` — Postgres adapter (`pg` Pool, `db/schema.sql` tables + aux tables)
 - `api/_lib/router.ts` — framework-free router over the `Store` interface
 - `api/v1/[...route].ts` — Vercel catch-all adapter
-- `api/tests/api.test.ts` — 37 node:test API tests
+- `api/tests/api.test.ts` — 52 node:test API tests
 - `scripts/migrate.mjs` — upgrades existing inventory tables and applies `db/schema.sql` via `DATABASE_URL`
 - `scripts/dev.mjs` — local dev server
