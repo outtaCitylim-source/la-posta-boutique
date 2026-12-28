@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -7,6 +7,19 @@ const mobileSource = readFileSync(join(root, "apps/mobile/src/screens/Catalog.ts
 const productsSource = readFileSync(join(root, "apps/mobile/src/screens/Products.tsx"), "utf8");
 const appSource = readFileSync(join(root, "apps/mobile/App.tsx"), "utf8");
 const appConfig = readFileSync(join(root, "apps/mobile/app.json"), "utf8");
+
+function listSourceFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return listSourceFiles(path);
+    return /\\.(?:tsx?|jsx?)$/.test(entry.name) ? [path] : [];
+  });
+}
+
+const allNativeSource = [
+  join(root, "apps/mobile/App.tsx"),
+  ...listSourceFiles(join(root, "apps/mobile/src")),
+].map((path) => readFileSync(path, "utf8")).join("\\n");
 const webSource = readFileSync(join(root, "public/index.html"), "utf8");
 
 const failures = [];
@@ -68,7 +81,7 @@ for (const [label, passed] of nativeRequirements) {
 
 const forbiddenNativeLiterals = ["#0a0a0c", "#141114", "#1d161d", "#171217", "#000000", "#111"];
 for (const literal of forbiddenNativeLiterals) {
-  if (mobileSource.includes(literal) || productsSource.includes(literal) || appSource.includes(literal)) {
+  if (allNativeSource.includes(literal)) {
     failures.push("native screen still uses old dark literal: " + literal);
   }
 }
