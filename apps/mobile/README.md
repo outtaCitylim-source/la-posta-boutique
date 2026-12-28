@@ -2,10 +2,10 @@
 
 ## Current source and staging evidence
 
-- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [3b7c4ca6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/3b7c4ca6bb9ff5984b8a07305ec77b5350fd959f).
-- [Push CI run 52338747346](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338747346) and [PR CI run 52338759621](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338759621) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
+- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [1dc7b9bf](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1dc7b9bf3f9572851b3af852a9fe44d3353eaa10).
+- [Push CI run 52341361253](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52341361253) and [PR CI run 52341377191](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52341377191) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
 - Canonical staging API: [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The SDK 54 branch is a staging candidate; it has not been deployed to the canonical runtime.
-- [Staging smoke run 52338747365](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338747365) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin routes.
+- [Staging smoke run 52341361323](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52341361323) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin routes.
 - The candidate includes a read-only [deployment identity workflow](../.github/workflows/staging-deployment-identity.yml) for confirming the exact Vercel commit after deployment.
 - [Android Gradle run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) passed and uploaded [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326), containing `la-posta-android-development-local.apk`, its SHA-256 file, and a staging manifest. SHA-256: `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`. This is not physical-device evidence.
 - Physical iOS remains open until Apple signing and a real-device install are verified.
