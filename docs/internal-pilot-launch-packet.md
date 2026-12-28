@@ -27,7 +27,7 @@ This packet is the single working record for deciding whether La Posta can begin
 
 | Area | Current state | Decision |
 |---|---|---|
-| API source checks | [CI run 52345005870](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52345005870) passed 52/52 API tests | Ready |
+| API source checks | [Push CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [PR CI run 52346620694](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346620694) passed 52/52 API tests | Ready |
 | Vercel packaging | Passed locally and in preview | Ready |
 | Mobile source/config | TypeScript, Expo config, and bundle exports passed | Ready |
 | Tar vulnerability | `tar@8.0.2` override removes critical tar finding | Mitigated |
