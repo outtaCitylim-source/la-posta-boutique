@@ -19,7 +19,7 @@
 
 - [x] Root `npm ci` passes.
 - [x] Root TypeScript check passes.
-- [x] API tests pass: 52/52 in the current SDK54 candidate; see [CI run 52345005870](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52345005870).
+- [x] API tests pass: 52/52 in the current SDK54 candidate; see [push CI 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [PR CI 52346620694](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346620694).
 - [x] `node scripts/vercel-build.mjs` passes.
 - [x] Health-route, payment-route, public-storefront, and staging-isolation guards pass.
 - [x] Mobile `npm ci`, TypeScript, and Expo config checks pass.
