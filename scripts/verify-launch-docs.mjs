@@ -106,13 +106,34 @@ for (const stale of currentStatusStaleMarkers) {
     throw new Error(`launch-readiness.md contains stale current-status marker ${stale}`);
   }
 }
-for (const path of ["README.md", "apps/mobile/README.md", "docs/release-evidence-index.md"]) {
+const currentStatusDocs = [
+  "README.md",
+  "apps/mobile/README.md",
+  "docs/launch-readiness.md",
+  "docs/release-evidence-index.md",
+  "docs/device-test-checklist.md",
+  "docs/internal-pilot-readiness.md",
+  "docs/native-build-pack.md",
+  "docs/release-checklist.md",
+  "docs/staging-native-build-runbook.md",
+];
+const retiredCurrentMarkers = [
+  "d6f24ab8",
+  "85c0086a",
+  "11790c96",
+  "51930549359",
+  "51930544493",
+  "51930767676",
+  "51930764154",
+  "LIVE CHECK PENDING",
+  "candidate is not deployed to Vercel",
+];
+for (const path of currentStatusDocs) {
   const content = read(path);
-  if (content.includes("d6f24ab8")) {
-    throw new Error(`${path} contains stale current source reference d6f24ab8`);
-  }
-  if (content.includes("LIVE CHECK PENDING")) {
-    throw new Error(`${path} contains stale deployment-identity status`);
+  for (const marker of retiredCurrentMarkers) {
+    if (content.includes(marker)) {
+      throw new Error(path + " contains retired current-status marker " + marker);
+    }
   }
 }
 
