@@ -88,6 +88,16 @@ In Xcode, select the **La Posta** scheme and an iPhone or iPad simulator, then p
 
 Verify the visible label says `STAGING` and `Development build`, the host is the canonical staging URL, and catalog/login requests reach staging. A simulator result is not physical-device evidence.
 
+### If the screen shows “Development servers” or `localhost`
+
+That screen is the Expo development client waiting for Metro; it is not the La Posta storefront and it does not mean the staging API is broken.
+
+- Keep Metro running from the repository's `apps/mobile` directory with `npx expo start --dev-client`.
+- For an iOS Simulator, choose the Metro entry shown by the terminal. `localhost:8081` is the development-server address, not the API address.
+- For a physical iPhone or iPad, start Metro with `npx expo start --dev-client --lan`, then choose the LAN URL shown by the terminal. The Mac and device must be on the same network.
+- The app's API must still be `https://la-posta-boutique-staging.vercel.app`; never replace `EXPO_PUBLIC_API_BASE_URL` with `localhost`.
+- If you are testing an installed EAS or Xcode development build rather than launching from Metro, close the server picker and open the La Posta app icon again. A valid app launch should show the gold `STAGING · Development build` strip and then the La Posta catalog.
+
 ## 6. Run on a real iPhone or iPad
 
 Apple Developer membership and signing access are required for this step.
