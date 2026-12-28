@@ -1,25 +1,25 @@
 # La Posta launch readiness
 
-## Current authoritative status — December 26, 2026
+## Current authoritative status — December 28, 2026
 
 This file is the single source of truth for the current launch decision and automated test count. Other README, checklist, runbook, and evidence files must link here rather than inventing a competing status.
 
 **Environment:** canonical staging only  
 **Active branch:** `codex/expo-sdk54-api36-staging-v2`  
-**Code/config/documentation baseline:** [5255f557](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5255f557abe5c5731fd8fd7886069bd9bccaedfc)  
-**Latest CI-tested source:** [5255f557](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5255f557abe5c5731fd8fd7886069bd9bccaedfc)  
-**Latest CI-tested mobile/workflow source:** [5255f557](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5255f557abe5c5731fd8fd7886069bd9bccaedfc)  
+**Code/config/documentation baseline:** [3b7c4ca6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/3b7c4ca6bb9ff5984b8a07305ec77b5350fd959f)  
+**Latest CI-tested source:** [3b7c4ca6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/3b7c4ca6bb9ff5984b8a07305ec77b5350fd959f)  
+**Latest CI-tested mobile/workflow source:** [3b7c4ca6](https://github.com/outtaCitylim-source/la-posta-boutique/commit/3b7c4ca6bb9ff5984b8a07305ec77b5350fd959f)  
 **Application hardening baseline:** [d2b9a03e](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d2b9a03e13ce63c355e285686247e76bb3659c55)  
 **Canonical API:** [la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)  
-**Canonical prior deployment:** [Vercel deployment B41seZT3zq7hnXkWZfcpz75yrVoq](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/B41seZT3zq7hnXkWZfcpz75yrVoq) is READY from main commit `711295c0`.
+**Canonical deployment record:** [Vercel deployment dpl_4YJ8ZChDuKRtBgW6X2aLeohFeqTE](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/dpl_4YJ8ZChDuKRtBgW6X2aLeohFeqTE) is READY and serves the canonical staging alias; the health endpoint verifies Postgres/schema/durable-store readiness but does not expose the source SHA.
 **Deployment identity contract:** [5255f557](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5255f557abe5c5731fd8fd7886069bd9bccaedfc) adds the read-only health metadata and [manual verification workflow](../actions/workflows/staging-deployment-identity.yml). The exact candidate is now deployed and verified on the non-canonical Vercel preview [la-posta-boutique-staging-qmy8x8qeo.vercel.app](https://la-posta-boutique-staging-qmy8x8qeo.vercel.app): HTTP 200, `deployment.commitSha=5255f557`, Postgres/schema/durable-store ready, 11 products, 81 units, and belt price 9890 cents.
-**Candidate boundary:** the SDK 54 branch is CI-, artifact-, and preview-deployment-verified. The canonical alias remains on its prior READY deployment until PR #33 is approved/merged or an explicit canonical staging promotion is authorized. No production deployment or store submission is part of this candidate.
+**Latest branch validation:** [push CI 52338747346](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338747346), [PR CI 52338759621](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338759621), and [staging smoke 52338747365](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338747365) are green on `3b7c4ca6`.\n\n**Candidate boundary:** the SDK 54 branch is CI-, artifact-, and preview-deployment-verified. The canonical alias remains on its prior READY deployment until PR #33 is approved/merged or an explicit canonical staging promotion is authorized. No production deployment or store submission is part of this candidate.
 
 ### What is verified now
 
 - [SDK 54 Android Gradle run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) compiled and uploaded a staging-only development APK from `81291d88`; [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326) contains the APK, SHA-256 file, and staging build manifest. SHA-256: `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`. This is a build artifact, not physical-device evidence.
-- [CI run 51930767676](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930767676) passed **52 API tests, 0 failed**, API typecheck, Expo config validation, web export, mobile validation, all staging safety guards, and the visual-parity guard on SDK54 candidate commit `5255f557`.
-- [Staging smoke run 51930764154](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930764154) passed against the canonical alias. It verified Postgres mode, schema-ready and durable-store-ready status, zero missing tables, 11 products, 81 units, the Turquoise Belt at 9890 cents, public reads, and protected admin routes returning 401.
+- [CI run 52338747346](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338747346) passed **52 API tests, 0 failed**, API typecheck, Expo config validation, web export, mobile validation, all staging safety guards, and the visual-parity guard on SDK54 branch head `3b7c4ca6`.
+- [Staging smoke run 52338747365](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338747365) passed against the canonical alias. It verified Postgres mode, schema-ready and durable-store-ready status, zero missing tables, 11 products, 81 units, the Turquoise Belt at 9890 cents, public reads, and protected admin routes returning 401.
 - The candidate includes a **read-only deployment identity verifier**. The current preview deployment was checked directly and reports `deployment.commitSha=5255f557`, with no PINs, secrets, or writes. The canonical-alias identity check remains pending until the PR is approved/merged or staging is explicitly promoted.
 - [Read-only staging smoke artifact 17902214859](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17902214859) retains the sanitized health/catalog/admin-guard JSON from that run.
 - [Android run 50960529910](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50960529910) built the staging release APK successfully from `e38ba5e0`. Its ARM64 emulator attempt is retained as a failed compatibility experiment; it is not device evidence.
@@ -30,7 +30,7 @@ This file is the single source of truth for the current launch decision and auto
 - The immediately preceding Android candidate [run 80](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50916043835) proved the APK build but failed before app inspection because the hosted runner denied KVM access to the x86_64 image. Its sanitized diagnostics are [artifact 17488722906](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17488722906). That is a runner limitation, not Android app evidence.
 - The current staging database verification run 50664237764 passed. The backup/restore evidence is [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) with artifact 17381815926 (https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
 
-### Native build status — December 26, 2026
+### Native build status — December 28, 2026
 
 - Android remains green at the source and hosted-emulator gates: the retained hosted API-connected evidence is [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303), with [UI evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805). Physical Android testing is still open. EAS Android remains quota-blocked and must not be retried until the quota resets or the account plan changes.
 - The latest iOS simulator attempt, [EAS run 51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093), reached Expo successfully with `EXPO_TOKEN`, used the explicit `macos-sonoma-14.6-xcode-16.1` image, and still failed in Expo's `INSTALL_PODS` phase with `spawn pod ENOENT`. [Sanitized evidence artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490) records the failure. This is an EAS builder/tool-path failure before Xcode compilation, not a La Posta API or UI test failure.
@@ -45,7 +45,7 @@ The backend and source gates are green, but release readiness still requires cur
 
 ## Authoritative automated count
 
-**52 API tests passed, 0 failed** in [CI run 51930767676](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930767676). Use **52/52** as the current automated count.
+**52 API tests passed, 0 failed** in [CI run 52338747346](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338747346). Use **52/52** as the current automated count.
 
 The same run passed typecheck, Expo config, web export, mobile validation, route/isolation guards, payment truth guards, public storefront checks, staging-target checks, and visual parity. Older counts such as 23, 29, 37, 42, and 43 are historical snapshots and do not override 52/52. The latest hosted Android validation is run 50988698303; it does not replace the physical-device gate.
 

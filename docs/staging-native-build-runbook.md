@@ -1,12 +1,12 @@
 # La Posta native build and device runbook
 
-**Current snapshot:** December 26, 2026  
+**Current snapshot:** December 28, 2026  
 **Scope:** staging only; no production writes and no store submission.
-**Candidate:** [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`11790c96`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/11790c96152bbefb999b8980d11ca10f9e18f4a2), reconciled with current `main` in draft PR [#33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33).
+**Candidate:** [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`3b7c4ca6`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/3b7c4ca6bb9ff5984b8a07305ec77b5350fd959f), reconciled with current `main` in draft PR [#33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33).
 **Runtime note:** the canonical staging alias remains deployed from `main` until the candidate is reviewed and deliberately deployed.
 
-- [CI run 51930767676](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930767676) — **52/52 API tests passed** and mobile/source guards are green.
-- [staging smoke run 51930764154](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930764154) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
+- [Push CI run 52338747346](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338747346) and [PR CI run 52338759621](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338759621) — **52/52 API tests passed** and mobile/source guards are green.
+- [staging smoke run 52338747365](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338747365) — Postgres/schema/durable-store ready, 11 products, 81 units, public reads, protected admin routes.
 - Current SDK54 Android Gradle build: [run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553), [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326), SHA-256 `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`. This is a build artifact, not physical-device proof.
 - Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker, and [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained. Hosted evidence is not physical-device proof.
 - The prior run 50966606850 failed hosted UI evidence; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained.

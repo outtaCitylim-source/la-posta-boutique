@@ -1,6 +1,6 @@
 # La Posta release evidence index
 
-**Current snapshot:** December 26, 2026  
+**Current snapshot:** December 28, 2026  
 **Environment:** canonical staging only  
 **Decision:** **NO-GO** for public release and Dana's internal pilot until the open gates in [launch-readiness.md](launch-readiness.md) close.
 
@@ -10,8 +10,8 @@ Use [docs/launch-readiness.md](launch-readiness.md) as the only current authorit
 
 | Area | Evidence | Status |
 |---|---|---|
-| API and source CI | [CI run 51930767676](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930767676) | **PASS** — 52/52 API tests, typecheck, Expo config, web export, mobile validation, isolation/health/payment/public-storefront guards, visual parity |
-| Canonical staging smoke | [Staging smoke run 51930764154](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51930764154) | **PASS** — Postgres/schema/durable store ready, 11 products, 81 units, public reads, protected admin routes |
+| API and source CI | [Push CI run 52338747346](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338747346) + [PR CI run 52338759621](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338759621) | **PASS** — 52/52 API tests, typecheck, Expo config, web export, mobile validation, isolation/health/payment/public-storefront guards, visual parity |
+| Canonical staging smoke | [Staging smoke run 52338747365](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52338747365) | **PASS** — Postgres/schema/durable store ready, 11 products, 81 units, public reads, protected admin routes |
 | Candidate deployment identity | [candidate preview](https://la-posta-boutique-staging-qmy8x8qeo.vercel.app) from source [5255f557](https://github.com/outtaCitylim-source/la-posta-boutique/commit/5255f557abe5c5731fd8fd7886069bd9bccaedfc), plus [manual workflow](../actions/workflows/staging-deployment-identity.yml) | **PASS on non-canonical preview** — HTTP 200, exact deployment commit identity, Postgres/schema/durable-store ready, 11 products, 81 units, belt 9890 cents; canonical alias check remains pending |
 | Live durable storage | [Canonical health](https://la-posta-boutique-staging.vercel.app/api/v1/health) | **PASS** — zero missing tables and approved seed invariants |
 | Inventory migration | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) | **PASS** — additive migration applied without reseeding |
@@ -32,4 +32,4 @@ Use [docs/launch-readiness.md](launch-readiness.md) as the only current authorit
 
 ## Historical evidence
 
-Older reports and workflow artifacts remain useful for chronology and troubleshooting. They do not override the current CI 51930767676, staging smoke 51930764154, or hosted Android run 50988698303. The old hosted Android failures remain historical. Run 50972214418 remains a prior passing hosted-emulator record; run 50988698303 is the latest passing revalidation in this snapshot. Neither substitutes for physical-device evidence.
+Older reports and workflow artifacts remain useful for chronology and troubleshooting. They do not override the current CI 52338747346, staging smoke 52338747365, or hosted Android run 50988698303. The old hosted Android failures remain historical. Run 50972214418 remains a prior passing hosted-emulator record; run 50988698303 is the latest passing revalidation in this snapshot. Neither substitutes for physical-device evidence.
