@@ -26,6 +26,9 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
     cd apps/mobile
     npm ci
     npm run validate
+    export EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
+    export EXPO_PUBLIC_ENVIRONMENT=staging
+    npm run ios:preflight
 
 4. Register each physical device with Expo/EAS. Keep the Apple and Expo prompts in the terminal; never paste credentials, certificates, private keys, or tokens into chat.
 
