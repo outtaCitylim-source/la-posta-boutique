@@ -21,8 +21,9 @@
     "test": "node --test api/tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "verify:staging:receiving": "node scripts/verify-staging-receiving.mjs",
-    "verify:staging:deployment": "node scripts/verify-staging-deployment.mjs"
+    "verify:staging:deployment": "node scripts/verify-staging-deployment.mjs",
+    "sync:launch:evidence": "node scripts/sync-launch-evidence.mjs"
   },
   "type": "module",
   "version": "0.1.0"
-}
+}\n

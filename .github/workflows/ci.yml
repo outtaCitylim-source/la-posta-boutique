@@ -70,3 +70,4 @@ jobs:
         env:
           EXPO_PUBLIC_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
           EXPO_PUBLIC_ENVIRONMENT: staging
+      - run: node scripts/sync-launch-evidence.mjs --check\n
