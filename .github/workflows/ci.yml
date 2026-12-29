@@ -6,7 +6,7 @@ name: La Posta CI
 
 jobs:
   api:
-    name: API tests and typecheck
+    name: API tests and type check
     runs-on: ubuntu-latest
     services:
       postgres:
