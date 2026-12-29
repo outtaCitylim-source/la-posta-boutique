@@ -1,6 +1,6 @@
 # La Posta release evidence index
 
-**Current snapshot:** December 28, 2026  
+**Current snapshot:** December 29, 2026  
 **Environment:** canonical staging only  
 **Decision:** **NO-GO** for public release and Dana's internal pilot until the open gates in [launch-readiness.md](launch-readiness.md) close.
 
@@ -10,9 +10,9 @@ Use [docs/launch-readiness.md](launch-readiness.md) as the only current authorit
 
 | Area | Evidence | Status |
 |---|---|---|
-| API and source CI | [Push CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) + [PR CI run 52346620694](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346620694) | **PASS** — 52/52 API tests, typecheck, Expo config, web export, mobile validation, isolation/health/payment/public-storefront guards, visual parity |
+| API and source CI | [Last fully green push CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) + [last fully green PR CI 52346620694](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346620694) | **PASS** — 52/52 API tests, typecheck, Expo config, web export, mobile validation, isolation/health/payment/public-storefront guards, visual parity on `fcd070e0`; current candidate API jobs stop at the README documentation gate before tests |
 | Canonical staging smoke | [Staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711) | **PASS** — Postgres/schema/durable store ready, 11 products, 81 units, public reads, protected admin routes |
-| Candidate deployment identity | [current preview](https://la-posta-boutique-staging-l2p0l14jf.vercel.app) from source [fcd070e0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/fcd070e0f3ccd64fac4dec2b6206541a1996ccb4), plus [manual workflow](../actions/workflows/staging-deployment-identity.yml) | **PASS on non-canonical preview** — HTTP 200, exact deployment commit identity, Postgres/schema/durable-store ready, 11 products, 81 units, belt 9890 cents, and the intended Muse-directed light storefront markers; canonical alias promotion remains pending |
+| Candidate deployment identity | [current preview](https://la-posta-boutique-staging-9zb94nl0r.vercel.app) from runtime source [0941b42f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/0941b42f), plus [manual workflow](../actions/workflows/staging-deployment-identity.yml) | **PASS on non-canonical preview** — HTTP 200, exact deployment commit identity, Postgres/schema/durable-store ready, 11 products, 81 units, belt 9890 cents, and the approved Muse-directed light storefront markers; documentation follow-ups continue on branch head `df147623`; canonical alias promotion remains pending |
 | Live durable storage | [Canonical health](https://la-posta-boutique-staging.vercel.app/api/v1/health) | **PASS** — zero missing tables and approved seed invariants |
 | Inventory migration | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) | **PASS** — additive migration applied without reseeding |
 | Backup and restore | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) | **PASS** — source and restored schema/invariants verified |
@@ -32,4 +32,4 @@ Use [docs/launch-readiness.md](launch-readiness.md) as the only current authorit
 
 ## Historical evidence
 
-Older reports and workflow artifacts remain useful for chronology and troubleshooting. They do not override the current CI 52341361253, staging smoke 52341361323, or hosted Android run 50988698303. The old hosted Android failures remain historical. Run 50972214418 remains a prior passing hosted-emulator record; run 50988698303 is the latest passing revalidation in this snapshot. Neither substitutes for physical-device evidence.
+Older reports and workflow artifacts remain useful for chronology and troubleshooting. They do not override the authoritative fully green CI 52346613820, staging smoke 52346613711, current candidate smoke 52622396921, or hosted Android run 50988698303. Current candidate push/PR CI reaches mobile successfully but stops at the README documentation gate before API execution. The old hosted Android failures remain historical. Run 50972214418 remains a prior passing hosted-emulator record; run 50988698303 is the latest passing revalidation in this snapshot. Neither substitutes for physical-device evidence.
