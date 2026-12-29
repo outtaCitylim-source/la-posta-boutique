@@ -29,6 +29,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node scripts/sync-launch-evidence.mjs --check
       - run: node scripts/verify-launch-docs.mjs
       - run: node scripts/verify-visual-parity.mjs
       - run: npm test
@@ -70,4 +71,4 @@ jobs:
         env:
           EXPO_PUBLIC_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
           EXPO_PUBLIC_ENVIRONMENT: staging
-      - run: node scripts/sync-launch-evidence.mjs --check
+
