@@ -2,6 +2,8 @@
 
 ## Current source and staging evidence
 
+- Approved launch-doc authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [Staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711). Newer candidate runs 52631064037, 52631070509, and 52631063911 are recorded below as additional green evidence; they do not replace the approved authority without root README approval.
+
 - Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [9023b433](https://github.com/outtaCitylim-source/la-posta-boutique/commit/9023b43323f0ac2cc41aa8951f559e870d53dfd6). The runtime candidate is deployed from `0941b42f`; the branch head is now fully CI-tested.
 - Latest green source authority: [Push CI run 52631064037](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52631064037) and [PR CI run 52631070509](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52631070509) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity on `9023b433`. The older 523466 runs remain historical evidence.
 - Canonical staging API: [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The SDK 54 branch is a staging candidate; it has not been deployed to the canonical runtime.
