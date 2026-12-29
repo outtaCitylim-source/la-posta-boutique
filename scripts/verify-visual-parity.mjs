@@ -39,15 +39,16 @@ const nativeTokens = [
 ];
 
 const webTokens = [
-  ["web warm white ground", "#fffafd", /--bg:\s*#fffafd\s*;/i],
-  ["web deep pink", "#c2185b", /--pink-dark:\s*#c2185b\s*;/i],
-  ["web action pink", "#f21a63", /--hot:\s*#f21a63\s*;/i],
-  ["web blush", "#fff0f4", /--blush:\s*#fff0f4\s*;/i],
-  ["web white card", "#ffffff", /--card:\s*#ffffff\s*;/i],
-  ["web ink", "#201b1e", /--ink:\s*#201b1e\s*;/i],
-  ["web muted copy", "#8c8087", /--muted:\s*#8c8087\s*;/i],
-  ["web border", "#f1cbd7", /--line:\s*#f1cbd7\s*;/i],
-  ["web turquoise", "#16b8ad", /--teal-bright:\s*#16b8ad\s*;/i],
+  ["web light ground", "#fffcfd", /--ground:\s*#fffcfd\s*;/i],
+  ["web hot pink", "#e91e63", /--pink:\s*#e91e63\s*;/i],
+  ["web deep pink", "#c2185b", /--pink-deep:\s*#c2185b\s*;/i],
+  ["web action pink", "#ff2e7e", /--hot:\s*#ff2e7e\s*;/i],
+  ["web blush", "#fdeef2", /--blush:\s*#fdeef2\s*;/i],
+  ["web white card", "#ffffff", /--white:\s*#ffffff\s*;/i],
+  ["web ink", "#141114", /--ink:\s*#141114\s*;/i],
+  ["web muted copy", "#837780", /--muted:\s*#837780\s*;/i],
+  ["web border", "#f0ccd6", /--line:\s*#f0ccd6\s*;/i],
+  ["web turquoise", "#43e0cb", /--turquoise:\s*#43e0cb\s*;/i],
   ["web staging gold", "#9a7900", /--staging:\s*#9a7900\s*;/i],
 ];
 
@@ -87,11 +88,17 @@ for (const literal of forbiddenNativeLiterals) {
 }
 
 const webRequirements = [
-  ["web light hero gradient", webSource.includes("linear-gradient(135deg, #fffafd 0%, #fff0f4 100%)")],
+  ["web light ground", webSource.includes("--ground: #fffcfd")],
+  ["web ink hero frame", webSource.includes("background: var(--ink)") && webSource.includes("border: 2px solid var(--turquoise)")],
   ["web staging gold strip", webSource.includes("background: var(--staging)")],
-  ["web pink brand", webSource.includes("color: var(--pink-dark)")],
+  ["web pink pill navigation", webSource.includes("nav-primary") && webSource.includes("border-radius: 999px")],
   ["web white product cards", webSource.includes("background: var(--white)")],
-  ["web turquoise accent", webSource.includes("border-bottom: 3px solid var(--teal-bright)")],
+  ["web turquoise accent", webSource.includes("--turquoise: #43e0cb")],
+  ["web centered 1080px shell", webSource.includes("width: min(1080px")],
+  ["web reference fonts", webSource.includes("Pinyon Script") && webSource.includes("Great Vibes") && webSource.includes("Anton") && webSource.includes("Archivo")],
+  ["web info strip", webSource.includes('class="info-strip"')],
+  ["web app panel", webSource.includes('id="app"') && webSource.includes("The staging ecosystem")],
+  ["web lookbook section", webSource.includes("lookbook-grid")],
   ["web responsive catalog grid", webSource.includes("grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));")],
   ["web staging marker", webSource.includes("Staging storefront")],
   ["web live catalog hero art", webSource.includes('id="hero-art"') && webSource.includes('id="hero-art-image"') && webSource.includes("var featured = products.find")],
@@ -104,7 +111,7 @@ for (const [label, passed] of webRequirements) {
 
 const sharedBrandLanguage = [
   ["shared pink brand", mobileSource.includes("BOUTIQUE") && webSource.includes("Boutique")],
-  ["shared staff boundary", mobileSource.includes("Staff sign-in") && webSource.includes("Staff use the La Posta development app")],
+  ["shared staff boundary", mobileSource.includes("Staff sign-in") && webSource.includes("card payments stay disconnected")],
   ["shared staging truth", appSource.includes("Development build") && webSource.includes("No real card payments")],
 ];
 
