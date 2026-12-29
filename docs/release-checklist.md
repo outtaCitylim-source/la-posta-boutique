@@ -2,6 +2,8 @@
 
 This checklist follows [docs/launch-readiness.md](launch-readiness.md), which is the authoritative current status and test count. It records gates; it does not authorize production writes, live cards, or store submission.
 
+The approved authority links remain [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [Staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711). Newer 526310 candidate runs are recorded below as additional green evidence; the root README was not edited.
+
 ## Current candidate — December 29, 2026
 
 - Branch: `codex/expo-sdk54-api36-staging-v2`; current branch head [df147623](https://github.com/outtaCitylim-source/la-posta-boutique/commit/df14762332614114b205770fbe58a51db74e5bcb), with runtime candidate [0941b42f](https://github.com/outtaCitylim-source/la-posta-boutique/commit/0941b42f) deployed on the READY non-canonical [preview](https://la-posta-boutique-staging-9zb94nl0r.vercel.app). Later commits are documentation follow-ups; the branch is not merged or promoted to the canonical alias.
