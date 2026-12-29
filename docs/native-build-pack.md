@@ -4,13 +4,13 @@
 
 - Snapshot date: 2026-12-29
 - Staging branch: `codex/expo-sdk54-api36-staging-v2`
-- Current branch head: [3f4eb1c2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/3f4eb1c2797552bb7e2b668b1f34d4c94572748d)
-- Runtime source covered by the latest full validation: [d59fe957](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d59fe957b2690249da0c6d0c56f4346fc44ef36c)
-- Latest push CI: [run 52634145681](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52634145681)
-- Preceding PR CI: [run 52633534632](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52633534632)
-- Latest staging smoke: [run 52634145608](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52634145608)
+- Current branch head: [52f42b95](https://github.com/outtaCitylim-source/la-posta-boutique/commit/52f42b95b60298150494f2d13faf2e07150b8dd8)
+- Runtime source covered by the latest full validation: [52f42b95](https://github.com/outtaCitylim-source/la-posta-boutique/commit/52f42b95b60298150494f2d13faf2e07150b8dd8)
+- Latest push CI: [run 52639662979](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52639662979)
+- Preceding PR CI: [run 52639669793](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52639669793)
+- Latest staging smoke: [run 52639663634](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52639663634)
 - Automated result: **52/52 API tests passed**
-- Current branch preview: [https://la-posta-boutique-staging-ov5ec2fxy.vercel.app](https://la-posta-boutique-staging-ov5ec2fxy.vercel.app) · [dpl_CnRydQam8ov1wy1FsJ4deAu7bkNg](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/CnRydQam8ov1wy1FsJ4deAu7bkNg)
+- Current branch preview: [https://la-posta-boutique-staging-j4yd1fg3i.vercel.app](https://la-posta-boutique-staging-j4yd1fg3i.vercel.app) · [dpl_9pPEJHmZZtBYGojzkpeZna9j7Ris](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/9pPEJHmZZtBYGojzkpeZna9j7Ris)
 - Protected launch-doc authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711).
 - Scope: staging only; no production writes, real payment data, or store submission.
 
