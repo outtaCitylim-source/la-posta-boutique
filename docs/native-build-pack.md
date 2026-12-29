@@ -1,18 +1,18 @@
 # La Posta Native Build Pack
 
-**Current snapshot:** December 28, 2026  
+**Current snapshot:** December 29, 2026  
 **Scope:** canonical staging only; no store submission.
 
 ## Canonical targets
 
-- Candidate branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`1dc7b9bf`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1dc7b9bf3f9572851b3af852a9fe44d3353eaa10). The branch is reconciled with current `main` in draft PR [#33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33).
+- Candidate branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`0941b42f`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/0941b42fbb5629d676a6e9dc863cc34c26810b09). The branch is reconciled with current `main` in draft PR [#33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33).
 - API: `https://la-posta-boutique-staging.vercel.app`.
 - Expo project: `drich710/la-posta-boutique`.
 - Package/bundle placeholder: `com.laposta.boutique`.
 - Current SDK54 local Android build: [run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553), [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326), SHA-256 `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`.
 - The canonical staging runtime remains deployed from `main` until this candidate is reviewed and deliberately deployed; the smoke links below are runtime evidence, not proof that this candidate is live.
-- [Push CI run 52341361253](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52341361253) and [PR CI run 52341377191](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52341377191) are the current source authority at **52/52 API tests**.
-- [staging smoke run 52341361323](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52341361323) is the current staging authority.
+- [Push CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [PR CI run 52346620694](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346620694) are the current source authority at **52/52 API tests**.
+- [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711) is the current staging authority.
 - Migration: [run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764).
 - Backup/restore: [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861), [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926).
 
