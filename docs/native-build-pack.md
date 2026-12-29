@@ -1,11 +1,11 @@
 # La Posta Native Build Pack
 
-**Current snapshot:** December 29, 2026  
+**Current snapshot:** December 28, 2026  
 **Scope:** canonical staging only; no store submission.
 
 ## Canonical targets
 
-- Candidate branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`0941b42f`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/0941b42fbb5629d676a6e9dc863cc34c26810b09). The branch is reconciled with current `main` in draft PR [#33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33).
+- Candidate branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`1dc7b9bf`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1dc7b9bf3f9572851b3af852a9fe44d3353eaa10). The branch is reconciled with current `main` in draft PR [#33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33).
 - API: `https://la-posta-boutique-staging.vercel.app`.
 - Expo project: `drich710/la-posta-boutique`.
 - Package/bundle placeholder: `com.laposta.boutique`.
@@ -57,7 +57,7 @@ Native packaging is not pilot readiness. Physical devices, guarded writes/photos
 
 ## Historical native cloud result — December 24, 2026
 
-The source/config gate remains green at [CI run 52341361253](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52341361253) and staging remains green at [staging smoke run 52341361323](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52341361323). The latest iOS simulator diagnostic is [EAS run 51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093), [artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490): Expo accepted the project and explicit `macos-sonoma-14.6-xcode-16.1`, but its `INSTALL_PODS` phase failed with `spawn pod ENOENT`. The failure occurs before Xcode compilation and is not evidence of an app-source failure. Cloud EAS is now manual-dispatch only to prevent repeated quota/build consumption.
+The source/config gate remains green at [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and staging remains green at [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711). The latest iOS simulator diagnostic is [EAS run 51232333093](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51232333093), [artifact 17621062490](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17621062490): Expo accepted the project and explicit `macos-sonoma-14.6-xcode-16.1`, but its `INSTALL_PODS` phase failed with `spawn pod ENOENT`. The failure occurs before Xcode compilation and is not evidence of an app-source failure. Cloud EAS is now manual-dispatch only to prevent repeated quota/build consumption.
 
 The next valid iOS evidence is a local Mac build after Apple Developer access, Xcode, and CocoaPods are available, or one deliberate EAS retry after Expo confirms the builder fix. Do not call the iOS gate passed until a simulator or physical device actually installs and runs the staging build.
 

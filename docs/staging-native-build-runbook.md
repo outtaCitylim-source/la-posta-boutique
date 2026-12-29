@@ -1,8 +1,8 @@
 # La Posta native build and device runbook
 
-**Current snapshot:** December 29, 2026  
+**Current snapshot:** December 28, 2026  
 **Scope:** staging only; no production writes and no store submission.
-**Candidate:** [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`0941b42f`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/0941b42fbb5629d676a6e9dc863cc34c26810b09), reconciled with current `main` in draft PR [#33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33).
+**Candidate:** [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2), source baseline [`1dc7b9bf`](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1dc7b9bf3f9572851b3af852a9fe44d3353eaa10), reconciled with current `main` in draft PR [#33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33).
 **Runtime note:** the canonical staging alias remains deployed from `main` until the candidate is reviewed and deliberately deployed.
 
 - [Push CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [PR CI run 52346620694](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346620694) — **52/52 API tests passed** and mobile/source guards are green.
