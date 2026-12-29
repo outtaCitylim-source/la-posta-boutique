@@ -19,19 +19,21 @@ Both surfaces must share brand language, catalog truth, reservation semantics, s
 
 The native source is apps/mobile/src/theme.ts. The web source is the CSS in public/index.html. These values are the screenshot-led baseline:
 
-| Concept | Native token | Web token | Value |
-| --- | --- | --- | --- |
-| Primary brand | hotPinkDark | --pink-dark | #c2185b |
-| Action pink | hot | --hot | #f21a63 |
-| Blush surface | blush | --blush / --panel | #fff0f4 |
-| Warm page background | background | --bg | #fffafd |
-| Card surface | card | --card / --white | #ffffff |
-| Border | border | --line | #f1cbd7 |
-| Primary text | ink | --ink | #201b1e |
-| Secondary text | inkSoft / muted | --ink-soft / --muted | #7f737a / #8c8087 |
-| Turquoise placeholder | tealBright / placeholderTeal | --teal-bright | #16b8ad |
-| Staging strip | staging / warning | --staging | #9a7900 |
-| Error | danger | --danger | #c63a4c |
+| Concept | Native token/value | Web token/value |
+| --- | --- | --- |
+| Primary brand | `hotPinkDark` · #c2185b | `--pink-deep` · #c2185b |
+| Brand/action pink | `hotPink` · #e91e63; `hot` · #f21a63 | `--pink` · #e91e63; `--hot` · #ff2e7e |
+| Blush surface | `blush` · #fff0f4 | `--blush` · #fdeef2 |
+| Warm page background | `background` · #fffafd | `--ground` · #fffcfd |
+| Card surface | `card` · #ffffff | `--white` · #ffffff |
+| Border | `border` · #f1cbd7 | `--line` · #f0ccd6 |
+| Primary text | `ink` · #201b1e | `--ink` · #141114 |
+| Secondary text | `inkSoft` · #7f737a; `muted` · #8c8087 | `--ink-soft` · #5b5258; `--muted` · #837780 |
+| Turquoise placeholder | `tealBright` / `placeholderTeal` · #16b8ad | `--turquoise` · #43e0cb |
+| Staging strip | `staging` / `warning` · #9a7900 | `--staging` · #9a7900 |
+| Error | `danger` · #c63a4c | `--danger` · #b9364b |
+
+The two surfaces intentionally have slightly different source values: native follows the supplied owner iPhone screenshot, while the web storefront follows the approved Muse-directed Phase 0 tokens. Do not silently unify the palettes without a recorded native and browser visual review.
 
 Do not add one-off screen colors. Update the token file and this specification together when the brand palette changes.
 
@@ -50,9 +52,10 @@ Do not add one-off screen colors. Update the token file and this specification t
 
 ## Web visual rules
 
-- Use the warm-white to blush hero gradient: linear-gradient(135deg, #fffafd 0%, #fff0f4 100%).
-- Use the gold staging strip and the same magenta brand family as the native app.
-- Keep product cards white with light-pink borders or soft shadows, and keep the turquoise lower accent available where the storefront design calls for it.
+- Use the warm-white web ground `#fffcfd` with blush surfaces `#fdeef2`.
+- Use the gold staging strip and the web magenta family `#e91e63`, `#c2185b`, and `#ff2e7e`.
+- Keep the hero as the approved black ink frame with a turquoise `#43e0cb` border; this is the Muse-directed focal treatment in the current web implementation.
+- Keep product cards white with light-pink borders or soft shadows, and keep the turquoise accent available where the storefront design calls for it.
 - Use the same no-photo truth: turquoise dress placeholder art and “no photo yet,” with no stock or fabricated product photography.
 - Keep responsive behavior useful on Mac desktop, tablet, and phone widths.
 - Customer-facing web routes may show catalog and reservation information, but protected staff actions must remain behind the API permission boundary.
@@ -83,7 +86,7 @@ This guard is not proof of pixel-perfect Muse reproduction and is not a substitu
 - [x] Web storefront follows the same light palette and no-photo truth.
 - [x] Shared brand language and staging truth are documented on both surfaces.
 - [x] Visual parity script checks both platform contracts without requiring identical composition.
-- [x] Current candidate branch passes CI; [PR CI run 52344179638](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52344179638) passed the visual-parity and source gates.
+- [x] Current candidate branch passes CI; [PR CI run 52346620694](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346620694) passed the visual-parity and source gates.
 - [ ] Mac/browser screenshot reviewed against the supplied reference.
 - [ ] Physical iPhone or iPad screenshot and workflow evidence recorded.
 - [ ] Physical Android screenshot and workflow evidence recorded.
