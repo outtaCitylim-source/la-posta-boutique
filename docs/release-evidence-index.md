@@ -6,6 +6,8 @@
 
 Use [docs/launch-readiness.md](launch-readiness.md) as the only current authority for launch status and automated test count. This index intentionally separates current evidence from historical artifacts.
 
+The approved authority links used by the launch-doc verifier remain [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [Staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711). Newer candidate runs 52631064037, 52631070509, and 52631063911 are additional green evidence pending root README approval.
+
 ## Current evidence
 
 | Area | Evidence | Status |
