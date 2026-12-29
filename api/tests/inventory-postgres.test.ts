@@ -5,12 +5,15 @@ import { readFileSync } from "node:fs";
 import { randomInt } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import pg from "pg";
-import { PostgresStore } from "../_lib/db.ts";
-import { handleRequest } from "../_lib/router.ts";
 import type { StaffPlace } from "../_lib/store.ts";
 
 test("inventory migration and concurrent receiving on PostgreSQL", { skip: !process.env.TEST_DATABASE_URL }, async () => {
+  // Keep the optional integration dependency behind the skip guard. A clean checkout
+  // without root node_modules should report this test as skipped, not failed
+  // while loading pg/PostgresStore before the guard can run.
+  const { default: pg } = await import("pg");
+  const { PostgresStore } = await import("../_lib/db.ts");
+  const { handleRequest } = await import("../_lib/router.ts");
   const pool = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL });
   const migrate = () => promisify(execFile)(process.execPath, ["scripts/migrate.mjs"], {
     env: { ...process.env, DATABASE_URL: process.env.TEST_DATABASE_URL },
