@@ -2,6 +2,20 @@ name: La Posta iOS EAS internal development build (staging)
 
 'on':
   workflow_dispatch:
+  # Run the staging development build on the release branch so the current
+  # Expo/mobile source can be verified without a store submission.
+  push:
+    branches:
+      - codex/expo-sdk54-api36-staging-v2
+    paths:
+      - .github/workflows/eas-ios-device.yml
+      - apps/mobile/src/**
+      - apps/mobile/app.json
+      - apps/mobile/app.config.js
+      - apps/mobile/eas.json
+      - apps/mobile/package.json
+      - apps/mobile/package-lock.json
+      - scripts/assert-staging-env.mjs
 permissions:
   contents: read
 
@@ -21,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: codex/expo-sdk54-api36-staging-v2
+          ref: ${{ github.sha }}
 
       - uses: actions/setup-node@v5
         with:
