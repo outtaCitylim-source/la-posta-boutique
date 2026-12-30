@@ -7,7 +7,7 @@
 - Repository: https://github.com/outtaCitylim-source/la-posta-boutique
 - Pull request: https://github.com/outtaCitylim-source/la-posta-boutique/pull/33
 - Branch: `codex/expo-sdk54-api36-staging-v2`
-- Current branch head: [c04737a1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c04737a1e6a014098f27f7324bafd28593723522)
+- Current app-code source: [c04737a1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c04737a1e6a014098f27f7324bafd28593723522). The branch may have later documentation-only commits; use PR #33 for the current branch head.
 - Validated runtime source: [aa6e5ab1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aa6e5ab1fb4f55148543db1f1246f7a6ba99b485)
 - PR #33 is draft, open, and unmerged. Do not merge without Dillon's explicit approval.
 
@@ -22,9 +22,9 @@
 
 ## Verified current state
 
-- Latest push CI: [52651914735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52651914735) — green.
-- Latest PR CI: [52651920221](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52651920221) — green.
-- Latest staging smoke: [52651914559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52651914559) — green.
+- Latest push CI: [52673783820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673783820) — green.
+- Latest PR CI: [52673788664](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673788664) — green.
+- Latest staging smoke: [52673783828](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673783828) — green.
 - Automated API result: **52/52 tests passed**.
 - CI also passed typecheck, Expo/mobile validation, launch-doc verification, visual parity, staging isolation, health/deployment guards, payment guards, and public-storefront guards.
 - Stable staging API: https://la-posta-boutique-staging.vercel.app
@@ -57,7 +57,7 @@ The manual iOS device workflow now pins the same public canonical staging URL di
 
 The backup/restore evidence workflow now follows the selected workflow ref instead of silently hard-coding `main`; it remains manual-only, staging-guarded, and refuses production-looking database URLs.
 
-1. Verify PR #33 still points to branch head `c04737a1e6a014098f27f7324bafd28593723522`.
+1. Verify PR #33 is still draft, open, and unmerged; use its displayed head SHA as the current documentation branch head. The validated app-code source remains `c04737a1e6a014098f27f7324bafd28593723522`.
 2. Verify the three current runs above remain green and verify stable staging health.
 3. Install the Android APK on a physical Android phone and record sanitized evidence for staging marker, login, catalog, receiving, duplicate tap, camera/photo upload, photo reload/remove, offline/reconnect, cash/check sale, receipt, refund, void, and closeout.
 4. Prepare the Mac for iOS:
