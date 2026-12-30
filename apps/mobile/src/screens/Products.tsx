@@ -88,14 +88,15 @@ export default function Products() {
     setAddBusy(true);
     setAddError('');
     try {
-      const product = await api.saveProduct({
+      const productInput: Partial<Product> & { id?: number | null } = {
         id: null,
         name,
         category,
         sizes,
         description: newDescription.trim() || null,
-        priceCents,
-      });
+      };
+      if (priceText !== '') productInput.priceCents = priceCents as number;
+      const product = await api.saveProduct(productInput);
       if (initialStock > 0) {
         await api.receiveInventory({
           apiBaseUrl: API_BASE_URL,
