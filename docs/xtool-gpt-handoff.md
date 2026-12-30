@@ -7,12 +7,13 @@
 - Snapshot date: 2026-12-30
 - Staging branch: `codex/expo-sdk54-api36-staging-v2`
 - Validated candidate source: [1ea82f4b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1ea82f4b1f53067ae9b3ef3497fbe834d92e6771)
-- Current branch deployment: [dpl_G3mHEgvyfQ999ZVid3WxPq6KXLQU](https://vercel.com/outtacitylim-source/la-posta-boutique-staging/dpl_G3mHEgvyfQ999ZVid3WxPq6KXLQU)
-- Canonical staging alias: [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)
-- Latest branch CI: [run 52730318616](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52730318616)
+- Runtime source covered by the latest full validation: [1ea82f4b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1ea82f4b1f53067ae9b3ef3497fbe834d92e6771)
+- Latest push CI: [run 52730318616](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52730318616)
+- Preceding PR CI: [run 52682953216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52682953216)
 - Latest staging smoke: [run 52730318799](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52730318799)
 - Automated result: **52/52 API tests passed**
-- Live health verification: HTTP 200; Postgres configured; store, schema, and durable store ready; zero missing tables; 11 products; 81 units; Turquoise Belt 9890 cents.
+- Candidate preview: [https://la-posta-boutique-staging-bb567tyno.vercel.app](https://la-posta-boutique-staging-bb567tyno.vercel.app) · [dpl_G3mHEgvyfQ999ZVid3WxPq6KXLQU](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/G3mHEgvyfQ999ZVid3WxPq6KXLQU)
+- Protected launch-doc authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711).
 - Scope: staging only; no production writes, real payment data, or store submission.
 
 <!-- LA_POSTA_CURRENT_EVIDENCE_END -->
