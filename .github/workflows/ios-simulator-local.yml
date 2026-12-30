@@ -12,7 +12,7 @@ name: La Posta iOS simulator build (staging, no signing)
       - apps/mobile/app.config.js
       - apps/mobile/package.json
       - apps/mobile/package-lock.json
-      - scripts/assert-staging-env.mjs
+      - apps/mobile/scripts/assert-staging-env.mjs
 
 permissions:
   contents: read
@@ -69,7 +69,7 @@ jobs:
       - name: Validate mobile source
         run: |
           set -euo pipefail
-          node ../../scripts/assert-staging-env.mjs
+          node scripts/assert-staging-env.mjs
           npm run validate
 
       - name: Generate iOS native project from Expo config
