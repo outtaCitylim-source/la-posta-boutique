@@ -35,6 +35,9 @@
     "typescript": "~5.3.3"
   },
   "overrides": {
-    "tar": "8.0.2"
+    "tar": "8.0.2",
+    "@expo/cli": {
+      "tar": "^6.2.1"
+    }
   }
 }
