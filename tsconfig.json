@@ -9,5 +9,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["api/**/*.ts", "scripts/*.mjs"]
+  "include": ["api/**/*.ts", "server/src/**/*.ts", "server/tests/**/*.test.ts", "scripts/*.mjs"]
 }

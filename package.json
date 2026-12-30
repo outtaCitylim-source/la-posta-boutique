@@ -18,7 +18,7 @@
     "dev": "node scripts/dev.mjs",
     "migrate": "node scripts/migrate.mjs",
     "migrate:inventory": "node scripts/migrate-inventory-receiving.mjs",
-    "test": "node --test api/tests/*.test.ts",
+    "test": "node --test api/tests/*.test.ts server/tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "verify:staging:receiving": "node scripts/verify-staging-receiving.mjs"
   },
