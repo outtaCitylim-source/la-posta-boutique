@@ -87,6 +87,7 @@ jobs:
         run: |
           set -euo pipefail
           psql "$RESTORE_DATABASE_URL" -v ON_ERROR_STOP=1 -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'neon_superuser'" | grep -q 1 || psql "$RESTORE_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE neon_superuser;"
+          
       - name: Dump staging database without retaining the dump
         run: |
           set -euo pipefail
