@@ -71,3 +71,15 @@
 ## Definition of done
 
 Do not call the project complete until current backup/restore, authenticated receiving/photo evidence, physical Android evidence, physical iPhone/iPad evidence, staff login, catalog, receiving, duplicate-tap retry, offline/reconnect, cash/check sale, receipt, refund, void, closeout, and Dana's unaided pilot approval are all evidenced. No production deployment or store submission is part of this work.
+
+
+## Dec 30 staging API handoff reconciliation
+
+The pasted Dec 30 handoff named three failures, but the current branch and run evidence distinguish them:
+
+- The current branch contains `scripts/verify-staging-writes.mjs` and `scripts/verify-staging-photo.mjs`; it does not contain the older `verify-staging-write.mjs` or `verify-photo-evidence.mjs` names.
+- Current router inspection finds no `draft` endpoint. The current P0 workflow does not implement AI intake/draft creation; that remains post-P0. Run [52708984074](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52708984074) did not execute a draft verifier.
+- The sanitized run logs show the write verifier stopped on a transient TLS connection failure during login, while the photo verifier reached the photo contract and failed because the Postgres write response did not include the persisted `imageKey`.
+- Fixed on the staging branch: Postgres `setProductPhoto()` now returns the photo-aware `getProduct()` result after persisting media. The disposable Postgres integration test now covers set, catalog reload, and delete.
+- The claim `500` from run [52706524454](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52706524454) remains an open live-deployment verification item. Fresh disposable-Postgres integration coverage already passes the claim route, but the corrected branch has not yet been deployed to the canonical alias.
+- A staging deployment attempt was not allowed by the Vercel Hobby daily deployment quota. No production deployment, payment connection, or store submission was attempted. Retry the staging deployment after the quota window resets, then rerun the guarded receiving/photo workflow with the private secrets and explicit `YES` confirmation.
