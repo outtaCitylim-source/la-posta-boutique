@@ -5,7 +5,7 @@
 This file is the single source of truth for the current launch decision and automated test count. Other README, checklist, runbook, and evidence files must link here rather than inventing a competing status.
 
 **Environment:** canonical staging only  
-**Active branch:** \`main\`  
+**Active branch:** `main`  
 **Code/config/documentation baseline:** [711295c0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/711295c0ea292180ffa73948687a588a7fa3d812)  
 **Latest CI-tested source:** [6d13c0e2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6d13c0e2bc7c487082f7ea8dec8edad0d4ad1131)  
 **Latest CI-tested mobile/workflow source:** [6d13c0e2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/6d13c0e2bc7c487082f7ea8dec8edad0d4ad1131)  
@@ -46,19 +46,19 @@ The same run passed typecheck, Expo config, web export, mobile validation, route
 
 ## Verified staging state
 
-- Health reports \`configuredStoreMode=postgres\`, \`schemaReady=true\`, \`durableStoreReady=true\`, \`missingTableCount=0\`, 11 products, 81 units, and the belt price 9890 cents.
+- Health reports `configuredStoreMode=postgres`, `schemaReady=true`, `durableStoreReady=true`, `missingTableCount=0`, 11 products, 81 units, and the belt price 9890 cents.
 - The approved seed remains 11 products and 81 units. Only the Turquoise Belt is priced at $98.90; ten prices remain intentionally blank.
-- Cash/check P0 behavior is implemented. Stripe, Square, and Clover remain \`not_connected\`; no live card tender may be presented as a succeeded processor payment.
+- Cash/check P0 behavior is implemented. Stripe, Square, and Clover remain `not_connected`; no live card tender may be presented as a succeeded processor payment.
 - Inventory migration and backup/restore evidence remain valid. Re-run backup/restore after any later schema or seed change before pilot approval.
 - The [responsive storefront visual evidence run 51225071007](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51225071007) passed Chromium desktop/tablet/phone capture; its [sanitized artifact 17617677161](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17617677161) is retained. The Muse reference remains a visual direction; it is not device evidence. Mac Safari, iPhone, iPad, and Android visual review still require recorded tests.
-- Android package identity is \`com.laposta.boutique\`. The current APK is staging-only and signed for internal testing, not store release.
+- Android package identity is `com.laposta.boutique`. The current APK is staging-only and signed for internal testing, not store release.
 
 ## Release blockers in exact order
 
 1. **Android hosted evidence is closed.** [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) and [retry job 157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) passed, and [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) is retained. The next gate is physical Android installation and business-flow evidence; do not treat hosted-emulator evidence as physical-device proof.
 
 2. **Physical devices.** Install the current APK on a real Android device. After Apple Developer access is active, register the iPhone and iPad, create an iOS development build, install it, and complete the iPhone/iPad checklist. Test the Mac browser against staging.
-3. **Guarded synthetic staging evidence.** Run the [staging write evidence workflow](../actions/workflows/staging-write-evidence.yml) and [photo evidence workflow](../actions/workflows/staging-photo-evidence.yml) only with synthetic credentials and explicit \`YES\`. Verify cash/check sale, receipt, duplicate tap, receiving, refund, void, closeout, reservation oversell protection, photo persist/reload/remove, and final 11/81 invariants.
+3. **Guarded synthetic staging evidence.** Run the [staging write evidence workflow](../actions/workflows/staging-write-evidence.yml) and [photo evidence workflow](../actions/workflows/staging-photo-evidence.yml) only with synthetic credentials and explicit `YES`. Verify cash/check sale, receipt, duplicate tap, receiving, refund, void, closeout, reservation oversell protection, photo persist/reload/remove, and final 11/81 invariants.
 4. **Dana-owned business inputs.** Dana supplies and approves the ten missing prices, real photos, policies, launch answers, privacy/support URLs, hours, staff/PIN setup, and pilot scope. Engineering must not fabricate these values.
 5. **Payment approval.** P0 is cash/check-first. A public card-payment launch needs Dana/provider approval, test-mode credentials in the secret manager, a complete Stripe test matrix, and truthful connected/succeeded wording. Do not use real card data.
 6. **Release metadata and approval.** Confirm the final icon, splash, bundle/package identity, privacy/support metadata, Apple signing, Google Play/Apple account readiness, and written release approval. Submission remains outside this workstream.

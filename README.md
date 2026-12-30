@@ -9,17 +9,17 @@ The authoritative status and automated test count are in [docs/launch-readiness.
 - Latest Android hosted revalidation: [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry after a transient guest-DNS failure. [Evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the APK-installed UI hierarchy and screenshot with the exact `STAGING · Development build · API connected` marker; [APK artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained.
 - **Decision: NO-GO** for public release and Dana's internal pilot until device, guarded-write/photo, Dana, payment-approval, and release gates pass.
 
-P0 includes the shared catalog, customer/staff registration, product management, inventory movement ledger, cash/check register, payment-ready truthful states, receipts, refunds, voids, closeout, consent, roles, and audit behavior. Stripe, Square, and Clover remain intentionally \`not_connected\` in P0.
+P0 includes the shared catalog, customer/staff registration, product management, inventory movement ledger, cash/check register, payment-ready truthful states, receipts, refunds, voids, closeout, consent, roles, and audit behavior. Stripe, Square, and Clover remain intentionally `not_connected` in P0.
 
 Approved data only. The seed remains 11 products and 81 units; only the Turquoise Belt is priced at $98.90. Ten prices, real photos, policies, launch answers, and other business inputs are Dana-owned and must not be invented.
 
 ## Layout
 
-- \`db/\`: canonical Postgres schema and approved seed
-- \`server/src/\`: money, tax, ledger, permission, and API logic
-- \`apps/mobile/\`: Expo React Native + TypeScript client
-- \`api/\`: Vercel serverless API
-- \`docs/\`: contract, visual parity, native build, device, pilot, and release evidence
+- `db/`: canonical Postgres schema and approved seed
+- `server/src/`: money, tax, ledger, permission, and API logic
+- `apps/mobile/`: Expo React Native + TypeScript client
+- `api/`: Vercel serverless API
+- `docs/`: contract, visual parity, native build, device, pilot, and release evidence
 
 Dana's primary business surface is Apple-first: iPhone, iPad, and Mac usability receive the deepest physical review. Android uses the same API, catalog, register, permissions, inventory, and offline cash/check behavior.
 
@@ -27,14 +27,18 @@ Dana's primary business surface is Apple-first: iPhone, iPad, and Mac usability 
 
 From the repository root:
 
-    npm install
-    npm test
-    npm run typecheck
+```bash
+npm install
+npm test
+npm run typecheck
+```
 
-From \`apps/mobile/\`:
+From `apps/mobile/`:
 
-    npm ci --ignore-scripts --no-audit --no-fund
-    npm run validate
+```bash
+npm ci --ignore-scripts --no-audit --no-fund
+npm run validate
+```
 
 The current authoritative count is 52/52 in [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580). These are source/config/export checks, not physical-device proof.
 

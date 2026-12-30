@@ -28,7 +28,7 @@ This runs TypeScript typecheck, Expo config validation, and web export. A passin
     npm run build:ios:device
     npm run build:ios:simulator
 
-Use \`development\` for a physical iPhone/iPad and \`development-simulator\` only for Simulator. Do not put Expo tokens, Apple credentials, certificates, private keys, or UDIDs in chat/source.
+Use `development` for a physical iPhone/iPad and `development-simulator` only for Simulator. Do not put Expo tokens, Apple credentials, certificates, private keys, or UDIDs in chat/source.
 
 For Android, use the local Gradle workflow and the current APK artifact while EAS Android quota is unavailable. Hosted-emulator evidence is not physical-device proof.
 
@@ -42,16 +42,16 @@ Read [docs/ios-development-handoff.md](../../docs/ios-development-handoff.md) be
 
 1. Activate Apple Developer membership.
 2. Connect each iPhone/iPad to the Mac, trust the Mac, and enable Developer Mode.
-3. Run \`npx eas-cli@latest device:create\` and \`device:list\`.
-4. Run \`npx eas-cli@latest credentials -p ios\` interactively.
-5. Run \`npx eas-cli@latest build --platform ios --profile development --wait\`, or use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml).
+3. Run `npx eas-cli@latest device:create` and `device:list`.
+4. Run `npx eas-cli@latest credentials -p ios` interactively.
+5. Run `npx eas-cli@latest build --platform ios --profile development --wait`, or use the [dedicated iOS workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml).
 6. Install the internal IPA and complete [docs/device-test-checklist.md](../../docs/device-test-checklist.md).
 
 The workflow is staging-only and never submits to Apple or Google.
 
 ## App behavior contract
 
-The client must show a visible staging/development label. \`API connected\` is accepted only when the canonical staging health/catalog request succeeds. \`Seed preview\` is a labelled offline fallback, not live evidence. Register and Products use the authenticated full catalog; public Shop uses public catalog data. Cash/check offline retries preserve the same client reference and sync idempotently. Card/processor tenders never become a false successful payment.
+The client must show a visible staging/development label. `API connected` is accepted only when the canonical staging health/catalog request succeeds. `Seed preview` is a labelled offline fallback, not live evidence. Register and Products use the authenticated full catalog; public Shop uses public catalog data. Cash/check offline retries preserve the same client reference and sync idempotently. Card/processor tenders never become a false successful payment.
 
 ## Evidence
 

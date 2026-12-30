@@ -2,3 +2,4 @@ node_modules/
 .expo/
 /apps/mobile/ios/
 /apps/mobile/.env.local
+.idea/
