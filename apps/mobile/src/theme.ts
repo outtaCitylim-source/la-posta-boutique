@@ -8,34 +8,36 @@ import { StyleSheet } from 'react-native';
 export const colors = {
   hotPink: '#e91e63',
   hotPinkDark: '#c2185b',
-  hot: '#f21a63',
+  hot: '#ff2e7e',
   heroRose: '#c2185b',
-  heroCopy: '#4e4449',
-  heroSoft: '#7f737a',
-  heroGlass: '#fff0f4',
-  blush: '#fff0f4',
-  background: '#fffafd',
-  ink: '#201b1e',
-  inkSoft: '#7f737a',
-  muted: '#8c8087',
+  heroCopy: '#4c444a',
+  heroSoft: '#4c444a',
+  heroGlass: '#fdeef2',
+  blushDeep: '#fbdce5',
+  tealSoft: '#e3f6f2',
+  blush: '#fdeef2',
+  background: '#fffcfd',
+  ink: '#141114',
+  inkSoft: '#4c444a',
+  muted: '#4c444a',
   teal: '#0b7c6e',
   tealDark: '#095c51',
-  tealBright: '#16b8ad',
+  tealBright: '#43e0cb',
   white: '#ffffff',
   card: '#ffffff',
-  border: '#f1cbd7',
+  border: '#f0ccd6',
   danger: '#c63a4c',
   success: '#0b7c6e',
   warning: '#9a7900',
   staging: '#9a7900',
-  chipBg: '#fff0f4',
+  chipBg: '#fdeef2',
   overlay: 'rgba(32,27,30,0.45)',
-  dark: '#fffafd',
-  darkPanel: '#fff0f4',
+  dark: '#fffcfd',
+  darkPanel: '#fdeef2',
   darkCard: '#ffffff',
-  greyText: '#8c8087',
+  greyText: '#4c444a',
   pinkSoft: '#d9477e',
-  placeholderTeal: '#16b8ad',
+  placeholderTeal: '#43e0cb',
 } as const;
 
 export const radius = {
@@ -57,17 +59,17 @@ export const layout = {
   businessRailWidth: 220,
 } as const;
 
-// The supplied reference uses a clean sans-serif wordmark. Keep a separate
-// script alias for legacy staff/product surfaces without forcing a script logo.
 export const fonts = {
-  script: 'System',
-  body: 'System',
-  bodyBold: 'System',
+  wordmark: 'PinyonScript',
+  script: 'GreatVibes',
+  display: 'Anton',
+  body: 'Archivo',
+  bodyBold: 'ArchivoBold',
 } as const;
 
 export const type = {
   wordmark: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.wordmark,
     fontSize: 44,
     fontWeight: '400' as const,
     color: colors.hotPinkDark,
@@ -79,15 +81,15 @@ export const type = {
     lineHeight: 46,
     color: colors.hotPinkDark,
   },
-  h1: { fontSize: 26, fontWeight: '700' as const, color: colors.ink },
-  h2: { fontSize: 20, fontWeight: '700' as const, color: colors.ink },
-  h3: { fontSize: 17, fontWeight: '700' as const, color: colors.ink },
-  body: { fontSize: 16, color: colors.ink },
-  bodySoft: { fontSize: 16, color: colors.greyText },
-  small: { fontSize: 14, color: colors.greyText },
-  caption: { fontSize: 13, color: colors.greyText },
-  price: { fontSize: 17, fontWeight: '700' as const, color: colors.hotPinkDark },
-  priceMissing: { fontSize: 15, fontWeight: '700' as const, color: colors.hotPink },
+  h1: { fontFamily: fonts.display, fontSize: 26, color: colors.ink },
+  h2: { fontFamily: fonts.display, fontSize: 20, color: colors.ink },
+  h3: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.ink },
+  body: { fontFamily: fonts.body, fontSize: 16, color: colors.ink },
+  bodySoft: { fontFamily: fonts.body, fontSize: 16, color: colors.greyText },
+  small: { fontFamily: fonts.body, fontSize: 14, color: colors.greyText },
+  caption: { fontFamily: fonts.body, fontSize: 13, color: colors.greyText },
+  price: { fontFamily: fonts.bodyBold, fontSize: 17, color: colors.hotPinkDark },
+  priceMissing: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.hotPink },
 } as const;
 
 /** Money: integer cents in, "$98.90" out. */
@@ -155,7 +157,7 @@ export const s = StyleSheet.create({
   primaryButtonText: {
     color: colors.white,
     fontSize: 17,
-    fontWeight: '700',
+    fontFamily: fonts.bodyBold,
   },
   secondaryButton: {
     backgroundColor: colors.white,
@@ -170,7 +172,7 @@ export const s = StyleSheet.create({
   secondaryButtonText: {
     color: colors.hotPinkDark,
     fontSize: 17,
-    fontWeight: '700',
+    fontFamily: fonts.bodyBold,
   },
   dangerButton: {
     backgroundColor: colors.danger,
@@ -183,7 +185,7 @@ export const s = StyleSheet.create({
   dangerButtonText: {
     color: colors.white,
     fontSize: 17,
-    fontWeight: '700',
+    fontFamily: fonts.bodyBold,
   },
   disabledButton: {
     opacity: 0.45,
@@ -214,7 +216,7 @@ export const s = StyleSheet.create({
   },
   pillText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: fonts.bodyBold,
     color: colors.hotPinkDark,
   },
   pillTextActive: {
@@ -223,7 +225,7 @@ export const s = StyleSheet.create({
   badgeLow: {
     color: colors.hotPinkDark,
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: fonts.bodyBold,
   },
   divider: {
     height: 1,
@@ -256,7 +258,7 @@ export const s = StyleSheet.create({
   },
   tabLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: fonts.bodyBold,
     color: colors.muted,
     marginTop: 2,
   },

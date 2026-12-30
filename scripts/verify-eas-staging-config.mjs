@@ -119,7 +119,7 @@ requireThat(!workflow.includes("eas submit"), "EAS development workflow must not
 requireThat(iosWorkflow.includes("workflow_dispatch:"), "iOS device workflow must remain manually dispatchable");
 requireThat(iosWorkflow.includes("EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}"), "iOS device workflow must use the EXPO_TOKEN secret");
 requireThat(
-  iosWorkflow.includes(`EXPO_PUBLIC_API_BASE_URL: ${canonicalStagingUrl}`),
+  iosWorkflow.split("\n").some(line => line.trim() === `EXPO_PUBLIC_API_BASE_URL: ${canonicalStagingUrl}`),
   "iOS device workflow must pin the canonical staging API URL",
 );
 requireThat(!iosWorkflow.includes("secrets.EXPO_PUBLIC_API_BASE_URL"), "iOS device workflow must not require a redundant staging URL secret");

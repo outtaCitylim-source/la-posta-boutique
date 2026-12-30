@@ -25,16 +25,16 @@ const webSource = readFileSync(join(root, "public/index.html"), "utf8");
 const failures = [];
 
 const nativeTokens = [
-  ["native warm white ground", "#fffafd", /background:\s*['"]#fffafd['"]/i],
+  ["native warm white ground", "#fffcfd", /background:\s*['"]#fffcfd['"]/i],
   ["native hot pink", "#e91e63", /hotPink:\s*['"]#e91e63['"]/i],
   ["native deep pink", "#c2185b", /hotPinkDark:\s*['"]#c2185b['"]/i],
-  ["native action pink", "#f21a63", /hot:\s*['"]#f21a63['"]/i],
-  ["native blush", "#fff0f4", /blush:\s*['"]#fff0f4['"]/i],
+  ["native action pink", "#ff2e7e", /hot:\s*['"]#ff2e7e['"]/i],
+  ["native blush", "#fdeef2", /blush:\s*['"]#fdeef2['"]/i],
   ["native white card", "#ffffff", /card:\s*['"]#ffffff['"]/i],
-  ["native ink", "#201b1e", /ink:\s*['"]#201b1e['"]/i],
-  ["native muted copy", "#8c8087", /muted:\s*['"]#8c8087['"]/i],
-  ["native border", "#f1cbd7", /border:\s*['"]#f1cbd7['"]/i],
-  ["native turquoise", "#16b8ad", /tealBright:\s*['"]#16b8ad['"]/i],
+  ["native ink", "#141114", /ink:\s*['"]#141114['"]/i],
+  ["native muted copy", "#4c444a", /muted:\s*['"]#4c444a['"]/i],
+  ["native border", "#f0ccd6", /border:\s*['"]#f0ccd6['"]/i],
+  ["native turquoise", "#43e0cb", /tealBright:\s*['"]#43e0cb['"]/i],
   ["native staging gold", "#9a7900", /staging:\s*['"]#9a7900['"]/i],
 ];
 
@@ -46,7 +46,7 @@ const webTokens = [
   ["web blush", "#fdeef2", /--blush:\s*#fdeef2\s*;/i],
   ["web white card", "#ffffff", /--white:\s*#ffffff\s*;/i],
   ["web ink", "#141114", /--ink:\s*#141114\s*;/i],
-  ["web muted copy", "#837780", /--muted:\s*#837780\s*;/i],
+  ["web muted copy", "#4c444a", /--muted:\s*#4c444a\s*;/i],
   ["web border", "#f0ccd6", /--line:\s*#f0ccd6\s*;/i],
   ["web turquoise", "#43e0cb", /--turquoise:\s*#43e0cb\s*;/i],
   ["web staging gold", "#9a7900", /--staging:\s*#9a7900\s*;/i],
@@ -61,12 +61,15 @@ for (const [label, value, pattern] of webTokens) {
 }
 
 const nativeRequirements = [
+  ["light appearance", JSON.parse(appConfig).expo.userInterfaceStyle === "light"],
+  ["bundled brand fonts", ["Anton", "Archivo", "GreatVibes", "PinyonScript"].every(name =>
+    appSource.includes(name + "_400Regular.ttf") && mobileTheme.includes("'" + name + "'"))],
   ["native light catalog surface", mobileSource.includes("Customer-facing storefront header") && mobileTheme.includes("backgroundColor: colors.background")],
   ["native La Posta wordmark", mobileSource.includes("La Posta")],
   ["native Boutique lockup", mobileSource.includes("BOUTIQUE")],
   ["native quote and address block", mobileSource.includes("In order to be irreplaceable one must be different.") && mobileSource.includes("8.2K followers")],
   ["native gold staging banner", appSource.includes("APP_ENVIRONMENT === 'staging'") && appSource.includes("colors.staging")],
-  ["native light splash background", appConfig.includes('"backgroundColor": "#fffafd"')],
+  ["native light splash background", appConfig.includes('"backgroundColor": "#fffcfd"')],
   ["native pink category pills", mobileSource.includes("category === c ? s.pillActive : null")],
   ["native white product cards", mobileSource.includes("backgroundColor: colors.white") && mobileSource.includes("borderColor: colors.border")],
   ["native turquoise photo placeholder", mobileSource.includes("👗") && mobileSource.includes("No photo yet")],
@@ -82,12 +85,16 @@ for (const [label, passed] of nativeRequirements) {
 
 const forbiddenNativeLiterals = ["#0a0a0c", "#141114", "#1d161d", "#171217", "#000000", "#111"];
 for (const literal of forbiddenNativeLiterals) {
-  if (allNativeSource.includes(literal)) {
+  // The shared ink token is allowed for text, never as a dark screen literal.
+  const source = allNativeSource.replace("ink: '#141114'", "");
+  if (source.includes(literal)) {
     failures.push("native screen still uses old dark literal: " + literal);
   }
 }
 
 const webRequirements = [
+  ["local brand fonts", !webSource.includes("fonts.googleapis.com") &&
+    ["Anton", "Archivo", "ArchivoBold", "GreatVibes", "PinyonScript"].every(name => webSource.includes("/fonts/" + name + ".ttf"))],
   ["web light ground", webSource.includes("--ground: #fffcfd")],
   ["web ink hero frame", webSource.includes("background: var(--ink)") && webSource.includes("border: 2px solid var(--turquoise)")],
   ["web staging gold strip", webSource.includes("background: var(--staging)")],

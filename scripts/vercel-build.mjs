@@ -9,6 +9,22 @@ import * as ts from "typescript";
 
 const root = process.cwd();
 
+// Ship the same licensed font files as Expo, without third-party browser requests.
+const fontDir = path.join(root, "public/fonts");
+fs.mkdirSync(fontDir, { recursive: true });
+for (const [family, packageName, weight] of [
+  ["Anton", "anton", "400Regular"],
+  ["Archivo", "archivo", "400Regular"],
+  ["Archivo", "archivo", "700Bold"],
+  ["GreatVibes", "great-vibes", "400Regular"],
+  ["PinyonScript", "pinyon-script", "400Regular"],
+]) {
+  const source = path.join(root, "node_modules/@expo-google-fonts", packageName);
+  const output = family + (weight === "700Bold" ? "Bold" : "");
+  fs.copyFileSync(path.join(source, weight, family + "_" + weight + ".ttf"), path.join(fontDir, output + ".ttf"));
+  fs.copyFileSync(path.join(source, "LICENSE_FONT"), path.join(fontDir, family + "-LICENSE.txt"));
+}
+
 // Older staging attempts generated JavaScript route duplicates. Remove only
 // those ephemeral route artifacts so Vercel selects the typechecked TypeScript
 // entrypoints; never remove the tracked .ts sources.

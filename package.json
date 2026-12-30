@@ -1,5 +1,9 @@
 {
   "dependencies": {
+    "@expo-google-fonts/anton": "0.4.2",
+    "@expo-google-fonts/archivo": "0.4.2",
+    "@expo-google-fonts/great-vibes": "0.4.1",
+    "@expo-google-fonts/pinyon-script": "0.4.1",
     "pg": "^8.13.0"
   },
   "description": "La Posta Boutique P0 staging API — seed-backed catalog, register, inventory ledger, and launch answers. No live Stripe, no production writes.",

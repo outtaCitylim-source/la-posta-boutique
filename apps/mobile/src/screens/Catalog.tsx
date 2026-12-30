@@ -61,11 +61,11 @@ export default function Catalog() {
         <Text
           style={{
             color: colors.hotPinkDark,
-            fontFamily: fonts.body,
+            fontFamily: fonts.wordmark,
             fontSize: 54,
             fontWeight: '400',
-            letterSpacing: -2,
-            lineHeight: 60,
+            letterSpacing: 0,
+            lineHeight: 72,
           }}
         >
           La Posta
@@ -74,7 +74,7 @@ export default function Catalog() {
           style={{
             color: colors.hotPinkDark,
             fontSize: 14,
-            fontWeight: '800',
+            fontFamily: fonts.bodyBold,
             letterSpacing: 10,
             lineHeight: 18,
             marginLeft: 10,
@@ -85,7 +85,7 @@ export default function Catalog() {
         </Text>
         <Text
           style={{
-            color: colors.inkSoft,
+            fontFamily: fonts.body, color: colors.inkSoft,
             fontSize: 17,
             fontStyle: 'italic',
             lineHeight: 23,
@@ -128,7 +128,7 @@ export default function Catalog() {
       )}
       {staff && (
         <View style={{ alignSelf: 'center', paddingVertical: 6 }}>
-          <Text style={{ fontSize: 14, color: colors.tealBright, fontWeight: '700' }}>
+          <Text style={{ fontSize: 14, color: colors.tealDark, fontWeight: '700' }}>
             Signed in as {staff.name} ({staff.role})
           </Text>
         </View>
@@ -306,11 +306,11 @@ function ProductCard({ product, contentWidth }: { product: Product; contentWidth
         </View>
       )}
       <View style={{ padding: 12 }}>
-        <Text style={{ fontSize: 16, fontWeight: '700', color: colors.ink }} numberOfLines={2}>
+        <Text style={{ fontSize: 16, fontFamily: fonts.bodyBold, color: colors.ink }} numberOfLines={2}>
           {product.name}
         </Text>
         <Text style={[type.caption, { color: colors.inkSoft }]}>{product.category}</Text>
-        <Text style={{ fontSize: 13, color: colors.inkSoft, marginTop: 4 }}>
+        <Text style={{ fontSize: 13, fontFamily: fonts.body, color: colors.inkSoft, marginTop: 4 }}>
           Sizes: {product.sizes.join(', ')}
         </Text>
         {product.priceCents !== null ? (

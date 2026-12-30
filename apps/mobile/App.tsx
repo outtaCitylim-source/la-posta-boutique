@@ -4,6 +4,7 @@
 // no chooser and no back-office tabs visible. A slim "I work here" link
 // opens staff sign-in; signed-in staff get the full tab bar.
 import React from 'react';
+import { useFonts } from 'expo-font';
 import { Platform, SafeAreaView, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { AppProvider, StaffTab, useApp } from './src/store';
 import { APP_ENVIRONMENT, APP_ENVIRONMENT_LABEL } from './src/environment';
@@ -293,6 +294,15 @@ function Root() {
 }
 
 export default function App() {
+  const [loaded, error] = useFonts({
+    Anton: require('@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf'),
+    Archivo: require('@expo-google-fonts/archivo/400Regular/Archivo_400Regular.ttf'),
+    ArchivoBold: require('@expo-google-fonts/archivo/700Bold/Archivo_700Bold.ttf'),
+    GreatVibes: require('@expo-google-fonts/great-vibes/400Regular/GreatVibes_400Regular.ttf'),
+    PinyonScript: require('@expo-google-fonts/pinyon-script/400Regular/PinyonScript_400Regular.ttf'),
+  });
+  if (!loaded && !error) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+
   return (
     <AppProvider>
       <Root />

@@ -15,7 +15,8 @@ jobs:
         working-directory: apps/mobile
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      # Public canonical staging URL; do not require it as a secret.\n      EXPO_PUBLIC_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+      # Public canonical staging URL; do not require it as a secret.
+      EXPO_PUBLIC_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
       EXPO_PUBLIC_ENVIRONMENT: staging
     steps:
       - uses: actions/checkout@v5

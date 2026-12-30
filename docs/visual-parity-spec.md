@@ -22,18 +22,18 @@ The native source is apps/mobile/src/theme.ts. The web source is the CSS in publ
 | Concept | Native token/value | Web token/value |
 | --- | --- | --- |
 | Primary brand | `hotPinkDark` · #c2185b | `--pink-deep` · #c2185b |
-| Brand/action pink | `hotPink` · #e91e63; `hot` · #f21a63 | `--pink` · #e91e63; `--hot` · #ff2e7e |
-| Blush surface | `blush` · #fff0f4 | `--blush` · #fdeef2 |
-| Warm page background | `background` · #fffafd | `--ground` · #fffcfd |
+| Brand/action pink | `hotPink` · #e91e63; `hot` · #ff2e7e | `--pink` · #e91e63; `--hot` · #ff2e7e |
+| Blush surface | `blush` · #fdeef2 | `--blush` · #fdeef2 |
+| Warm page background | `background` · #fffcfd | `--ground` · #fffcfd |
 | Card surface | `card` · #ffffff | `--white` · #ffffff |
-| Border | `border` · #f1cbd7 | `--line` · #f0ccd6 |
-| Primary text | `ink` · #201b1e | `--ink` · #141114 |
-| Secondary text | `inkSoft` · #7f737a; `muted` · #8c8087 | `--ink-soft` · #5b5258; `--muted` · #837780 |
-| Turquoise placeholder | `tealBright` / `placeholderTeal` · #16b8ad | `--turquoise` · #43e0cb |
+| Border | `border` · #f0ccd6 | `--line` · #f0ccd6 |
+| Primary text | `ink` · #141114 | `--ink` · #141114 |
+| Secondary text | `inkSoft` · #4c444a; `muted` · #4c444a | `--ink-soft` · #4c444a; `--muted` · #4c444a |
+| Turquoise placeholder | `tealBright` / `placeholderTeal` · #43e0cb | `--turquoise` · #43e0cb |
 | Staging strip | `staging` / `warning` · #9a7900 | `--staging` · #9a7900 |
 | Error | `danger` · #c63a4c | `--danger` · #b9364b |
 
-The two surfaces intentionally have slightly different source values: native follows the supplied owner iPhone screenshot, while the web storefront follows the approved Muse-directed Phase 0 tokens. Do not silently unify the palettes without a recorded native and browser visual review.
+The staging release uses the shared Muse palette. Both platforms bundle Pinyon Script for the wordmark, Anton for display headings, Great Vibes for script accents and Archivo for body text. Native and browser rendering still require separate device review.
 
 Do not add one-off screen colors. Update the token file and this specification together when the brand palette changes.
 
