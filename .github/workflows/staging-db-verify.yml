@@ -92,8 +92,15 @@ jobs:
         run: |
           set -euo pipefail
           trap 'rm -f /tmp/la-posta-staging.dump' EXIT
-          pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$STAGING_DATABASE_URL"
-          pg_restore --clean --if-exists --no-owner --dbname="$STAGING_RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
+          # pg_dump/pg_restore (libpq) reject the extra options in Neon's
+          # copied connection strings and cannot use the transaction
+          # pooler, so derive direct, option-free URLs for both ends.
+          PG_DUMP_URL="${STAGING_DATABASE_URL%%\?*}"
+          PG_DUMP_URL="${PG_DUMP_URL/-pooler./.}"
+          PG_RESTORE_URL="${STAGING_RESTORE_DATABASE_URL%%\?*}"
+          PG_RESTORE_URL="${PG_RESTORE_URL/-pooler./.}"
+          PGSSLMODE=require pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$PG_DUMP_URL"
+          PGSSLMODE=require pg_restore --clean --if-exists --no-owner --dbname="$PG_RESTORE_URL" /tmp/la-posta-staging.dump
           DATABASE_URL="$STAGING_RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs | tee /tmp/la-posta-restore-verify.json
 
       - name: Upload database verification evidence
