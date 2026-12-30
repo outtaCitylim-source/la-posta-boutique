@@ -567,13 +567,29 @@ export class PostgresStore implements Store {
     return rows.length > 0;
   }
   async setProductPhoto(id: number, imageKey: string | null): Promise<Product | null> {
-    const vid = await this.variantIdFor(id);
-    if (!vid) return null;
-    if (imageKey === null) {
-      await this.q("DELETE FROM media_assets WHERE business_id=$1 AND variant_id=$2 AND kind='approved'", [BUSINESS_ID, vid]);
-    } else {
-      await this.q("INSERT INTO media_assets (business_id, variant_id, kind, url) VALUES ($1,$2,'approved',$3)", [BUSINESS_ID, vid, imageKey]);
-    }
+    // Replace the approved asset atomically so a retry cannot leave multiple
+    // current rows behind. Read the product only after COMMIT so the response
+    // reflects the durable value that a subsequent catalog reload will return.
+    const variantId = await this.withTransaction(async (query) => {
+      const rows = await query(
+        "SELECT id FROM product_variants WHERE business_id=$1 AND product_id=$2 ORDER BY id LIMIT 1",
+        [BUSINESS_ID, id],
+      );
+      if (!rows.length) return null;
+      const vid = rows[0].id as number;
+      await query(
+        "DELETE FROM media_assets WHERE business_id=$1 AND variant_id=$2 AND kind='approved'",
+        [BUSINESS_ID, vid],
+      );
+      if (imageKey !== null) {
+        await query(
+          "INSERT INTO media_assets (business_id, variant_id, kind, url) VALUES ($1,$2,'approved',$3)",
+          [BUSINESS_ID, vid, imageKey],
+        );
+      }
+      return vid;
+    });
+    if (variantId === null) return null;
     return this.getProduct(id);
   }
 
@@ -651,6 +667,7 @@ export class PostgresStore implements Store {
          INSERT INTO audit_events (business_id, actor_user_id, action, detail)
          SELECT $1,$5,'inventory.receive',jsonb_build_object('productId',$7::bigint,'qty',$3::int,'movementId',id)
          FROM inserted
+         RETURNING 1
        )
        SELECT *, $7::bigint AS product_id FROM inserted`,
       [BUSINESS_ID, vid, input.qty, input.reason, input.staff.id, input.clientRef, input.productId],
@@ -723,6 +740,7 @@ export class PostgresStore implements Store {
        ), logged AS (
          INSERT INTO audit_events (business_id, actor_user_id, action, detail)
          SELECT business_id, id, 'staff.claim', jsonb_build_object('staffId', id) FROM claimed
+         RETURNING 1
        )
        INSERT INTO staff_sessions (business_id, token_hash, user_id, expires_at)
        SELECT business_id, $4, id, $5::timestamptz FROM claimed RETURNING user_id`,
