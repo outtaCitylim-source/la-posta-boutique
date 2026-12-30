@@ -81,7 +81,7 @@ function render(value) {
     '- Preceding PR CI: [run ' + value.prCiRun + '](' + runUrl(value.prCiRun) + ')',
     '- Latest staging smoke: [run ' + value.smokeRun + '](' + runUrl(value.smokeRun) + ')',
     '- Automated result: **' + pair + ' API tests passed**',
-    '- Current branch preview: [' + value.deploymentUrl + '](' + value.deploymentUrl + ') · [' + value.deploymentId + '](' + vercelUrl(value.deploymentId) + ')',
+    '- Candidate preview: [' + value.deploymentUrl + '](' + value.deploymentUrl + ') · [' + value.deploymentId + '](' + vercelUrl(value.deploymentId) + ')',
     '- Protected launch-doc authority remains [CI run ' + value.protectedCiRun + '](' + runUrl(value.protectedCiRun) + ') and [staging smoke run ' + value.protectedSmokeRun + '](' + runUrl(value.protectedSmokeRun) + ').',
     '- Scope: staging only; no production writes, real payment data, or store submission.',
     '', endMarker,
