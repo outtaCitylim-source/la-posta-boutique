@@ -45,7 +45,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
+          # Use the ref selected for workflow_dispatch; push events remain main.
+          ref: ${{ github.ref_name }}
 
       - name: Require explicit staging-only input
         run: |
