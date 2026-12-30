@@ -7,7 +7,7 @@
 - Repository: https://github.com/outtaCitylim-source/la-posta-boutique
 - Pull request: https://github.com/outtaCitylim-source/la-posta-boutique/pull/33
 - Branch: `codex/expo-sdk54-api36-staging-v2`
-- Current app-code source: [c04737a1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c04737a1e6a014098f27f7324bafd28593723522). The branch may have later documentation-only commits; use PR #33 for the current branch head.
+- Current app-code source: [fd578ba2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/fd578ba24f8526193f81097146804065c7acefca), which contains the bundled fonts and Muse-aligned pink/turquoise native palette. Use PR #33 for the current branch head.
 - Validated runtime source: [aa6e5ab1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aa6e5ab1fb4f55148543db1f1246f7a6ba99b485)
 - PR #33 is draft, open, and unmerged. Do not merge without Dillon's explicit approval.
 
@@ -22,9 +22,9 @@
 
 ## Verified current state
 
-- Latest push CI: [52674311434](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52674311434) — green.
-- Latest PR CI: [52674316519](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52674316519) — green.
-- Latest staging smoke: [52674311586](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52674311586) — green.
+- Latest push CI: [52675763800](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675763800) — green.
+- Latest PR CI: [52675770406](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675770406) — green.
+- Latest staging smoke: [52675763822](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675763822) — green.
 - Automated API result: **52/52 tests passed**.
 - CI also passed typecheck, Expo/mobile validation, launch-doc verification, visual parity, staging isolation, health/deployment guards, payment guards, and public-storefront guards.
 - Stable staging API: https://la-posta-boutique-staging.vercel.app
@@ -44,18 +44,18 @@ The manual iOS device workflow now pins the same public canonical staging URL di
 
 ## Android evidence
 
-- Latest build run: [52674311507](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52674311507)
-- Current non-expired APK artifact: [18208603930](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18208603930)
-- APK SHA-256: `a0872708aebc46f0f6b0ee6ee0ef6f976133088f6e84077307dbb6ce13a274e4`
+- Latest build run: [52674854089](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52674854089)
+- Current non-expired APK artifact: [18208219087](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18208219087)
+- APK SHA-256: `1e97208c54ceefeed6e7670bca0ad37dcfc9f6300df32388db2f493860a72168`
 - The build checked out `codex/expo-sdk54-api36-staging-v2`, used the canonical staging API, passed Expo prebuild, staging configuration verification, Gradle compilation, debug signing, APK verification, and artifact upload.
-- The app-code source is [c04737a1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c04737a1e6a014098f27f7324bafd28593723522); later commits added the EAS branch guard, bundled visual assets, and documentation.
+- The app-code source is [fd578ba2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/fd578ba24f8526193f81097146804065c7acefca), including the bundled fonts and Muse-aligned native palette.
 - This is a build artifact, not physical-device evidence.
 
 ## Exact next work order
 
 The backup/restore evidence workflow now follows the selected workflow ref instead of silently hard-coding `main`; it remains manual-only, staging-guarded, and refuses production-looking database URLs.
 
-1. Verify PR #33 is still draft, open, and unmerged; use its displayed head SHA as the current documentation branch head. The validated app-code source remains `c04737a1e6a014098f27f7324bafd28593723522`.
+1. Verify PR #33 is still draft, open, and unmerged; use its displayed head SHA as the current documentation branch head. The validated app-code source is `fd578ba24f8526193f81097146804065c7acefca`.
 2. Verify the three current runs above remain green and verify stable staging health.
 3. Install the Android APK on a physical Android phone and record sanitized evidence for staging marker, login, catalog, receiving, duplicate tap, camera/photo upload, photo reload/remove, offline/reconnect, cash/check sale, receipt, refund, void, and closeout.
 4. Prepare the Mac for iOS:

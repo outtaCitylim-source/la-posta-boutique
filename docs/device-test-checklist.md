@@ -6,11 +6,11 @@
 
 - Snapshot date: 2026-12-30
 - Staging branch: `codex/expo-sdk54-api36-staging-v2`
-- Validated candidate source: [c04737a1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c04737a1e6a014098f27f7324bafd28593723522)
+- Validated candidate source: [fd578ba2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/fd578ba24f8526193f81097146804065c7acefca)
 - Runtime source covered by the latest full validation: [aa6e5ab1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aa6e5ab1fb4f55148543db1f1246f7a6ba99b485)
-- Latest push CI: [run 52673145881](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673145881)
-- Preceding PR CI: [run 52673151499](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673151499)
-- Latest staging smoke: [run 52673145926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673145926)
+- Latest push CI: [run 52675763800](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675763800)
+- Preceding PR CI: [run 52675770406](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675770406)
+- Latest staging smoke: [run 52675763822](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675763822)
 - Automated result: **52/52 API tests passed**
 - Candidate preview: [https://la-posta-boutique-staging-9kbk1t3eu.vercel.app](https://la-posta-boutique-staging-9kbk1t3eu.vercel.app) · [dpl_BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt)
 - Protected launch-doc authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711).
@@ -21,7 +21,7 @@
 **Current baseline:** branch [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2); current head [10a5edb5](https://github.com/outtaCitylim-source/la-posta-boutique/commit/10a5edb5500b2330e8654da6acaf37c23054f31d) is a documentation refresh after the app-code build at [c04737a1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c04737a1e6a014098f27f7324bafd28593723522).  
 **Source gate:** latest green [Push CI run 52673145881](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673145881), current PR validation [run 52673151499](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673151499) — **52/52 API tests passed**. The validated runtime source remains `aa6e5ab1`; the later branch head is documentation-only.  
 **Staging gate:** latest green [staging smoke run 52673145926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673145926) — Postgres ready, 11 products, 81 units, public reads, and protected admin routes.  
-**SDK 54 Android Gradle build:** [run 52674311507](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52674311507) passed on the canonical staging branch; [artifact 18208603930](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18208603930) contains the current staging APK. SHA-256: `a0872708aebc46f0f6b0ee6ee0ef6f976133088f6e84077307dbb6ce13a274e4`. This is not physical-device proof.  
+**SDK 54 Android Gradle build:** [run 52674854089](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52674854089) passed with the Muse-aligned native palette and bundled fonts; [artifact 18208219087](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18208219087) contains the current staging APK. SHA-256: `1e97208c54ceefeed6e7670bca0ad37dcfc9f6300df32388db2f493860a72168`. This is not physical-device proof.  
 **Android hosted revalidation:** [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed on retry; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the strict API-connected UI marker and screenshot. This closes the hosted-emulator gate only.  
 **Visual reference:** [La Posta Muse reference](https://muse.ai/s/la-posta-boutique-ei74x0uxe6xyxzm/SNnjcUBqNZNqz_3zJPjaxXfgcHsUE3rPpOhkx9-N9lw) and [visual parity specification](visual-parity-spec.md)
 
