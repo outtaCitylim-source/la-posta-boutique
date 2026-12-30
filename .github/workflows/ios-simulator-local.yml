@@ -76,8 +76,8 @@ jobs:
         run: |
           set -euo pipefail
           npx expo prebuild --platform ios --clean --no-install
-          test -d ios/LaPostaBoutique.xcworkspace
-          test -f ios/LaPostaBoutique.xcworkspace/contents.xcworkspacedata
+          test -d ios/LaPostaBoutique.xcodeproj
+          test -f ios/LaPostaBoutique.xcodeproj/project.pbxproj
 
       - name: Install iOS pods
         working-directory: apps/mobile/ios
