@@ -8,6 +8,7 @@ WINDOW="$ARTIFACT_DIR/android-window.xml"
 SCREEN="$ARTIFACT_DIR/android-home.png"
 UIA_LOG="$ARTIFACT_DIR/android-uiautomator.log"
 DUMP_DIAGNOSTICS="$ARTIFACT_DIR/android-uiautomator-diagnostics.txt"
+RESULT_JSON="$ARTIFACT_DIR/android-emulator-result.json"
 
 mkdir -p "$ARTIFACT_DIR"
 
@@ -31,6 +32,29 @@ run_deadline() {
 log_uia() {
   printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >> "$UIA_LOG"
 }
+write_result() {
+  result="$1"
+  reason="$2"
+  network_ready_value="${network_ready:-0}"
+  ui_rendered_value=0
+  api_connected_value=0
+  if [ -s "$WINDOW" ] && grep -Eiq "Your next favorite piece is waiting|Staff sign-in|PRICE IN STORE|Shop the Look" "$WINDOW"; then
+    ui_rendered_value=1
+  fi
+  if [ -s "$WINDOW" ] && grep -Eiq "API connected" "$WINDOW"; then
+    api_connected_value=1
+  fi
+  {
+    printf '{\n'
+    printf '  "result": "%s",\n' "$result"
+    printf '  "reason": "%s",\n' "$reason"
+    printf '  "networkPreflight": %s,\n' "$network_ready_value"
+    printf '  "uiRendered": %s,\n' "$ui_rendered_value"
+    printf '  "apiConnected": %s\n' "$api_connected_value"
+    printf '}\n'
+  } > "$RESULT_JSON" 2>/dev/null || true
+}
+
 
 diagnose() {
   status="$1"
@@ -71,6 +95,15 @@ finish() {
   trap - EXIT
   # Preserve a screenshot even when UIAutomator cannot produce a hierarchy.
   run_deadline 30 adb exec-out screencap -p > "$SCREEN" 2>>"$UIA_LOG" || true
+  if [ "$status" -eq 0 ]; then
+    write_result "passed" "canonical staging API-connected marker verified"
+  elif [ "${network_ready:-0}" -ne 1 ]; then
+    write_result "inconclusive_network" "Android emulator could not resolve the canonical staging host"
+  elif [ "${dumped:-0}" -ne 1 ]; then
+    write_result "emulator_or_ui_capture_failed" "Android emulator did not produce a usable La Posta UI hierarchy"
+  else
+    write_result "app_or_api_validation_failed" "La Posta UI rendered but the API-connected contract was not satisfied"
+  fi
   if [ "$status" -ne 0 ]; then
     diagnose "$status"
   fi
