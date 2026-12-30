@@ -24,7 +24,7 @@ The generated evidence block above is the current snapshot. Protected historical
 
 - Branch: `codex/expo-sdk54-api36-staging-v2`; current branch head [a1d9a080](https://github.com/outtaCitylim-source/la-posta-boutique/commit/a1d9a080a28b8682dc312ec1c6615870786a5e85) is documentation-only, with validated runtime candidate [a0dec859](https://github.com/outtaCitylim-source/la-posta-boutique/commit/a0dec859f6c8ebd2ab2ce4fb2e0ebe14519744d0) on the READY non-canonical [preview](https://la-posta-boutique-staging-etzua9mp0.vercel.app). The branch is not merged or promoted to the canonical alias.
 - Latest green authority: [push CI run 52645200366](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52645200366) and [PR CI run 52645207689](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52645207689) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and visual parity. The earlier 523466 runs remain historical evidence.
-- [SDK 54 Android Gradle run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) passed and uploaded [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326); SHA-256 is `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`. This is ready for physical Android installation, not physical-device proof by itself.
+- [SDK 54 Android Gradle run 52646936253](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52646936253) passed and uploaded [artifact 18198820986](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18198820986); SHA-256 is `713bb9ea63ad2428821b81a4cf97fc87157d1decdfb804dcf8c7e7b3d47a163b`. This is ready for physical Android installation, not physical-device proof by itself.
 - [Current staging smoke run 52645200300](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52645200300) passed Postgres/schema/durable-store readiness, 11 products, 81 units, public reads, and protected admin routes. The earlier runs remain historical evidence.
 - [Android run 50966606850](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850) built the current staging release APK successfully; build job [157341670912](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157341670912) passed.
 - Hosted Android emulator job [157344873736](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50966606850/job/157344873736) failed with guest DNS resolution and slow-install timeout; [diagnostic artifact 17510128619](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17510128619) is retained. It is not a UI pass.
@@ -41,7 +41,7 @@ The generated evidence block above is the current snapshot. Protected historical
 - [ ] Current-release backup/restore rerun. Historical proof is retained at [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) with [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926); it is not current-release proof.
 - [x] Current-source Android release APK packaging.
 - [x] Latest hosted Android emulator terminal evidence for Android [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); [retry job 157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) verified the API-connected marker and [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277).
-- [ ] Install the current SDK 54 APK from artifact 17905030326 on a physical Android device and record business-flow evidence.
+- [ ] Install the current SDK 54 APK from artifact 18198820986 on a physical Android device and record business-flow evidence.
 - [x] Current branch documentation gate passed on branch head `a1d9a080`; the root README was not modified.
 - [ ] Apple Developer access, registered iPhone/iPad, iOS credentials, and physical iOS development build.
 - [ ] Physical iPhone/iPad and Mac browser evidence.
@@ -55,7 +55,7 @@ The generated evidence block above is the current snapshot. Protected historical
 ## Exact next order
 
 1. Treat hosted Android evidence as closed from [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303).
-2. Install the current SDK54 APK from [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326) on a physical Android device and complete the Android checklist.
+2. Install the current SDK54 APK from [artifact 18198820986](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18198820986) on a physical Android device and complete the Android checklist.
 3. Activate Apple Developer access, register iPhone/iPad, build `ios/development`, install, and complete the iPhone/iPad checklist.
 4. Test Mac browser storefront and business workflows.
 5. Run guarded write/photo workflows with synthetic credentials and explicit YES.
