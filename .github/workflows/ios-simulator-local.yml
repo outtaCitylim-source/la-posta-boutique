@@ -30,6 +30,7 @@ jobs:
       EXPO_PUBLIC_ENVIRONMENT: staging
       NODE_ENV: development
       CI: true
+      RCT_NEW_ARCH_ENABLED: 0
     steps:
       - uses: actions/checkout@v5
         with:
@@ -83,7 +84,7 @@ jobs:
         working-directory: apps/mobile/ios
         run: |
           set -euo pipefail
-          pod install --repo-update
+          RCT_NEW_ARCH_ENABLED=0 pod install --repo-update
           test -d Pods
           test -f LaPostaBoutique.xcworkspace/contents.xcworkspacedata
 
@@ -109,6 +110,9 @@ jobs:
             -derivedDataPath ios/build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
+            RCT_NEW_ARCH_ENABLED=0 \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES \
             build > "$RUNNER_TEMP/la-posta-xcodebuild.log" 2>&1
           status=$?
           if [ "$status" -ne 0 ]; then
