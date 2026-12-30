@@ -88,6 +88,17 @@ jobs:
           test -d Pods
           test -f LaPostaBoutique.xcworkspace/contents.xcworkspacedata
 
+      - name: Generate iOS Codegen sources
+        run: |
+          set -euo pipefail
+          node node_modules/react-native/scripts/generate-codegen-artifacts.js \
+            --path . \
+            --outputPath ios/ \
+            --targetPlatform ios
+          test -s ios/build/generated/ios/safeareacontextJSI-generated.cpp
+          test -s ios/build/generated/ios/safeareacontext/safeareacontext-generated.mm
+          test -s ios/build/generated/ios/rnscreensJSI-generated.cpp
+
       - name: Verify iOS workspace and scheme
         working-directory: apps/mobile
         run: |
