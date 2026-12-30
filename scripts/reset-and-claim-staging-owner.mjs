@@ -67,7 +67,10 @@ try {
   if (owners.rowCount !== 1) {
     fail(`guard: expected exactly one active owner row, found ${owners.rowCount}; nothing changed.`);
   }
-  ownerId = owners.rows[0].id;
+  ownerId = Number(owners.rows[0].id);
+  if (!Number.isInteger(ownerId) || ownerId < 1) {
+    fail("guard: owner row ID is not a positive integer; nothing changed.");
+  }
   console.log("guard: exactly one active owner row found");
 
   const updated = await client.query(
