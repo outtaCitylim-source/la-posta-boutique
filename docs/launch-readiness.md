@@ -24,7 +24,7 @@ This file is the single current authority for the launch decision and automated 
 
 **Environment:** staging candidate only  
 **Active branch:** `codex/expo-sdk54-api36-staging-v2`  
-**Current branch head:** [d12ce56a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d12ce56af1af1c32e74a531b27221be4d0588a46)  
+**Latest app-code source:** [d12ce56a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d12ce56af1af1c32e74a531b27221be4d0588a46) (the branch head may advance with documentation-only commits)  
 **PR state:** [PR #33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33) is draft, open, unmerged, and still requires Dillon's explicit approval before merge or promotion.  
 **Canonical runtime:** [https://la-posta-boutique-staging-9kbk1t3eu.vercel.app](https://la-posta-boutique-staging-9kbk1t3eu.vercel.app) from runtime source `aa6e5ab1`. The branch candidate has not been promoted to the canonical alias; no production deployment has occurred.
 
