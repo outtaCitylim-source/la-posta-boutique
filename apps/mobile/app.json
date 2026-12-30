@@ -4,6 +4,7 @@
     "slug": "la-posta-boutique",
     "version": "0.1.0",
     "userInterfaceStyle": "light",
+    "newArchEnabled": false,
     "orientation": "default",
     "scheme": "laposta",
     "icon": "./assets/icon.png",
