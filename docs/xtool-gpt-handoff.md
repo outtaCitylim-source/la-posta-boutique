@@ -22,15 +22,16 @@
 
 ## Verified current state
 
-- Latest push CI: [52675763800](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675763800) — green.
-- Latest PR CI: [52675770406](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675770406) — green.
-- Latest staging smoke: [52675763822](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675763822) — green.
+- Latest push CI: [52676364796](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52676364796) — green.
+- Latest PR CI: [52676372344](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52676372344) — green.
+- Latest staging smoke: [52676364787](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52676364787) — green.
 - Automated API result: **52/52 tests passed**.
 - CI also passed typecheck, Expo/mobile validation, launch-doc verification, visual parity, staging isolation, health/deployment guards, payment guards, and public-storefront guards.
 - Stable staging API: https://la-posta-boutique-staging.vercel.app
 - Stable staging health is HTTP 200 with Postgres ready, schema ready, durable store ready, zero missing tables, 11 products, 81 units, and Turquoise Belt price 9890 cents.
 - Runtime preview: https://la-posta-boutique-staging-9kbk1t3eu.vercel.app
 - Runtime preview deployment: `dpl_BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt`.
+- The current visual candidate has not replaced that runtime preview: Vercel returned HTTP 402 `api-deployments-free-per-day` with a one-day retry window. No deployment was created, no billing/plan setting was changed, and the next attempt must target `staging` only.
 
 ## Mobile API behavior
 
@@ -55,7 +56,7 @@ The manual iOS device workflow now pins the same public canonical staging URL di
 
 The backup/restore evidence workflow now follows the selected workflow ref instead of silently hard-coding `main`; it remains manual-only, staging-guarded, and refuses production-looking database URLs.
 
-1. Verify PR #33 is still draft, open, and unmerged; use its displayed head SHA as the current documentation branch head. The validated app-code source is `fd578ba24f8526193f81097146804065c7acefca`.
+1. Verify PR #33 is still draft, open, and unmerged; use its displayed head SHA as the current documentation branch head. The validated app-code source remains `fd578ba24f8526193f81097146804065c7acefca`; later branch changes are evidence/documentation updates only.
 2. Verify the three current runs above remain green and verify stable staging health.
 3. Install the Android APK on a physical Android phone and record sanitized evidence for staging marker, login, catalog, receiving, duplicate tap, camera/photo upload, photo reload/remove, offline/reconnect, cash/check sale, receipt, refund, void, and closeout.
 4. Prepare the Mac for iOS:
