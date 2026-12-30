@@ -16,7 +16,7 @@
 
 <!-- LA_POSTA_CURRENT_EVIDENCE_END -->
 
-**As of:** December 28, 2026  
+**As of:** December 30, 2026
 **Environment:** canonical staging only  
 **Decision:** **NOT READY** for Dana's internal pilot. Public launch and store submission are out of scope.
 
@@ -26,12 +26,12 @@ The authoritative status and count are in [docs/launch-readiness.md](launch-read
 
 | Gate | Status | Evidence |
 |---|---|---|
-| API/source contract | PASS | [Push CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) + [PR CI run 52346620694](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346620694) — **52/52 API tests passed** |
-| Expo/mobile source validation | PASS | Same CI run passed typecheck, Expo config, web export, and mobile validation |
-| Canonical staging API | PASS | [Staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711) — health, catalog, public reads, and protected-route checks |
+| API/source contract | PASS | [Push CI run 52645200366](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52645200366) + [PR CI run 52645207689](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52645207689) — **52/52 API tests passed** |
+| Expo/mobile source validation | PASS | Current CI passed typecheck, Expo config, web export, mobile validation, staging guards, and visual parity |
+| Canonical staging API | PASS | [Staging smoke run 52645200300](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52645200300) — health, catalog, public reads, and protected-route checks |
 | Durable Postgres staging | PASS | Postgres/schema/durable store ready, zero missing tables, 11 products, 81 units |
 | Inventory migration | PASS | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive migration without reseeding |
-| Backup/restore | PASS | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) retained [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) |
+| Backup/restore | OPEN | Historical [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) and [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) are retained, but current-release rerun is required |
 | P0 payment truth | PASS | Cash/check path exists; provider connections remain `not_connected`; no real card data |
 | Android release APK | [run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) | **PASS** — current SDK54 staging APK completed; [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326) contains the APK, SHA-256, and manifest. This is not physical-device proof. |
 | Android hosted emulator | [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) | **PASS** — retry job [157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) installed and launched `com.laposta.boutique`; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains `STAGING · Development build · API connected` and the 11/81 catalog view. Hosted evidence does not replace physical-device testing. |
