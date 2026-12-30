@@ -107,6 +107,10 @@ requireThat(hasPlugin("expo-secure-store"), "expo-secure-store must remain confi
 requireThat(/default:\s*ios/.test(workflow), "EAS workflow default platform must remain ios");
 requireThat(/default:\s*development/.test(workflow), "EAS workflow default profile must remain development");
 requireThat(workflow.includes("EXPO_PUBLIC_ENVIRONMENT: staging"), "EAS workflow must set EXPO_PUBLIC_ENVIRONMENT=staging");
+requireThat(workflow.includes(`EXPO_PUBLIC_API_BASE_URL: https://la-posta-boutique-staging.vercel.app`), "EAS workflow must pin the canonical staging API URL");
+requireThat(!workflow.includes("secrets.EXPO_PUBLIC_API_BASE_URL"), "EAS workflow must not require a redundant staging URL secret");
+requireThat(workflow.includes(`ref: codex/expo-sdk54-api36-staging-v2`), "EAS workflow must check out the canonical SDK 54 staging branch");
+requireThat(workflow.includes("EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}"), "EAS workflow must use the EXPO_TOKEN secret");
 requireThat(workflow.includes("EXPO_PUBLIC_API_BASE_URL must be the verified staging domain"), "EAS workflow must enforce the canonical staging host");
 requireThat(workflow.includes('if [ "$profile" = "development-simulator" ] && [ "$platform" != "ios" ]'), "EAS workflow must reject development-simulator for non-iOS platforms");
 requireThat(workflow.includes("actions/checkout@v5"), "EAS workflow must use checkout v5");
