@@ -686,9 +686,10 @@
         try {
           var result = await request("/signups", {
             method: "POST",
-            body: JSON.stringify({ phone: phone, email: email || null, marketingConsent: true })
+            body: JSON.stringify({ phone: phone, email: email || null, marketingConsent: true, channel: "web" })
           });
-          setMessage("rewards-message", "You're in. Your reward code is " + (result.rewardCode || "ready at the register") + ".", false);
+          if (!result.signup || !result.signup.rewardCode) throw new Error("Reward code unavailable. Please ask in store.");
+          setMessage("rewards-message", "You're in. Your reward code is " + result.signup.rewardCode + ".", false);
         } catch (error) {
           setMessage("rewards-message", error.message || "Could not join rewards. Please ask in store.", true);
         } finally {

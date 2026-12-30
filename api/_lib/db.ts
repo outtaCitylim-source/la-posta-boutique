@@ -712,19 +712,36 @@ export class PostgresStore implements Store {
     await this.q("UPDATE users SET is_active=$1 WHERE business_id=$2 AND id=$3", [active, BUSINESS_ID, id]);
     return this.staffRow(id);
   }
-  async claimStaff(id: number, pin: string): Promise<StaffPlace | null> {
-    await this.q("UPDATE users SET password_hash=$1 WHERE business_id=$2 AND id=$3", [hashPin(pin), BUSINESS_ID, id]);
-    return this.staffRow(id);
+  async claimStaff(id: number, pin: string): Promise<Session | null> {
+    const session = this.newSession(id);
+    // A losing concurrent claim must never issue a session or replace the winner's PIN.
+    const rows = await this.q(
+      `WITH claimed AS (
+         UPDATE users SET password_hash=$1
+         WHERE business_id=$2 AND id=$3 AND kind='staff' AND is_active AND password_hash IS NULL
+         RETURNING business_id, id
+       ), logged AS (
+         INSERT INTO audit_events (business_id, actor_user_id, action, detail)
+         SELECT business_id, id, 'staff.claim', jsonb_build_object('staffId', id) FROM claimed
+       )
+       INSERT INTO staff_sessions (business_id, token_hash, user_id, expires_at)
+       SELECT business_id, $4, id, $5::timestamptz FROM claimed RETURNING user_id`,
+      [hashPin(pin), BUSINESS_ID, id, sessionTokenHash(session.token), session.expiresAt],
+    );
+    return rows.length ? session : null;
   }
   async setLastLogin(id: number): Promise<void> {
     await this.q("UPDATE users SET last_login_at=now() WHERE business_id=$1 AND id=$2", [BUSINESS_ID, id]);
   }
-  async createSession(staffId: number): Promise<Session> {
-    const session: Session = {
+  private newSession(staffId: number): Session {
+    return {
       token: newToken(),
       staffId,
       expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
     };
+  }
+  async createSession(staffId: number): Promise<Session> {
+    const session = this.newSession(staffId);
     await this.q(
       "INSERT INTO staff_sessions (business_id, token_hash, user_id, expires_at) VALUES ($1,$2,$3,$4)",
       [BUSINESS_ID, sessionTokenHash(session.token), staffId, session.expiresAt],

@@ -419,7 +419,7 @@ export interface Store {
   getStaff(id: number): Promise<StaffPlace | null>;
   inviteStaff(name: string, role: Role): Promise<StaffPlace>;
   setStaffActive(id: number, active: boolean): Promise<StaffPlace | null>;
-  claimStaff(id: number, pin: string): Promise<StaffPlace | null>;
+  claimStaff(id: number, pin: string): Promise<Session | null>;
   setLastLogin(id: number): Promise<void>;
   createSession(staffId: number): Promise<Session>;
   getSession(token: string): Promise<Session | null>;
@@ -736,11 +736,12 @@ export class MemoryStore implements Store {
     s.isActive = active;
     return { ...s };
   }
-  async claimStaff(id: number, pin: string): Promise<StaffPlace | null> {
+  async claimStaff(id: number, pin: string): Promise<Session | null> {
     const s = this.staff.find((x) => x.id === id);
-    if (!s) return null;
+    if (!s?.isActive || s.pinHash !== null) return null;
     s.pinHash = hashPin(pin);
-    return { ...s };
+    await this.addAuditEvent({ actorStaffId: id, actorName: s.name, action: "staff.claim", detail: { staffId: id } });
+    return this.createSession(id);
   }
   async setLastLogin(id: number): Promise<void> {
     const s = this.staff.find((x) => x.id === id);

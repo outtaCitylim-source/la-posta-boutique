@@ -82,6 +82,16 @@ test("inventory migration and concurrent receiving on PostgreSQL", { skip: !proc
 
     const call = (method: string, path: string, body?: unknown, token?: string) =>
       handleRequest(store, { method, path, body, query: {}, headers: token ? { authorization: `Bearer ${token}` } : {} });
+    const owner = (await store.listStaff()).find((s) => s.role === "owner");
+    assert.ok(owner);
+    const claimOwner = () => call("POST", "/auth/staff/claim", { staffId: owner.id, pin: String(randomInt(1000, 10000)) });
+    await pool.query("ALTER TABLE audit_events ADD CONSTRAINT reject_claim CHECK (action <> 'staff.claim') NOT VALID");
+    assert.equal((await claimOwner()).status, 500);
+    assert.ok((await store.getStaff(owner.id))?.pinHash === null);
+    await pool.query("ALTER TABLE audit_events DROP CONSTRAINT reject_claim");
+    const claims = await Promise.all([claimOwner(), claimOwner()]);
+    assert.deepEqual(claims.map(c => c.status).sort(), [200, 409]);
+    assert.equal((await pool.query("SELECT count(*)::int AS n FROM audit_events WHERE action='staff.claim'")).rows[0].n, 1);
     const claim = await call("POST", "/auth/staff/claim", { staffId: 2, pin: String(randomInt(1000, 10000)) });
     assert.equal(claim.status, 200);
     const session = claim.body as { token: string; staff: { id: number } };

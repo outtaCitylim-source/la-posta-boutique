@@ -1,5 +1,5 @@
 // Product detail — size picker is required before reserving.
-// Stock line is truthful; unpriced items reserve for pay-in-store.
+// Stock line is truthful; only priced items can be reserved.
 import React, { useState } from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { useApp } from '../store';
@@ -23,7 +23,7 @@ export default function ProductDetail({ productId }: { productId: number }) {
   }
 
   const lowStock = product.stock >= 1 && product.stock <= 3;
-  const canReserve = product.stock > 0;
+  const canReserve = product.stock > 0 && product.priceCents !== null;
 
   const onReserve = () => {
     if (!size) {
@@ -94,7 +94,7 @@ export default function ProductDetail({ productId }: { productId: number }) {
       {notice ? <Text style={{ color: colors.danger, fontWeight: '600', marginTop: 6 }}>{notice}</Text> : null}
 
       <PrimaryButton
-        label={canReserve ? 'Reserve — pay in store' : 'Sold out'}
+        label={canReserve ? 'Reserve — pay in store' : product.stock > 0 ? 'Price in store' : 'Sold out'}
         onPress={onReserve}
         disabled={!canReserve}
       />

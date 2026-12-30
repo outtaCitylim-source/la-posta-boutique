@@ -318,11 +318,9 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
       if (staff.pinHash !== null) {
         throw err(409, "ALREADY_CLAIMED", "That staff place is already claimed. Use login.");
       }
-      await store.claimStaff(staffId, pin);
-      const session = await store.createSession(staffId);
-      await audit(store, staff, "staff.claim", { staffId });
-      const fresh = (await store.getStaff(staffId))!;
-      return ok(200, { token: session.token, expiresAt: session.expiresAt, staff: publicStaff(fresh) });
+      const session = await store.claimStaff(staffId, pin);
+      if (!session) throw err(409, "ALREADY_CLAIMED", "Staff place unavailable. Use login.");
+      return ok(200, { token: session.token, expiresAt: session.expiresAt, staff: { ...publicStaff(staff), hasPin: true } });
     }
 
     if (method === "POST" && segments.join("/") === "auth/staff/login") {
