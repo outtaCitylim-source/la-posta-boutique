@@ -7,7 +7,7 @@
 - Repository: https://github.com/outtaCitylim-source/la-posta-boutique
 - Pull request: https://github.com/outtaCitylim-source/la-posta-boutique/pull/33
 - Branch: `codex/expo-sdk54-api36-staging-v2`
-- Current branch tip: [960fbf9](https://github.com/outtaCitylim-source/la-posta-boutique/commit/960fbf9a36a54adac8736286b0b52369e2cae997). The current mobile app-code source is the direct parent [fac1b39](https://github.com/outtaCitylim-source/la-posta-boutique/commit/fac1b39a51b458345c89c239cd45a8cc20ee6f62), which includes the guarded Add Product form and fixes. The tip commit only hardens synthetic staging workflows.
+- Latest evidence-sync commit is [afbacf4](https://github.com/outtaCitylim-source/la-posta-boutique/commit/afbacf430925fe7a342812c323d8226d15ddda96); the current mobile app-code source remains the direct app commit [fac1b39](https://github.com/outtaCitylim-source/la-posta-boutique/commit/fac1b39a51b458345c89c239cd45a8cc20ee6f62). Read PR #33 for the exact branch tip after this handoff refresh.
 - Validated runtime source: [aa6e5ab1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aa6e5ab1fb4f55148543db1f1246f7a6ba99b485)
 - PR #33 is draft, open, and unmerged. Do not merge without Dillon's explicit approval.
 
