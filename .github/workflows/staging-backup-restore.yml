@@ -15,7 +15,6 @@ name: La Posta staging backup and restore evidence
 
 permissions:
   contents: read
-
 concurrency:
   group: la-posta-staging-database-operations
   cancel-in-progress: false
@@ -94,7 +93,12 @@ jobs:
           set -euo pipefail
           umask 077
           trap 'rm -f /tmp/la-posta-staging.dump' EXIT
-          pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$STAGING_DATABASE_URL"
+          # pg_dump (libpq) rejects the extra options in Neon's copied
+          # connection string and cannot run through the transaction
+          # pooler, so derive a direct, option-free URL for the dump.
+          PG_DUMP_URL="${STAGING_DATABASE_URL%%\?*}"
+          PG_DUMP_URL="${PG_DUMP_URL/-pooler./.}"
+          PGSSLMODE=require pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$PG_DUMP_URL"
           test -s /tmp/la-posta-staging.dump
           pg_restore --clean --if-exists --no-owner --no-acl --dbname="$RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
           DATABASE_URL="$RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs | tee /tmp/la-posta-restore-verify.json
