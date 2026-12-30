@@ -22,9 +22,9 @@
 
 ## Verified current state
 
-- Latest push CI: [52673783820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673783820) — green.
-- Latest PR CI: [52673788664](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673788664) — green.
-- Latest staging smoke: [52673783828](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673783828) — green.
+- Latest push CI: [52674311434](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52674311434) — green.
+- Latest PR CI: [52674316519](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52674316519) — green.
+- Latest staging smoke: [52674311586](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52674311586) — green.
 - Automated API result: **52/52 tests passed**.
 - CI also passed typecheck, Expo/mobile validation, launch-doc verification, visual parity, staging isolation, health/deployment guards, payment guards, and public-storefront guards.
 - Stable staging API: https://la-posta-boutique-staging.vercel.app
@@ -44,14 +44,12 @@ The manual iOS device workflow now pins the same public canonical staging URL di
 
 ## Android evidence
 
-- Build run: [52646936253](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52646936253)
-- APK artifact: [18198820986](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18198820986)
-- APK SHA-256: `713bb9ea63ad2428821b81a4cf97fc87157d1decdfb804dcf8c7e7b3d47a163b`
-- The APK passed Expo prebuild, staging configuration verification, Gradle compilation, signing, APK verification, and artifact upload.
+- Latest build run: [52674311507](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52674311507)
+- Current non-expired APK artifact: [18208603930](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18208603930)
+- APK SHA-256: `a0872708aebc46f0f6b0ee6ee0ef6f976133088f6e84077307dbb6ce13a274e4`
+- The build checked out `codex/expo-sdk54-api36-staging-v2`, used the canonical staging API, passed Expo prebuild, staging configuration verification, Gradle compilation, debug signing, APK verification, and artifact upload.
+- The app-code source is [c04737a1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c04737a1e6a014098f27f7324bafd28593723522); later commits added the EAS branch guard, bundled visual assets, and documentation.
 - This is a build artifact, not physical-device evidence.
-- Fresh Android local-development run [52651914625](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52651914625) completed successfully against app-code parent [c04737a1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c04737a1e6a014098f27f7324bafd28593723522).
-- Current non-expired [artifact 18200327277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18200327277) contains the staging APK; APK SHA-256 is `0680ca942b2ef471c874d2f9dd9b6e3cb2a2324b9c01ec5185e0d6a7cdd1aa30`.
-- The current `c07cca87` head only refreshes documentation after that build, so the APK artifact remains valid for the app code. This is still not physical-device evidence.
 
 ## Exact next work order
 
