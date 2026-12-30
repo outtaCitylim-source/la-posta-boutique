@@ -6,14 +6,13 @@
 
 - Snapshot date: 2026-12-30
 - Staging branch: `codex/expo-sdk54-api36-staging-v2`
-- Validated candidate source: [d12ce56a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d12ce56af1af1c32e74a531b27221be4d0588a46)
-- Runtime source covered by the latest full validation: [aa6e5ab1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aa6e5ab1fb4f55148543db1f1246f7a6ba99b485)
-- Latest push CI: [run 52721725489](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52721725489)
-- Preceding PR CI: [run 52682953216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52682953216)
-- Latest staging smoke: [run 52721725511](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52721725511)
+- Validated candidate source: [1ea82f4b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1ea82f4b1f53067ae9b3ef3497fbe834d92e6771)
+- Current branch deployment: [dpl_G3mHEgvyfQ999ZVid3WxPq6KXLQU](https://vercel.com/outtacitylim-source/la-posta-boutique-staging/dpl_G3mHEgvyfQ999ZVid3WxPq6KXLQU)
+- Canonical staging alias: [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app)
+- Latest branch CI: [run 52730318616](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52730318616)
+- Latest staging smoke: [run 52730318799](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52730318799)
 - Automated result: **52/52 API tests passed**
-- Candidate preview: [https://la-posta-boutique-staging-9kbk1t3eu.vercel.app](https://la-posta-boutique-staging-9kbk1t3eu.vercel.app) · [dpl_BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt)
-- Protected launch-doc authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711).
+- Live health verification: HTTP 200; Postgres configured; store, schema, and durable store ready; zero missing tables; 11 products; 81 units; Turquoise Belt 9890 cents.
 - Scope: staging only; no production writes, real payment data, or store submission.
 
 <!-- LA_POSTA_CURRENT_EVIDENCE_END -->
@@ -25,16 +24,16 @@
 - Repository: https://github.com/outtaCitylim-source/la-posta-boutique
 - Pull request: https://github.com/outtaCitylim-source/la-posta-boutique/pull/33
 - Branch: `codex/expo-sdk54-api36-staging-v2`
-- Current branch head: [d12ce56af1af1c32e74a531b27221be4d0588a46](https://github.com/outtaCitylim-source/la-posta-boutique/commit/d12ce56af1af1c32e74a531b27221be4d0588a46)
+- Current branch head: [1ea82f4b1f53067ae9b3ef3497fbe834d92e6771](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1ea82f4b1f53067ae9b3ef3497fbe834d92e6771)
 - PR #33 is draft, open, and unmerged. Do not merge or promote without Dillon's explicit approval.
 - Work is staging-only. Do not write production, submit to either app store, connect live card credentials, or process real payments.
 - Never place PINs, tokens, database URLs, Apple credentials, certificates, private keys, or device UDIDs in chat, source, screenshots, or artifacts.
 
 ## Authoritative verified state
 
-- [Push CI 52721725489](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52721725489) is green with **52/52 API tests passed**, plus typecheck, Expo/mobile validation, visual parity, launch-doc verification, and staging/payment guards.
-- [Staging smoke 52721725511](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52721725511) is green. Stable staging is Postgres-backed and schema/durable-store ready with 11 products, 81 units, and the Turquoise Belt at 9890 cents.
-- Verified runtime preview: [https://la-posta-boutique-staging-9kbk1t3eu.vercel.app](https://la-posta-boutique-staging-9kbk1t3eu.vercel.app) from runtime source `aa6e5ab1fb4f55148543db1f1246f7a6ba99b485`, deployment `dpl_BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt`. The current branch candidate is not promoted to the canonical alias.
+- [Push CI 52730318616](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52730318616) is green with **52/52 API tests passed**, plus typecheck, Expo/mobile validation, visual parity, launch-doc verification, and staging/payment guards.
+- [Staging smoke 52730318799](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52730318799) is green. Stable staging is Postgres-backed and schema/durable-store ready with 11 products, 81 units, and the Turquoise Belt at 9890 cents.
+- Verified runtime preview: [https://la-posta-boutique-staging-bb567tyno.vercel.app](https://la-posta-boutique-staging-bb567tyno.vercel.app) from runtime source `1ea82f4b1f53067ae9b3ef3497fbe834d92e6771`, deployment `dpl_G3mHEgvyfQ999ZVid3WxPq6KXLQU`. The canonical staging alias is assigned to this deployment and health has returned HTTP 200 with Postgres ready.
 - Visual contract is the Muse-aligned light boutique direction: pink/magenta, blush/light surfaces, turquoise accents, gold staging strip, readable dark type. Automated parity is green; physical visual review remains open.
 
 ## Native evidence
@@ -49,8 +48,8 @@
 
 ### iOS
 
-- [Simulator build run 52721725529](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52721725529) passed native compilation with Expo prebuild, CocoaPods, and manual React Native Codegen.
-- [Artifact 18229637720](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18229637720) contains the unsigned simulator app; ZIP digest `e5b44a1656ccd018c3552749a954871f78cb51b9a5645c6020d84708b2dd1655`.
+- [Simulator build run 52728278074](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52728278074) passed native compilation with Expo prebuild, CocoaPods, and manual React Native Codegen.
+- [Artifact 18232746202](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18232746202) contains the unsigned simulator app; ZIP digest `sha256:c2e21450d3d33305d580a3c0bcad2211cc78aee551da3a22ed3a01640d9f6fd9`.
 - This is not a signed iPhone/iPad build. Apple Developer signing, device registration, and physical-device evidence remain open.
 - Prior cloud EAS attempt [52682426128](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52682426128) stopped before an IPA because included credits were exhausted and internal-distribution credentials were unavailable in noninteractive mode. Do not retry until those gates change.
 
@@ -63,8 +62,8 @@
    EXPO_PUBLIC_ENVIRONMENT=staging
    ```
    Never put secrets in that file.
-3. Run the current staging receiving and photo workflows only after the private synthetic secret gate is complete. Never paste a PIN or secret in chat.
-4. Rerun current-release staging backup/restore and retain the sanitized artifact.
+3. Run the current staging receiving and photo workflows against the canonical alias after the private synthetic secret gate is complete. The alias and branch deployment are now aligned. Never paste a PIN or secret in chat.
+4. Rerun current-release staging backup/restore against the aligned branch deployment and retain the sanitized artifact.
 5. Dana supplies/approves business inputs and completes an unaided pilot.
 6. Keep cards disconnected. Only after written approval may release metadata, promotion, production work, or store preparation be considered.
 
@@ -81,5 +80,5 @@ The pasted Dec 30 handoff named three failures, but the current branch and run e
 - Current router inspection finds no `draft` endpoint. The current P0 workflow does not implement AI intake/draft creation; that remains post-P0. Run [52708984074](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52708984074) did not execute a draft verifier.
 - The sanitized run logs show the write verifier stopped on a transient TLS connection failure during login, while the photo verifier reached the photo contract and failed because the Postgres write response did not include the persisted `imageKey`.
 - Fixed on the staging branch: Postgres `setProductPhoto()` now returns the photo-aware `getProduct()` result after persisting media. The disposable Postgres integration test now covers set, catalog reload, and delete.
-- The claim `500` from run [52706524454](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52706524454) remains an open live-deployment verification item. Fresh disposable-Postgres integration coverage already passes the claim route, but the corrected branch has not yet been deployed to the canonical alias.
-- A staging deployment attempt was not allowed by the Vercel Hobby daily deployment quota. No production deployment, payment connection, or store submission was attempted. Retry the staging deployment after the quota window resets, then rerun the guarded receiving/photo workflow with the private secrets and explicit `YES` confirmation.
+- The claim `500` from run [52706524454](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52706524454) was observed on the older runtime. The corrected atomic claim implementation is now on the canonical staging deployment; an authenticated live claim probe is still required before calling the claim lane green.
+- The current branch deployment is READY and assigned to the canonical staging alias. No production deployment, payment connection, or store submission was attempted. Run the guarded receiving/photo workflow with the private secrets and explicit `YES` confirmation.
