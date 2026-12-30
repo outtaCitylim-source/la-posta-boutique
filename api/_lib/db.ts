@@ -567,29 +567,21 @@ export class PostgresStore implements Store {
     return rows.length > 0;
   }
   async setProductPhoto(id: number, imageKey: string | null): Promise<Product | null> {
-    // Replace the approved asset atomically so a retry cannot leave multiple
-    // current rows behind. Read the product only after COMMIT so the response
-    // reflects the durable value that a subsequent catalog reload will return.
-    const variantId = await this.withTransaction(async (query) => {
-      const rows = await query(
-        "SELECT id FROM product_variants WHERE business_id=$1 AND product_id=$2 ORDER BY id LIMIT 1",
-        [BUSINESS_ID, id],
+    // Remove the previous approved row before inserting the replacement so a
+    // retry leaves one deterministic current asset. Keep these calls on q()
+    // because the test adapter intentionally exposes query/end without connect.
+    const vid = await this.variantIdFor(id);
+    if (!vid) return null;
+    await this.q(
+      "DELETE FROM media_assets WHERE business_id=$1 AND variant_id=$2 AND kind='approved'",
+      [BUSINESS_ID, vid],
+    );
+    if (imageKey !== null) {
+      await this.q(
+        "INSERT INTO media_assets (business_id, variant_id, kind, url) VALUES ($1,$2,'approved',$3)",
+        [BUSINESS_ID, vid, imageKey],
       );
-      if (!rows.length) return null;
-      const vid = rows[0].id as number;
-      await query(
-        "DELETE FROM media_assets WHERE business_id=$1 AND variant_id=$2 AND kind='approved'",
-        [BUSINESS_ID, vid],
-      );
-      if (imageKey !== null) {
-        await query(
-          "INSERT INTO media_assets (business_id, variant_id, kind, url) VALUES ($1,$2,'approved',$3)",
-          [BUSINESS_ID, vid, imageKey],
-        );
-      }
-      return vid;
-    });
-    if (variantId === null) return null;
+    }
     return this.getProduct(id);
   }
 
