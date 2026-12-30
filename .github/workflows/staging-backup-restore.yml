@@ -86,18 +86,23 @@ jobs:
       - name: Prepare provider-compatible ephemeral restore target
         run: |
           set -euo pipefail
-          psql "$RESTORE_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'neon_superuser') THEN CREATE ROLE neon_superuser; END IF; END \$\$;"
+          psql "$RESTORE_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'neon_superuser') THEN CREATE ROLE neon_superuser; END IF; END $$;"
 
       - name: Dump staging database without retaining the dump
         run: |
           set -euo pipefail
           umask 077
           trap 'rm -f /tmp/la-posta-staging.dump' EXIT
-          # pg_dump (libpq) rejects the extra options in Neon's copied
-          # connection string and cannot run through the transaction
-          # pooler, so derive a direct, option-free URL for the dump.
-          PG_DUMP_URL="${STAGING_DATABASE_URL%%\?*}"
+          # pg_dump (libpq) needs a bare postgres URI: pull the URI out of
+          # whatever wrapper the stored secret carries, drop its extra
+          # query options (libpq rejects e.g. channel_binding), and use
+          # the direct host — pg_dump cannot run through the pooler.
+          PG_DUMP_URL="$(printf '%s' "$STAGING_DATABASE_URL" | grep -oE 'postgres(ql)?://[^[:space:]"]+' | head -n 1 | cut -d\' -f 1 | cut -d '?' -f 1)"
           PG_DUMP_URL="${PG_DUMP_URL/-pooler./.}"
+          if [ -z "$PG_DUMP_URL" ]; then
+            echo "Could not parse a postgres URI from STAGING_DATABASE_URL."
+            exit 1
+          fi
           PGSSLMODE=require pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$PG_DUMP_URL"
           test -s /tmp/la-posta-staging.dump
           pg_restore --clean --if-exists --no-owner --no-acl --dbname="$RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
