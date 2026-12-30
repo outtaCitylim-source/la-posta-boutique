@@ -6,16 +6,16 @@ const mobileTheme = readFileSync(join(root, "apps/mobile/src/theme.ts"), "utf8")
 const webSource = readFileSync(join(root, "public/index.html"), "utf8");
 
 const checks = [
-  ["hot pink", "#c9185b", /hotPink:\s*['"]#c9185b['"]/i, /--pink:\s*#c9185b\s*;/i],
-  ["deep berry", "#8d1042", /hotPinkDark:\s*['"]#8d1042['"]/i, /--pink-dark:\s*#8d1042\s*;/i],
-  ["cream", "#fffaf7", /background:\s*['"]#fffaf7['"]/i, /--cream:\s*#fffaf7\s*;/i],
-  ["blush", "#fff1f6", /blush:\s*['"]#fff1f6['"]/i, /--blush:\s*#fff1f6\s*;/i],
-  ["ink", "#20131a", /ink:\s*['"]#20131a['"]/i, /--ink:\s*#20131a\s*;/i],
-  ["muted", "#715e68", /inkSoft:\s*['"]#715e68['"]/i, /--muted:\s*#715e68\s*;/i],
-  ["line", "#ead8e0", /border:\s*['"]#ead8e0['"]/i, /--line:\s*#ead8e0\s*;/i],
-  ["teal", "#0c726e", /teal:\s*['"]#0c726e['"]/i, /--teal:\s*#0c726e\s*;/i],
-  ["gold", "#bd7c18", /warning:\s*['"]#bd7c18['"]/i, /--gold:\s*#bd7c18\s*;/i],
-  ["danger", "#a32635", /danger:\s*['"]#a32635['"]/i, /--danger:\s*#a32635\s*;/i],
+  ["hot pink", "#e91e63", /hotPink:\s*['"]#e91e63['"]/i, /--pink:\s*#e91e63\s*;/i],
+  ["deep berry", "#c2185b", /hotPinkDark:\s*['"]#c2185b['"]/i, /--pink-dark:\s*#c2185b\s*;/i],
+  ["dark ground", "#0a0a0c", /background:\s*['"]#0a0a0c['"]/i, /--bg:\s*#0a0a0c\s*;/i],
+  ["blush", "#fdeef2", /blush:\s*['"]#fdeef2['"]/i, /--blush:\s*#fdeef2\s*;/i],
+  ["ink", "#141114", /ink:\s*['"]#141114['"]/i, /--ink:\s*#141114\s*;/i],
+  ["muted", "#b3a1ab", /muted:\s*['"]#b3a1ab['"]/i, /--muted:\s*#b3a1ab\s*;/i],
+  ["line", "#3a3038", /border:\s*['"]#3a3038['"]/i, /--line:\s*#3a3038\s*;/i],
+  ["teal", "#0b7c6e", /teal:\s*['"]#0b7c6e['"]/i, /--teal:\s*#0b7c6e\s*;/i],
+  ["gold", "#e0b34c", /warning:\s*['"]#e0b34c['"]/i, /--gold:\s*#e0b34c\s*;/i],
+  ["danger", "#f28b82", /danger:\s*['"]#f28b82['"]/i, /--danger:\s*#f28b82\s*;/i],
 ];
 
 const failures = [];
@@ -25,10 +25,10 @@ for (const [label, value, mobilePattern, webPattern] of checks) {
   }
 }
 
-const heroCopy = "Your next favorite piece is waiting.";
+const heroCopy = "Browse the La Posta catalog, reserve an available item, and pay in store when you pick it up.";
 const mobileSource = readFileSync(join(root, "apps/mobile/src/screens/Catalog.tsx"), "utf8");
-if (!mobileTheme.includes("hero:") || !mobileSource.includes("style={s.hero}")) {
-  failures.push("mobile source no longer exposes the shared berry hero surface");
+if (!mobileTheme.includes("hero:") || !/style=\{(\[)?s\.hero\b/.test(mobileSource)) {
+  failures.push("mobile source no longer exposes the shared dark hero surface");
 }
 if (!mobileSource.includes(heroCopy) || !webSource.includes(heroCopy)) {
   failures.push("shared hero copy is not present in both mobile and web surfaces");
