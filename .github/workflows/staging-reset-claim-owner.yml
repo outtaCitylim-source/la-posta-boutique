@@ -1,0 +1,35 @@
+name: La Posta staging owner reset and claim (one-time)
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: la-posta-staging-database-operations
+  cancel-in-progress: false
+
+jobs:
+  reset_claim:
+    name: Reset and claim staging owner place by role
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      STAGING_OWNER_PIN: ${{ secrets.STAGING_OWNER_PIN }}
+      STAGING_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install dependencies for the reset and claim script
+        run: npm ci --ignore-scripts --omit=optional --no-audit --no-fund
+
+      - name: Reset and claim staging owner place
+        run: node scripts/reset-and-claim-staging-owner.mjs
