@@ -89,6 +89,19 @@ test("inventory migration and concurrent receiving on PostgreSQL", { skip: !proc
     const products = await call("GET", "/products", undefined, session.token);
     const belt = (products.body as { products: { id: number }[] }).products.find((p) => p.id === 8);
     assert.ok(belt, "Postgres product IDs must be JSON numbers accepted by the receiving route");
+    const syntheticPhoto = "https://example.invalid/la-posta-postgres-photo-test.jpg";
+    const photo = await call("POST", "/products/" + belt.id + "/photo", {
+      imageKey: syntheticPhoto,
+    }, session.token);
+    assert.equal(photo.status, 200);
+    assert.equal((photo.body as { product: { imageKey: string } }).product.imageKey, syntheticPhoto);
+    const reloadedPhoto = await call("GET", "/products", undefined, session.token);
+    const reloadedBelt = (reloadedPhoto.body as { products: { id: number; imageKey: string | null }[] }).products
+      .find((p) => p.id === belt.id);
+    assert.equal(reloadedBelt?.imageKey, syntheticPhoto);
+    const removedPhoto = await call("DELETE", "/products/" + belt.id + "/photo", undefined, session.token);
+    assert.equal(removedPhoto.status, 200);
+    assert.equal((removedPhoto.body as { product: { imageKey: string | null } }).product.imageKey, null);
     const receipt = await call("POST", "/inventory/receive", {
       productId: belt.id, qty: 1, clientRef: "route-receipt",
     }, session.token);
