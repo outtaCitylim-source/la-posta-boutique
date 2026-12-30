@@ -99,7 +99,27 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf ios/build
-          xcodebuild             -workspace ios/LaPostaBoutique.xcworkspace             -scheme LaPostaBoutique             -configuration Debug             -sdk iphonesimulator             -destination 'generic/platform=iOS Simulator'             -derivedDataPath ios/build             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             build
+          set +e
+          xcodebuild \
+            -workspace ios/LaPostaBoutique.xcworkspace \
+            -scheme LaPostaBoutique \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build > "$RUNNER_TEMP/la-posta-xcodebuild.log" 2>&1
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "=== xcodebuild failure tail ==="
+            tail -n 220 "$RUNNER_TEMP/la-posta-xcodebuild.log"
+            echo "=== xcodebuild actionable errors ==="
+            grep -E 'error:|fatal|FAILED|Build input|Undefined symbols|ld:|CodeSign|PhaseScript' "$RUNNER_TEMP/la-posta-xcodebuild.log" | tail -n 120 || true
+          else
+            echo "xcodebuild completed successfully"
+          fi
+          exit "$status"
 
       - name: Package simulator artifact and write evidence
         working-directory: apps/mobile
