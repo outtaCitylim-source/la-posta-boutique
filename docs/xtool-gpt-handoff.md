@@ -22,16 +22,16 @@
 
 ## Verified current state
 
-- Latest push CI: [52676364796](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52676364796) — green.
-- Latest PR CI: [52676372344](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52676372344) — green.
-- Latest staging smoke: [52676364787](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52676364787) — green.
+- Most recent completed candidate push CI: [52677622312](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677622312) — green.
+- Most recent completed candidate PR CI: [52677629218](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677629218) — green.
+- Most recent completed candidate staging smoke: [52677622246](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677622246) — green.
 - Automated API result: **52/52 tests passed**.
 - CI also passed typecheck, Expo/mobile validation, launch-doc verification, visual parity, staging isolation, health/deployment guards, payment guards, and public-storefront guards.
 - Stable staging API: https://la-posta-boutique-staging.vercel.app
 - Stable staging health is HTTP 200 with Postgres ready, schema ready, durable store ready, zero missing tables, 11 products, 81 units, and Turquoise Belt price 9890 cents.
 - Runtime preview: https://la-posta-boutique-staging-9kbk1t3eu.vercel.app
 - Runtime preview deployment: `dpl_BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt`.
-- The current visual candidate has not replaced that runtime preview: Vercel returned HTTP 402 `api-deployments-free-per-day` with a one-day retry window. No deployment was created, no billing/plan setting was changed, and the next attempt must target `staging` only.
+- The current visual candidate has not replaced that runtime preview: Vercel returned HTTP 402 `api-deployments-free-per-day` with a one-day retry window. No deployment was created, no billing/plan setting was changed, and the next attempt must target `staging` only. The candidate checks above are repository validation; they do not prove that the visual candidate is live.
 
 ## Mobile API behavior
 
