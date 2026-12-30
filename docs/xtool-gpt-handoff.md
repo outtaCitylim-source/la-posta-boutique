@@ -7,7 +7,7 @@
 - Repository: https://github.com/outtaCitylim-source/la-posta-boutique
 - Pull request: https://github.com/outtaCitylim-source/la-posta-boutique/pull/33
 - Branch: `codex/expo-sdk54-api36-staging-v2`
-- Current branch head: [4cc9f9c5](https://github.com/outtaCitylim-source/la-posta-boutique/commit/88b6ae31d1efa264e3557b357554d25bc9e1cfcf)
+- Current branch head: [c04737a1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c04737a1e6a014098f27f7324bafd28593723522)
 - Validated runtime source: [aa6e5ab1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aa6e5ab1fb4f55148543db1f1246f7a6ba99b485)
 - PR #33 is draft, open, and unmerged. Do not merge without Dillon's explicit approval.
 
@@ -22,9 +22,9 @@
 
 ## Verified current state
 
-- Latest push CI: [52650693757](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52650693757) — green.
-- Latest PR CI: [52650701905](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52650701905) — green.
-- Latest staging smoke: [52650693706](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52650693706) — green.
+- Latest push CI: [52651914735](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52651914735) — green.
+- Latest PR CI: [52651920221](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52651920221) — green.
+- Latest staging smoke: [52651914559](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52651914559) — green.
 - Automated API result: **52/52 tests passed**.
 - CI also passed typecheck, Expo/mobile validation, launch-doc verification, visual parity, staging isolation, health/deployment guards, payment guards, and public-storefront guards.
 - Stable staging API: https://la-posta-boutique-staging.vercel.app
@@ -40,6 +40,8 @@ Commit `aa6e5ab1` pins all non-production Expo metadata and mobile runtime reque
 
 Staging must not be redirected by a local `EXPO_PUBLIC_API_BASE_URL` override. Production remains separately configurable.
 
+The manual iOS device workflow now pins the same public canonical staging URL directly; it still requires `EXPO_TOKEN` and EAS/Apple signing, and it never submits to a store.
+
 ## Android evidence
 
 - Build run: [52646936253](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52646936253)
@@ -47,12 +49,13 @@ Staging must not be redirected by a local `EXPO_PUBLIC_API_BASE_URL` override. P
 - APK SHA-256: `713bb9ea63ad2428821b81a4cf97fc87157d1decdfb804dcf8c7e7b3d47a163b`
 - The APK passed Expo prebuild, staging configuration verification, Gradle compilation, signing, APK verification, and artifact upload.
 - This is a build artifact, not physical-device evidence.
+- A fresh Android run [52651914625](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52651914625) is running against the current head; do not treat it as a new artifact until GitHub reports success.
 
 ## Exact next work order
 
 The backup/restore evidence workflow now follows the selected workflow ref instead of silently hard-coding `main`; it remains manual-only, staging-guarded, and refuses production-looking database URLs.
 
-1. Verify PR #33 still points to branch head `88b6ae31d1efa264e3557b357554d25bc9e1cfcf`.
+1. Verify PR #33 still points to branch head `c04737a1e6a014098f27f7324bafd28593723522`.
 2. Verify the three current runs above remain green and verify stable staging health.
 3. Install the Android APK on a physical Android phone and record sanitized evidence for staging marker, login, catalog, receiving, duplicate tap, camera/photo upload, photo reload/remove, offline/reconnect, cash/check sale, receipt, refund, void, and closeout.
 4. Prepare the Mac for iOS:
