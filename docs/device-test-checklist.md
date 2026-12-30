@@ -5,17 +5,15 @@
 ## Generated current evidence snapshot
 
 - Snapshot date: 2026-12-30
-- Current branch head: [10a5edb5](https://github.com/outtaCitylim-source/la-posta-boutique/commit/10a5edb5500b2330e8654da6acaf37c23054f31d)
 - Staging branch: `codex/expo-sdk54-api36-staging-v2`
-- App-code source used for the current Android artifact: [c04737a1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c04737a1e6a014098f27f7324bafd28593723522)
-- Validated runtime source: [aa6e5ab1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aa6e5ab1fb4f55148543db1f1246f7a6ba99b485)
-- Latest push CI: [run 52673145881](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673145881) — green.
-- Latest PR CI: [run 52673151499](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673151499) — green.
-- Latest staging smoke: [run 52673145926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673145926) — green.
-- Automated result: **52/52 API tests passed**.
-- Staging API: [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app) · HTTP 200 · Postgres ready · schema ready · durable store ready · 11 products · 81 units.
+- Validated candidate source: [c04737a1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/c04737a1e6a014098f27f7324bafd28593723522)
+- Runtime source covered by the latest full validation: [aa6e5ab1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aa6e5ab1fb4f55148543db1f1246f7a6ba99b485)
+- Latest push CI: [run 52673145881](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673145881)
+- Preceding PR CI: [run 52673151499](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673151499)
+- Latest staging smoke: [run 52673145926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52673145926)
+- Automated result: **52/52 API tests passed**
 - Candidate preview: [https://la-posta-boutique-staging-9kbk1t3eu.vercel.app](https://la-posta-boutique-staging-9kbk1t3eu.vercel.app) · [dpl_BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt)
-- Current Android artifact: [run 52651914625](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52651914625) · [artifact 18200327277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18200327277) · APK SHA-256 `0680ca942b2ef471c874d2f9dd9b6e3cb2a2324b9c01ec5185e0d6a7cdd1aa30`.
+- Protected launch-doc authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711).
 - Scope: staging only; no production writes, real payment data, or store submission.
 
 <!-- LA_POSTA_CURRENT_EVIDENCE_END -->
