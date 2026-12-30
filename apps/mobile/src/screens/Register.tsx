@@ -5,7 +5,7 @@
 // Every sale carries an idempotency clientRef (duplicate-tap guard).
 // Loyalty lookup by phone; receipts show LP-xxxx numbers.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Text, TextInput, TouchableOpacity, Vibration, View } from 'react-native';
 import { api, ApiError, CreateSaleInput, LookupResult, PaymentMethod, Product, SaleItem, newClientRef } from '../api';
 import { getQueuedSales, queueSale, QueuedSale, syncQueuedSales as syncQueuedSalesWithApi } from '../offlineQueue';
 import { useApp } from '../store';
@@ -26,6 +26,13 @@ interface TicketLine {
   qty: number;
 }
 
+function formatPhoneNumber(val: string): string {
+  const digits = val.replace(/\D/g, '').slice(0, 10);
+  if (digits.length < 4) return digits;
+  if (digits.length < 7) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+}
+
 export default function Register() {
   const { staffProducts: products, settings, staff } = useApp();
   const [ticket, setTicket] = useState<TicketLine[]>([]);
@@ -43,6 +50,7 @@ export default function Register() {
   const pendingSale = useRef<{ fingerprint: string; clientRef: string } | null>(null);
   const [queuedSales, setQueuedSales] = useState<QueuedSale[]>([]);
   const [syncing, setSyncing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const refreshQueuedSales = useCallback(async () => {
     setQueuedSales(await getQueuedSales());
@@ -74,7 +82,15 @@ export default function Register() {
   }, [refreshQueuedSales]);
 
   const priced = products.filter((p) => p.priceCents !== null && p.stock > 0);
-  const subtotal = ticket.reduce((sum, l) => sum + (l.product.priceCents ?? 0) * l.qty, 0);
+  const filteredPriced = useMemo(() => {
+    if (!searchQuery.trim()) return priced;
+    const q = searchQuery.toLowerCase().trim();
+    return priced.filter(
+      (p) => p.name.toLowerCase().includes(q) || (p.category && p.category.toLowerCase().includes(q))
+    );
+  }, [priced, searchQuery]);
+
+  const subtotal = ticket.reduce((sum: number, l: TicketLine) => sum + (l.product.priceCents ?? 0) * l.qty, 0);
   const discount = Math.round((subtotal * Math.min(100, Math.max(0, Number(discountPct) || 0))) / 100);
   const rewardCents = useReward && lookup ? Math.min(lookup.unusedRewardCents, subtotal - discount) : 0;
   const tax = Math.round((subtotal - discount - rewardCents) * (settings.taxRatePct / 100));
@@ -83,9 +99,10 @@ export default function Register() {
   const change = method === 'cash' && tenderedCents !== null ? tenderedCents - total : null;
 
   const addLine = (product: Product) => {
+    try { Vibration.vibrate(10); } catch {}
     const size = sizePick[product.id] ?? product.sizes[0];
     if (!size) return;
-    setTicket((t) => {
+    setTicket((t: TicketLine[]) => {
       const i = t.findIndex((l) => l.product.id === product.id && l.size === size);
       if (i >= 0) {
         const next = [...t];
@@ -96,10 +113,16 @@ export default function Register() {
     });
   };
 
+  const handlePhoneChange = (val: string) => {
+    setPhone(formatPhoneNumber(val));
+  };
+
   const doLookup = async () => {
-    if (!phone.trim()) return;
+    const raw = phone.replace(/\D/g, '');
+    if (!raw) return;
     try {
-      const res = await api.lookupCustomer(phone.trim());
+      try { Vibration.vibrate(10); } catch {}
+      const res = await api.lookupCustomer(raw);
       setLookup(res);
       setError('');
     } catch (e) {
@@ -120,7 +143,7 @@ export default function Register() {
       setError('Cash tendered is less than the total.');
       return;
     }
-    const items: SaleItem[] = ticket.map((l) => ({
+    const items: SaleItem[] = ticket.map((l: TicketLine) => ({
       productId: l.product.id,
       productName: l.product.name,
       size: l.size,
@@ -155,12 +178,13 @@ export default function Register() {
     setBusy(true);
     setError('');
     try {
+      try { Vibration.vibrate(20); } catch {}
       const sale = await api.createSale(saleBody);
       pendingSale.current = null;
       setLastReceipt(
         `Receipt ${sale.receiptNumber} — ${money(sale.totalCents)} · ${sale.paymentStatus.toUpperCase()}${
           sale.changeCents ? ` · change ${money(sale.changeCents)}` : ''
-        }`,
+        }`
       );
       setTicket([]);
       setTendered('');
@@ -182,12 +206,10 @@ export default function Register() {
           setUseReward(false);
           setError('No connection. This cash/check sale is stored securely on this device and will sync when the app reconnects.');
         } catch (queueError) {
-          // Keep the ticket and idempotency key when local storage refuses the
-          // sale, so reconnecting cannot accidentally create a second ticket.
           setError(
             queueError instanceof Error && queueError.message === 'OFFLINE_QUEUE_FULL'
               ? 'This device has 25 waiting sales. Reconnect before ringing another offline sale.'
-              : 'No connection and this sale could not be stored securely. Keep the ticket open and reconnect before retrying.',
+              : 'No connection and this sale could not be stored securely. Keep the ticket open and reconnect before retrying.'
           );
         }
       } else if (e instanceof ApiError && e.status === 0) {
@@ -202,11 +224,18 @@ export default function Register() {
 
   return (
     <ScrollScreen>
-      <Text style={[type.h1, { marginBottom: 4 }]}>Register</Text>
-      <Text style={[type.small, { marginBottom: 12 }]}>Signed in as {staff?.name} · tax {settings.taxRatePct}%</Text>
+      <View style={[s.rowBetween, { marginBottom: 12, alignItems: 'center' }]}>
+        <View>
+          <Text style={type.h1}>Register</Text>
+          <Text style={[type.small, { marginTop: 2 }]}>Signed in as {staff?.name} · tax {settings.taxRatePct}%</Text>
+        </View>
+        <View style={[s.pill, { backgroundColor: colors.blush, borderColor: colors.teal, borderWidth: 1 }]}>
+          <Text style={[type.small, { color: colors.teal, fontWeight: '700' }]}>● Online</Text>
+        </View>
+      </View>
 
       {lastReceipt && (
-        <View style={[s.card, { borderColor: colors.teal }]}>
+        <View style={[s.card, { borderColor: colors.teal, marginBottom: 16 }]}>
           <Text style={{ color: colors.teal, fontWeight: '700' }}>{lastReceipt}</Text>
         </View>
       )}
@@ -227,22 +256,69 @@ export default function Register() {
 
       {/* Ticket */}
       <View style={s.card}>
-        <Text style={type.h2}>Ticket</Text>
+        <View style={s.rowBetween}>
+          <Text style={type.h2}>Ticket</Text>
+          {ticket.length > 0 && (
+            <TouchableOpacity onPress={() => setTicket([])}>
+              <Text style={{ color: colors.danger, fontWeight: '600' }}>Clear all</Text>
+            </TouchableOpacity>
+          )}
+        </View>
         {ticket.length === 0 ? (
           <Empty label="No items yet — tap an item below to add it." />
         ) : (
-          ticket.map((l, i) => (
-            <View key={`${l.product.id}-${l.size}`} style={[s.rowBetween, { paddingVertical: 6 }]}>
-              <Text style={type.body}>
-                {l.product.name} · {l.size} × {l.qty}
-              </Text>
-              <View style={s.row}>
-                <Text style={type.body}>{money((l.product.priceCents ?? 0) * l.qty)}</Text>
+          ticket.map((l: TicketLine, i: number) => (
+            <View
+              key={`${l.product.id}-${l.size}`}
+              style={[
+                s.rowBetween,
+                { paddingVertical: 8, borderBottomWidth: 1, borderColor: colors.border },
+              ]}
+            >
+              <View style={{ flex: 1, paddingRight: 8 }}>
+                <Text style={[type.body, { fontWeight: '600' }]}>{l.product.name}</Text>
+                <Text style={type.small}>Size {l.size}</Text>
+              </View>
+
+              <View style={[s.row, { alignItems: 'center' }]}>
                 <TouchableOpacity
-                  onPress={() => setTicket((t) => t.filter((_, j) => j !== i))}
-                  style={{ marginLeft: 12, padding: 4 }}
+                  onPress={() => {
+                    try { Vibration.vibrate(10); } catch {}
+                    setTicket((t: TicketLine[]) =>
+                      t.map((line: TicketLine, j: number) => (j === i ? { ...line, qty: Math.max(1, line.qty - 1) } : line))
+                    );
+                  }}
+                  style={[s.pill, { paddingHorizontal: 10, paddingVertical: 4, minHeight: 32 }]}
                 >
-                  <Text style={{ color: colors.danger, fontWeight: '700' }}>Remove</Text>
+                  <Text style={[type.body, { fontWeight: '700' }]}>−</Text>
+                </TouchableOpacity>
+
+                <Text style={[type.body, { paddingHorizontal: 8, fontWeight: '700' }]}>{l.qty}</Text>
+
+                <TouchableOpacity
+                  onPress={() => {
+                    try { Vibration.vibrate(10); } catch {}
+                    setTicket((t: TicketLine[]) =>
+                      t.map((line: TicketLine, j: number) => (j === i ? { ...line, qty: line.qty + 1 } : line))
+                    );
+                  }}
+                  style={[s.pill, { paddingHorizontal: 10, paddingVertical: 4, minHeight: 32 }]}
+                >
+                  <Text style={[type.body, { fontWeight: '700' }]}>+</Text>
+                </TouchableOpacity>
+
+                <Text style={[type.body, { width: 70, textAlign: 'right', fontWeight: '700' }]}>
+                  {money((l.product.priceCents ?? 0) * l.qty)}
+                </Text>
+
+                <TouchableOpacity
+                  onPress={() => {
+                    try { Vibration.vibrate(10); } catch {}
+                    setTicket((t: TicketLine[]) => t.filter((_, j: number) => j !== i));
+                  }}
+                  style={{ marginLeft: 8, padding: 4 }}
+                >
+                  <Text style={{ color: colors.danger, fontWeight: '700', fontSize: 13 }}>✕</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -274,7 +350,7 @@ export default function Register() {
         {change !== null && (
           <View style={s.rowBetween}>
             <Text style={type.body}>Change due</Text>
-            <Text style={[type.body, { fontWeight: '700' }]}>{money(change)}</Text>
+            <Text style={[type.body, { fontWeight: '700', color: colors.teal }]}>{money(change)}</Text>
           </View>
         )}
       </View>
@@ -285,7 +361,7 @@ export default function Register() {
         <TextInput
           style={[s.input, { marginTop: 8 }]}
           value={discountPct}
-          onChangeText={(v) => setDiscountPct(v.replace(/[^0-9.]/g, ''))}
+          onChangeText={(v: string) => setDiscountPct(v.replace(/[^0-9.]/g, ''))}
           keyboardType="decimal-pad"
           placeholder="0"
           placeholderTextColor={colors.muted}
@@ -295,8 +371,8 @@ export default function Register() {
           <TextInput
             style={[s.input, { flex: 1, marginRight: 8 }]}
             value={phone}
-            onChangeText={setPhone}
-            placeholder="Customer phone"
+            onChangeText={handlePhoneChange}
+            placeholder="(806) 495-2648"
             placeholderTextColor={colors.muted}
             keyboardType="phone-pad"
           />
@@ -308,16 +384,59 @@ export default function Register() {
           </TouchableOpacity>
         </View>
         {lookup && (
-          <View style={{ marginTop: 10 }}>
-            <Text style={type.body}>
-              {lookup.customer
-                ? `${lookup.customer.name ?? 'Customer'} — ${money(lookup.customer.loyaltyCents ?? 0)} toward rewards`
-                : 'No customer on file for that phone.'}
+          <View style={{ marginTop: 12, padding: 10, backgroundColor: colors.blush, borderRadius: 8 }}>
+            <Text style={[type.body, { fontWeight: '700' }]}>
+              {lookup.customer ? lookup.customer.name ?? 'Customer on file' : 'No customer found for this phone.'}
             </Text>
+            {lookup.customer && (
+              <View style={{ marginTop: 6 }}>
+                <Text style={type.small}>
+                  Total loyalty points: {money(lookup.customer.loyaltyCents ?? 0)}
+                </Text>
+                {(() => {
+                  const currentCents = (lookup.customer.loyaltyCents ?? 0) % 1000;
+                  const pct = Math.min(100, Math.round((currentCents / 1000) * 100));
+                  return (
+                    <View style={{ marginTop: 6 }}>
+                      <View style={s.rowBetween}>
+                        <Text style={type.small}>Progress to next $10 reward</Text>
+                        <Text style={type.small}>{money(currentCents)} / $10.00</Text>
+                      </View>
+                      <View
+                        style={{
+                          height: 6,
+                          backgroundColor: colors.border,
+                          borderRadius: 3,
+                          marginTop: 4,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <View style={{ height: '100%', width: `${pct}%`, backgroundColor: colors.hotPink }} />
+                      </View>
+                    </View>
+                  );
+                })()}
+              </View>
+            )}
+
             {lookup.unusedRewardCents > 0 && (
-              <TouchableOpacity onPress={() => setUseReward((v) => !v)} style={{ paddingVertical: 8 }}>
-                <Text style={{ color: colors.hotPinkDark, fontWeight: '700' }}>
-                  {useReward ? '✓ Using reward ' : 'Use reward '}({money(lookup.unusedRewardCents)})
+              <TouchableOpacity
+                onPress={() => {
+                  try { Vibration.vibrate(10); } catch {}
+                  setUseReward((v: boolean) => !v);
+                }}
+                style={{
+                  marginTop: 10,
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                  backgroundColor: colors.white,
+                  borderRadius: 6,
+                  borderColor: colors.hotPink,
+                  borderWidth: 1,
+                }}
+              >
+                <Text style={{ color: colors.hotPinkDark, fontWeight: '700', textAlign: 'center' }}>
+                  {useReward ? '✓ Using Loyalty Reward ' : 'Apply Loyalty Reward '}({money(lookup.unusedRewardCents)})
                 </Text>
               </TouchableOpacity>
             )}
@@ -331,8 +450,15 @@ export default function Register() {
         {METHODS.map((m) => (
           <TouchableOpacity
             key={m.id}
-            onPress={() => setMethod(m.id)}
-            style={[s.card, method === m.id ? { borderColor: colors.hotPink, borderWidth: 2 } : null, { marginBottom: 8 }]}
+            onPress={() => {
+              try { Vibration.vibrate(10); } catch {}
+              setMethod(m.id);
+            }}
+            style={[
+              s.card,
+              method === m.id ? { borderColor: colors.hotPink, borderWidth: 2 } : null,
+              { marginBottom: 8 },
+            ]}
           >
             <Text style={type.body}>
               {m.label} — <Text style={{ color: colors.inkSoft }}>{m.note}</Text>
@@ -340,14 +466,48 @@ export default function Register() {
           </TouchableOpacity>
         ))}
         {method === 'cash' && (
-          <TextInput
-            style={[s.input, { marginTop: 8 }]}
-            value={tendered}
-            onChangeText={(v) => setTendered(v.replace(/[^0-9.]/g, ''))}
-            placeholder="Cash tendered (optional)"
-            placeholderTextColor={colors.muted}
-            keyboardType="decimal-pad"
-          />
+          <View style={{ marginTop: 8 }}>
+            <TextInput
+              style={s.input}
+              value={tendered}
+              onChangeText={(v: string) => setTendered(v.replace(/[^0-9.]/g, ''))}
+              placeholder="Cash tendered (optional)"
+              placeholderTextColor={colors.muted}
+              keyboardType="decimal-pad"
+            />
+            {total > 0 && (
+              <View style={[s.row, { flexWrap: 'wrap', marginTop: 8 }]}>
+                <TouchableOpacity
+                  onPress={() => {
+                    try { Vibration.vibrate(10); } catch {}
+                    setTendered((total / 100).toFixed(2));
+                  }}
+                  style={[s.pill, { backgroundColor: colors.blush, borderColor: colors.hotPink, marginRight: 6, marginBottom: 6 }]}
+                >
+                  <Text style={[s.pillText, { color: colors.hotPinkDark, fontWeight: '700' }]}>
+                    Exact (${(total / 100).toFixed(2)})
+                  </Text>
+                </TouchableOpacity>
+                {[20, 50, 100].map((amt: number) => {
+                  if (amt * 100 >= total) {
+                    return (
+                      <TouchableOpacity
+                        key={amt}
+                        onPress={() => {
+                          try { Vibration.vibrate(10); } catch {}
+                          setTendered(amt.toString());
+                        }}
+                        style={[s.pill, { backgroundColor: colors.white, marginRight: 6, marginBottom: 6 }]}
+                      >
+                        <Text style={s.pillText}>${amt}</Text>
+                      </TouchableOpacity>
+                    );
+                  }
+                  return null;
+                })}
+              </View>
+            )}
+          </View>
         )}
         {method === 'check' && (
           <TextInput
@@ -366,14 +526,25 @@ export default function Register() {
         onPress={() => void ringSale()}
         disabled={busy || ticket.length === 0}
       />
-      <SecondaryButton label="Clear ticket" onPress={() => setTicket([])} />
 
-      {/* Add items */}
-      <Text style={[type.h2, { marginTop: 20, marginBottom: 10 }]}>Add items</Text>
-      {priced.length === 0 ? (
-        <Empty label="No priced items in stock yet — Dana sets prices first." />
+      {/* Add items with Live Search */}
+      <View style={[s.rowBetween, { marginTop: 24, marginBottom: 8 }]}>
+        <Text style={type.h2}>Add items</Text>
+        <Text style={type.small}>{filteredPriced.length} of {priced.length} available</Text>
+      </View>
+
+      <TextInput
+        style={[s.input, { marginBottom: 12 }]}
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        placeholder="🔍 Search products by name or category…"
+        placeholderTextColor={colors.muted}
+      />
+
+      {filteredPriced.length === 0 ? (
+        <Empty label={priced.length === 0 ? "No priced items in stock yet." : "No products match your search."} />
       ) : (
-        priced.map((p) => (
+        filteredPriced.map((p: Product) => (
           <View key={p.id} style={s.card}>
             <View style={s.rowBetween}>
               <Text style={type.body}>
@@ -381,10 +552,13 @@ export default function Register() {
               </Text>
             </View>
             <View style={[s.row, { flexWrap: 'wrap', marginTop: 8 }]}>
-              {p.sizes.map((sz) => (
+              {p.sizes.map((sz: string) => (
                 <TouchableOpacity
                   key={sz}
-                  onPress={() => setSizePick((m) => ({ ...m, [p.id]: sz }))}
+                  onPress={() => {
+                    try { Vibration.vibrate(10); } catch {}
+                    setSizePick((m: Record<number, string>) => ({ ...m, [p.id]: sz }));
+                  }}
                   style={[s.pill, (sizePick[p.id] ?? p.sizes[0]) === sz ? s.pillActive : null]}
                 >
                   <Text style={[s.pillText, (sizePick[p.id] ?? p.sizes[0]) === sz ? s.pillTextActive : null]}>{sz}</Text>
