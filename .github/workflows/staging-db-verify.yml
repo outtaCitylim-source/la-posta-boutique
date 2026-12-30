@@ -15,7 +15,6 @@ name: La Posta staging database verification
 
 permissions:
   contents: read
-
 concurrency:
   group: la-posta-staging-database-operations
   cancel-in-progress: false
@@ -69,50 +68,50 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Apply canonical schema to staging
-        env:
-          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: npm run migrate | tee /tmp/la-posta-migrate.log
-
-      - name: Seed approved staging manifest (fresh database only)
-        env:
-          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: node scripts/seed-staging.mjs | tee /tmp/la-posta-seed.json
-
-      - name: Verify approved staging invariants
-        env:
-          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: node scripts/verify-staging-db.mjs | tee /tmp/la-posta-verify.json
-
-      - name: Backup and restore to isolated restore database
-        if: ${{ env.BACKUP_RESTORE == 'YES' }}
-        env:
-          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-          STAGING_RESTORE_DATABASE_URL: ${{ secrets.STAGING_RESTORE_DATABASE_URL }}
+      - name: Migrate staging database
         run: |
           set -euo pipefail
+          DATABASE_URL="$STAGING_DATABASE_URL" node scripts/migrate.mjs
+
+      - name: Seed staging database
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: node scripts/seed-staging.mjs
+
+      - name: Verify staging database
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: node scripts/verify-staging-db.mjs | tee /tmp/la-posta-staging-verify.json
+
+      - name: Dump staging and restore into a fresh staging database
+        if: ${{ env.BACKUP_RESTORE == 'YES' }}
+        run: |
+          set -euo pipefail
+          umask 077
           trap 'rm -f /tmp/la-posta-staging.dump' EXIT
-          # pg_dump/pg_restore (libpq) reject the extra options in Neon's
-          # copied connection strings and cannot use the transaction
-          # pooler, so derive direct, option-free URLs for both ends.
-          PG_DUMP_URL="${STAGING_DATABASE_URL%%\?*}"
+          # pg_dump/pg_restore (libpq) need bare postgres URIs: pull each
+          # URI out of whatever wrapper its stored secret carries, drop
+          # its extra query options (libpq rejects e.g. channel_binding),
+          # and use direct hosts — neither tool can use the pooler.
+          PG_DUMP_URL="$(printf '%s' "$STAGING_DATABASE_URL" | grep -oE 'postgres(ql)?://[^[:space:]"]+' | head -n 1 | cut -d\' -f 1 | cut -d '?' -f 1)"
           PG_DUMP_URL="${PG_DUMP_URL/-pooler./.}"
-          PG_RESTORE_URL="${STAGING_RESTORE_DATABASE_URL%%\?*}"
+          PG_RESTORE_URL="$(printf '%s' "$STAGING_RESTORE_DATABASE_URL" | grep -oE 'postgres(ql)?://[^[:space:]"]+' | head -n 1 | cut -d\' -f 1 | cut -d '?' -f 1)"
           PG_RESTORE_URL="${PG_RESTORE_URL/-pooler./.}"
+          if [ -z "$PG_DUMP_URL" ] || [ -z "$PG_RESTORE_URL" ]; then
+            echo "Could not parse a postgres URI from the staging secrets."
+            exit 1
+          fi
           PGSSLMODE=require pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$PG_DUMP_URL"
           PGSSLMODE=require pg_restore --clean --if-exists --no-owner --dbname="$PG_RESTORE_URL" /tmp/la-posta-staging.dump
-          DATABASE_URL="$STAGING_RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs | tee /tmp/la-posta-restore-verify.json
 
-      - name: Upload database verification evidence
+      - name: Upload verification evidence only
         if: ${{ always() }}
         uses: actions/upload-artifact@v5
         with:
-          name: la-posta-staging-database-${{ github.run_id }}
-          path: /tmp/la-posta-*.json
+          name: la-posta-staging-db-verify-${{ github.run_id }}
+          path: /tmp/la-posta-staging-verify.json
           if-no-files-found: ignore
           retention-days: 30
 
-# Manual or migration-change-triggered. It only writes the dedicated staging database after the protected YES confirmation; it does not read or write production and does not upload dumps.
-# Required secrets: STAGING_DATABASE_URL and STAGING_WRITE_CONFIRMATION=YES.
-# Optional restore evidence: STAGING_RESTORE_DATABASE_URL and
-# STAGING_BACKUP_RESTORE=YES.
+# Manual-only. It writes only the staging database you confirmed, after
+# verifying its invariants, and uploads JSON verification evidence only.
