@@ -1,0 +1,34 @@
+name: La Posta staging owner diagnostic (read-only)
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: la-posta-staging-database-operations
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    name: Diagnose staging staff rows (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      STAGING_OWNER_ID: ${{ secrets.STAGING_OWNER_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install dependencies for the diagnostic script
+        run: npm ci --ignore-scripts --omit=optional --no-audit --no-fund
+
+      - name: Diagnose staging staff rows
+        run: node scripts/diagnose-staging-owner.mjs
