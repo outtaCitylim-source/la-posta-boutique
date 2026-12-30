@@ -4,19 +4,16 @@ const read = (path) => fs.readFileSync(path, "utf8");
 
 const authorityPath = "docs/launch-readiness.md";
 const authority = read(authorityPath);
-const countMatch = authority.match(/\*\*(\d+) API tests passed, 0 failed\*\*/);
-if (!countMatch) throw new Error("launch-readiness.md has no authoritative API test count");
-const testCount = Number(countMatch[1]);
+const evidence = JSON.parse(read("docs/launch-evidence.json"));
+if (!Number.isInteger(Number(evidence.testCount)) || Number(evidence.testCount) < 1) {
+  throw new Error("docs/launch-evidence.json has no valid test count");
+}
+const testCount = Number(evidence.testCount);
 const currentPair = `${testCount}/${testCount}`;
-
-const link = (label) => {
-  const match = authority.match(new RegExp("\\[" + label + " (\\d+)\\]\\(([^)]+)\\)"));
-  if (!match) throw new Error(`launch-readiness.md has no current ${label} link`);
-  return { id: match[1], url: match[2] };
-};
-
-const ci = link("CI run");
-const smoke = link("Staging smoke run");
+const runUrl = (id) => `https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/${id}`;
+const ci = { id: String(evidence.ciRun), url: runUrl(evidence.ciRun) };
+const smoke = { id: String(evidence.smokeRun), url: runUrl(evidence.smokeRun) };
+if (!authority.includes(currentPair)) throw new Error("launch-readiness.md has no authoritative API test count");
 
 for (const path of [
   "docs/release-checklist.md",
