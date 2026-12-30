@@ -83,6 +83,12 @@ function requireStagingEnv(profileName, profile) {
 requireThat(eas.cli?.appVersionSource === "remote", "eas.json must declare cli.appVersionSource=remote");
 requireStagingEnv("development", development);
 requireStagingEnv("preview", preview);
+requireThat(preview.env?.EXPO_PUBLIC_ENVIRONMENT === "staging", "preview must explicitly select staging");
+requireThat(preview.distribution === "internal" && preview.developmentClient === false,
+  "preview must be an internal standalone build");
+requireThat(preview.ios?.simulator === false && preview.ios?.buildConfiguration === "Release",
+  "preview must build for physical iOS devices in Release mode");
+requireThat(preview.android?.buildType === "apk", "preview must produce an installable APK");
 requireStagingEnv("development-simulator", simulator);
 
 requireThat(development.developmentClient === true, "development profile must build a development client");

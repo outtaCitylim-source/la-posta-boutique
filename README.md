@@ -1,14 +1,31 @@
 # La Posta P0 Launch System — staging handoff
 
+<!-- LA_POSTA_CURRENT_EVIDENCE_START -->
+
+## Generated current evidence snapshot
+
+- Snapshot date: 2026-12-30
+- Staging branch: `codex/expo-sdk54-api36-staging-v2`
+- Validated candidate source: [960fbf9a](https://github.com/outtaCitylim-source/la-posta-boutique/commit/960fbf9a36a54adac8736286b0b52369e2cae997)
+- Runtime source covered by the latest full validation: [aa6e5ab1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aa6e5ab1fb4f55148543db1f1246f7a6ba99b485)
+- Latest push CI: [run 52680779232](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52680779232)
+- Preceding PR CI: [run 52680785070](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52680785070)
+- Latest staging smoke: [run 52680779226](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52680779226)
+- Automated result: **52/52 API tests passed**
+- Candidate preview: [https://la-posta-boutique-staging-9kbk1t3eu.vercel.app](https://la-posta-boutique-staging-9kbk1t3eu.vercel.app) · [dpl_BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt)
+- Protected launch-doc authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711).
+- Scope: staging only; no production writes, real payment data, or store submission.
+
+<!-- LA_POSTA_CURRENT_EVIDENCE_END -->
+
 ## Current status
 
 The authoritative status and automated test count are in [docs/launch-readiness.md](docs/launch-readiness.md).
 
-- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2) at [1dc7b9bf](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1dc7b9bf3f9572851b3af852a9fe44d3353eaa10).
-- [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
-- [PR CI run 52346620694](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346620694) and [push CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity.
-- [Staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711) remains the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin-route checks.
-- The candidate also has a read-only [deployment identity workflow](.github/workflows/staging-deployment-identity.yml) to compare the live Vercel commit SHA after deployment. The latest validated candidate is not deployed to the canonical alias because PR #33 is still draft.
+Run `npm run sync:launch:evidence -- --apply` once after validating the evidence manifest. Review all 12 documents together, run `npm run sync:launch:evidence -- --check` and commit the refresh as one change.
+
+## Historical Android build and release gates
+
 - [SDK 54 Android Gradle run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) produced [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326) for staging-only physical Android installation. SHA-256: `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`.
 - **Decision: NO-GO** for public release and Dana's internal pilot until physical-device, guarded-write/photo, Dana, payment-approval, and release gates pass.
 

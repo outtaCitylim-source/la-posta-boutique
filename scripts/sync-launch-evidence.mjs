@@ -5,6 +5,10 @@ const root = process.cwd();
 const manifestPath = path.join(root, 'docs', 'launch-evidence.json');
 const targetDocs = [
   'docs/launch-readiness.md',
+  'README.md',
+  'docs/ios-development-handoff.md',
+  'docs/physical-device-pilot-test-protocol.md',
+  'docs/xtool-gpt-handoff.md',
   'docs/release-checklist.md',
   'docs/device-test-checklist.md',
   'apps/mobile/README.md',
@@ -89,6 +93,10 @@ function render(value) {
 }
 function replaceBlock(content, block, filePath) {
   const start = content.indexOf(startMarker);
+  if (start !== content.lastIndexOf(startMarker) || content.indexOf(endMarker) !== content.lastIndexOf(endMarker) ||
+      (start < 0 && content.includes(endMarker))) {
+    throw new Error(filePath + ' has duplicate or unmatched evidence markers');
+  }
   if (start >= 0) {
     const end = content.indexOf(endMarker, start);
     if (end < 0) throw new Error(filePath + ' has an incomplete evidence block');
