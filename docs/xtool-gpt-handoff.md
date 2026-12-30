@@ -43,7 +43,7 @@ Commit `aa6e5ab1` pins all non-production Expo metadata and mobile runtime reque
 
 Staging must not be redirected by a local `EXPO_PUBLIC_API_BASE_URL` override. Production remains separately configurable.
 
-The manual iOS device workflow now pins the same public canonical staging URL directly; it still requires `EXPO_TOKEN` and EAS/Apple signing, and it never submits to a store.
+The manual iOS device workflow pins the same public canonical staging URL directly; it never submits to a store. The latest guarded attempt [GitHub run 52682426128](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52682426128) passed source validation and Expo project linking, then stopped before creating a build because EAS reported that the included build credits were exhausted for the billing period and no suitable internal-distribution iOS credentials were available in non-interactive mode. No build ID or IPA was created; [artifact 18212297644](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18212297644) is failure evidence only. Do not retry until credits reset or the account is upgraded and Apple internal-distribution credentials are configured.
 
 ## Android evidence
 
