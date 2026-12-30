@@ -88,8 +88,7 @@ export default function Products() {
     setAddBusy(true);
     setAddError('');
     try {
-      const productInput: Partial<Product> & { id?: number | null } = {
-        id: null,
+      const productInput: Partial<Product> = {
         name,
         category,
         sizes,
