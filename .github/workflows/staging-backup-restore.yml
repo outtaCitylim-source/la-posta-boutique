@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           # Use the ref selected for workflow_dispatch; push events remain main.
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
 
       - name: Require explicit staging-only input
         run: |
@@ -81,9 +81,14 @@ jobs:
         run: npm ci
 
       - name: Verify source staging invariants without writing
-        env:
-          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: node scripts/verify-staging-db.mjs | tee /tmp/la-posta-source-verify.json
+        run: |
+          set -euo pipefail
+          DATABASE_URL="$(node scripts/staging-backup-url.mjs)"
+          export DATABASE_URL
+          node scripts/verify-staging-db.mjs 2>/dev/null | tee /tmp/la-posta-source-verify.json || {
+            echo "Staging source verification failed. Check database access and staging counts."
+            exit 1
+          }
 
       - name: Prepare provider-compatible ephemeral restore target
         run: |
@@ -95,7 +100,13 @@ jobs:
           set -euo pipefail
           umask 077
           trap 'rm -f /tmp/la-posta-staging.dump' EXIT
-          pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$STAGING_DATABASE_URL"
+          DATABASE_URL="$(node scripts/staging-backup-url.mjs)"
+          export DATABASE_URL
+          # libpq errors can include unmasked fragments of the connection string.
+          if ! pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump --dbname="$DATABASE_URL" 2>/dev/null; then
+            echo "Staging dump failed. Check direct database access, pg_dump version and read privileges."
+            exit 1
+          fi
           test -s /tmp/la-posta-staging.dump
           pg_restore --clean --if-exists --no-owner --no-acl --dbname="$RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
           DATABASE_URL="$RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs | tee /tmp/la-posta-restore-verify.json
