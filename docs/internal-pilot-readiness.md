@@ -6,9 +6,9 @@
 - Staging branch: `codex/expo-sdk54-api36-staging-v2`
 - Validated candidate source: [fd578ba2](https://github.com/outtaCitylim-source/la-posta-boutique/commit/fd578ba24f8526193f81097146804065c7acefca)
 - Runtime source covered by the latest full validation: [aa6e5ab1](https://github.com/outtaCitylim-source/la-posta-boutique/commit/aa6e5ab1fb4f55148543db1f1246f7a6ba99b485)
-- Latest push CI: [run 52675763800](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675763800)
-- Preceding PR CI: [run 52675770406](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675770406)
-- Latest staging smoke: [run 52675763822](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52675763822)
+- Latest push CI: [run 52677808960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677808960)
+- Preceding PR CI: [run 52677814281](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677814281)
+- Latest staging smoke: [run 52677808973](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677808973)
 - Automated result: **52/52 API tests passed**
 - Candidate preview: [https://la-posta-boutique-staging-9kbk1t3eu.vercel.app](https://la-posta-boutique-staging-9kbk1t3eu.vercel.app) · [dpl_BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt)
 - Protected launch-doc authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711).
