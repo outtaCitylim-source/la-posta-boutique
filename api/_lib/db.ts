@@ -574,7 +574,7 @@ export class PostgresStore implements Store {
     } else {
       await this.q("INSERT INTO media_assets (business_id, variant_id, kind, url) VALUES ($1,$2,'approved',$3)", [BUSINESS_ID, vid, imageKey]);
     }
-    return this.productRow(id);
+    return this.getProduct(id);
   }
 
   async stockOf(productId: number): Promise<number> {
