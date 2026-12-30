@@ -22,9 +22,10 @@
 
 ## Verified current state
 
-- Most recent completed candidate push CI: [52677622312](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677622312) — green.
-- Most recent completed candidate PR CI: [52677629218](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677629218) — green.
-- Most recent completed candidate staging smoke: [52677622246](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677622246) — green.
+- Authoritative launch-evidence push CI: [52677808960](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677808960) — green.
+- Authoritative launch-evidence PR CI: [52677814281](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677814281) — green.
+- Authoritative launch-evidence staging smoke: [52677808973](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52677808973) — green.
+- The later documentation-synchronization checks [52678379740](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52678379740), [52678386000](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52678386000), and [52678379787](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52678379787) are also green.
 - Automated API result: **52/52 tests passed**.
 - CI also passed typecheck, Expo/mobile validation, launch-doc verification, visual parity, staging isolation, health/deployment guards, payment guards, and public-storefront guards.
 - Stable staging API: https://la-posta-boutique-staging.vercel.app
@@ -32,6 +33,8 @@
 - Runtime preview: https://la-posta-boutique-staging-9kbk1t3eu.vercel.app
 - Runtime preview deployment: `dpl_BsvrNuJxsSLkzuQHVZ2Jr3Nbo2dt`.
 - The current visual candidate has not replaced that runtime preview: Vercel returned HTTP 402 `api-deployments-free-per-day` with a one-day retry window. No deployment was created, no billing/plan setting was changed, and the next attempt must target `staging` only. The candidate checks above are repository validation; they do not prove that the visual candidate is live.
+
+The authoritative machine-readable snapshot is `docs/launch-evidence.json`; it is the single source for the 52/52 count, candidate/runtime sources, and launch-document run IDs.
 
 ## Mobile API behavior
 
