@@ -114,7 +114,11 @@ requireThat(workflow.includes("actions/setup-node@v5"), "EAS workflow must use s
 requireThat(!workflow.includes("eas submit"), "EAS development workflow must not submit to an app store");
 requireThat(iosWorkflow.includes("workflow_dispatch:"), "iOS device workflow must remain manually dispatchable");
 requireThat(iosWorkflow.includes("EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}"), "iOS device workflow must use the EXPO_TOKEN secret");
-requireThat(iosWorkflow.includes("EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}"), "iOS device workflow must use the staging API secret");
+requireThat(
+  iosWorkflow.includes(`EXPO_PUBLIC_API_BASE_URL: ${canonicalStagingUrl}`),
+  "iOS device workflow must pin the canonical staging API URL",
+);
+requireThat(!iosWorkflow.includes("secrets.EXPO_PUBLIC_API_BASE_URL"), "iOS device workflow must not require a redundant staging URL secret");
 requireThat(iosWorkflow.includes("EXPO_PUBLIC_ENVIRONMENT: staging"), "iOS device workflow must set EXPO_PUBLIC_ENVIRONMENT=staging");
 requireThat(iosWorkflow.includes(`ref: ${canonicalStagingBranch}`), "iOS device workflow must check out the canonical SDK 54 staging branch");
 requireThat(iosWorkflow.includes(`echo "- Branch: ${canonicalStagingBranch}"`), "iOS device workflow summary must report the canonical SDK 54 staging branch");
