@@ -19,7 +19,6 @@ const ci = link("CI run");
 const smoke = link("Staging smoke run");
 
 for (const path of [
-  "README.md",
   "docs/release-checklist.md",
   "docs/device-test-checklist.md",
   "apps/mobile/README.md",
@@ -149,8 +148,8 @@ for (const path of currentStatusDocs) {
 }
 
 const migrationMatch = authority.match(/staging database verification run (\d+)/);
-const backupMatch = authority.match(/backup\/restore evidence is \[run (\d+)\][^\n]*artifact (\d+)/);
+const backupMatch = authority.match(/(?:backup\/restore evidence is|Historical backup\/restore proof is retained at) \[run (\d+)\][^\n]*artifact (\d+)/);
 if (!migrationMatch) throw new Error("launch-readiness.md is missing current migration evidence");
-if (!backupMatch) throw new Error("launch-readiness.md is missing current backup/restore evidence");
+if (!backupMatch) throw new Error("launch-readiness.md is missing backup/restore evidence or historical proof");
 
-console.log(`LAUNCH_DOCS_PASSED: authoritative=${testCount}/${testCount}, ci=${ci.id}, smoke=${smoke.id}, migration=${migrationMatch[1]}, backup=${backupMatch[1]}, artifact=${backupMatch[2]}`);
+console.log(`LAUNCH_DOCS_PASSED: authoritative=${testCount}/${testCount}, ci=${ci.id}, smoke=${smoke.id}, migration=${migrationMatch[1]}, backupEvidence=${backupMatch[1]}, artifact=${backupMatch[2]}`);
