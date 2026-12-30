@@ -91,6 +91,7 @@ jobs:
       - name: Generate iOS Codegen sources
         run: |
           set -euo pipefail
+          rm -rf ios/build
           node node_modules/react-native/scripts/generate-codegen-artifacts.js \
             --path . \
             --outputPath ios/ \
@@ -110,7 +111,6 @@ jobs:
         working-directory: apps/mobile
         run: |
           set -euo pipefail
-          rm -rf ios/build
           set +e
           xcodebuild \
             -workspace ios/LaPostaBoutique.xcworkspace \
