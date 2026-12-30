@@ -23,17 +23,27 @@ function requireThat(condition, message) {
 
 const eas = readJson("apps/mobile/eas.json");
 const appConfig = readJson("apps/mobile/app.json");
-const runtimeConfigPath = path.join(root, "apps/mobile/src/runtimeConfig.ts");
-let runtimeConfig = "";
+// Re-evaluate the module for each build configuration without making requests.
+const { default: resolveExpoConfig } = await import("../apps/mobile/app.config.js");
+const originalEnv = process.env;
 try {
-  runtimeConfig = fs.readFileSync(runtimeConfigPath, "utf8");
-} catch (error) {
-  failures.push("apps/mobile/src/runtimeConfig.ts: " + (error instanceof Error ? error.message : "could not read runtime config"));
+  for (const [environment, override, expected] of [
+    ["staging", "", canonicalStagingUrl],
+    ["staging", canonicalStagingUrl, canonicalStagingUrl],
+    ["staging", "https://example.invalid", canonicalStagingUrl],
+    ["production", "", ""],
+  ]) {
+    process.env = { ...originalEnv, EXPO_PUBLIC_ENVIRONMENT: environment, EXPO_PUBLIC_API_BASE_URL: override };
+    const { extra } = resolveExpoConfig({ config: {} });
+    requireThat(extra.apiBaseUrl === expected, environment + " Expo API selection failed");
+    const moduleUrl = new URL("../apps/mobile/src/runtimeConfig.ts", import.meta.url);
+    moduleUrl.searchParams.set("case", environment + override);
+    const runtime = await import(moduleUrl.href);
+    requireThat(runtime.API_BASE_URL === expected, environment + " runtime API selection failed");
+  }
+} finally {
+  process.env = originalEnv;
 }
-requireThat(
-  runtimeConfig.includes(canonicalStagingUrl),
-  "runtimeConfig.ts must contain the canonical staging API URL",
-);
 
 const dynamicConfigPath = path.join(root, "apps/mobile/app.config.js");
 let dynamicConfig = "";
