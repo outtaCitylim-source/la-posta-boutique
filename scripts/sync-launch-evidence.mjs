@@ -100,7 +100,7 @@ function replaceBlock(content, block, filePath) {
   return content.slice(0, insertAt) + '\n\n' + block + content.slice(insertAt);
 }
 
-const current = validate(readJson(manifestPath));
+// branchHead is the validated candidate/source SHA. Documentation-only commits that record the snapshot are intentionally not self-referenced.\nconst current = validate(readJson(manifestPath));
 const merged = validate(Object.assign({}, current, overrides));
 const block = render(merged);
 const changed = new Map();

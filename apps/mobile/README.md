@@ -4,13 +4,13 @@
 
 - Snapshot date: 2026-12-29
 - Staging branch: `codex/expo-sdk54-api36-staging-v2`
-- Current branch head: [db4219f0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/db4219f00b95b5a99124d9ae7224da57e056b8b5)
-- Runtime source covered by the latest full validation: [db4219f0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/db4219f00b95b5a99124d9ae7224da57e056b8b5)
-- Latest push CI: [run 52641323233](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52641323233)
+- Validated candidate source: [ea2390ad](https://github.com/outtaCitylim-source/la-posta-boutique/commit/ea2390ad08d19175c21f862288a34175b2b4df74)
+- Runtime source covered by the latest full validation: [ea2390ad](https://github.com/outtaCitylim-source/la-posta-boutique/commit/ea2390ad08d19175c21f862288a34175b2b4df74)
+- Latest push CI: [run 52641999513](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52641999513)
 - Preceding PR CI: [run 52639669793](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52639669793)
-- Latest staging smoke: [run 52641323169](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52641323169)
+- Latest staging smoke: [run 52641999501](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52641999501)
 - Automated result: **52/52 API tests passed**
-- Current branch preview: [https://la-posta-boutique-staging-as3z49o2n.vercel.app](https://la-posta-boutique-staging-as3z49o2n.vercel.app) · [dpl_5SBkcPmqXgCMkNdTbiZa37hs7vmw](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/5SBkcPmqXgCMkNdTbiZa37hs7vmw)
+- Candidate preview: [https://la-posta-boutique-staging-6vci5fxbu.vercel.app](https://la-posta-boutique-staging-6vci5fxbu.vercel.app) · [dpl_HUiNjvk3LmrpRG97gXd97Am9M2bF](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/HUiNjvk3LmrpRG97gXd97Am9M2bF)
 - Protected launch-doc authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711).
 - Scope: staging only; no production writes, real payment data, or store submission.
 
@@ -20,11 +20,11 @@
 
 - The generated evidence block above is the current branch snapshot. Protected historical authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711); neither is a substitute for the newer current-branch validation.
 
-- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2). The verified runtime candidate remains deployed from [db4219f0](https://github.com/outtaCitylim-source/la-posta-boutique/commit/db4219f00b95b5a99124d9ae7224da57e056b8b5); later branch changes in this evidence section are documentation-only.
-- Latest green source authority: [Push CI run 52641323233](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52641323233) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity. The preceding PR validation [run 52639669793](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52639669793) was also green; the older 523466 runs remain approved historical evidence.
+- Current SDK 54 staging branch: [`codex/expo-sdk54-api36-staging-v2`](https://github.com/outtaCitylim-source/la-posta-boutique/tree/codex/expo-sdk54-api36-staging-v2). The verified runtime candidate remains deployed from [ea2390ad](https://github.com/outtaCitylim-source/la-posta-boutique/commit/ea2390ad08d19175c21f862288a34175b2b4df74); later branch changes in this evidence section are documentation-only.
+- Latest green source authority: [Push CI run 52641999513](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52641999513) passed **52/52 API tests**, typecheck, Expo config, web export, mobile validation, staging guards, and light Muse-directed visual parity. The preceding PR validation [run 52639669793](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52639669793) was also green; the older 523466 runs remain approved historical evidence.
 - Canonical staging API: [https://la-posta-boutique-staging.vercel.app](https://la-posta-boutique-staging.vercel.app). The SDK 54 branch is a staging candidate; it has not been deployed to the canonical runtime.
-- [Current staging smoke run 52641323169](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52641323169) is the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin routes. The older 523466 smoke remains historical evidence.
-- The candidate includes a read-only [deployment identity workflow](../.github/workflows/staging-deployment-identity.yml); the current branch preview is READY, while canonical promotion remains open. The verified runtime candidate remains on [the db4219f0 preview](https://la-posta-boutique-staging-as3z49o2n.vercel.app); no write was performed.
+- [Current staging smoke run 52641999501](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52641999501) is the verified durable Postgres baseline: 11 products, 81 units, public reads, and protected admin routes. The older 523466 smoke remains historical evidence.
+- The candidate includes a read-only [deployment identity workflow](../.github/workflows/staging-deployment-identity.yml); the current branch preview is READY, while canonical promotion remains open. The verified runtime candidate remains on [the ea2390ad preview](https://la-posta-boutique-staging-6vci5fxbu.vercel.app); no write was performed.
 - [Android Gradle run 51928188553](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51928188553) passed and uploaded [artifact 17905030326](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17905030326), containing `la-posta-android-development-local.apk`, its SHA-256 file, and a staging manifest. SHA-256: `dcab1042c95457ada0b1b4b7b97295fcb4f55869342ed5aca4f91c49f10cf9d3`. This is not physical-device evidence.
 - Physical iOS remains open until Apple signing and a real-device install are verified.
 - EAS Android cloud builds remain quota-limited; use the quota-independent Gradle path for staging and do not submit to Google Play.
