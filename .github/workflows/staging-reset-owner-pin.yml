@@ -1,0 +1,34 @@
+name: La Posta staging owner PIN reset (one-time)
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: la-posta-staging-database-operations
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    name: Reset staging owner PIN to unclaimed
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      STAGING_OWNER_ID: ${{ secrets.STAGING_OWNER_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install dependencies for the reset script
+        run: npm ci --ignore-scripts --omit=optional --no-audit --no-fund
+
+      - name: Reset owner PIN to unclaimed
+        run: node scripts/reset-staging-owner-pin.mjs
