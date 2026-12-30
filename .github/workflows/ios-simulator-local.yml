@@ -151,8 +151,14 @@ jobs:
         working-directory: apps/mobile
         run: |
           set -euo pipefail
-          device_udid="$(xcrun simctl list devices available | sed -nE 's/.*iPhone[^()]* \\(([0-9A-F-]{36})\\) \\((Booted|Shutdown)\\).*/\\1/p' | head -n 1)"
-          test -n "$device_udid"
+          device_udid="$(
+            xcrun simctl list devices available -j |
+              node -e 'const fs=require("fs"); const data=JSON.parse(fs.readFileSync(0,"utf8")); for (const devices of Object.values(data.devices || {})) { const device=devices.find((item) => item.name.startsWith("iPhone") && item.isAvailable); if (device) { console.log(device.udid); break; } }'
+          )"
+          if [ -z "$device_udid" ]; then
+            xcrun simctl list devices available
+            exit 1
+          fi
           echo "Using iOS simulator $device_udid"
           xcrun simctl boot "$device_udid" >/dev/null 2>&1 || true
           xcrun simctl bootstatus "$device_udid" -b
