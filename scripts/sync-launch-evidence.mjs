@@ -75,7 +75,7 @@ function render(value) {
     '## Generated current evidence snapshot', '',
     '- Snapshot date: ' + value.snapshotDate,
     '- Staging branch: ' + tick + value.branch + tick,
-    '- Current branch head: [' + value.branchHead.slice(0, 8) + '](' + commitUrl(value.branchHead) + ')',
+    '- Validated candidate source: [' + value.branchHead.slice(0, 8) + '](' + commitUrl(value.branchHead) + ')',
     '- Runtime source covered by the latest full validation: [' + value.runtimeSource.slice(0, 8) + '](' + commitUrl(value.runtimeSource) + ')',
     '- Latest push CI: [run ' + value.ciRun + '](' + runUrl(value.ciRun) + ')',
     '- Preceding PR CI: [run ' + value.prCiRun + '](' + runUrl(value.prCiRun) + ')',
@@ -109,15 +109,16 @@ for (const relativePath of targetDocs) {
   const absolutePath = path.join(root, relativePath);
   if (!fs.existsSync(absolutePath)) throw new Error('Missing evidence target ' + relativePath);
   const content = fs.readFileSync(absolutePath, 'utf8');
-  changed.set(relativePath, replaceBlock(content, block, relativePath));
+  const expectedContent = replaceBlock(content, block, relativePath);
+  if (!apply && expectedContent !== content) {
+    throw new Error(relativePath + ' is stale; run with --apply and review the one-commit diff');
+  }
+  changed.set(relativePath, expectedContent);
 }
 if (apply) {
   fs.writeFileSync(manifestPath, JSON.stringify(merged, null, 2) + '\n');
   for (const [relativePath, content] of changed) fs.writeFileSync(path.join(root, relativePath), content);
   console.log('LAUNCH_EVIDENCE_APPLIED: ' + targetDocs.length + ' docs + manifest; commit once after review.');
 } else {
-  for (const [relativePath, content] of changed) {
-    if (!content.includes(block)) throw new Error(relativePath + ' does not contain the current generated evidence block');
-  }
   console.log('LAUNCH_EVIDENCE_CHECKED: ' + targetDocs.length + ' docs match ' + merged.testCount + '/' + merged.testCount + ', CI ' + merged.ciRun + ', smoke ' + merged.smokeRun);
 }
