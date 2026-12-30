@@ -147,6 +147,22 @@ jobs:
           shasum -a 256 "$GITHUB_WORKSPACE/artifacts/la-posta-ios-simulator.app.zip" | tee "$GITHUB_WORKSPACE/artifacts/la-posta-ios-simulator.app.zip.sha256"
           node -e 'const fs=require("fs"); fs.writeFileSync(process.env.GITHUB_WORKSPACE+"/artifacts/ios-simulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,platform:"ios-simulator",scheme:"LaPostaBoutique",bundleIdentifier:"com.laposta.boutique",buildType:"unsigned-debug-simulator",commit:process.env.GITHUB_SHA,run:"${{ github.run_id }}",storeSubmission:false}, null, 2)+"\n")'
 
+      - name: Install and launch staging app in iOS simulator
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          device_udid="$(xcrun simctl list devices available | sed -nE 's/.*iPhone[^()]* \\(([0-9A-F-]{36})\\) \\((Booted|Shutdown)\\).*/\\1/p' | head -n 1)"
+          test -n "$device_udid"
+          echo "Using iOS simulator $device_udid"
+          xcrun simctl boot "$device_udid" >/dev/null 2>&1 || true
+          xcrun simctl bootstatus "$device_udid" -b
+          app_path="$(find ios/build/Build/Products/Debug-iphonesimulator -maxdepth 1 -type d -name '*.app' -print -quit)"
+          test -n "$app_path"
+          xcrun simctl install "$device_udid" "$app_path"
+          xcrun simctl launch "$device_udid" com.laposta.boutique | tee "$GITHUB_WORKSPACE/artifacts/ios-simulator-launch.log"
+          xcrun simctl io "$device_udid" screenshot "$GITHUB_WORKSPACE/artifacts/ios-simulator-launch.png"
+          node -e 'const fs=require("fs"); fs.writeFileSync(process.env.GITHUB_WORKSPACE+"/artifacts/ios-simulator-launch-evidence.json", JSON.stringify({environment:"staging",platform:"ios-simulator",deviceUdidRecorded:false,package:"com.laposta.boutique",launchVerified:true,physicalDevice:false,storeSubmission:false}, null, 2)+"\n")'
+
       - name: Upload iOS simulator evidence
         uses: actions/upload-artifact@v5
         with:
