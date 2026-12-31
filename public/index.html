@@ -349,7 +349,7 @@
     .hero .eyebrow { color:#a5fff5; text-shadow:0 1px 5px #000; letter-spacing:.19em }
     .hero .button { min-height:46px; font-size:14px }
     .guide { position:fixed; z-index:30; right:18px; bottom:calc(16px + env(safe-area-inset-bottom)); width:min(358px,calc(100% - 28px)); color:white }
-    .guide[hidden], .guide [hidden], body:has(#reserve-backdrop:not([hidden])) .guide { display:none }
+    #retry-catalog[hidden], .guide[hidden], .guide [hidden], body:has(#reserve-backdrop:not([hidden])) .guide { display:none }
     .guide-box { position:relative; padding:18px; background:#101315; border:1px solid var(--turquoise); border-radius:24px; box-shadow:0 8px 34px #0004 }
     .guide-head { display:flex; gap:12px; align-items:center; padding-right:36px }
     .guide img { pointer-events:none; width:54px; height:54px; border-radius:50%; object-fit:cover; object-position:34% 50%; border:2px solid var(--turquoise) }
@@ -437,6 +437,7 @@
       <h2 class="section-title">Shop the racks</h2>
       <p class="section-intro">Pick a size and reserve a priced piece for pickup. See “Price in store”? Ask us when you visit.</p>
       <p class="status-line" id="catalog-status" role="status">Loading the live staging catalog…</p>
+      <button type="button" id="retry-catalog" class="button button-dark" hidden>Retry catalog</button>
       <div class="catalog-grid" id="catalog-grid" aria-live="polite"></div>
     </section>
 
@@ -581,14 +582,14 @@
       }
 
       async function request(path, options) {
-        var response = await fetch(API + path, Object.assign({ headers: { "Content-Type": "application/json" } }, options || {}));
-        var body = {};
-        try { body = await response.json(); } catch (ignored) {}
-        if (!response.ok) {
-          var message = body && body.error && body.error.message ? body.error.message : "The shop service is unavailable.";
-          throw new Error(message);
-        }
-        return body;
+        const controller = new AbortController();
+        const timeout = options ? null : setTimeout(() => controller.abort(), 16000);
+        try {
+          const response = await fetch(API + path, Object.assign({ signal:controller.signal, headers: { "Content-Type": "application/json" } }, options || {}));
+          const body = await response.json();
+          if (!response.ok) throw new Error(body?.error?.message || "The shop service is unavailable.");
+          return body;
+        } finally { clearTimeout(timeout); }
       }
 
       function setMessage(id, message, isError) {
@@ -663,9 +664,9 @@
         if (!product || product.priceCents == null || Number(product.stock || 0) < 1) return;
         state.selectedProduct = product;
         document.getElementById("reserve-product").textContent = product.name;
-        var rate = state.settings && Number(state.settings.taxRatePct);
+        var rate = state.settings?.taxRatePct;
         var tax = Number.isFinite(rate) ? Math.round(Number(product.priceCents) * rate / 100) : 0;
-        document.getElementById("reserve-price").textContent = money(product.priceCents) + " · estimated pickup total " + money(Number(product.priceCents) + tax);
+        document.getElementById("reserve-price").textContent = money(product.priceCents) + (Number.isFinite(rate) ? " · estimated pickup total " + money(Number(product.priceCents) + tax) : " before tax · total confirmed at pickup");
         var select = document.getElementById("reserve-size");
         var sizes = product.sizes && product.sizes.length ? product.sizes : ["One size"];
         select.innerHTML = sizes.map(function (size) { return '<option value="' + escapeHtml(size) + '">' + escapeHtml(size) + '</option>'; }).join("");
@@ -679,31 +680,43 @@
         state.selectedProduct = null;
       }
 
+      const retry = document.getElementById("retry-catalog");
+      retry.onclick = load;
+      let loadVersion = 0;
       async function load() {
-        var status = document.getElementById("catalog-status");
+        const version = ++loadVersion;
+        const status = document.getElementById("catalog-status");
+        retry.hidden = true;
+        status.className = "status-line";
+        status.textContent = "Checking prices and availability…";
+        const catalog = request("/catalog");
+        request("/looks").then(data => {
+          if (version === loadVersion) { state.looks = data.looks || []; renderLooks(); }
+        }).catch(() => { if (version === loadVersion) renderLooks(); });
+        request("/business").then(data => {
+          if (version === loadVersion) { state.business = data.business; renderBusiness(); }
+        }).catch(() => { if (version === loadVersion) renderBusiness(); });
+        request("/settings").then(data => {
+          if (version === loadVersion) state.settings = data.settings;
+        }).catch(() => { if (version === loadVersion) state.settings = null; });
         try {
-          var results = await Promise.all([
-            request("/catalog"),
-            request("/looks"),
-            request("/business"),
-            request("/settings"),
-            request("/health")
-          ]);
-          state.products = results[0].products || [];
-          state.looks = results[1].looks || [];
-          state.business = results[2].business || null;
-          state.settings = results[3].settings || null;
-          renderBusiness();
+          const result = await catalog;
+          if (version !== loadVersion) return;
+          if (!Array.isArray(result.products)) throw new Error("Invalid catalog");
+          state.products = result.products;
           renderCatalog();
-          renderLooks();
           status.textContent = "Live staging catalog connected. Prices and availability are current.";
-          status.className = "status-line";
-        } catch (error) {
-          status.textContent = error.message || "The staging catalog is unavailable. Please call the shop.";
+        } catch {
+          if (version !== loadVersion) return;
+          status.textContent = "We couldn’t refresh the racks. Try again or call the shop.";
           status.className = "status-line error";
-          if (state.products.length) renderCatalog();
-          renderLooks();
-          renderBusiness();
+          retry.hidden = false;
+          document.getElementById("catalog-grid").replaceChildren();
+          document.getElementById("hero-product-count").textContent = "—";
+          document.getElementById("hero-stock-count").textContent = "—";
+          request("/health").then(data => {
+            if (version === loadVersion && data.ok) status.textContent = "The shop is online. Retry to load the latest prices.";
+          }).catch(() => {});
         }
       }
 

@@ -62,7 +62,7 @@ try {
         () =>
           document.querySelector("#hero-product-count")?.textContent?.trim() === "11" &&
           document.querySelector("#hero-stock-count")?.textContent?.trim() === "81",
-        { timeout: 60000 },
+        undefined, { timeout: 60000 },
       );
 
       const bodyText = await page.locator("body").innerText();
