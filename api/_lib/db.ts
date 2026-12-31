@@ -467,11 +467,11 @@ export class PostgresStore implements Store {
   }
   private async vipCounts(query: QueryRunner, id: number) {
     const [row] = await query(
-      `SELECT COALESCE(SUM(CASE WHEN r.receipt_text::jsonb->>'fifthVisit'='true' THEN -4 ELSE 1 END),0) AS visits
+      `SELECT COALESCE(SUM(CASE WHEN (CASE WHEN r.receipt_text LIKE '{%' THEN r.receipt_text::jsonb ELSE NULL END)->>'fifthVisit'='true' THEN -4 ELSE 1 END),0) AS visits
        FROM orders o JOIN payments p ON p.order_id=o.id AND p.business_id=o.business_id
        JOIN receipts r ON r.order_id=o.id AND r.business_id=o.business_id
        WHERE o.business_id=$1 AND o.customer_id=$2 AND p.tender='cash' AND p.status IN ('succeeded','refunded')
-       AND r.receipt_text LIKE '{%' AND r.receipt_text::jsonb->>'vipVisit'='true'
+       AND (CASE WHEN r.receipt_text LIKE '{%' THEN r.receipt_text::jsonb ELSE NULL END)->>'vipVisit'='true'
        AND (o.total_cents=0 OR COALESCE((SELECT SUM(amount_cents) FROM refunds WHERE payment_id=p.id),0)<o.total_cents)`,
       [BUSINESS_ID, id]);
     const [posts] = await query("SELECT count(*) AS n FROM audit_events WHERE business_id=$1 AND action='vip.post' AND detail->>'customerId'=$2", [BUSINESS_ID, String(id)]);
@@ -1082,7 +1082,13 @@ export class PostgresStore implements Store {
            FROM receipts r JOIN payments p ON p.business_id=r.business_id AND p.order_id=r.order_id
            WHERE r.business_id=$1 AND r.order_id=$2 ORDER BY r.id LIMIT 1`, [BUSINESS_ID, id]);
         if (receipt && receipt.status !== "voided") {
-          const { vipEarned = 0, vipSpent = 0 } = JSON.parse(String(receipt.receipt_text));
+          let parsed: { vipEarned?: number; vipSpent?: number } = {};
+          const raw = String(receipt.receipt_text ?? "");
+          if (raw.startsWith("{")) {
+            try { parsed = JSON.parse(raw) as { vipEarned?: number; vipSpent?: number }; } catch { parsed = {}; }
+          }
+          const vipEarned = Number(parsed.vipEarned ?? 0);
+          const vipSpent = Number(parsed.vipSpent ?? 0);
           const net = (refund: number, voided = false) => vipNet(vipEarned, vipSpent, Number(order.total_cents), refund, voided);
           const prior = Number(receipt.refunded);
           const delta = net(Math.max(prior, patch.refundedCents ?? 0), patch.paymentStatus === "voided") - net(prior);
@@ -1319,6 +1325,7 @@ export class PostgresStore implements Store {
   }
   async findCustomerByPhone(phone: string): Promise<Customer | null> {
     const norm = phone.replace(/\D/g, "");
+    if (!norm) return null;
     const list = await this.listCustomers();
     return list.find((c) => c.phone && c.phone.replace(/\D/g, "") === norm) ?? null;
   }
