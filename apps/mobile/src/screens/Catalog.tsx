@@ -111,6 +111,15 @@ export default function Catalog() {
         </Text>
       </View>
 
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Explore La Posta VIP rewards"
+        onPress={() => navigate({ name: 'loyalty' })}
+        style={{ backgroundColor: colors.tealDark, borderRadius: 24, overflow: 'hidden', marginVertical: 14 }}>
+        <Image source={require('../../assets/western.jpg')} resizeMode="cover" style={{ width: '100%', height: heroImageHeight }} />
+        <View style={{ padding: 18 }}>
+          <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.white }}>✦  LA POSTA VIP   →</Text>
+          <Text style={[type.body, { color: colors.white }]}>Earn 1 point per $1 · Save $5 on your fifth cash purchase</Text>
+        </View>
+      </TouchableOpacity>
       <SeedBanner />
 
       {/* Staff entry — slim link only, never a tab or chooser */}

@@ -809,3 +809,37 @@ describe("La Posta VIP", () => {
     assert.equal(await balance(), 14835);
   });
 });
+
+test("VIP fifth cash discount is automatic, repeatable and reversed by void", async () => {
+  const { store, call, ownerToken } = await setup();
+  const customerId = (await store.saveCustomer({ name: "VIP fixture" })).id;
+  for (let n = 1; n <= 5; n++) {
+    const body = saleBody({ customerId });
+    const result = await call("POST", "/sales", body, ownerToken);
+    assert.equal(result.status, 201);
+    const sale = (result.body as { sale: { discountCents: number; id: number } }).sale;
+    assert.equal(sale.discountCents, n === 5 ? 500 : 0);
+    assert.equal((await call("POST", "/sales", body, ownerToken)).status, 200);
+    if (n === 5) {
+      assert.equal((await store.vipProgress(customerId)).visits, 0);
+      assert.equal((await call("POST", "/sales/" + sale.id + "/void", { reason: "test" }, ownerToken)).status, 200);
+      assert.equal((await store.vipProgress(customerId)).visits, 4);
+    }
+  }
+  assert.equal((await call("POST", "/sales", saleBody({ customerId, fifthDiscountCents: 0 }), ownerToken)).status, 409);
+});
+
+test("VIP requires staff review and credits five distinct links once", async () => {
+  const { store, call, staffToken } = await setup();
+  const id = (await store.saveCustomer({ name: "VIP fixture" })).id;
+  const path = "/customers/" + id + "/vip-post";
+  const body = { reviewed: true, postUrl: "https://example.invalid/post/1" };
+  assert.equal((await call("POST", path, body)).status, 401);
+  assert.equal((await call("POST", path, { ...body, reviewed: false }, staffToken)).status, 400);
+  for (let n = 1; n <= 5; n++) {
+    const postUrl = "https://example.invalid/post/" + n;
+    assert.equal((await call("POST", path, { postUrl, reviewed: true }, staffToken)).status, 201);
+    assert.equal((await call("POST", path, { postUrl: postUrl + "?utm_source=test", reviewed: true }, staffToken)).status, 409);
+    assert.equal((await store.getCustomer(id))?.loyaltyPointsCents, n === 5 ? 2500 : 0);
+  }
+});

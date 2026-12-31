@@ -465,6 +465,32 @@ export class PostgresStore implements Store {
     ]);
     return next;
   }
+  private async vipCounts(query: QueryRunner, id: number) {
+    const [row] = await query(
+      `SELECT COALESCE(SUM(CASE WHEN r.receipt_text::jsonb->>'fifthVisit'='true' THEN -4 ELSE 1 END),0) AS visits
+       FROM orders o JOIN payments p ON p.order_id=o.id AND p.business_id=o.business_id
+       JOIN receipts r ON r.order_id=o.id AND r.business_id=o.business_id
+       WHERE o.business_id=$1 AND o.customer_id=$2 AND p.tender='cash' AND p.status IN ('succeeded','refunded')
+       AND r.receipt_text LIKE '{%' AND r.receipt_text::jsonb->>'vipVisit'='true'
+       AND (o.total_cents=0 OR COALESCE((SELECT SUM(amount_cents) FROM refunds WHERE payment_id=p.id),0)<o.total_cents)`,
+      [BUSINESS_ID, id]);
+    const [posts] = await query("SELECT count(*) AS n FROM audit_events WHERE business_id=$1 AND action='vip.post' AND detail->>'customerId'=$2", [BUSINESS_ID, String(id)]);
+    return { visits: Number(row.visits), posts: Number(posts.n) };
+  }
+  async vipProgress(id: number) { return this.vipCounts(this.q.bind(this), id); }
+  async approvePost(id: number, key: string, actor: number) {
+    await this.withTransaction(async query => {
+      // Serialize the cross-member duplicate check and the one-time bonus.
+      await query("SELECT id FROM businesses WHERE id=$1 FOR UPDATE", [BUSINESS_ID]);
+      const seen = await query("SELECT id FROM audit_events WHERE business_id=$1 AND action='vip.post' AND detail->>'key'=$2 LIMIT 1", [BUSINESS_ID, key]);
+      const { posts } = await this.vipCounts(query, id);
+      if (seen.length || posts >= 5) throw new Error("VIP_POST");
+      await query("INSERT INTO audit_events (business_id,actor_user_id,action,detail) VALUES ($1,$2,'vip.post',$3)",
+        [BUSINESS_ID, actor, JSON.stringify({ customerId: id, key, bonus: posts === 4 ? 25 : 0 })]);
+      if (posts === 4) await query(`INSERT INTO loyalty_accounts (business_id,customer_id,points_cents) VALUES ($1,$2,2500)
+        ON CONFLICT (business_id,customer_id) DO UPDATE SET points_cents=loyalty_accounts.points_cents+2500`, [BUSINESS_ID, id]);
+    });
+  }
   async setTextConsent(id: number, optedIn: boolean) {
     await this.q(
       `INSERT INTO customer_consent (business_id,customer_id,channel,source,wording_version,opted_in)
@@ -945,6 +971,11 @@ export class PostgresStore implements Store {
         return { orderId: existingRows[0].id as number, created: false };
       }
       const orderId = orderRows[0].id as number;
+      if (s.customerId && s.vipVisit) {
+        await query("SELECT id FROM customers WHERE business_id=$1 AND id=$2 FOR NO KEY UPDATE", [BUSINESS_ID, s.customerId]);
+        const { visits } = await this.vipCounts(query, s.customerId);
+        if ((visits >= 4) !== !!s.fifthVisit) throw new Error("VIP_REFRESH");
+      }
       if (s.customerId && (s.vipEarned || s.vipSpent)) {
         await query("INSERT INTO loyalty_accounts (business_id, customer_id) VALUES ($1,$2) ON CONFLICT (business_id,customer_id) DO NOTHING", [BUSINESS_ID, s.customerId]);
         const changed = await query(
@@ -975,7 +1006,7 @@ export class PostgresStore implements Store {
         [
           BUSINESS_ID,
           orderId,
-          JSON.stringify({ vipEarned: s.vipEarned, vipSpent: s.vipSpent, tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef, method: s.method }),
+          JSON.stringify({ vipVisit: s.vipVisit, fifthVisit: s.fifthVisit, vipEarned: s.vipEarned, vipSpent: s.vipSpent, tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef, method: s.method }),
         ],
       );
       for (const it of s.items) {
@@ -1044,6 +1075,7 @@ export class PostgresStore implements Store {
       if (!orderRows.length) throw new Error("SALE_NOT_FOUND");
       const order = orderRows[0];
       if (order.customer_id != null) {
+        await query("SELECT id FROM customers WHERE business_id=$1 AND id=$2 FOR NO KEY UPDATE", [BUSINESS_ID, order.customer_id]);
         const [receipt] = await query(
           `SELECT r.receipt_text, p.status,
             (SELECT COALESCE(SUM(amount_cents),0) FROM refunds WHERE business_id=$1 AND payment_id=p.id) AS refunded

@@ -38,6 +38,7 @@ export default function Register() {
   const [checkNumber, setCheckNumber] = useState('');
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
+  const [postLink, setPostLink] = useState('');
   const [texts, setTexts] = useState(false);
   const [looking, setLooking] = useState(false);
   const [lookup, setLookup] = useState<LookupResult | null>(null);
@@ -80,7 +81,9 @@ export default function Register() {
 
   const priced = products.filter((p) => !p.hidden && p.priceCents !== null && p.stock > 0);
   const subtotal = ticket.reduce((sum, l) => sum + (l.product.priceCents ?? 0) * l.qty, 0);
-  const discount = Math.round((subtotal * Math.min(100, Math.max(0, Number(discountPct) || 0))) / 100);
+  const manualDiscount = Math.round((subtotal * Math.min(100, Math.max(0, Number(discountPct) || 0))) / 100);
+  const fifthDiscountCents = method === 'cash' && (lookup?.visits ?? 0) >= 4 ? Math.min(500, subtotal - manualDiscount) : 0;
+  const discount = manualDiscount + fifthDiscountCents;
   const eligible = method === 'cash' && !!lookup?.customer && lookup.unusedRewardCents > 0 && subtotal - discount >= lookup.unusedRewardCents;
   const rewardCents = useReward && eligible && lookup ? lookup.unusedRewardCents : 0;
   const tax = Math.round((subtotal - discount - rewardCents) * (settings.taxRatePct / 100));
@@ -107,7 +110,7 @@ export default function Register() {
   };
 
   function clearMember() {
-    setLookup(null); setPhone(''); setName(''); setTexts(false); setUseReward(false);
+    setLookup(null); setPostLink(''); setPhone(''); setName(''); setTexts(false); setUseReward(false);
   }
   const doLookup = async (join = false) => {
     if (looking || busy) return;
@@ -166,7 +169,7 @@ export default function Register() {
       checkNumber: method === 'check' ? checkNumber.trim() : null,
       tenderedCents: method === 'cash' ? tenderedCents : null,
       customerId: lookup?.customer?.id ?? null,
-      useReward,
+      fifthDiscountCents, useReward,
     });
     const pending = pendingSale.current;
     const clientRef = pending?.fingerprint === fingerprint ? pending.clientRef : newClientRef();
@@ -180,6 +183,7 @@ export default function Register() {
       tenderedCents: method === 'cash' ? tenderedCents : null,
       customerId: lookup?.customer?.id ?? null,
       customerName: lookup?.customer?.name ?? null,
+      fifthDiscountCents,
       useLoyaltyReward: rewardCents > 0,
       clientRef,
     };
@@ -301,8 +305,12 @@ export default function Register() {
         </View>
         <View style={s.rowBetween}>
           <Text style={type.body}>Discount</Text>
-          <Text style={type.body}>−{money(discount)}</Text>
+          <Text style={type.body}>−{money(manualDiscount)}</Text>
         </View>
+        {fifthDiscountCents > 0 && <View style={s.rowBetween}>
+          <Text style={[type.body, { color: colors.tealDark }]}>✦ Fifth purchase</Text>
+          <Text style={type.price}>−{money(fifthDiscountCents)}</Text>
+        </View>}
         {rewardCents > 0 && (
           <View style={s.rowBetween}>
             <Text style={type.body}>Loyalty reward</Text>
@@ -370,6 +378,29 @@ export default function Register() {
               <PrimaryButton label="Join La Posta VIP" disabled={!name.trim() || looking || busy} onPress={() => void doLookup(true)} />
             </>}
             {lookup.customer && <Text style={type.small}>This sale earns {method === 'cash' ? ((subtotal - discount - rewardCents) / 100).toFixed(2) : '0'} points. Tax excluded.</Text>}
+            {lookup.customer && <View style={{ backgroundColor: colors.tealSoft, padding: 14, borderRadius: 16, marginTop: 12 }}>
+              <Text style={[type.h3, { color: colors.tealDark }]}>{lookup.visits >= 4 ? '✦ $5 off the next cash purchase' : (5 - lookup.visits) + ' cash purchases to $5 off'}</Text>
+              <View style={[s.row, { gap: 6, marginVertical: 12 }]}>
+                {[1,2,3,4,5].map(n => <View key={n} style={{ flex: 1, height: 8, borderRadius: 6, backgroundColor: n <= lookup.visits ? colors.teal : colors.white }} />)}
+              </View>
+              <Text style={type.h3}>{lookup.posts === 5 ? '✓ 25 bonus points earned' : lookup.posts + ' / 5 approved posts'}</Text>
+              {lookup.posts < 5 && <>
+                <Text style={[type.small, { marginVertical: 8 }]}>Check the post with the customer. Confirm the @laposta tag and points disclosure before approving.</Text>
+                <TextInput style={s.input} value={postLink} onChangeText={setPostLink} autoCapitalize="none" autoCorrect={false} editable={!looking}
+                  keyboardType="url" placeholder="Direct post link" accessibilityLabel="Direct post link" />
+                <SecondaryButton label="Approve reviewed post" disabled={!postLink.trim() || busy || looking} onPress={async () => {
+                  if (!lookup.customer) return;
+                  setLooking(true);
+                  try {
+                    await api.reviewPost(lookup.customer.id, postLink.trim());
+                    setPostLink('');
+                    setLookup(await api.lookupCustomer(phone.trim()));
+                    setError('');
+                  } catch (e) { setError(e instanceof ApiError ? e.message : 'Refresh the customer to check the post count.'); }
+                  finally { setLooking(false); }
+                }} />
+              </>}
+            </View>}
             {lookup.customer?.marketingConsent && <SecondaryButton label="Opt out of VIP texts" disabled={looking || busy}
               onPress={async () => {
                 setLooking(true);

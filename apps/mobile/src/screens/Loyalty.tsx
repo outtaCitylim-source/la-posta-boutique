@@ -2,10 +2,10 @@
 // share 20%) and reward-code lookup by phone. Consent text, timestamp and
 // channel are stored server-side; nothing here invents a reward.
 import React, { useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { api, ApiError, LookupResult } from '../api';
 import { useApp } from '../store';
-import { colors, money, s, type } from '../theme';
+import { fonts, colors, money, s, type } from '../theme';
 import { PrimaryButton, ScrollScreen, ScreenHeader, SecondaryButton } from '../components/ui';
 
 export default function Loyalty() {
@@ -54,18 +54,25 @@ export default function Loyalty() {
 
   return (
     <ScrollScreen header={<ScreenHeader title="Rewards" />}>
-      <View style={s.card}>
-        <Text style={type.h2}>La Posta VIP</Text>
-        <Text style={[type.bodySoft, { marginTop: 6 }]}>
-          Earn 1 point per $1 on cash purchases after discounts, before tax. Ask at checkout to join without texts.
-        </Text>
-        <View style={{ marginTop: 10 }}>
-          <Text style={type.body}>• Phone signup — 5% off</Text>
-          <Text style={type.body}>• Phone + email — 10% off</Text>
-          <Text style={type.body}>• Texts are optional for VIP points</Text>
+      <View style={[s.card, { backgroundColor: colors.tealDark, padding: 0, overflow: 'hidden' }]}>
+        <Image source={require('../../assets/western.jpg')} style={{ width: '100%', aspectRatio: 1.9 }} />
+        <View style={{ padding: 20 }}>
+          <Text style={[type.wordmark, { color: colors.white }]}>La Posta <Text style={{ fontFamily: fonts.display, fontSize: 32, color: colors.tealBright }}>VIP</Text></Text>
+          <Text style={[type.body, { color: colors.white }]}>1 point per $1 on cash purchases after discounts, before tax.</Text>
+          <View style={[s.rowBetween, { marginVertical: 18 }]}>
+            {['1','2','3','4','−$5'].map((label, i) => <View key={label} style={{ width: '18%', maxWidth: 54, aspectRatio: 1, borderRadius: 60, borderWidth: 1, borderColor: colors.white, backgroundColor: i === 4 ? colors.blush : colors.tealDark, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={[type.h3, { color: i === 4 ? colors.hotPinkDark : colors.white }]}>{label}</Text>
+            </View>)}
+          </View>
+          <Text style={[type.h3, { color: colors.white }]}>Up to $5 off every fifth cash purchase</Text>
         </View>
       </View>
-
+      <View style={[s.card, { backgroundColor: colors.blush }]}>
+        <Text style={type.h2}>✦  Five tags · 25 extra points</Text>
+        <Text style={[type.body, { marginTop: 8 }]}>Post or share on any platform. Tag @laposta and mention you earn points. Show five different links at checkout for staff approval. One bonus per member.</Text>
+      </View>
+      <Text style={type.h2}>Join free at checkout</Text>
+      <Text style={[type.body, { marginVertical: 10 }]}>Give the cashier your name and phone to start earning. Texts are optional.</Text>
       <Text style={[type.h3, { marginBottom: 8 }]}>Join the text list</Text>
       <TextInput
         style={[s.input, { marginBottom: 12 }]}
@@ -125,7 +132,7 @@ export default function Loyalty() {
                   {lookup.customer.name ?? 'Customer'} — {(lookup.loyaltyProgressCents / 100).toFixed(2)} points
                 </Text>
                 <Text style={[type.body, { marginTop: 4 }]}>
-                  Unused reward: {money(lookup.unusedRewardCents)}
+                  {Math.max(0, lookup.visits)} / 5 purchases · {lookup.posts} / 5 posts · Reward {money(lookup.unusedRewardCents)}
                 </Text>
               </>
             ) : (

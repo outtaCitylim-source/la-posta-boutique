@@ -149,6 +149,8 @@ export function vipNet(earned: number, spent: number, total: number, refunded: n
 }
 
 export interface Sale {
+  fifthVisit?: boolean;
+  vipVisit?: boolean;
   vipSpent?: number;
   vipEarned?: number;
   id: number;
@@ -405,6 +407,8 @@ function nextId<T extends { id: number }>(rows: T[]): number {
 // api/_lib/db.ts. The router only talks to this interface.
 // ---------------------------------------------------------------------------
 export interface Store {
+  vipProgress(id: number): Promise<{ visits: number; posts: number }>;
+  approvePost(id: number, key: string, actor: number): Promise<void>;
   setTextConsent(id: number, optedIn: boolean): Promise<void>;
   getRegisterLayout(): Promise<string[]>;
   saveRegisterLayout(layout: string[]): Promise<void>;
@@ -512,6 +516,21 @@ export class MemoryStore implements Store {
   async setTextConsent(id: number, optedIn: boolean) {
     const customer = this.customers.find(c => c.id === id);
     if (customer) customer.marketingConsent = optedIn;
+  }
+  private vipPosts = new Map<string, number>();
+  async vipProgress(id: number) {
+    const purchases = this.sales.filter(s => s.customerId === id && s.vipVisit && s.status === "completed");
+    return { visits: purchases.length - 5 * purchases.filter(s => s.fifthVisit).length,
+      posts: [...this.vipPosts.values()].filter(member => member === id).length };
+  }
+  async approvePost(id: number, key: string, actor: number) {
+    const member = this.customers.find(c => c.id === id);
+    if (!member || this.vipPosts.has(key)) throw new Error("VIP_POST");
+    const count = [...this.vipPosts.values()].filter(n => n === id).length;
+    if (count >= 5) throw new Error("VIP_POST");
+    this.vipPosts.set(key, id);
+    if (count === 4) member.loyaltyPointsCents += 2500;
+    await this.addAuditEvent({ actorStaffId: actor, actorName: null, action: "vip.post", detail: { customerId: id, key } });
   }
   private layout: string[] = [];
   async getRegisterLayout() { return [...this.layout]; }
@@ -824,6 +843,10 @@ export class MemoryStore implements Store {
     }
     const member = this.customers.find(c => c.id === s.customerId);
     if (member) {
+      if (s.vipVisit) {
+        const prior = this.sales.filter(row => row.customerId === member.id && row.vipVisit && row.status === "completed");
+        if ((prior.length - 5 * prior.filter(row => row.fifthVisit).length >= 4) !== !!s.fifthVisit) throw new Error("VIP_REFRESH");
+      }
       if (s.vipSpent && member.loyaltyPointsCents < s.vipSpent) throw new Error("VIP_BALANCE");
       member.loyaltyPointsCents += (s.vipEarned ?? 0) - (s.vipSpent ?? 0);
     }

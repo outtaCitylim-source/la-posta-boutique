@@ -6,7 +6,7 @@
 // / failed / refunded / voided. A manually recorded card tender is NEVER
 // "succeeded". business_id is always 1, server-side — never from the body.
 
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { taxCents, saleTotal, changeDue } from "../../server/src/money.js";
 import { balance, assertCanSell } from "../../server/src/ledger.js";
 import { idString } from "./db.js";
@@ -661,6 +661,11 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         let discountCents = Math.round((subtotalCents * discountPct) / 100);
         const member = b.customerId == null ? null : await store.getCustomer(reqInt(b.customerId, "customerId"));
         if (b.customerId != null && !member) throw err(404, "CUSTOMER_NOT_FOUND", "Customer not found.");
+        const vipVisit = !!member && method === "cash" && subtotalCents > discountCents;
+        const fifthVisit = vipVisit && member != null && (await store.vipProgress(member.id)).visits >= 4;
+        const fifthDiscount = fifthVisit ? Math.min(500, subtotalCents - discountCents) : 0;
+        if (b.fifthDiscountCents != null && b.fifthDiscountCents !== fifthDiscount) throw err(409, "VIP_REFRESH", "Look up the member again to refresh the ticket.");
+        discountCents += fifthDiscount;
         let vipSpent = 0;
         if (b.useLoyaltyReward === true) {
           const reward = member?.isVip ? settings.loyaltyVipRewardCents : settings.loyaltyRewardCents;
@@ -684,7 +689,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           }
         }
         const created = await store.createSaleWithInventory({
-          vipSpent,
+          vipVisit, fifthVisit, vipSpent,
           vipEarned: member && paymentStatus === "succeeded" ? subtotalCents - discountCents : 0,
           clientRef,
           method,
@@ -969,6 +974,21 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
 
     // -- customers ----------------------------------------------------------------------
     if (segments[0] === "customers") {
+      if (method === "POST" && segments.length === 3 && segments[2] === "vip-post") {
+        const id = asId(segments[1]);
+        const b = bodyObj(req);
+        if (b.reviewed !== true || !await store.getCustomer(id)) throw err(400, "BAD_REVIEW", "Review the tagged post with the member.");
+        let url: URL;
+        try { url = new URL(reqStr(b.postUrl, "postUrl", 2048)); }
+        catch { throw err(400, "BAD_POST", "Enter a direct HTTPS post link."); }
+        if (url.protocol !== "https:" || url.username || url.password || !url.hostname.includes(".") || url.pathname === "/")
+          throw err(400, "BAD_POST", "Use the direct link to the post.");
+        // Never fetch arbitrary links or retain customers' social URLs.
+        const canonical = url.hostname.replace(/^www\./, "") + url.pathname.replace(/\/+$/, "") +
+          ["v","story_fbid","id"].filter(k => url.searchParams.has(k)).map(k => "|" + k + "=" + url.searchParams.get(k)).join("");
+        await store.approvePost(id, createHash("sha256").update(canonical).digest("hex"), staff.id);
+        return ok(201, await store.vipProgress(id));
+      }
       if (method === "POST" && segments.length === 3 && segments[2] === "text-consent") {
         const id = asId(segments[1]);
         const customer = await store.getCustomer(id);
@@ -985,6 +1005,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         const config = await store.getSettings();
         return ok(200, {
           customer,
+          progress: customer ? await store.vipProgress(customer.id) : null,
           reward: customer
             ? { availableCents: customer.loyaltyPointsCents >= config.loyaltyThresholdCents ? (customer.isVip ? config.loyaltyVipRewardCents : config.loyaltyRewardCents) : 0, pointsCents: customer.loyaltyPointsCents }
             : null,
@@ -1309,6 +1330,8 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
 
     return fail(err(404, "NOT_FOUND", `No route for ${method} ${req.path}.`));
   } catch (e) {
+    if (e instanceof Error && e.message === "VIP_POST") return fail(err(409, "VIP_POST", "Post already credited or goal complete."));
+    if (e instanceof Error && e.message === "VIP_REFRESH") return fail(err(409, "VIP_REFRESH", "Look up the member again before checkout."));
     if (e instanceof Error && e.message === "VIP_BALANCE") return fail(err(409, "VIP_BALANCE", "Refresh the member balance."));
     if (e instanceof ApiError) return fail(e);
     if (e instanceof Error && (e.message === "OUT_OF_STOCK" || e.message === "BAD_QTY")) {

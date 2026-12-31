@@ -108,7 +108,7 @@ const webRequirements = [
   ["web lookbook section", webSource.includes("lookbook-grid")],
   ["web responsive catalog grid", webSource.includes("grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));")],
   ["web staging marker", webSource.includes("Staging storefront")],
-  ["web live catalog hero art", webSource.includes('id="hero-art"') && webSource.includes('id="hero-art-image"') && webSource.includes("var featured = products.find")],
+  ["Muse storefront photography and VIP goals", webSource.includes("url('/western.jpg')") && mobileSource.includes("western.jpg") && webSource.includes('class="stamps"') && readFileSync(join(root, "apps/mobile/assets/western.jpg")).length > 0],
   ["web photo placeholder", webSource.includes('class="product-placeholder"') && webSource.includes("no photo yet")],
 ];
 

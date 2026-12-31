@@ -132,10 +132,19 @@ test("inventory migration and concurrent receiving on PostgreSQL", { skip: !proc
     assert.equal(sale.status, 201);
     assert.equal((await call("POST", "/sales", purchase, session.token)).status, 200);
     assert.equal((await store.getCustomer(customerId))?.loyaltyPointsCents, 9890);
+    assert.equal((await store.vipProgress(customerId)).visits, 1);
+    for (let i = 1; i <= 5; i++) {
+      const res = await call("POST", "/customers/" + customerId + "/vip-post", {
+        postUrl: "https://example.invalid/post/" + i, reviewed: true,
+      }, session.token);
+      assert.equal(res.status, 201);
+    }
+    assert.equal((await store.getCustomer(customerId))?.loyaltyPointsCents, 12390);
     const saleId = (sale.body as { sale: { id: number } }).sale.id;
     const manager = (claims.find(c => c.status === 200)!.body as { token: string }).token;
     assert.equal((await call("POST", "/sales/" + saleId + "/void", { reason: "test" }, manager)).status, 200);
-    assert.equal((await store.getCustomer(customerId))?.loyaltyPointsCents, 0);
+    assert.equal((await store.getCustomer(customerId))?.loyaltyPointsCents, 2500);
+    assert.equal((await store.vipProgress(customerId)).visits, 0);
   } finally {
     await pool.end();
   }

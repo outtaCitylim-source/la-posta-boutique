@@ -8,6 +8,7 @@ import path from "node:path";
 import * as ts from "typescript";
 
 const root = process.cwd();
+fs.copyFileSync(path.join(root, "apps/mobile/assets/western.jpg"), path.join(root, "public/western.jpg"));
 
 // Ship the same licensed font files as Expo, without third-party browser requests.
 const fontDir = path.join(root, "public/fonts");
