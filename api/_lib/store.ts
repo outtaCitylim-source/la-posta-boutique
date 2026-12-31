@@ -1018,6 +1018,7 @@ export class MemoryStore implements Store {
   }
   async findCustomerByPhone(phone: string): Promise<Customer | null> {
     const norm = phone.replace(/\D/g, "");
+    if (!norm) return null;
     const c = this.customers.find(
       (x) => x.phone && x.phone.replace(/\D/g, "") === norm,
     );
@@ -1027,8 +1028,14 @@ export class MemoryStore implements Store {
     if (input.id != null) {
       const c = this.customers.find((x) => x.id === input.id);
       if (!c) throw new Error("CUSTOMER_NOT_FOUND");
-      const { id, businessId, ...rest } = input;
-      Object.assign(c, rest);
+      const prevPhone = c.phone;
+      if (input.name !== undefined) c.name = input.name;
+      if (input.phone !== undefined) c.phone = input.phone;
+      if (input.email !== undefined) c.email = input.email;
+      if (input.isVip !== undefined) c.isVip = input.isVip;
+      if (input.loyaltyPointsCents !== undefined) c.loyaltyPointsCents = input.loyaltyPointsCents;
+      if (input.marketingConsent !== undefined) c.marketingConsent = input.marketingConsent;
+      if (input.phone != null && input.phone !== prevPhone) c.marketingConsent = false;
       return { ...c };
     }
     const c: Customer = {

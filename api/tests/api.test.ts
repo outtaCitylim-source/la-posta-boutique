@@ -843,3 +843,28 @@ test("VIP requires staff review and credits five distinct links once", async () 
     assert.equal((await store.getCustomer(id))?.loyaltyPointsCents, n === 5 ? 2500 : 0);
   }
 });
+
+test("customer partial updates preserve fields, reset SMS consent on phone change, and reject empty-digit lookup", async () => {
+  const { store, call, ownerToken } = await setup();
+  const created = await store.saveCustomer({ name: "Ada", phone: "(806) 555-0101", email: "ada@example.invalid" });
+  assert.equal((await call("POST", `/customers/${created.id}/text-consent`, { optedIn: true }, ownerToken)).status, 200);
+  assert.equal((await store.getCustomer(created.id))?.marketingConsent, true);
+
+  const promoted = await call("POST", "/customers", { id: created.id, isVip: true }, ownerToken);
+  assert.equal(promoted.status, 200);
+  const afterVip = await store.getCustomer(created.id);
+  assert.equal(afterVip?.name, "Ada");
+  assert.equal(afterVip?.phone, "(806) 555-0101");
+  assert.equal(afterVip?.email, "ada@example.invalid");
+  assert.equal(afterVip?.isVip, true);
+  assert.equal(afterVip?.marketingConsent, true);
+
+  const phoneChanged = await call("POST", "/customers", { id: created.id, phone: "(806) 555-0199" }, ownerToken);
+  assert.equal(phoneChanged.status, 200);
+  assert.equal((await store.getCustomer(created.id))?.marketingConsent, false);
+
+  await store.saveCustomer({ name: "NoDigits", phone: "---" });
+  const emptyLookup = await call("GET", "/customers/lookup", undefined, ownerToken, { phone: "---" });
+  assert.equal(emptyLookup.status, 200);
+  assert.equal((emptyLookup.body as { customer: unknown }).customer, null);
+});

@@ -67,8 +67,8 @@ export default function RegisterPad({ products, admin, add }: {
         </View>
       </View>)}
       {products.filter(p => !p.hidden && !rows.some(r => r.product.id === p.id)).map(p =>
-        <SecondaryButton key={p.id} label={'+ ' + p.name} disabled={busy || draft.length >= 48}
-          onPress={() => setDraft([...draft, p.id + ':bag'])} />)}
+        <SecondaryButton key={p.id} label={'+ ' + p.name} disabled={busy || rows.length >= 48}
+          onPress={() => setDraft([...rows.map(r => r.key), p.id + ':bag'])} />)}
       <PrimaryButton label="Save for all registers" disabled={busy} onPress={() => void save()} />
       <SecondaryButton label="Cancel" disabled={busy} onPress={() => setDraft(null)} />
     </> : <>
