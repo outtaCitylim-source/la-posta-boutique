@@ -760,6 +760,14 @@ export class ApiClient {
     const data = await this.request<{ signup: SignupResult }>('/signups', { method: 'POST', body, auth: false });
     return data.signup;
   }
+  async setTextConsent(id: number, optedIn: boolean) {
+    await this.request('/customers/' + id + '/text-consent', { method: 'POST', body: { optedIn } });
+  }
+  async registerLayout(layout?: string[]): Promise<string[]> {
+    const result = await this.request<{ layout: string[] }>('/register/layout',
+      layout ? { method: 'PUT', body: { layout } } : {});
+    return result.layout;
+  }
   async getCustomers(): Promise<Customer[]> {
     const data = await this.request<{ customers: unknown[] }>('/customers');
     return data.customers.map(normalizeCustomer);

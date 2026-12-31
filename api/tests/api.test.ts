@@ -774,3 +774,38 @@ describe("postgres session durability", () => {
     assert.equal(await first.getSession(created.token), null);
   });
 });
+
+describe("La Posta VIP", () => {
+  test("register layout is shared, validated and restricted to management", async () => {
+    const { call, ownerToken, staffToken } = await setup();
+    const layout = ["8:heart"];
+    assert.equal((await call("PUT", "/register/layout", { layout }, staffToken)).status, 403);
+    assert.equal((await call("PUT", "/register/layout", { layout: ["8:bag", "8:tag"] }, ownerToken)).status, 400);
+    assert.equal((await call("PUT", "/register/layout", { layout }, ownerToken)).status, 200);
+    assert.deepEqual((await call("GET", "/register/layout", undefined, staffToken)).body, { layout });
+  });
+  test("cash carries fractional points, retries earn once and refund reverses earnings", async () => {
+    const { call, store, ownerToken } = await setup();
+    const { id: customerId } = await store.saveCustomer({ name: "Test member" });
+    const balance = async () => (await store.getCustomer(customerId))!.loyaltyPointsCents;
+    const post = (body: unknown) => call("POST", "/sales", body, ownerToken);
+    assert.equal((await post(saleBody({ customerId, useLoyaltyReward: true }))).status, 409);
+    const body = saleBody({ customerId });
+    const first = await post(body);
+    assert.equal(first.status, 201);
+    assert.equal((await post(body)).status, 200);
+    assert.equal(await balance(), 9890);
+    assert.equal((await post(saleBody({ customerId, method: "check", checkNumber: "test" }))).status, 201);
+    assert.equal(await balance(), 9890);
+    await post(saleBody({ customerId }));
+    const redeemed = await post(saleBody({ customerId, useLoyaltyReward: true }));
+    assert.equal(redeemed.status, 201);
+    assert.equal(await balance(), 19780 - 10000 + 9390);
+    const sale = (redeemed.body as { sale: { id: number } }).sale;
+    assert.equal((await call("POST", "/sales/" + sale.id + "/void", { reason: "test" }, ownerToken)).status, 200);
+    assert.equal(await balance(), 19780);
+    const id = (first.body as { sale: { id: number } }).sale.id;
+    assert.equal((await call("POST", "/sales/" + id + "/refund", { amountCents: 5353 }, ownerToken)).status, 200);
+    assert.equal(await balance(), 14835);
+  });
+});

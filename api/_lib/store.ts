@@ -142,7 +142,15 @@ export interface SaleItem {
   priceCents: number;
 }
 
+// Hundredths of a point are retained between purchases.
+export function vipNet(earned: number, spent: number, total: number, refunded: number, voided: boolean) {
+  if (voided || refunded >= total) return 0;
+  return earned - Math.round(earned * refunded / total) - spent;
+}
+
 export interface Sale {
+  vipSpent?: number;
+  vipEarned?: number;
   id: number;
   businessId: number;
   receiptNumber: string;
@@ -214,6 +222,7 @@ export interface Customer {
   phone: string | null;
   email: string | null;
   isVip: boolean;
+  marketingConsent?: boolean;
   loyaltyPointsCents: number;
   createdAt: string;
 }
@@ -396,6 +405,9 @@ function nextId<T extends { id: number }>(rows: T[]): number {
 // api/_lib/db.ts. The router only talks to this interface.
 // ---------------------------------------------------------------------------
 export interface Store {
+  setTextConsent(id: number, optedIn: boolean): Promise<void>;
+  getRegisterLayout(): Promise<string[]>;
+  saveRegisterLayout(layout: string[]): Promise<void>;
   readonly mode: "memory" | "postgres";
   getBusiness(): Promise<Business>;
   updateBusiness(patch: Partial<Business>): Promise<Business>;
@@ -497,6 +509,13 @@ export class MemoryStore implements Store {
   private orders: Order[] = [];
   private signups: Signup[] = [];
   private customers: Customer[] = [];
+  async setTextConsent(id: number, optedIn: boolean) {
+    const customer = this.customers.find(c => c.id === id);
+    if (customer) customer.marketingConsent = optedIn;
+  }
+  private layout: string[] = [];
+  async getRegisterLayout() { return [...this.layout]; }
+  async saveRegisterLayout(layout: string[]) { this.layout = [...layout]; }
   private auditEvents: AuditEvent[] = [];
   private receivedRefs = new Map<string, { movement: Movement; qty: number; reason: string }>();
   private tasks: TaskItem[] = [];
@@ -803,6 +822,11 @@ export class MemoryStore implements Store {
         return { sale: { ...existing, items: existing.items.map((i) => ({ ...i })) }, created: false };
       }
     }
+    const member = this.customers.find(c => c.id === s.customerId);
+    if (member) {
+      if (s.vipSpent && member.loyaltyPointsCents < s.vipSpent) throw new Error("VIP_BALANCE");
+      member.loyaltyPointsCents += (s.vipEarned ?? 0) - (s.vipSpent ?? 0);
+    }
     const id = nextId(this.sales);
     const row: Sale = {
       ...s,
@@ -847,7 +871,11 @@ export class MemoryStore implements Store {
   async updateSale(id: number, patch: Partial<Sale>): Promise<Sale | null> {
     const s = this.sales.find((x) => x.id === id);
     if (!s) return null;
+    const member = this.customers.find(c => c.id === s.customerId);
+    const net = () => vipNet(s.vipEarned ?? 0, s.vipSpent ?? 0, s.totalCents, s.refundedCents, s.status === "voided");
+    const before = net();
     Object.assign(s, patch);
+    if (member) member.loyaltyPointsCents += net() - before;
     return { ...s, items: s.items.map((i) => ({ ...i })) };
   }
 

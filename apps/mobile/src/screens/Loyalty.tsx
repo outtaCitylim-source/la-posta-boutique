@@ -9,7 +9,7 @@ import { colors, money, s, type } from '../theme';
 import { PrimaryButton, ScrollScreen, ScreenHeader, SecondaryButton } from '../components/ui';
 
 export default function Loyalty() {
-  const { goBack } = useApp();
+  const { goBack, staff } = useApp();
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
@@ -55,18 +55,18 @@ export default function Loyalty() {
   return (
     <ScrollScreen header={<ScreenHeader title="Rewards" />}>
       <View style={s.card}>
-        <Text style={type.h2}>La Posta Rewards</Text>
+        <Text style={type.h2}>La Posta VIP</Text>
         <Text style={[type.bodySoft, { marginTop: 6 }]}>
-          Earn $5 for every $100 you spend — $10 per $100 for VIP.
+          Earn 1 point per $1 on cash purchases after discounts, before tax. Ask at checkout to join without texts.
         </Text>
         <View style={{ marginTop: 10 }}>
           <Text style={type.body}>• Phone signup — 5% off</Text>
           <Text style={type.body}>• Phone + email — 10% off</Text>
-          <Text style={type.body}>• Share with a friend — 20% off</Text>
+          <Text style={type.body}>• Texts are optional for VIP points</Text>
         </View>
       </View>
 
-      <Text style={[type.h3, { marginBottom: 8 }]}>Join rewards</Text>
+      <Text style={[type.h3, { marginBottom: 8 }]}>Join the text list</Text>
       <TextInput
         style={[s.input, { marginBottom: 12 }]}
         placeholder="Phone"
@@ -114,7 +114,7 @@ export default function Loyalty() {
         disabled={busy}
       />
 
-      <View style={[s.card, { marginTop: 20 }]}>
+      {staff && <View style={[s.card, { marginTop: 20 }]}>
         <Text style={type.h2}>Check my rewards</Text>
         <SecondaryButton label="Look up by phone" onPress={() => void check()} />
         {lookup && (
@@ -122,7 +122,7 @@ export default function Loyalty() {
             {lookup.customer ? (
               <>
                 <Text style={type.body}>
-                  {lookup.customer.name ?? 'Customer'} — {money(lookup.customer.loyaltyCents ?? 0)} toward rewards
+                  {lookup.customer.name ?? 'Customer'} — {(lookup.loyaltyProgressCents / 100).toFixed(2)} points
                 </Text>
                 <Text style={[type.body, { marginTop: 4 }]}>
                   Unused reward: {money(lookup.unusedRewardCents)}
@@ -133,7 +133,7 @@ export default function Loyalty() {
             )}
           </View>
         )}
-      </View>
+      </View>}
 
       <SecondaryButton label="Back to the shop" onPress={goBack} />
     </ScrollScreen>

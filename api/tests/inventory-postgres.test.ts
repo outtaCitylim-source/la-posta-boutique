@@ -26,6 +26,10 @@ test("inventory migration and concurrent receiving on PostgreSQL", { skip: !proc
     await migrate();
     const store = new PostgresStore({
       query: async (text, params) => pool.query(text, params),
+      connect: async () => {
+        const client = await pool.connect();
+        return { query: async (text, params) => client.query(text, params), release: () => client.release() };
+      },
       end: async () => pool.end(),
     });
     await store.listProducts();
@@ -120,6 +124,18 @@ test("inventory migration and concurrent receiving on PostgreSQL", { skip: !proc
     assert.equal(typeof movement.id, "number");
     assert.equal(movement.productId, 8);
     assert.equal(movement.createdBy, 2);
+
+    const customerId = Number((await store.saveCustomer({ name: "VIP test" })).id);
+    const purchase = { customerId, method: "cash", clientRef: "vip-test", tenderedCents: 11000,
+      items: [{ productId: belt.id, productName: "Turquoise Belt", size: "M", qty: 1, priceCents: 9890 }] };
+    const sale = await call("POST", "/sales", purchase, session.token);
+    assert.equal(sale.status, 201);
+    assert.equal((await call("POST", "/sales", purchase, session.token)).status, 200);
+    assert.equal((await store.getCustomer(customerId))?.loyaltyPointsCents, 9890);
+    const saleId = (sale.body as { sale: { id: number } }).sale.id;
+    const manager = (claims.find(c => c.status === 200)!.body as { token: string }).token;
+    assert.equal((await call("POST", "/sales/" + saleId + "/void", { reason: "test" }, manager)).status, 200);
+    assert.equal((await store.getCustomer(customerId))?.loyaltyPointsCents, 0);
   } finally {
     await pool.end();
   }

@@ -39,7 +39,7 @@
 import {
   BUSINESS_ID,
   LOOKS,
-  hashPin,
+  hashPin, vipNet,
   newToken,
   nowIso,
   type Store,
@@ -464,6 +464,18 @@ export class PostgresStore implements Store {
       BUSINESS_ID,
     ]);
     return next;
+  }
+  async setTextConsent(id: number, optedIn: boolean) {
+    await this.q(
+      `INSERT INTO customer_consent (business_id,customer_id,channel,source,wording_version,opted_in)
+       SELECT business_id,id,'sms','register','vip-sms-v1',$3 FROM customers
+       WHERE business_id=$1 AND id=$2 AND phone IS NOT NULL`, [BUSINESS_ID, id, optedIn]);
+  }
+  async getRegisterLayout(): Promise<string[]> {
+    return JSON.parse(await this.getSetting("pos.layout") ?? "[]");
+  }
+  async saveRegisterLayout(layout: string[]) {
+    await this.setSetting("pos.layout", JSON.stringify(layout));
   }
   async getSettings(): Promise<Settings> {
     const out = {} as Settings;
@@ -933,6 +945,14 @@ export class PostgresStore implements Store {
         return { orderId: existingRows[0].id as number, created: false };
       }
       const orderId = orderRows[0].id as number;
+      if (s.customerId && (s.vipEarned || s.vipSpent)) {
+        await query("INSERT INTO loyalty_accounts (business_id, customer_id) VALUES ($1,$2) ON CONFLICT (business_id,customer_id) DO NOTHING", [BUSINESS_ID, s.customerId]);
+        const changed = await query(
+          `UPDATE loyalty_accounts SET points_cents=points_cents+$3-$4
+           WHERE business_id=$1 AND customer_id=$2 AND ($4::int=0 OR points_cents >= $4)
+           RETURNING customer_id`, [BUSINESS_ID, s.customerId, s.vipEarned ?? 0, s.vipSpent ?? 0]);
+        if (!changed.length) throw new Error("VIP_BALANCE");
+      }
       for (const it of s.items) {
         const variants = it.productId == null
           ? []
@@ -955,7 +975,7 @@ export class PostgresStore implements Store {
         [
           BUSINESS_ID,
           orderId,
-          JSON.stringify({ tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef, method: s.method }),
+          JSON.stringify({ vipEarned: s.vipEarned, vipSpent: s.vipSpent, tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef, method: s.method }),
         ],
       );
       for (const it of s.items) {
@@ -1018,10 +1038,25 @@ export class PostgresStore implements Store {
   ): Promise<Sale | null> {
     await this.withTransaction(async (query) => {
       const orderRows = await query(
-        "SELECT id FROM orders WHERE business_id=$1 AND id=$2 FOR UPDATE",
+        "SELECT id, customer_id, total_cents FROM orders WHERE business_id=$1 AND id=$2 FOR UPDATE",
         [BUSINESS_ID, id],
       );
       if (!orderRows.length) throw new Error("SALE_NOT_FOUND");
+      const order = orderRows[0];
+      if (order.customer_id != null) {
+        const [receipt] = await query(
+          `SELECT r.receipt_text, p.status,
+            (SELECT COALESCE(SUM(amount_cents),0) FROM refunds WHERE business_id=$1 AND payment_id=p.id) AS refunded
+           FROM receipts r JOIN payments p ON p.business_id=r.business_id AND p.order_id=r.order_id
+           WHERE r.business_id=$1 AND r.order_id=$2 ORDER BY r.id LIMIT 1`, [BUSINESS_ID, id]);
+        if (receipt && receipt.status !== "voided") {
+          const { vipEarned = 0, vipSpent = 0 } = JSON.parse(String(receipt.receipt_text));
+          const net = (refund: number, voided = false) => vipNet(vipEarned, vipSpent, Number(order.total_cents), refund, voided);
+          const prior = Number(receipt.refunded);
+          const delta = net(Math.max(prior, patch.refundedCents ?? 0), patch.paymentStatus === "voided") - net(prior);
+          if (delta) await query("UPDATE loyalty_accounts SET points_cents=points_cents+$3 WHERE business_id=$1 AND customer_id=$2", [BUSINESS_ID, order.customer_id, delta]);
+        }
+      }
       if (restoreInventory) {
         for (const item of items) {
           if (item.productId == null) continue;
@@ -1228,10 +1263,10 @@ export class PostgresStore implements Store {
     return { ...s, id: rows[0].id as number, businessId: BUSINESS_ID, createdAt: new Date(rows[0].created_at as string).toISOString() };
   }
   async listCustomers(): Promise<Customer[]> {
-    const rows = await this.q("SELECT id, name, phone, email, is_vip, created_at FROM customers WHERE business_id=$1 ORDER BY id", [BUSINESS_ID]);
+    const rows = await this.q("SELECT c.*, (SELECT opted_in FROM customer_consent cc WHERE cc.business_id=c.business_id AND cc.customer_id=c.id AND cc.channel='sms' ORDER BY cc.id DESC LIMIT 1) AS sms_opt_in, COALESCE(l.points_cents,0) AS points_cents FROM customers c LEFT JOIN loyalty_accounts l ON l.business_id=c.business_id AND l.customer_id=c.id WHERE c.business_id=$1 ORDER BY c.id", [BUSINESS_ID]);
     const out: Customer[] = [];
     for (const r of rows) {
-      const pts = await this.q("SELECT points_cents FROM loyalty_accounts WHERE business_id=$1 AND customer_id=$2", [BUSINESS_ID, r.id]);
+
       out.push({
         id: r.id as number,
         businessId: BUSINESS_ID,
@@ -1239,7 +1274,8 @@ export class PostgresStore implements Store {
         phone: (r.phone as string | null) ?? null,
         email: (r.email as string | null) ?? null,
         isVip: r.is_vip as boolean,
-        loyaltyPointsCents: pts.length ? (pts[0].points_cents as number) : 0,
+        marketingConsent: r.sms_opt_in === true,
+        loyaltyPointsCents: Number(r.points_cents),
         createdAt: new Date(r.created_at as string).toISOString(),
       });
     }
@@ -1266,6 +1302,7 @@ export class PostgresStore implements Store {
         BUSINESS_ID,
         input.id,
       ]);
+      if (input.phone != null && input.phone !== existing.phone) await this.setTextConsent(input.id, false);
       if (input.loyaltyPointsCents !== undefined) {
         await this.q(
           `INSERT INTO loyalty_accounts (business_id, customer_id, points_cents) VALUES ($1,$2,$3)

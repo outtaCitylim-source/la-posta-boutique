@@ -120,11 +120,11 @@ export default function People() {
                 {c.email ? ` · ${c.email}` : ''}
               </Text>
               <Text style={[type.small, { marginTop: 4 }]}>
-                Loyalty: {money(c.loyaltyCents ?? 0)} toward rewards
+                La Posta VIP · {((c.loyaltyCents ?? 0) / 100).toFixed(2)} points
                 {(c.rewardAvailableCents ?? 0) > 0 ? ` · reward available ${money(c.rewardAvailableCents)}` : ''}
               </Text>
               <Text style={type.caption}>
-                Marketing consent: {c.marketingConsent ? 'yes' : 'no'}
+                Register text opt-in: {c.marketingConsent ? 'yes' : 'no'}
               </Text>
             </View>
           ))

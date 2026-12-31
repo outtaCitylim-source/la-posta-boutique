@@ -376,8 +376,8 @@
       <div class="split">
         <div class="panel panel-ink">
           <p class="section-kicker">rewards</p>
-          <h2>Keep coming back to La Posta.</h2>
-          <p>Join with your phone and consent to rewards messages. Add an email if you want the shop to have another way to reach you. You can opt out any time by replying STOP.</p>
+          <h2>La Posta VIP</h2>
+          <p>Join at checkout for 1 point per $1 on cash purchases after discounts, before tax. Rewards texts are optional. Add an email if you want the shop to have another way to reach you. You can opt out any time by replying STOP.</p>
         </div>
         <div class="panel">
           <form id="rewards-form" class="form-grid">
@@ -385,7 +385,7 @@
             <label>Email <span style="font-weight:600;color:var(--muted)">(optional)</span><input id="reward-email" name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
             <label class="check-row"><input id="reward-consent" type="checkbox" required><span>Yes, text me about my rewards and shop news. I can opt out any time by replying STOP.</span></label>
             <p id="rewards-message" class="form-message" role="status"></p>
-            <button class="button button-pink" type="submit">Join La Posta Rewards</button>
+            <button class="button button-pink" type="submit">Join the VIP text list</button>
           </form>
         </div>
       </div>
@@ -694,7 +694,7 @@
           setMessage("rewards-message", error.message || "Could not join rewards. Please ask in store.", true);
         } finally {
           button.disabled = false;
-          button.textContent = "Join La Posta Rewards";
+          button.textContent = "Join the VIP text list";
         }
       });
 

@@ -616,6 +616,24 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
     }
 
     // -- sales ---------------------------------------------------------------------
+    if (segments.join("/") === "register/layout") {
+      if (method === "GET") return ok(200, { layout: await store.getRegisterLayout() });
+      if (method === "PUT") {
+        requireOwnerOrConsultant(staff);
+        const layout = bodyObj(req).layout;
+        if (!Array.isArray(layout) || layout.length > 48 || layout.some(x => typeof x !== "string" ||
+          !/^[1-9]\d{0,14}:(bag|star|heart|tag|gift|diamond)$/.test(x)) ||
+          new Set(layout.map(x => x.split(":")[0])).size !== layout.length) {
+          throw err(400, "BAD_LAYOUT", "Choose a unique product and an available icon for each button.");
+        }
+        const products = await store.listProducts();
+        if (layout.some(key => !products.some(p => String(p.id) === key.split(":")[0] && !p.hidden)))
+          throw err(400, "BAD_LAYOUT", "Choose a visible product.");
+        await store.saveRegisterLayout(layout);
+        await audit(store, staff, "register.layout", { buttons: layout.length });
+        return ok(200, { layout });
+      }
+    }
     if (segments[0] === "sales") {
       if (method === "GET" && segments.length === 1) {
         return ok(200, { sales: await store.listSales() });
@@ -641,13 +659,15 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
         const { items, subtotalCents } = await validateItems(store, b.items);
         const settings = await store.getSettings();
         let discountCents = Math.round((subtotalCents * discountPct) / 100);
+        const member = b.customerId == null ? null : await store.getCustomer(reqInt(b.customerId, "customerId"));
+        if (b.customerId != null && !member) throw err(404, "CUSTOMER_NOT_FOUND", "Customer not found.");
+        let vipSpent = 0;
         if (b.useLoyaltyReward === true) {
-          // Loyalty reward: $5 (VIP $10) off, when a customer is attached.
-          let reward = settings.loyaltyRewardCents;
-          if (b.customerId != null) {
-            const c = await store.getCustomer(reqInt(b.customerId, "customerId"));
-            if (c?.isVip) reward = settings.loyaltyVipRewardCents;
-          }
+          const reward = member?.isVip ? settings.loyaltyVipRewardCents : settings.loyaltyRewardCents;
+          if (!member || method !== "cash" || settings.loyaltyThresholdCents <= 0 ||
+              member.loyaltyPointsCents < settings.loyaltyThresholdCents || reward <= 0 ||
+              subtotalCents - discountCents < reward) throw err(409, "VIP_BALANCE", "Reward unavailable for this ticket.");
+          vipSpent = settings.loyaltyThresholdCents;
           discountCents += reward;
         }
         discountCents = Math.min(discountCents, subtotalCents);
@@ -664,6 +684,8 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           }
         }
         const created = await store.createSaleWithInventory({
+          vipSpent,
+          vipEarned: member && paymentStatus === "succeeded" ? subtotalCents - discountCents : 0,
           clientRef,
           method,
           paymentStatus,
@@ -947,14 +969,24 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
 
     // -- customers ----------------------------------------------------------------------
     if (segments[0] === "customers") {
+      if (method === "POST" && segments.length === 3 && segments[2] === "text-consent") {
+        const id = asId(segments[1]);
+        const customer = await store.getCustomer(id);
+        const { optedIn } = bodyObj(req);
+        if (!customer?.phone || typeof optedIn !== "boolean") throw err(400, "BAD_CONSENT", "Choose a customer with a phone and a consent decision.");
+        await store.setTextConsent(id, optedIn);
+        await audit(store, staff, "customer.sms_consent", { customerId: id, optedIn, version: "vip-sms-v1" });
+        return ok(200, { optedIn });
+      }
       if (method === "GET" && segments.length === 2 && segments[1] === "lookup") {
         const phone = queryStr(req, "phone");
         if (!phone) throw err(400, "BAD_FIELD", "phone query param is required.");
         const customer = await store.findCustomerByPhone(phone);
+        const config = await store.getSettings();
         return ok(200, {
           customer,
           reward: customer
-            ? { availableCents: customer.loyaltyPointsCents >= 10000 ? 500 : 0, pointsCents: customer.loyaltyPointsCents }
+            ? { availableCents: customer.loyaltyPointsCents >= config.loyaltyThresholdCents ? (customer.isVip ? config.loyaltyVipRewardCents : config.loyaltyRewardCents) : 0, pointsCents: customer.loyaltyPointsCents }
             : null,
         });
       }
@@ -963,6 +995,10 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
       }
       if (method === "POST" && segments.length === 1) {
         const b = bodyObj(req);
+        if (b.isVip !== undefined) requireOwnerOrConsultant(staff);
+        if (b.id == null && typeof b.phone === "string" && await store.findCustomerByPhone(b.phone)) {
+          throw err(409, "PHONE_EXISTS", "Customer already registered. Look up this number.");
+        }
         const saved = await store.saveCustomer({
           id: b.id == null ? null : reqInt(b.id, "id"),
           name: b.name != null ? reqStr(b.name, "name", 200) : undefined,
@@ -1008,7 +1044,12 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
           "loyaltyRewardCents",
           "loyaltyVipRewardCents",
         ]) {
-          if (b[k] != null) patch[k] = reqNum(b[k], k);
+          if (b[k] != null) {
+            const value = reqNum(b[k], k);
+            if (k.startsWith("loyalty") && (!Number.isSafeInteger(value) || value < 1 || value > 10000000))
+              throw err(400, "BAD_REWARD", "Use positive whole cents for rewards.");
+            patch[k] = value;
+          }
         }
         const updated = await store.updateSettings(patch as never);
         await audit(store, staff, "settings.update", { fields: Object.keys(patch) });
@@ -1268,6 +1309,7 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
 
     return fail(err(404, "NOT_FOUND", `No route for ${method} ${req.path}.`));
   } catch (e) {
+    if (e instanceof Error && e.message === "VIP_BALANCE") return fail(err(409, "VIP_BALANCE", "Refresh the member balance."));
     if (e instanceof ApiError) return fail(e);
     if (e instanceof Error && (e.message === "OUT_OF_STOCK" || e.message === "BAD_QTY")) {
       return fail(err(400, e.message, e.message === "OUT_OF_STOCK" ? "Not enough stock for that quantity." : "Invalid quantity."));
