@@ -326,11 +326,76 @@
     #rewards .panel input { min-width:0 }
     #rewards .split { align-items:center }
     @media(max-width:720px){#rewards .split {grid-template-columns:minmax(0,1fr)} .hero {background-position:43% center} .nav a {padding:10px 12px} }
+    /* The opening scene stays dark only through the photo. */
+    .marquee { position:relative; isolation:isolate; background:#07070b url('/turquoise.jpg') center/100% 100% no-repeat }
+    .marquee video { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; z-index:-1 }
+    .site-header { background:none; padding:34px 0 24px }
+    .site-header .brand { color:#fffaf6; font-size:clamp(86px,13vw,174px); line-height:1; text-shadow:0 0 32px #38c6b944 }
+    .brand-sub { margin-top:2px; font-size:clamp(10px,1vw,14px); letter-spacing:.42em; color:var(--turquoise); line-height:1.4 }
+    .brand-dot { text-shadow:0 0 26px #ff2e7e }
+    .nav { margin-top:20px; gap:10px }
+    .nav a { border:1px solid #ffffff66; background:#090c10ba; color:white; font-size:14px }
+    .nav a[href="#rewards"] { color:#092824; background:var(--turquoise); border-color:var(--turquoise) }
+    .nav a:hover,.nav a:focus-visible { box-shadow:0 0 0 3px white }
+    #motion { position:absolute; top:10px; right:12px; min-width:44px; min-height:44px; color:white; background:#090c10bd; border:1px solid #a2efe888; border-radius:50% }
+    .runway { overflow:clip; background:#07070b; padding-bottom:24px; margin-bottom:24px }
+    .runway::after { content:""; display:block; height:22svh }
+    .runway .hero { position:sticky; top:0; width:min(100%,1680px); height:clamp(400px,68svh,860px); min-height:0; margin:0 auto;
+      border:none; box-shadow:none; border-radius:0; clip-path:inset(0 var(--edge,9%) round var(--curve,30px));
+      padding-inline:max(13%,24px); padding-bottom:clamp(28px,6svh,76px); }
+    .hero h1 { max-width:740px; text-wrap:balance }
+    .hero .button-row { gap:9px }
+    .hero .button-primary { background:var(--pink-deep); border-color:var(--pink-deep) }
+    .hero .eyebrow { color:#a5fff5; text-shadow:0 1px 5px #000; letter-spacing:.19em }
+    .hero .button { min-height:46px; font-size:14px }
+    .guide { position:fixed; z-index:30; right:18px; bottom:calc(16px + env(safe-area-inset-bottom)); width:min(358px,calc(100% - 28px)); color:white }
+    .guide[hidden], .guide [hidden], body:has(#reserve-backdrop:not([hidden])) .guide { display:none }
+    .guide-box { position:relative; padding:18px; background:#101315; border:1px solid var(--turquoise); border-radius:24px; box-shadow:0 8px 34px #0004 }
+    .guide-head { display:flex; gap:12px; align-items:center; padding-right:36px }
+    .guide img { pointer-events:none; width:54px; height:54px; border-radius:50%; object-fit:cover; object-position:34% 50%; border:2px solid var(--turquoise) }
+    .guide small { display:block; letter-spacing:.16em; text-transform:uppercase; font-weight:800; font-size:10px; color:var(--turquoise) }
+    .guide strong { font:400 23px/1.2 Anton,sans-serif }
+    .guide p { font-size:15px; line-height:1.4; margin:12px 0 }
+    .guide button,.guide a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; border:none; border-radius:99px; font-size:14px; font-weight:800; text-decoration:none }
+    .guide a { background:var(--turquoise); color:#092824; padding:8px 17px }
+    .guide button { background:transparent; color:white; min-width:44px }
+    .guide-close { position:absolute; right:7px; top:7px; font-size:24px!important }
+    .guide-actions { display:flex; align-items:center; justify-content:space-between }
+    #guide-open { float:right; background:#101315; border:1px solid var(--turquoise); padding:4px 14px 4px 4px; gap:8px; box-shadow:0 4px 20px #0003 }
+    #guide-open img { width:36px; height:36px }
+    .guide :focus-visible,#motion:focus-visible { outline:3px solid var(--hot); outline-offset:3px }
+    body:has(input:focus, select:focus) .guide { visibility:hidden }
+    .still .runway::after { height:0 }
+    .still .runway .hero { position:relative; clip-path:inset(0 3% round 22px) }
+    @media(max-width:720px) {
+      .site-header { padding:40px 0 16px }
+      .site-header .brand { font-size:clamp(76px,22vw,124px) }
+      .brand-sub { font-size:10px; letter-spacing:.28em }
+      .nav { gap:6px; margin-top:16px }
+      .nav a { padding:8px 10px; font-size:12px }
+      .hero { height:clamp(420px,63svh,620px); padding-inline:9%; background-position:39% center }
+      .hero h1 { font-size:clamp(39px,10vw,58px) }
+      .hero .button { padding:9px 13px; font-size:13px }
+      .hero .eyebrow { font-size:10px }
+      .guide { right:14px; bottom:calc(10px + env(safe-area-inset-bottom)) }
+      .guide-box { padding:13px 16px }
+      .guide img { pointer-events:none; width:44px; height:44px }
+      .guide p { margin:8px 0; font-size:14px }
+    }
+    @media(max-height:480px) { .guide-box { max-height:75svh; overflow:auto } }
+    @media(prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto }
+      .runway::after { height:0 }
+      .runway .hero { position:relative; clip-path:inset(0 3% round 22px) }
+    }
   </style>
 </head>
 <body>
-  <div class="top-bar"><span>La Posta Boutique</span><span>Post, Texas · Reserve in store</span></div>
+
   <div class="staging-bar">Staging storefront · No real card payments · Internal testing only</div>
+  <div class="marquee" id="top">
+    <video id="sparkle" muted loop playsinline preload="none" poster="/turquoise.jpg" aria-hidden="true"></video>
+    <button id="motion" type="button" aria-label="Pause sparkle video" hidden>Ⅱ</button>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="La Posta Boutique home">La Posta<span class="brand-dot">.</span><span class="brand-sub">Boutique · Post, Texas</span></a>
     <nav class="nav" aria-label="Main navigation">
@@ -341,8 +406,9 @@
     </nav>
   </header>
 
-  <main class="page-shell">
-    <section class="hero" id="top">
+  </div>
+  <div class="runway">
+    <section class="hero" aria-label="La Posta collection">
       <div>
         <p class="eyebrow">Post, Texas &nbsp; ✦ &nbsp; La Posta Boutique</p>
         <h1>West Texas, your way.</h1>
@@ -352,6 +418,8 @@
         </div>
       </div>
     </section>
+  </div>
+  <main class="page-shell">
     <a class="vip-ribbon" href="#rewards">
       <strong>✦ La Posta VIP</strong>
       <span>Earn 1 point per $1. Get $5 off your fifth cash purchase.</span>
@@ -367,7 +435,7 @@
     <section class="section" id="shop">
       <p class="section-kicker">the shop</p>
       <h2 class="section-title">Shop the racks</h2>
-      <p class="section-intro">Prices and availability come from the staging catalog. When Dana has not entered a price or photo yet, the storefront says so instead of guessing.</p>
+      <p class="section-intro">Pick a size and reserve a priced piece for pickup. See “Price in store”? Ask us when you visit.</p>
       <p class="status-line" id="catalog-status" role="status">Loading the live staging catalog…</p>
       <div class="catalog-grid" id="catalog-grid" aria-live="polite"></div>
     </section>
@@ -375,7 +443,7 @@
     <section class="section" id="looks">
       <p class="section-kicker">shop the look</p>
       <h2 class="section-title">A little inspiration from the shop floor.</h2>
-      <p class="section-intro">Looks are assembled from the live catalog. The page does not invent product photos or prices.</p>
+      <p class="section-intro">Find a pairing you love, then check the racks for available sizes.</p>
       <div class="look-grid" id="look-grid"><div class="look-card"><p>Loading looks…</p></div></div>
     </section>
 
@@ -457,6 +525,15 @@
     <p id="footer-contact">La Posta Boutique · Post, Texas · Staging environment</p>
   </footer>
 
+  <aside class="guide" aria-label="La Posta shopping tips" hidden>
+    <button id="guide-open" type="button" aria-expanded="false" aria-controls="guide-box"><img src="/western.jpg" alt="">Shop tips</button>
+    <div class="guide-box" id="guide-box" hidden>
+      <button type="button" class="guide-close" aria-label="Minimize shopping tips">×</button>
+      <div class="guide-head"><img src="/western.jpg" alt=""><div><small id="guide-step"></small><strong id="guide-title"></strong></div></div>
+      <p id="guide-text"></p>
+      <div class="guide-actions"><a id="guide-link" href="#shop">Shop the racks</a><button type="button" id="guide-next">Next tip →</button></div>
+    </div>
+  </aside>
   <div class="modal-backdrop" id="reserve-backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reserve-title">
       <div class="modal-head">
@@ -702,8 +779,129 @@
         }
       });
 
+      setupShopGuide();
       renderBusiness();
       load();
+
+      function setupShopGuide() {
+        const video = document.getElementById("sparkle");
+        const toggle = document.getElementById("motion");
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const runway = document.querySelector(".runway");
+        const hero = document.querySelector(".hero");
+        const guide = document.querySelector(".guide");
+        const open = document.getElementById("guide-open");
+        const box = document.getElementById("guide-box");
+        const tips = [
+          ["shop", "Find your fit", "Choose a priced item, tap Reserve for pickup, then pick your size. You’ll pay at the shop.", "Browse pieces"],
+          ["looks", "Put a look together", "Browse outfit ideas, then find your favorite pieces on the racks to check sizes and prices.", "See outfits"],
+          ["rewards", "Make every visit count", "Join free at checkout with your name and phone. Earn a point per cash dollar before tax, after discounts. Texts are optional.", "See VIP perks"],
+          ["rewards", "Save on visit five", "Give your number before paying. Get up to $5 off every fifth qualifying cash purchase.", "See your goals"],
+          ["rewards", "Earn 25 extra points", "Tag @laposta in five different posts or shares and disclose the reward. Show each link at checkout for approval. One bonus per member.", "See VIP details"],
+          ["visit", "Pick up in Post", "Check shop hours before making the trip. Bring your reservation details and pay in store.", "Plan your visit"]
+        ];
+        function read(key) { try { return localStorage.getItem(key); } catch { return null; } }
+        function remember(key, value) { try { localStorage.setItem(key, value); } catch {} }
+        let paused = reduced.matches || read("lp.pause") === "yes";
+        let visible = true;
+        let minimized = read("lp.guide") === "seen";
+        let current = -1, section = -1, pending = false, arrived = false;
+        function motion() {
+          document.documentElement.classList.toggle("still", paused);
+          toggle.hidden = false;
+          toggle.textContent = paused ? "▶" : "Ⅱ";
+          toggle.setAttribute("aria-label", paused ? "Play sparkle video" : "Pause sparkle video");
+          if (paused || !visible || document.hidden) video.pause();
+          else {
+            if (!video.src) video.src = "/turquoise.mp4";
+            video.muted = true;
+            video.play().catch(function (err) {
+              if (err.name !== "AbortError") { paused = true; motion(); }
+            });
+          }
+          schedule();
+        }
+        toggle.onclick = function () { paused = !paused; remember("lp.pause", paused ? "yes" : "no"); motion(); };
+        document.addEventListener("visibilitychange", motion);
+        if (reduced.addEventListener) reduced.addEventListener("change", function () { paused = reduced.matches || read("lp.pause") === "yes"; motion(); });
+        if ("IntersectionObserver" in window) new IntersectionObserver(function (entries) {
+          visible = entries[0].isIntersecting; motion();
+        }).observe(video);
+        function show(n) {
+          current = n;
+          const [id, title, body, label] = tips[n];
+          document.getElementById("guide-step").textContent = "La Posta  ✦  " + (n+1) + " / " + tips.length;
+          document.getElementById("guide-title").textContent = title;
+          document.getElementById("guide-text").textContent = body;
+          const link = document.getElementById("guide-link");
+          link.href = "#" + id;
+          link.textContent = label;
+          document.getElementById("guide-next").textContent = n === tips.length - 1 ? "Start over ↺" : "Next tip →";
+        }
+        function expand(on) {
+          minimized = !on;
+          box.hidden = !on;
+          open.hidden = on;
+          open.setAttribute("aria-expanded", String(on));
+          if (!on) remember("lp.guide", "seen");
+        }
+        open.onclick = function () { expand(true); box.querySelector("button").focus({preventScroll:true}); };
+        box.querySelector("button").onclick = function () { expand(false); open.focus({preventScroll:true}); };
+        document.getElementById("guide-next").onclick = function () { show((current+1)%tips.length); };
+        document.getElementById("guide-link").onclick = function () { expand(false); };
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && !guide.hidden && !minimized && document.getElementById("reserve-backdrop").hidden) expand(false);
+        });
+        const stamps = document.querySelector(".stamps");
+        const stages = [0,1,2,5].map(n => [n,document.getElementById(tips[n][0])]);
+        function update() {
+          pending = false;
+          const rect = runway.getBoundingClientRect();
+          const progress = Math.max(0, Math.min(1, 1 - (rect.top + innerHeight * .18) / (innerHeight * .52)));
+          const threshold = innerHeight * .42;
+          let next = 0;
+          for (const [n, el] of stages) if (el.getBoundingClientRect().top <= threshold) next = n;
+          if (!paused && !reduced.matches && rect.bottom > 0) {
+            hero.style.setProperty("--edge", (innerWidth < 720 ? 5 : 10) * (1-progress) + "%");
+            hero.style.setProperty("--curve", 30 * (1-progress) + "px");
+            hero.style.transform = "scale(" + (1 + .065*progress) + ")";
+          } else hero.style.transform = "";
+          guide.hidden = rect.bottom > threshold;
+          // Carry a crop of the same photo into the tip card on the first descent.
+          if (!guide.hidden && !arrived) {
+            arrived = true;
+            if (!minimized && !paused && !reduced.matches && rect.bottom > 0 && box.animate) {
+              const portrait = box.querySelector("img");
+              const target = portrait.getBoundingClientRect();
+              const dx = innerWidth / 2 - target.left - target.width / 2;
+              const dy = rect.bottom / 2 - target.top - target.height / 2;
+              portrait.animate([
+                { transform: "translate(" + dx + "px," + dy + "px) scale(3.5)", opacity: 0, borderRadius: "16%" },
+                { opacity: 1, offset: .22 },
+                { transform: "translate(0,0) scale(1)", borderRadius: "50%" }
+              ], { duration: 560, easing: "cubic-bezier(.22,.72,.21,1)" });
+            }
+          }
+          if (next === 2) {
+            const stampRect = stamps.getBoundingClientRect();
+            if (stampRect.top < threshold) next = 3;
+            if (stampRect.bottom + 90 < threshold) next = 4;
+          }
+          if (!guide.hidden && next !== section) {
+            section = next;
+            show(next);
+            if (!minimized) remember("lp.guide", "seen");
+          }
+        }
+        function schedule() {
+          if (!pending) { pending = true; requestAnimationFrame(update); }
+        }
+        expand(!minimized);
+        motion();
+        window.addEventListener("scroll", schedule, { passive:true });
+        window.addEventListener("resize", schedule);
+        if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(document.querySelector("main"));
+      }
     }());
   </script>
 </body>
