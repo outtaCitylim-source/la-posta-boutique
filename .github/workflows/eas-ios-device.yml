@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: codex/expo-sdk54-api36-staging-v2
+          ref: ${{ github.ref }}
 
       - uses: actions/setup-node@v5
         with:
