@@ -316,7 +316,21 @@ export async function handleRequest(store: Store, req: ApiRequest): Promise<ApiR
       if (!staff) throw err(404, "STAFF_NOT_FOUND", "No such staff place.");
       if (!staff.isActive) throw err(403, "STAFF_INACTIVE", "That staff place is inactive.");
       if (staff.pinHash !== null) {
-        throw err(409, "ALREADY_CLAIMED", "That staff place is already claimed. Use login.");
+        // Recovery path: a claim whose PIN write landed but whose response
+        // was lost (function error, timeout, dropped connection) otherwise
+        // dead-ends here forever — the place reads as claimed, yet the
+        // claimant never got a session and support had to write the hash
+        // directly in the database (Dec 30, 2026 staging incident). A claim
+        // retried with the PIN that actually verifies is a login by another
+        // name: issue the session instead of a dead-end 409. A wrong PIN
+        // still gets the 409 and reveals nothing about the stored PIN.
+        if (!verifyPin(pin, staff.pinHash)) {
+          throw err(409, "ALREADY_CLAIMED", "That staff place is already claimed. Use login.");
+        }
+        await store.setLastLogin(staffId);
+        const recovered = await store.createSession(staffId);
+        await audit(store, staff, "staff.claim", { staffId, recovered: true });
+        return ok(200, { token: recovered.token, expiresAt: recovered.expiresAt, staff: publicStaff(staff) });
       }
       const session = await store.claimStaff(staffId, pin);
       if (!session) throw err(409, "ALREADY_CLAIMED", "Staff place unavailable. Use login.");

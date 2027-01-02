@@ -224,21 +224,36 @@ function sessionTokenHash(token: string): string {
 export class PostgresStore implements Store {
   readonly mode = "postgres" as const;
   private pool: PoolLike;
-  private ready: Promise<void>;
+  private ready: Promise<void> | null = null;
 
   constructor(pool: PoolLike) {
     this.pool = pool;
-    this.ready = this.init();
+    // Start bootstrap eagerly, but never let a rejected bootstrap poison
+    // this store for life: ensureReady() clears a failed attempt so the
+    // next request retries (a cold Neon compute or a transient connection
+    // reset must not turn into permanent HTTP 500s on a warm instance).
+    void this.ensureReady();
+  }
+
+  private ensureReady(): Promise<void> {
+    if (!this.ready) {
+      const pending = this.init();
+      this.ready = pending;
+      pending.catch(() => {
+        if (this.ready === pending) this.ready = null;
+      });
+    }
+    return this.ready;
   }
 
   private async q(text: string, params: unknown[] = []): Promise<Record<string, unknown>[]> {
-    await this.ready;
+    await this.ensureReady();
     const res = await this.pool.query(text, params);
     return res.rows;
   }
 
   private async withTransaction<T>(fn: (query: QueryRunner) => Promise<T>): Promise<T> {
-    await this.ready;
+    await this.ensureReady();
     if (!this.pool.connect) throw new Error("TRANSACTIONS_UNAVAILABLE");
     const client = await this.pool.connect();
     const query: QueryRunner = async (text, params = []) => (await client.query(text, params)).rows;
@@ -584,7 +599,8 @@ export class PostgresStore implements Store {
         if (vid) await this.q("UPDATE product_variants SET price_cents=$1 WHERE id=$2", [input.priceCents, vid]);
       }
       if (input.sizes) await this.setSetting(`product.${input.id}.sizes`, JSON.stringify(input.sizes));
-      return (await this.productRow(input.id))!;
+      // getProduct (not productRow) so an existing photo is not reported null.
+      return (await this.getProduct(input.id))!;
     }
     const rows = await this.q(
       "INSERT INTO products (business_id, name, category, description, hidden) VALUES ($1,$2,$3,$4,$5) RETURNING id",
@@ -598,7 +614,7 @@ export class PostgresStore implements Store {
       input.priceCents ?? null,
     ]);
     if (input.sizes) await this.setSetting(`product.${id}.sizes`, JSON.stringify(input.sizes));
-    return (await this.productRow(id))!;
+    return (await this.getProduct(id))!;
   }
   async deleteProduct(id: number): Promise<boolean> {
     const rows = await this.q("DELETE FROM products WHERE business_id=$1 AND id=$2 RETURNING id", [BUSINESS_ID, id]);

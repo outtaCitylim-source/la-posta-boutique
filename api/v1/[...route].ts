@@ -14,6 +14,13 @@ function getSharedStore(): Promise<Store> {
   // One store per warm lambda instance. In memory mode that means state is
   // per-instance (staging/demo only); in Postgres mode state is shared.
   if (!storePromise) storePromise = getStore();
+  // Do not retain a rejected warm-lambda promise (same pattern as
+  // api/v1/health.ts): one transient store-bootstrap failure — e.g. a cold
+  // Neon compute — must not make every later request on this instance fail
+  // with HTTP 500 while other instances work. The next request retries.
+  storePromise.catch(() => {
+    storePromise = null;
+  });
   return storePromise;
 }
 
