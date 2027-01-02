@@ -22,6 +22,9 @@ const allNativeSource = [
 ].map((path) => readFileSync(path, "utf8")).join("\\n");
 const webSource = readFileSync(join(root, "public/index.html"), "utf8");
 
+// Light Muse storefront is the design authority: warm white ground, white cards, hot pink hierarchy, turquoise accent, and gold staging strip.
+// Do not change these expectations to a dark palette merely to make CI pass.
+
 const failures = [];
 
 const nativeTokens = [
@@ -58,6 +61,18 @@ for (const [label, value, pattern] of nativeTokens) {
 
 for (const [label, value, pattern] of webTokens) {
   if (!pattern.test(webSource)) failures.push(label + " drifted (expected " + value + ")");
+}
+
+const forbiddenDarkSurfaceLiterals = [
+  "background: '#0a0a0c'",
+  "--bg: #0a0a0c",
+  "--card: #1d161d",
+  "--panel: #171217",
+];
+for (const literal of forbiddenDarkSurfaceLiterals) {
+  if (mobileTheme.includes(literal) || webSource.includes(literal)) {
+    failures.push("light storefront regressed to dark surface literal: " + literal);
+  }
 }
 
 const nativeRequirements = [
