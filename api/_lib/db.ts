@@ -107,6 +107,14 @@ type PoolClientLike = {
   query: (text: string, params?: unknown[]) => Promise<QueryResult>;
   release: (discard?: boolean) => void;
 };
+type PoolOptions = {
+  connectionString: string;
+  connectionTimeoutMillis?: number;
+  idleTimeoutMillis?: number;
+  query_timeout?: number;
+  statement_timeout?: number;
+  max?: number;
+};
 type PoolLike = {
   query: (text: string, params?: unknown[]) => Promise<QueryResult>;
   connect?: () => Promise<PoolClientLike>;
@@ -1582,10 +1590,20 @@ export async function getStore(): Promise<Store> {
   }
   // pg is imported lazily so the memory path never needs the dependency.
   const pg = (await import("pg")) as unknown as {
-    default: { Pool: new (opts: { connectionString: string; connectionTimeoutMillis: number }) => PoolLike };
+    default: { Pool: new (opts: PoolOptions) => PoolLike };
   };
-  const PoolCtor = pg.default?.Pool ?? (pg as unknown as { Pool: new (opts: { connectionString: string; connectionTimeoutMillis: number }) => PoolLike }).Pool;
-  const pool = new PoolCtor({ connectionString: url, connectionTimeoutMillis: 5000 });
+  const PoolCtor = pg.default?.Pool ?? (pg as unknown as { Pool: new (opts: PoolOptions) => PoolLike }).Pool;
+  const pool = new PoolCtor({
+    connectionString: url,
+    // Bound connection and query waits so a transient Neon/network issue
+    // returns a retryable staging-unavailable result instead of a 300-second
+    // Vercel function timeout.
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
+    query_timeout: 30_000,
+    statement_timeout: 30_000,
+    max: 2,
+  });
   // A rejected idle-client error must not terminate a Vercel function
   // without giving the route a chance to return a truthful 503/health result.
   pool.on?.("error", () => undefined);

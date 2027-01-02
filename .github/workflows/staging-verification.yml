@@ -57,7 +57,8 @@ jobs:
 
       - name: Verify canonical staging health probe
         run: |
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 \
+          curl --fail --silent --show-error --retry 5 --retry-all-errors \
+            --connect-timeout 10 --max-time 45 --retry-delay 3 \
             "$CANONICAL_STAGING_DOMAIN/api/v1/health" > health.json
           node -e '
             const fs = require("fs");
@@ -76,8 +77,12 @@ jobs:
         env:
           PGSSLMODE: require
         run: |
+          set -euo pipefail
           mkdir -p artifacts
-          pg_dump "$STAGING_DATABASE_URL" --format=custom --no-owner --no-privileges --file=artifacts/la-posta-staging.dump
+          # Normalize and validate the secret without printing it. This keeps
+          # this workflow aligned with the already-passing backup workflow.
+          DATABASE_URL="$(node scripts/staging-backup-url.mjs)"
+          pg_dump --dbname="$DATABASE_URL" --format=custom --no-owner --no-privileges --file=artifacts/la-posta-staging.dump
           sha256sum artifacts/la-posta-staging.dump | tee artifacts/la-posta-staging.dump.sha256
           cat > artifacts/verification-manifest.json <<EOF
           {
@@ -92,9 +97,10 @@ jobs:
           EOF
 
       - name: Verify source staging counts
-        env:
-          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: node scripts/verify-staging.mjs | tee artifacts/source-counts.json
+        run: |
+          set -euo pipefail
+          DATABASE_URL="$(node scripts/staging-backup-url.mjs)" \
+            node scripts/verify-staging.mjs | tee artifacts/source-counts.json
 
       - name: Restore backup into disposable database
         env:
