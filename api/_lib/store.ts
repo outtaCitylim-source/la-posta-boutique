@@ -426,6 +426,7 @@ export interface Store {
   deleteProduct(id: number): Promise<boolean>;
   setProductPhoto(id: number, imageKey: string | null): Promise<Product | null>;
 
+  stockTotal?(productIds: number[]): Promise<number>;
   stockOf(productId: number): Promise<number>;
   listMovements(productId?: number | null): Promise<Movement[]>;
   addMovement(m: Omit<Movement, "id" | "businessId" | "createdAt">): Promise<Movement>;

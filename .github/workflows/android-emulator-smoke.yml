@@ -60,7 +60,7 @@ jobs:
           set -euo pipefail
           test "${EXPO_PUBLIC_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
           test "${EXPO_PUBLIC_ENVIRONMENT}" = "staging"
-          curl -fsS "${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
+          curl --connect-timeout 5 --max-time 15 --retry 3 --retry-max-time 55 -fsS "${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
           grep -q '"schemaReady":true' /tmp/la-posta-health.json
           grep -q '"durableStoreReady":true' /tmp/la-posta-health.json
 
@@ -168,7 +168,7 @@ jobs:
           set -euo pipefail
           test "${EXPO_PUBLIC_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
           test "${EXPO_PUBLIC_ENVIRONMENT}" = "staging"
-          curl -fsS "${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
+          curl --connect-timeout 5 --max-time 15 --retry 3 --retry-max-time 55 -fsS "${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
           grep -q '"schemaReady":true' /tmp/la-posta-health.json
           grep -q '"durableStoreReady":true' /tmp/la-posta-health.json
 

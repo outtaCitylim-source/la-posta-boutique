@@ -21,7 +21,7 @@ jobs:
       - name: Wait for staging alias
         run: |
           for attempt in $(seq 1 18); do
-            if curl --fail --silent --show-error "$STAGING_API_BASE_URL/api/v1/health" > /tmp/health.json; then
+            if curl --connect-timeout 5 --max-time 15 --fail --silent --show-error "$STAGING_API_BASE_URL/api/v1/health" > /tmp/health.json; then
               echo "staging alias is reachable on attempt $attempt"
               exit 0
             fi
@@ -36,7 +36,7 @@ jobs:
       - name: Check public storefront reads
         run: |
           for path in catalog business settings looks; do
-            curl --fail --silent --show-error "$STAGING_API_BASE_URL/api/v1/$path" > "/tmp/$path.json"
+            curl --connect-timeout 5 --max-time 15 --fail --silent --show-error "$STAGING_API_BASE_URL/api/v1/$path" > "/tmp/$path.json"
           done
           node <<'NODE'
           const catalog = require('/tmp/catalog.json');
@@ -54,8 +54,8 @@ jobs:
           NODE
       - name: Confirm admin guards remain protected
         run: |
-          product_status=$(curl --silent --output /tmp/products.json --write-out '%{http_code}' "$STAGING_API_BASE_URL/api/v1/products")
-          order_status=$(curl --silent --output /tmp/orders.json --write-out '%{http_code}' "$STAGING_API_BASE_URL/api/v1/orders")
+          product_status=$(curl --connect-timeout 5 --max-time 15 --silent --output /tmp/products.json --write-out '%{http_code}' "$STAGING_API_BASE_URL/api/v1/products")
+          order_status=$(curl --connect-timeout 5 --max-time 15 --silent --output /tmp/orders.json --write-out '%{http_code}' "$STAGING_API_BASE_URL/api/v1/orders")
           test "$product_status" = "401"
           test "$order_status" = "401"
           echo "admin guards returned 401 as expected"

@@ -14,6 +14,7 @@ if (!/^[0-9a-f]{40}$/.test(expectedCommit || "")) {
 }
 
 const response = await fetch(new URL("/api/v1/health", baseUrl), {
+  signal: AbortSignal.timeout(15000),
   headers: { accept: "application/json" },
 });
 const raw = await response.text();

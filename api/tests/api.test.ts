@@ -868,3 +868,27 @@ test("customer partial updates preserve fields, reset SMS consent on phone chang
   assert.equal(emptyLookup.status, 200);
   assert.equal((emptyLookup.body as { customer: unknown }).customer, null);
 });
+
+test("pooled bootstrap rolls back a lock timeout and retries once for concurrent readers", async () => {
+  const statements: string[] = [];
+  const releases: boolean[] = [];
+  let attempts = 0;
+  const store = new PostgresStore({
+    query: async () => ({ rows: [{ total: "81" }] }),
+    end: async () => {},
+    connect: async () => ({
+      release: discard => { releases.push(Boolean(discard)); },
+      query: async sql => {
+        statements.push(sql);
+        if (sql.includes("pg_advisory_xact_lock") && ++attempts === 1) throw new Error("lock timeout");
+        return { rows: [{ t: "businesses", id: 1 }] };
+      },
+    }),
+  });
+  await assert.rejects(store.stockTotal([1]), /lock timeout/);
+  assert.equal(statements.at(-1), "ROLLBACK");
+  assert.deepEqual(await Promise.all([store.stockTotal([1]), store.stockTotal([1])]), [81, 81]);
+  assert.equal(attempts, 2);
+  assert.equal(statements.at(-1), "COMMIT");
+  assert.deepEqual(releases, [false, false]);
+});

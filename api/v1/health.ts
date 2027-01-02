@@ -51,8 +51,9 @@ async function inspectStore(): Promise<{
     // store is usable without opening a second pg Pool in this function.
     const store = await getSharedStore();
     const products = await store.listProducts();
-    let units = 0;
-    for (const product of products) units += await store.stockOf(product.id);
+    const units = store.stockTotal
+      ? await store.stockTotal(products.map(product => product.id))
+      : (await Promise.all(products.map(product => store.stockOf(product.id)))).reduce((a, b) => a + b, 0);
     const belt = products.find((product) => product.name === "Turquoise Belt");
     const postgresReady = store.mode === "postgres";
 
@@ -91,8 +92,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const store = await inspectStore();
-  res.status(200).json({
-    ok: true,
+  const available = store.storeStatus !== "unavailable";
+  res.status(available ? 200 : 503).json({
+    ok: available,
     service: "la-posta-staging-api",
     contractVersion: "0.1.0",
     deployment: {
