@@ -22,6 +22,7 @@ export default function Products() {
   const [movementsFor, setMovementsFor] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoNotice, setPhotoNotice] = useState('');
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [error, setError] = useState('');
@@ -29,11 +30,96 @@ export default function Products() {
   const [pendingLoading, setPendingLoading] = useState(true);
   const [pendingError, setPendingError] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newCategory, setNewCategory] = useState('');
+  const [newSizes, setNewSizes] = useState('');
+  const [newPrice, setNewPrice] = useState('');
+  const [newStock, setNewStock] = useState('0');
+  const [newDescription, setNewDescription] = useState('');
+  const [addError, setAddError] = useState('');
+  const [addBusy, setAddBusy] = useState(false);
   const receiving = useRef(false);
   const cameraRef = useRef<CameraView | null>(null);
   const [permission, requestPermission] = useCameraPermissions();
 
   const canDelete = staff?.role === 'owner' || staff?.role === 'consultant';
+
+  const resetNewProduct = () => {
+    setNewName('');
+    setNewCategory('');
+    setNewSizes('');
+    setNewPrice('');
+    setNewStock('0');
+    setNewDescription('');
+    setAddError('');
+  };
+
+  const addProduct = async () => {
+    if (!staff) return;
+    const name = newName.trim();
+    const category = newCategory.trim();
+    const sizes = newSizes.split(',').map((value) => value.trim()).filter(Boolean);
+    const priceText = newPrice.trim();
+    const initialStock = newStock.trim() === '' ? 0 : Number(newStock);
+    const priceCents = priceText === '' ? null : Math.round(Number(priceText) * 100);
+
+    if (!name || name.length > 200) {
+      setAddError('Enter a product name of 1–200 characters.');
+      return;
+    }
+    if (!category || category.length > 120) {
+      setAddError('Enter a category of 1–120 characters.');
+      return;
+    }
+    if (sizes.length === 0 || sizes.some((size) => size.length > 40)) {
+      setAddError('Enter at least one size, separated by commas (for example S, M, L).');
+      return;
+    }
+    if (priceText !== '' && (!Number.isFinite(priceCents) || (priceCents ?? 0) < 0)) {
+      setAddError('Enter a valid price, or leave it blank for PRICE IN STORE.');
+      return;
+    }
+    if (!Number.isSafeInteger(initialStock) || initialStock < 0 || initialStock > 2147483647) {
+      setAddError('Opening stock must be a whole number of zero or more.');
+      return;
+    }
+
+    setAddBusy(true);
+    setAddError('');
+    try {
+      const productInput: Partial<Product> = {
+        name,
+        category,
+        sizes,
+        description: newDescription.trim() || null,
+      };
+      if (priceText !== '') productInput.priceCents = priceCents as number;
+      const product = await api.saveProduct(productInput);
+      if (initialStock > 0) {
+        await api.receiveInventory({
+          apiBaseUrl: API_BASE_URL,
+          staffId: staff.staffId,
+          productId: product.id,
+          qty: initialStock,
+          reason: 'Opening stock for new product',
+          clientRef: newClientRef(),
+        });
+      }
+      await refreshCatalog();
+      resetNewProduct();
+      setAdding(false);
+      Alert.alert('Product added', `${product.name} is in the staging catalog. Add its photo from Edit price / stock.`);
+    } catch (e) {
+      setAddError(
+        e instanceof ApiError
+          ? e.message
+          : 'The product may have been saved without opening stock. Refresh the catalog before trying again.',
+      );
+    } finally {
+      setAddBusy(false);
+    }
+  };
 
   const openEdit = (p: Product) => {
     setEditing(p);
@@ -41,6 +127,7 @@ export default function Products() {
     setAdjustQty('');
     setAdjustReason('');
     setError('');
+    setPhotoNotice('');
   };
 
   const openCamera = async () => {
@@ -64,8 +151,9 @@ export default function Products() {
       if (imageKey.length > 2_000_000) {
         throw new Error('Photo is too large. Move closer and retake it.');
       }
-      await api.setProductPhoto(editing.id, imageKey);
-      setEditing({ ...editing, imageKey, imageUrl: imageKey });
+      const saved = await api.setProductPhoto(editing.id, imageKey);
+      setEditing({ ...editing, ...saved.product });
+      setPhotoNotice('Photo saved to staging and confirmed by the API.');
       setCameraOpen(false);
       await refreshCatalog();
     } catch (e) {
@@ -80,8 +168,9 @@ export default function Products() {
     setPhotoBusy(true);
     setError('');
     try {
-      await api.removeProductPhoto(editing.id);
-      setEditing({ ...editing, imageKey: null, imageUrl: null });
+      const removed = await api.removeProductPhoto(editing.id);
+      setEditing({ ...editing, ...removed.product });
+      setPhotoNotice('Photo removed from staging and confirmed by the API.');
       await refreshCatalog();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not remove photo.');
@@ -284,15 +373,101 @@ export default function Products() {
         </View>
       ) : null}
 
+      <View style={s.card}>
+        <View style={s.rowBetween}>
+          <View style={{ flex: 1, paddingRight: 12 }}>
+            <Text style={type.h2}>Catalog tools</Text>
+            <Text style={[type.small, { marginTop: 4 }]}>Add a new item without inventing its price or photo.</Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => {
+              setAdding((current) => !current);
+              setAddError('');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={adding ? 'Close add product form' : 'Open add product form'}
+            style={[s.pill, { marginBottom: 0 }, adding ? s.pillActive : null]}
+          >
+            <Text style={[s.pillText, adding ? s.pillTextActive : null]}>{adding ? 'Close' : '+ Add product'}</Text>
+          </TouchableOpacity>
+        </View>
+        {adding ? (
+          <View style={{ marginTop: 14 }}>
+            <TextInput
+              style={s.input}
+              value={newName}
+              onChangeText={setNewName}
+              placeholder="Product name"
+              placeholderTextColor={colors.muted}
+              maxLength={200}
+            />
+            <TextInput
+              style={[s.input, { marginTop: 8 }]}
+              value={newCategory}
+              onChangeText={setNewCategory}
+              placeholder="Category, for example Jackets"
+              placeholderTextColor={colors.muted}
+              maxLength={120}
+            />
+            <TextInput
+              style={[s.input, { marginTop: 8 }]}
+              value={newSizes}
+              onChangeText={setNewSizes}
+              placeholder="Sizes, separated by commas"
+              placeholderTextColor={colors.muted}
+              maxLength={300}
+            />
+            <TextInput
+              style={[s.input, { marginTop: 8 }]}
+              value={newPrice}
+              onChangeText={(v) => setNewPrice(v.replace(/[^0-9.]/g, ''))}
+              placeholder="Price, or leave blank"
+              placeholderTextColor={colors.muted}
+              keyboardType="decimal-pad"
+            />
+            <TextInput
+              style={[s.input, { marginTop: 8 }]}
+              value={newStock}
+              onChangeText={(v) => setNewStock(v.replace(/[^0-9]/g, ''))}
+              placeholder="Opening stock, default 0"
+              placeholderTextColor={colors.muted}
+              keyboardType="number-pad"
+            />
+            <TextInput
+              style={[s.input, { marginTop: 8, minHeight: 84, paddingTop: 14 }]}
+              value={newDescription}
+              onChangeText={setNewDescription}
+              placeholder="Description (optional)"
+              placeholderTextColor={colors.muted}
+              multiline
+              maxLength={2000}
+            />
+            <Text style={[type.caption, { marginTop: 8 }]}>A blank price stays PRICE IN STORE. Photos are added after creation from the edit screen.</Text>
+            {addError ? <Text style={{ color: colors.danger, fontWeight: '600', marginTop: 10 }}>{addError}</Text> : null}
+            <PrimaryButton label={addBusy ? 'Adding…' : 'Add product to staging'} onPress={() => void addProduct()} disabled={addBusy} />
+            <SecondaryButton label="Cancel" onPress={() => { resetNewProduct(); setAdding(false); }} disabled={addBusy} />
+          </View>
+        ) : null}
+      </View>
+
       {editing ? (
         <View style={s.card}>
           <Text style={type.h2}>{editing.name}</Text>
           <Text style={[type.caption, { marginTop: 2 }]}>{editing.category} · {editing.stock} in stock</Text>
 
           <Text style={[type.h3, { marginTop: 14 }]}>Product photo</Text>
+          {photoNotice ? (
+            <Text
+              accessibilityLabel={photoNotice}
+              style={[type.small, { marginTop: 6, color: colors.tealBright }]}
+            >
+              {photoNotice}
+            </Text>
+          ) : null}
           {editing.imageUrl ? (
             <Image
               source={{ uri: editing.imageUrl }}
+              accessibilityLabel={editing.name + ' product photo'}
               style={{ width: '100%', height: 180, borderRadius: 12, marginTop: 8, backgroundColor: colors.blush }}
               resizeMode="cover"
             />
@@ -368,16 +543,16 @@ export default function Products() {
         animationType="slide"
         onRequestClose={() => setCameraOpen(false)}
       >
-        <View style={{ flex: 1, backgroundColor: '#111' }}>
+        <View style={{ flex: 1, backgroundColor: colors.darkPanel }}>
           <CameraView
             ref={cameraRef}
             style={{ flex: 1 }}
             facing="back"
             onCameraReady={() => setCameraReady(true)}
           />
-          <View style={{ padding: 16, backgroundColor: '#111' }}>
-            <Text style={{ color: colors.white, textAlign: 'center', marginBottom: 8 }}>
-              Frame the item, then capture. The compressed photo is saved to staging.
+          <View style={{ padding: 16, backgroundColor: colors.darkPanel }}>
+            <Text style={{ color: colors.ink, textAlign: 'center', marginBottom: 8 }}>
+              Frame the item, then capture. Capture saves the compressed photo to staging after you approve it.
             </Text>
             <PrimaryButton
               label={photoBusy ? 'Saving photo…' : cameraReady ? 'Capture and save' : 'Starting camera…'}

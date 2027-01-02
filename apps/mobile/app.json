@@ -3,12 +3,14 @@
     "name": "La Posta Boutique",
     "slug": "la-posta-boutique",
     "version": "0.1.0",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
     "orientation": "default",
     "scheme": "laposta",
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash.png",
-      "backgroundColor": "#0a0a0c"
+      "backgroundColor": "#fffcfd"
     },
     "ios": {
       "bundleIdentifier": "com.laposta.boutique",

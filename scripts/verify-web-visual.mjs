@@ -18,8 +18,8 @@ const surfaces = [
   { name: "phone", width: 390, height: 844 },
 ];
 const requiredCopy = [
-  "Your next favorite piece is waiting.",
-  "Reserve. Pick up. Make it yours.",
+  "West Texas, your way.",
+  "La Posta VIP",
   "La Posta",
 ];
 const requiredStagingCopy = [
@@ -62,7 +62,7 @@ try {
         () =>
           document.querySelector("#hero-product-count")?.textContent?.trim() === "11" &&
           document.querySelector("#hero-stock-count")?.textContent?.trim() === "81",
-        { timeout: 60000 },
+        undefined, { timeout: 60000 },
       );
 
       const bodyText = await page.locator("body").innerText();
@@ -78,6 +78,14 @@ try {
         }
       }
 
+      await page.locator("#motion").waitFor({ state: "visible" });
+      await page.locator("#shop").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+      await page.locator("#guide-box").waitFor({ state: "visible", timeout: 5000 });
+      await page.locator("#guide-next").click();
+      if (!(await page.locator("#guide-link").getAttribute("href"))?.startsWith("#")) throw new Error("Missing shopping tip destination");
+      await page.locator(".guide-close").click();
+      await page.locator("#guide-open").waitFor({ state: "visible" });
+      await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
       const catalogStatus = await page.locator("#catalog-status").innerText();
       if (!catalogStatus.includes("Live staging catalog connected.")) {
         throw new Error(`catalog status is not live staging: ${catalogStatus}`);

@@ -135,6 +135,8 @@ export interface LookupResult {
   customer: Customer | null;
   unusedRewardCents: number;
   loyaltyProgressCents: number;
+  visits: number;
+  posts: number;
 }
 
 export interface Closeout {
@@ -285,6 +287,7 @@ export interface CreateSaleInput {
   customerName?: string | null;
   signupId?: number | null;
   useLoyaltyReward?: boolean;
+  fifthDiscountCents?: number;
   orderId?: number | null;
   clientRef?: string | null;
 }
@@ -760,6 +763,14 @@ export class ApiClient {
     const data = await this.request<{ signup: SignupResult }>('/signups', { method: 'POST', body, auth: false });
     return data.signup;
   }
+  async setTextConsent(id: number, optedIn: boolean) {
+    await this.request('/customers/' + id + '/text-consent', { method: 'POST', body: { optedIn } });
+  }
+  async registerLayout(layout?: string[]): Promise<string[]> {
+    const result = await this.request<{ layout: string[] }>('/register/layout',
+      layout ? { method: 'PUT', body: { layout } } : {});
+    return result.layout;
+  }
   async getCustomers(): Promise<Customer[]> {
     const data = await this.request<{ customers: unknown[] }>('/customers');
     return data.customers.map(normalizeCustomer);
@@ -768,14 +779,18 @@ export class ApiClient {
     const data = await this.request<{ customer: unknown }>('/customers', { method: 'POST', body: customer });
     return normalizeCustomer(data.customer);
   }
+  async reviewPost(id: number, postUrl: string) {
+    await this.request('/customers/' + id + '/vip-post', { method: 'POST', body: { postUrl, reviewed: true } });
+  }
   async lookupCustomer(phone: string): Promise<LookupResult> {
-    const data = await this.request<{ customer: unknown | null; reward: unknown | null }>(
+    const data = await this.request<{ customer: unknown | null; reward: unknown | null; progress?: { visits: number; posts: number } }>(
       '/customers/lookup?phone=' + encodeURIComponent(phone),
     );
     const reward = asRecord(data.reward);
     return {
       customer: data.customer ? normalizeCustomer(data.customer) : null,
       unusedRewardCents: typeof reward.availableCents === 'number' ? reward.availableCents : 0,
+      visits: data.progress?.visits ?? 0, posts: data.progress?.posts ?? 0,
       loyaltyProgressCents: typeof reward.pointsCents === 'number' ? reward.pointsCents : 0,
     };
   }

@@ -1,11 +1,45 @@
 # iOS physical-device development handoff
 
+<!-- LA_POSTA_CURRENT_EVIDENCE_START -->
+
+## Generated current evidence snapshot
+
+- Snapshot date: 2026-12-30
+- Staging branch: `codex/expo-sdk54-api36-staging-v2`
+- Validated candidate source: [1ea82f4b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1ea82f4b1f53067ae9b3ef3497fbe834d92e6771)
+- Runtime source covered by the latest full validation: [1ea82f4b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1ea82f4b1f53067ae9b3ef3497fbe834d92e6771)
+- Latest push CI: [run 52730318616](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52730318616)
+- Preceding PR CI: [run 52682953216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52682953216)
+- Latest staging smoke: [run 52730318799](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52730318799)
+- Automated result: **52/52 API tests passed**
+- Candidate preview: [https://la-posta-boutique-staging-bb567tyno.vercel.app](https://la-posta-boutique-staging-bb567tyno.vercel.app) · [dpl_G3mHEgvyfQ999ZVid3WxPq6KXLQU](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/G3mHEgvyfQ999ZVid3WxPq6KXLQU)
+- Protected launch-doc authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711).
+- Scope: staging only; no production writes, real payment data, or store submission.
+
+<!-- LA_POSTA_CURRENT_EVIDENCE_END -->
+
 Scope: staging only. This document prepares the first signed iPhone/iPad development build. It does not authorize production writes, real payment data, App Store submission, or Google Play submission.
+
+> Mac command-by-command setup: [docs/ios-xcode.md](ios-xcode.md).
+
+## Standalone staging install
+
+From the SDK54 release branch, run `npm ci` in the repository root and again in `apps/mobile`. In the mobile directory, export the two public staging settings and request an internal build.
+
+```sh
+export EXPO_PUBLIC_ENVIRONMENT=staging
+export EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
+npm run build:ios:standalone
+```
+
+The authorized operator must register the test devices with the correct Apple team and complete signing through EAS. Keep credentials in the secure prompts. Use the internal install link on both devices. For Android, use `npm run build:android:standalone` to request an internal release APK. Each command consumes a build when submitted.
+
+Stop Metro and cold-launch on each device with network access. Confirm the staging label and live catalog before any pilot activity. Record the commit, device model, OS, install result and sanitized screenshots. A development client or simulator run alone cannot establish standalone readiness.
 
 ## What is already prepared
 
-- Active staging verification branch: `codex/staging-native-rebased`. The native application remains on the validated staging baseline; the current branch also contains the responsive visual-evidence workflow and synchronized release documentation.
-- The former codex/staging-native-final branch is not the active build source; current staging workflows and this iOS handoff use codex/staging-native-rebased.
+- Active staging verification branch: `codex/expo-sdk54-api36-staging-v2`. The native application remains on the validated staging baseline; the current branch also contains the responsive visual-evidence workflow and synchronized release documentation.
+- The older SDK 52 native branches are historical; this iOS handoff uses the SDK 54 staging branch codex/expo-sdk54-api36-staging-v2.
 - Canonical staging API: https://la-posta-boutique-staging.vercel.app.
 - Mobile bundle identifier: com.laposta.boutique.
 - Expo project: drich710/la-posta-boutique.
@@ -13,7 +47,7 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 - EAS profile for a simulator: development-simulator. This is simulator-only and cannot be treated as iPhone/iPad evidence.
 - The dedicated iOS workflow is .github/workflows/eas-ios-device.yml. It always requests the physical-device iOS development profile and is the preferred GitHub Actions path for this handoff.
 - The source gate must pass before EAS starts: npm run validate plus the staging API guard.
-- A previous iOS Simulator artifact exists, but physical iPhone/iPad evidence is still open.
+- The source gate and Android Gradle artifact are green, but physical iPhone/iPad evidence is still open.
 
 ## What Dillon does after Apple Developer access is active
 
@@ -24,6 +58,9 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
     cd apps/mobile
     npm ci
     npm run validate
+    export EXPO_PUBLIC_API_BASE_URL=https://la-posta-boutique-staging.vercel.app
+    export EXPO_PUBLIC_ENVIRONMENT=staging
+    npm run ios:preflight
 
 4. Register each physical device with Expo/EAS. Keep the Apple and Expo prompts in the terminal; never paste credentials, certificates, private keys, or tokens into chat.
 
@@ -42,7 +79,7 @@ Scope: staging only. This document prepares the first signed iPhone/iPad develop
 
     npm run build:ios:device
 
-   In GitHub Actions, open the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**. It is already hardcoded to `codex/staging-native-rebased`, `ios`, and the `development` profile; there are no platform/profile selectors to change.
+   In GitHub Actions, open the [dedicated iOS device workflow](https://github.com/outtaCitylim-source/la-posta-boutique/actions/workflows/eas-ios-device.yml) and click **Run workflow**. It is already hardcoded to `codex/expo-sdk54-api36-staging-v2`, `ios`, and the `development` profile; there are no platform/profile selectors to change.
 
    The workflow already uses the staging API secret and refuses a non-canonical API URL. It does not submit to either store.
 

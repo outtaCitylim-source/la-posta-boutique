@@ -36,13 +36,15 @@ jobs:
         working-directory: apps/mobile
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+      # Public canonical staging URL; do not require it as a secret.
+      EXPO_PUBLIC_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
       EXPO_PUBLIC_ENVIRONMENT: staging
       NODE_ENV: development
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
+          # Always build the canonical SDK54 staging branch, never main.
+          ref: codex/expo-sdk54-api36-staging-v2
       - uses: actions/setup-node@v5
         with:
           node-version: 22

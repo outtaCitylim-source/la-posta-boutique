@@ -15,6 +15,7 @@ name: La Posta staging backup and restore evidence
 
 permissions:
   contents: read
+
 concurrency:
   group: la-posta-staging-database-operations
   cancel-in-progress: false
@@ -44,7 +45,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
+          # Use the ref selected for workflow_dispatch; push events remain main.
+          ref: ${{ github.sha }}
 
       - name: Require explicit staging-only input
         run: |
@@ -79,31 +81,32 @@ jobs:
         run: npm ci
 
       - name: Verify source staging invariants without writing
-        env:
-          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: node scripts/verify-staging-db.mjs | tee /tmp/la-posta-source-verify.json
+        run: |
+          set -euo pipefail
+          DATABASE_URL="$(node scripts/staging-backup-url.mjs)"
+          export DATABASE_URL
+          node scripts/verify-staging-db.mjs 2>/dev/null | tee /tmp/la-posta-source-verify.json || {
+            echo "Staging source verification failed. Check database access and staging counts."
+            exit 1
+          }
 
       - name: Prepare provider-compatible ephemeral restore target
         run: |
           set -euo pipefail
-          psql "$RESTORE_DATABASE_URL" -v ON_ERROR_STOP=1 -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'neon_superuser'" | grep -q 1 || psql "$RESTORE_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE neon_superuser;"
-          
+          psql "$RESTORE_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'neon_superuser') THEN CREATE ROLE neon_superuser; END IF; END \$\$;"
+
       - name: Dump staging database without retaining the dump
         run: |
           set -euo pipefail
           umask 077
           trap 'rm -f /tmp/la-posta-staging.dump' EXIT
-          # pg_dump (libpq) needs a bare postgres URI: pull the URI out of
-          # whatever wrapper the stored secret carries, drop its extra
-          # query options (libpq rejects e.g. channel_binding), and use
-          # the direct host — pg_dump cannot run through the pooler.
-          PG_DUMP_URL="$(printf '%s' "$STAGING_DATABASE_URL" | grep -oE 'postgres(ql)?://[^[:space:]"]+' | head -n 1 | cut -d\' -f 1 | cut -d '?' -f 1)"
-          PG_DUMP_URL="${PG_DUMP_URL/-pooler./.}"
-          if [ -z "$PG_DUMP_URL" ]; then
-            echo "Could not parse a postgres URI from STAGING_DATABASE_URL."
+          DATABASE_URL="$(node scripts/staging-backup-url.mjs)"
+          export DATABASE_URL
+          # libpq errors can include unmasked fragments of the connection string.
+          if ! pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump --dbname="$DATABASE_URL" 2>/dev/null; then
+            echo "Staging dump failed. Check direct database access, pg_dump version and read privileges."
             exit 1
           fi
-          PGSSLMODE=require pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$PG_DUMP_URL"
           test -s /tmp/la-posta-staging.dump
           pg_restore --clean --if-exists --no-owner --no-acl --dbname="$RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
           DATABASE_URL="$RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs | tee /tmp/la-posta-restore-verify.json

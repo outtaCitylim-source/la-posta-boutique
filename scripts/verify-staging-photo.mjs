@@ -124,7 +124,13 @@ try {
   evidence.product.finalImagePresent = finalImageKey !== null;
   const finalCatalog = await call("/api/v1/products", { token });
   evidence.catalogAfter = approvedCatalogSummary(finalCatalog.body.products || [], "catalog after synthetic photo cleanup");
+  evidence.status = "passed";
   console.log(JSON.stringify(evidence, null, 2));
+} catch (error) {
+  evidence.status = "failed";
+  evidence.error = error instanceof Error ? error.message : "staging photo probe failed";
+  console.log(JSON.stringify(evidence, null, 2));
+  process.exitCode = 1;
 } finally {
   if (token && originalCaptured && !restored) {
     try { await restoreOriginal(); } catch {}

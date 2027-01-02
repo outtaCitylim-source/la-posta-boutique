@@ -56,6 +56,8 @@ if (lower.includes("eas submit") || lower.includes("--auto-submit") || lower.inc
 }
 const remoteMarkup = html.split("\n").some((line) => {
   const value = line.toLowerCase();
+  const approvedBrandFont = value.includes("fonts.googleapis.com") || value.includes("fonts.gstatic.com");
+  if (approvedBrandFont) return false;
   return value.includes('href="http://')
     || value.includes('href="https://')
     || value.includes("href='http://")

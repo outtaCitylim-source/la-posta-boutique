@@ -6,7 +6,7 @@ name: La Posta CI
 
 jobs:
   api:
-    name: API tests and typecheck
+    name: API tests and type check
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -29,6 +29,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node scripts/sync-launch-evidence.mjs --check
       - run: node scripts/verify-launch-docs.mjs
       - run: node scripts/verify-visual-parity.mjs
       - run: npm test
@@ -42,6 +43,7 @@ jobs:
       - run: node --check scripts/verify-staging-isolation.mjs
       - run: node scripts/verify-staging-isolation.mjs
       - run: node --check scripts/verify-health-route.mjs
+      - run: node --check scripts/verify-staging-deployment.mjs
       - run: node scripts/verify-health-route.mjs
       - run: node --check scripts/verify-payment-route.mjs
       - run: node scripts/verify-payment-route.mjs
@@ -62,9 +64,11 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/eas-build-pre-install.test.mjs
       - run: npm run validate
+      - run: node --check scripts/ios-preflight.mjs
       - run: node --check scripts/vercel-build.mjs
       - name: Verify staging build guard
         run: node scripts/assert-staging-env.mjs
         env:
           EXPO_PUBLIC_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
           EXPO_PUBLIC_ENVIRONMENT: staging
+

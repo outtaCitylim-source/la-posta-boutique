@@ -1,5 +1,5 @@
 // Reserve — reserve/pay-in-store. No card needed; the order is saved and
-// paid on pickup. Unpriced items reserve at "PRICE IN STORE".
+// paid on pickup. Only priced, available items can be reserved.
 import React, { useRef, useState } from 'react';
 import { Alert, Text, TextInput, View } from 'react-native';
 import { api, ApiError, newClientRef } from '../api';
@@ -16,17 +16,17 @@ export default function Reserve({ productId, size }: { productId: number; size: 
   const pendingOrder = useRef<{ fingerprint: string; clientRef: string } | null>(null);
 
   const product = products.find((p) => p.id === productId);
-  if (!product) {
+  if (!product || product.hidden || product.stock <= 0 || product.priceCents === null) {
     return (
       <ScrollScreen header={<ScreenHeader title="Reserve" />}>
-        <Text style={s.emptyText}>That item is no longer in the catalog.</Text>
+        <Text style={s.emptyText}>This item is unavailable for reservation. Please ask in store.</Text>
         <SecondaryButton label="Back to the shop" onPress={goBack} />
       </ScrollScreen>
     );
   }
 
   const taxRate = settings.taxRatePct / 100;
-  const subtotal = product.priceCents ?? 0;
+  const subtotal = product.priceCents;
   const tax = product.priceCents !== null ? Math.round(subtotal * taxRate) : 0;
   const total = subtotal + tax;
 
@@ -39,7 +39,7 @@ export default function Reserve({ productId, size }: { productId: number; size: 
       setError('Reservations need the shop API — it is not configured yet. Call the shop and we will hold it for you.');
       return;
     }
-    const items = [{ productId: product.id, productName: product.name, size, qty: 1, priceCents: product.priceCents ?? 0 }];
+    const items = [{ productId: product.id, productName: product.name, size, qty: 1, priceCents: subtotal }];
     const fingerprint = JSON.stringify({ customerName: name.trim(), customerPhone: phone.trim(), items });
     const pending = pendingOrder.current;
     const clientRef = pending?.fingerprint === fingerprint ? pending.clientRef : newClientRef();

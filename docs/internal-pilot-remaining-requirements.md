@@ -19,15 +19,15 @@
 
 - [x] Root `npm ci` passes.
 - [x] Root TypeScript check passes.
-- [x] API tests pass: 37/37 in the integrated branch.
+- [x] API tests pass: 52/52 in the current SDK54 candidate; see [push CI 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [PR CI 52346620694](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346620694).
 - [x] `node scripts/vercel-build.mjs` passes.
 - [x] Health-route, payment-route, public-storefront, and staging-isolation guards pass.
 - [x] Mobile `npm ci`, TypeScript, and Expo config checks pass.
 - [x] Web, Android, and iOS JavaScript exports pass.
 - [x] Root and mobile tar overrides resolve `tar@8.0.2`.
-- [ ] Review PR #7 checks and resolve the Android emulator workflow failure if a green emulator check is required by branch policy.
+- [ ] Review [PR #33](https://github.com/outtaCitylim-source/la-posta-boutique/pull/33) and, after approval, promote the SDK54 candidate to canonical staging; physical-device evidence remains open.
 
-The emulator failure was a hosted AVD boot timeout after the debug APK compiled. It is device infrastructure evidence, not an APK compilation failure. It does not satisfy the physical Android gate.
+Hosted Android API-connected evidence is retained in [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303). It does not satisfy the physical Android gate; a real-device install and workflow record are still required.
 
 **Evidence to retain:** CI links, Vercel preview link, local validation log, dependency audit summary, and the emulator artifact/failure manifest.
 

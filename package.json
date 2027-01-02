@@ -1,5 +1,9 @@
 {
   "dependencies": {
+    "@expo-google-fonts/anton": "0.4.2",
+    "@expo-google-fonts/archivo": "0.4.2",
+    "@expo-google-fonts/great-vibes": "0.4.1",
+    "@expo-google-fonts/pinyon-script": "0.4.1",
     "pg": "^8.13.0"
   },
   "description": "La Posta Boutique P0 staging API — seed-backed catalog, register, inventory ledger, and launch answers. No live Stripe, no production writes.",
@@ -20,7 +24,9 @@
     "migrate:inventory": "node scripts/migrate-inventory-receiving.mjs",
     "test": "node --test api/tests/*.test.ts server/tests/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "verify:staging:receiving": "node scripts/verify-staging-receiving.mjs"
+    "verify:staging:receiving": "node scripts/verify-staging-receiving.mjs",
+    "verify:staging:deployment": "node scripts/verify-staging-deployment.mjs",
+    "sync:launch:evidence": "node scripts/sync-launch-evidence.mjs"
   },
   "type": "module",
   "version": "0.1.0"
