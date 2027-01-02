@@ -76,8 +76,49 @@ jobs:
         run: |
           set -euo pipefail
           trap 'rm -f /tmp/la-posta-staging.dump' EXIT
-          pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump "$STAGING_DATABASE_URL"
-          pg_restore --clean --if-exists --no-owner --dbname="$STAGING_RESTORE_DATABASE_URL" /tmp/la-posta-staging.dump
+          export STAGING_DATABASE_URL STAGING_RESTORE_DATABASE_URL
+
+          # Normalize the protected URL into libpq environment variables. This
+          # avoids URI-parser differences between node-postgres and pg_dump,
+          # while keeping all credentials inside the runner environment.
+          load_libpq_env() {
+            local variable="$1"
+            node - "$variable" <<'NODE'
+          const variable = process.argv[2];
+          const raw = process.env[variable];
+          if (!raw) throw new Error(`${variable} is required`);
+          const url = new URL(raw);
+          if (!['postgres:', 'postgresql:'].includes(url.protocol)) {
+            throw new Error(`${variable} must use postgres:// or postgresql://`);
+          }
+          const values = {
+            PGHOST: url.hostname,
+            PGPORT: url.port || '5432',
+            PGUSER: decodeURIComponent(url.username),
+            PGPASSWORD: decodeURIComponent(url.password),
+            PGDATABASE: decodeURIComponent(url.pathname.replace(/^\//, '')),
+            PGSSLMODE: url.searchParams.get('sslmode') || 'require',
+          };
+          const channelBinding = url.searchParams.get('channel_binding');
+          if (channelBinding) values.PGCHANNELBINDING = channelBinding;
+          for (const [key, value] of Object.entries(values)) {
+            process.stdout.write(`${key}=${Buffer.from(value).toString('base64')}\n`);
+          }
+          NODE
+          }
+
+          while IFS='=' read -r key encoded; do
+            export "$key=$(printf '%s' "$encoded" | base64 --decode)"
+          done < <(load_libpq_env STAGING_DATABASE_URL)
+          pg_isready --host="$PGHOST" --port="$PGPORT" --username="$PGUSER" --dbname="$PGDATABASE"
+          pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump
+          test -s /tmp/la-posta-staging.dump
+          pg_restore --list /tmp/la-posta-staging.dump > /tmp/la-posta-dump-list.txt
+
+          while IFS='=' read -r key encoded; do
+            export "$key=$(printf '%s' "$encoded" | base64 --decode)"
+          done < <(load_libpq_env STAGING_RESTORE_DATABASE_URL)
+          pg_restore --clean --if-exists --no-owner --dbname="$PGDATABASE" /tmp/la-posta-staging.dump
           DATABASE_URL="$STAGING_RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs | tee /tmp/la-posta-restore-verify.json
 
       - name: Upload database verification evidence
