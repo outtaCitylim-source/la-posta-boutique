@@ -45,14 +45,20 @@ try {
   `);
   const catalog = await client.query(`
     SELECT
-      COUNT(*)::int AS products,
+      COUNT(DISTINCT p.id)::int AS products,
       COUNT(v.id)::int AS variants,
-      COUNT(*) FILTER (WHERE v.price_cents IS NOT NULL)::int AS priced_products,
-      COUNT(*) FILTER (WHERE v.price_cents IS NULL)::int AS unpriced_products,
+      COUNT(DISTINCT p.id) FILTER (WHERE v.price_cents IS NOT NULL)::int AS priced_products,
+      COUNT(DISTINCT p.id) FILTER (WHERE v.price_cents IS NULL)::int AS unpriced_products,
       COALESCE(SUM(m.qty_delta), 0)::int AS units
     FROM products p
     LEFT JOIN product_variants v ON v.product_id = p.id AND v.business_id = p.business_id
-    LEFT JOIN inventory_movements m ON m.variant_id = v.id AND m.business_id = p.business_id
+    -- A sale, void or receiving entry changes stock, never the catalog size.
+    LEFT JOIN (
+      SELECT business_id, variant_id, SUM(qty_delta) AS qty_delta
+      FROM inventory_movements
+      WHERE business_id = 1
+      GROUP BY business_id, variant_id
+    ) m ON m.variant_id = v.id AND m.business_id = p.business_id
     WHERE p.business_id = 1
   `);
   const belt = await client.query(`
