@@ -129,10 +129,8 @@ export interface QueueSyncResult {
 /**
  * Send waiting cash/check sales in order.
  *
- * A 409 means the server already accepted the idempotency key, so the local
- * copy is safe to remove. A status 0 means the device is still offline, so
- * leave this and later entries untouched for the next reconnect. Other errors
- * are recorded on the entry and stop the ordered queue for staff review.
+ * Replays return the original sale on success. Conflicts (including VIP
+ * eligibility changes) need review. Never discard an unconfirmed ticket.
  */
 export function syncQueuedSales(
   createSale: (body: CreateSaleInput) => Promise<unknown>,
@@ -149,15 +147,8 @@ export function syncQueuedSales(
         sent += 1;
       } catch (error) {
         const status = errorStatus(error);
-        if (status === 409) {
-          // The server already accepted this idempotency key. It is safe to
-          // remove the local copy without creating a duplicate sale.
-          await removeQueuedSale(queued.clientRef);
-          sent += 1;
-          continue;
-        }
-        if (status === 0) {
-          // Still offline: preserve this and every later entry.
+        if (status === 0 || status === 502 || status === 503 || status === 504) {
+          // Retry later with the same clientRef, preserving queue order.
           break;
         }
         await recordQueuedSaleError(queued.clientRef, errorMessage(error));
