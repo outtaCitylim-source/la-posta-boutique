@@ -774,3 +774,97 @@ describe("postgres session durability", () => {
     assert.equal(await first.getSession(created.token), null);
   });
 });
+
+describe("La Posta VIP", () => {
+  test("register layout is shared, validated and restricted to management", async () => {
+    const { call, ownerToken, staffToken } = await setup();
+    const layout = ["8:heart"];
+    assert.equal((await call("PUT", "/register/layout", { layout }, staffToken)).status, 403);
+    assert.equal((await call("PUT", "/register/layout", { layout: ["8:bag", "8:tag"] }, ownerToken)).status, 400);
+    assert.equal((await call("PUT", "/register/layout", { layout }, ownerToken)).status, 200);
+    assert.deepEqual((await call("GET", "/register/layout", undefined, staffToken)).body, { layout });
+  });
+  test("cash carries fractional points, retries earn once and refund reverses earnings", async () => {
+    const { call, store, ownerToken } = await setup();
+    const { id: customerId } = await store.saveCustomer({ name: "Test member" });
+    const balance = async () => (await store.getCustomer(customerId))!.loyaltyPointsCents;
+    const post = (body: unknown) => call("POST", "/sales", body, ownerToken);
+    assert.equal((await post(saleBody({ customerId, useLoyaltyReward: true }))).status, 409);
+    const body = saleBody({ customerId });
+    const first = await post(body);
+    assert.equal(first.status, 201);
+    assert.equal((await post(body)).status, 200);
+    assert.equal(await balance(), 9890);
+    assert.equal((await post(saleBody({ customerId, method: "check", checkNumber: "test" }))).status, 201);
+    assert.equal(await balance(), 9890);
+    await post(saleBody({ customerId }));
+    const redeemed = await post(saleBody({ customerId, useLoyaltyReward: true }));
+    assert.equal(redeemed.status, 201);
+    assert.equal(await balance(), 19780 - 10000 + 9390);
+    const sale = (redeemed.body as { sale: { id: number } }).sale;
+    assert.equal((await call("POST", "/sales/" + sale.id + "/void", { reason: "test" }, ownerToken)).status, 200);
+    assert.equal(await balance(), 19780);
+    const id = (first.body as { sale: { id: number } }).sale.id;
+    assert.equal((await call("POST", "/sales/" + id + "/refund", { amountCents: 5353 }, ownerToken)).status, 200);
+    assert.equal(await balance(), 14835);
+  });
+});
+
+test("VIP fifth cash discount is automatic, repeatable and reversed by void", async () => {
+  const { store, call, ownerToken } = await setup();
+  const customerId = (await store.saveCustomer({ name: "VIP fixture" })).id;
+  for (let n = 1; n <= 5; n++) {
+    const body = saleBody({ customerId });
+    const result = await call("POST", "/sales", body, ownerToken);
+    assert.equal(result.status, 201);
+    const sale = (result.body as { sale: { discountCents: number; id: number } }).sale;
+    assert.equal(sale.discountCents, n === 5 ? 500 : 0);
+    assert.equal((await call("POST", "/sales", body, ownerToken)).status, 200);
+    if (n === 5) {
+      assert.equal((await store.vipProgress(customerId)).visits, 0);
+      assert.equal((await call("POST", "/sales/" + sale.id + "/void", { reason: "test" }, ownerToken)).status, 200);
+      assert.equal((await store.vipProgress(customerId)).visits, 4);
+    }
+  }
+  assert.equal((await call("POST", "/sales", saleBody({ customerId, fifthDiscountCents: 0 }), ownerToken)).status, 409);
+});
+
+test("VIP requires staff review and credits five distinct links once", async () => {
+  const { store, call, staffToken } = await setup();
+  const id = (await store.saveCustomer({ name: "VIP fixture" })).id;
+  const path = "/customers/" + id + "/vip-post";
+  const body = { reviewed: true, postUrl: "https://example.invalid/post/1" };
+  assert.equal((await call("POST", path, body)).status, 401);
+  assert.equal((await call("POST", path, { ...body, reviewed: false }, staffToken)).status, 400);
+  for (let n = 1; n <= 5; n++) {
+    const postUrl = "https://example.invalid/post/" + n;
+    assert.equal((await call("POST", path, { postUrl, reviewed: true }, staffToken)).status, 201);
+    assert.equal((await call("POST", path, { postUrl: postUrl + "?utm_source=test", reviewed: true }, staffToken)).status, 409);
+    assert.equal((await store.getCustomer(id))?.loyaltyPointsCents, n === 5 ? 2500 : 0);
+  }
+});
+
+test("customer partial updates preserve fields, reset SMS consent on phone change, and reject empty-digit lookup", async () => {
+  const { store, call, ownerToken } = await setup();
+  const created = await store.saveCustomer({ name: "Ada", phone: "(806) 555-0101", email: "ada@example.invalid" });
+  assert.equal((await call("POST", `/customers/${created.id}/text-consent`, { optedIn: true }, ownerToken)).status, 200);
+  assert.equal((await store.getCustomer(created.id))?.marketingConsent, true);
+
+  const promoted = await call("POST", "/customers", { id: created.id, isVip: true }, ownerToken);
+  assert.equal(promoted.status, 200);
+  const afterVip = await store.getCustomer(created.id);
+  assert.equal(afterVip?.name, "Ada");
+  assert.equal(afterVip?.phone, "(806) 555-0101");
+  assert.equal(afterVip?.email, "ada@example.invalid");
+  assert.equal(afterVip?.isVip, true);
+  assert.equal(afterVip?.marketingConsent, true);
+
+  const phoneChanged = await call("POST", "/customers", { id: created.id, phone: "(806) 555-0199" }, ownerToken);
+  assert.equal(phoneChanged.status, 200);
+  assert.equal((await store.getCustomer(created.id))?.marketingConsent, false);
+
+  await store.saveCustomer({ name: "NoDigits", phone: "---" });
+  const emptyLookup = await call("GET", "/customers/lookup", undefined, ownerToken, { phone: "---" });
+  assert.equal(emptyLookup.status, 200);
+  assert.equal((emptyLookup.body as { customer: unknown }).customer, null);
+});

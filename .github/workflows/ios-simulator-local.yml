@@ -1,0 +1,180 @@
+name: La Posta iOS simulator build (staging, no signing)
+
+'on':
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/expo-sdk54-api36-staging-v2
+    paths:
+      - .github/workflows/ios-simulator-local.yml
+      - apps/mobile/src/**
+      - apps/mobile/app.json
+      - apps/mobile/app.config.js
+      - apps/mobile/package.json
+      - apps/mobile/package-lock.json
+      - apps/mobile/scripts/assert-staging-env.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: iOS simulator native build
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      EXPO_PUBLIC_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+      EXPO_PUBLIC_ENVIRONMENT: staging
+      NODE_ENV: development
+      CI: true
+      RCT_NEW_ARCH_ENABLED: 0
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: codex/expo-sdk54-api36-staging-v2
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Verify Xcode and CocoaPods tools
+        run: |
+          set -euo pipefail
+          xcode-select -p
+          xcodebuild -version
+          if ! command -v pod >/dev/null 2>&1; then
+            brew install cocoapods
+          fi
+          pod --version
+
+      - name: Check canonical staging target
+        run: |
+          set -euo pipefail
+          test "$EXPO_PUBLIC_API_BASE_URL" = "https://la-posta-boutique-staging.vercel.app"
+          test "$EXPO_PUBLIC_ENVIRONMENT" = "staging"
+          curl -fsS "$EXPO_PUBLIC_API_BASE_URL/api/v1/health" | tee "$RUNNER_TEMP/la-posta-health.json"
+          grep -q '"schemaReady":true' "$RUNNER_TEMP/la-posta-health.json"
+          grep -q '"durableStoreReady":true' "$RUNNER_TEMP/la-posta-health.json"
+
+      - name: Install mobile dependencies
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          test -s package-lock.json
+
+      - name: Validate mobile source
+        run: |
+          set -euo pipefail
+          node scripts/assert-staging-env.mjs
+          npm run validate
+
+      - name: Generate iOS native project from Expo config
+        run: |
+          set -euo pipefail
+          npx expo prebuild --platform ios --clean --no-install
+          test -d ios/LaPostaBoutique.xcodeproj
+          test -f ios/LaPostaBoutique.xcodeproj/project.pbxproj
+
+      - name: Install iOS pods
+        working-directory: apps/mobile/ios
+        run: |
+          set -euo pipefail
+          RCT_NEW_ARCH_ENABLED=0 pod install --repo-update
+          test -d Pods
+          test -f LaPostaBoutique.xcworkspace/contents.xcworkspacedata
+
+      - name: Generate iOS Codegen sources
+        run: |
+          set -euo pipefail
+          rm -rf ios/build
+          node node_modules/react-native/scripts/generate-codegen-artifacts.js \
+            --path . \
+            --outputPath ios/ \
+            --targetPlatform ios
+          test -s ios/build/generated/ios/safeareacontextJSI-generated.cpp
+          test -s ios/build/generated/ios/safeareacontext/safeareacontext-generated.mm
+          test -s ios/build/generated/ios/rnscreensJSI-generated.cpp
+
+      - name: Verify iOS workspace and scheme
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          xcodebuild -workspace ios/LaPostaBoutique.xcworkspace -list | tee "$RUNNER_TEMP/la-posta-xcode-list.txt"
+          grep -q 'LaPostaBoutique' "$RUNNER_TEMP/la-posta-xcode-list.txt"
+
+      - name: Build unsigned iOS simulator app
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          set +e
+          xcodebuild \
+            -workspace ios/LaPostaBoutique.xcworkspace \
+            -scheme LaPostaBoutique \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            RCT_NEW_ARCH_ENABLED=0 \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES \
+            build > "$RUNNER_TEMP/la-posta-xcodebuild.log" 2>&1
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "=== xcodebuild failure tail ==="
+            tail -n 220 "$RUNNER_TEMP/la-posta-xcodebuild.log"
+            echo "=== xcodebuild actionable errors ==="
+            grep -E 'error:|fatal|FAILED|Build input|Undefined symbols|ld:|CodeSign|PhaseScript' "$RUNNER_TEMP/la-posta-xcodebuild.log" | tail -n 120 || true
+          else
+            echo "xcodebuild completed successfully"
+          fi
+          exit "$status"
+
+      - name: Package simulator artifact and write evidence
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          app_path="$(find ios/build/Build/Products/Debug-iphonesimulator -maxdepth 1 -type d -name '*.app' -print -quit)"
+          test -n "$app_path"
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          ditto -c -k --sequesterRsrc --keepParent "$app_path" "$GITHUB_WORKSPACE/artifacts/la-posta-ios-simulator.app.zip"
+          shasum -a 256 "$GITHUB_WORKSPACE/artifacts/la-posta-ios-simulator.app.zip" | tee "$GITHUB_WORKSPACE/artifacts/la-posta-ios-simulator.app.zip.sha256"
+          node -e 'const fs=require("fs"); fs.writeFileSync(process.env.GITHUB_WORKSPACE+"/artifacts/ios-simulator-evidence.json", JSON.stringify({environment:"staging",apiBaseUrl:process.env.EXPO_PUBLIC_API_BASE_URL,platform:"ios-simulator",scheme:"LaPostaBoutique",bundleIdentifier:"com.laposta.boutique",buildType:"unsigned-debug-simulator",commit:process.env.GITHUB_SHA,run:"${{ github.run_id }}",storeSubmission:false}, null, 2)+"\n")'
+
+      - name: Install and launch staging app in iOS simulator
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          device_udid="$(
+            xcrun simctl list devices available -j |
+              node -e 'const fs=require("fs"); const data=JSON.parse(fs.readFileSync(0,"utf8")); for (const devices of Object.values(data.devices || {})) { const device=devices.find((item) => item.name.startsWith("iPhone") && item.isAvailable); if (device) { console.log(device.udid); break; } }'
+          )"
+          if [ -z "$device_udid" ]; then
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "Using iOS simulator $device_udid"
+          xcrun simctl boot "$device_udid" >/dev/null 2>&1 || true
+          xcrun simctl bootstatus "$device_udid" -b
+          app_path="$(find ios/build/Build/Products/Debug-iphonesimulator -maxdepth 1 -type d -name '*.app' -print -quit)"
+          test -n "$app_path"
+          xcrun simctl install "$device_udid" "$app_path"
+          xcrun simctl launch "$device_udid" com.laposta.boutique | tee "$GITHUB_WORKSPACE/artifacts/ios-simulator-launch.log"
+          xcrun simctl io "$device_udid" screenshot "$GITHUB_WORKSPACE/artifacts/ios-simulator-launch.png"
+          node -e 'const fs=require("fs"); fs.writeFileSync(process.env.GITHUB_WORKSPACE+"/artifacts/ios-simulator-launch-evidence.json", JSON.stringify({environment:"staging",platform:"ios-simulator",deviceUdidRecorded:false,package:"com.laposta.boutique",launchVerified:true,physicalDevice:false,storeSubmission:false}, null, 2)+"\n")'
+
+      - name: Upload iOS simulator evidence
+        uses: actions/upload-artifact@v5
+        with:
+          name: la-posta-ios-simulator-${{ github.run_id }}
+          path: artifacts
+          if-no-files-found: error
+          retention-days: 30
+
+# Staging-only simulator compile. No Apple signing, no App Store submission, no production writes.

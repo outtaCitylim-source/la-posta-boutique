@@ -27,12 +27,12 @@ This packet is the single working record for deciding whether La Posta can begin
 
 | Area | Current state | Decision |
 |---|---|---|
-| API source checks | 37/37 integrated tests passed | Ready |
+| API source checks | [Push CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [PR CI run 52346620694](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346620694) passed 52/52 API tests | Ready |
 | Vercel packaging | Passed locally and in preview | Ready |
 | Mobile source/config | TypeScript, Expo config, and bundle exports passed | Ready |
 | Tar vulnerability | `tar@8.0.2` override removes critical tar finding | Mitigated |
 | Android APK build | Debug APK compiled in GitHub Actions | Ready for device install |
-| Android emulator | Hosted AVD timed out during boot | Evidence open |
+| Hosted Android evidence | [Run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) passed the API-connected staging UI check | Ready for physical-device gate |
 | Physical Android | Not recorded | Open |
 | Physical iPhone/iPad | Apple signing and device evidence open | Open |
 | Staging write evidence | Guarded workflows not yet completed | Open |

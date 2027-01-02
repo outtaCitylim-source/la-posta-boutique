@@ -1,0 +1,47 @@
+name: La Posta staging deployment identity
+
+# Manual-only, read-only verification of the exact source commit serving the
+# canonical staging alias. This workflow never writes data or targets production.
+
+'on':
+  workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: 40-character commit SHA expected to be serving staging
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify exact staging deployment
+    runs-on: ubuntu-latest
+    env:
+      STAGING_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+      STAGING_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Verify read-only deployment identity
+        run: |
+          set +e
+          node scripts/verify-staging-deployment.mjs > staging-deployment-identity.json
+          status=$?
+          cat staging-deployment-identity.json
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          exit "$status"
+
+      - name: Upload sanitized deployment evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: la-posta-staging-deployment-identity-${{ github.run_id }}
+          path: staging-deployment-identity.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,6 +1,22 @@
-# La Posta internal pilot readiness
+# La Posta internal pilot readiness\n\n<!-- LA_POSTA_CURRENT_EVIDENCE_START -->
 
-**As of:** December 24, 2026  
+## Generated current evidence snapshot
+
+- Snapshot date: 2026-12-30
+- Staging branch: `codex/expo-sdk54-api36-staging-v2`
+- Validated candidate source: [1ea82f4b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1ea82f4b1f53067ae9b3ef3497fbe834d92e6771)
+- Runtime source covered by the latest full validation: [1ea82f4b](https://github.com/outtaCitylim-source/la-posta-boutique/commit/1ea82f4b1f53067ae9b3ef3497fbe834d92e6771)
+- Latest push CI: [run 52730318616](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52730318616)
+- Preceding PR CI: [run 52682953216](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52682953216)
+- Latest staging smoke: [run 52730318799](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52730318799)
+- Automated result: **52/52 API tests passed**
+- Candidate preview: [https://la-posta-boutique-staging-bb567tyno.vercel.app](https://la-posta-boutique-staging-bb567tyno.vercel.app) · [dpl_G3mHEgvyfQ999ZVid3WxPq6KXLQU](https://vercel.com/outtacitylim-sources-projects/la-posta-boutique-staging/G3mHEgvyfQ999ZVid3WxPq6KXLQU)
+- Protected launch-doc authority remains [CI run 52346613820](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613820) and [staging smoke run 52346613711](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52346613711).
+- Scope: staging only; no production writes, real payment data, or store submission.
+
+<!-- LA_POSTA_CURRENT_EVIDENCE_END -->
+
+**As of:** December 30, 2026
 **Environment:** canonical staging only  
 **Decision:** **NOT READY** for Dana's internal pilot. Public launch and store submission are out of scope.
 
@@ -10,14 +26,14 @@ The authoritative status and count are in [docs/launch-readiness.md](launch-read
 
 | Gate | Status | Evidence |
 |---|---|---|
-| API/source contract | PASS | [CI run 51481487580](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51481487580) — **52/52 API tests passed** |
-| Expo/mobile source validation | PASS | Same CI run passed typecheck, Expo config, web export, and mobile validation |
-| Canonical staging API | PASS | [Staging smoke run 51476288951](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/51476288951) — health, catalog, public reads, and protected-route checks |
+| API/source contract | PASS | [Push CI run 52645200366](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52645200366) + [PR CI run 52645207689](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52645207689) — **52/52 API tests passed** |
+| Expo/mobile source validation | PASS | Current CI passed typecheck, Expo config, web export, mobile validation, staging guards, and visual parity |
+| Canonical staging API | PASS | [Staging smoke run 52645200300](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52645200300) — health, catalog, public reads, and protected-route checks |
 | Durable Postgres staging | PASS | Postgres/schema/durable store ready, zero missing tables, 11 products, 81 units |
 | Inventory migration | PASS | [Run 50664237764](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237764) applied the additive migration without reseeding |
-| Backup/restore | PASS | [Run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) retained [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) |
-| P0 payment truth | PASS | Cash/check path exists; provider connections remain \`not_connected\`; no real card data |
-| Android release APK | [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) | **PASS** — staging APK build completed; [artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) is retained |
+| Backup/restore | OPEN | Historical [run 50664237861](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50664237861) and [artifact 17381815926](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17381815926) are retained, but current-release rerun is required |
+| P0 payment truth | PASS | Cash/check path exists; provider connections remain `not_connected`; no real card data |
+| Android release APK | [run 52646936253](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/52646936253) | **PASS** — current SDK54 staging APK completed; [artifact 18198820986](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18198820986) contains the APK, SHA-256, and manifest. This is not physical-device proof. |
 | Android hosted emulator | [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303) | **PASS** — retry job [157433593854](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303/job/157433593854) installed and launched `com.laposta.boutique`; [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains `STAGING · Development build · API connected` and the 11/81 catalog view. Hosted evidence does not replace physical-device testing. |
 
 ## Open pilot gates
@@ -26,7 +42,7 @@ The authoritative status and count are in [docs/launch-readiness.md](launch-read
 |---|---|
 | Current Android hosted result | PASS — [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); [evidence artifact 17522037277](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17522037277) contains the terminal API-connected UI evidence. |
 | Physical Android | Install the current APK on a real Android device and complete the Android checklist with sanitized evidence. |
-| Physical iPhone/iPad | After Apple Developer access, register both devices, establish EAS-managed iOS credentials, build \`ios/development\`, install, and test. |
+| Physical iPhone/iPad | After Apple Developer access, register both devices, establish EAS-managed iOS credentials, build `ios/development`, install, and test. |
 | Mac browser | Test the business and storefront flows in the supported Mac browser against the canonical staging URL. |
 | Guarded writes | Run staging write evidence with synthetic owner credentials and explicit YES: cash/check, receipt, duplicate tap, receiving, refund, void, closeout, reservation oversell, and final invariants. |
 | Photo evidence | Run the guarded photo workflow and separately verify camera capture/reload/remove on iPhone and iPad. |
@@ -36,8 +52,8 @@ The authoritative status and count are in [docs/launch-readiness.md](launch-read
 
 ## Exact order
 
-1. Record the hosted Android gate as passed from [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); install the APK from [artifact 17518206805](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/17518206805) on a real Android device and complete the Android checklist.
-2. Install the APK on a real Android device and run the Android section of [device-test-checklist.md](device-test-checklist.md).
+1. Record the hosted Android gate as passed from [run 50988698303](https://github.com/outtaCitylim-source/la-posta-boutique/actions/runs/50988698303); use the current SDK54 APK from [artifact 18198820986](https://github.com/outtaCitylim-source/la-posta-boutique/actions/artifacts/18198820986) for the real-device installation.
+2. Run the Android section of [device-test-checklist.md](device-test-checklist.md) and retain sanitized physical-device evidence.
 3. Activate Apple Developer access, register the iPhone/iPad, build the iOS development profile, install it, and run the iPhone/iPad sections.
 4. Run the Mac browser check.
 5. Run the guarded staging write and photo workflows with synthetic data and explicit YES.

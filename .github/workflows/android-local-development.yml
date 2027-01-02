@@ -7,6 +7,7 @@ name: La Posta Android local development build
   push:
     branches:
       - main
+      - codex/expo-sdk54-api36-staging-v2
     paths:
       - .github/workflows/android-local-development.yml
       - apps/mobile/src/**
@@ -75,6 +76,13 @@ jobs:
       - name: Validate mobile source before native build
         run: npm run validate
 
+      - name: Regenerate Android project from Expo config
+        run: |
+          set -euo pipefail
+          npx expo prebuild --platform android --clean --no-install
+          test -f android/app/src/main/AndroidManifest.xml
+          find android/app/src/main/res -type f -name 'ic_launcher*' -print | grep -q .
+
       - name: Generate Gradle wrapper from isolated project
         working-directory: apps/mobile/android
         run: |
@@ -86,16 +94,20 @@ jobs:
           test -s gradle/wrapper/gradle-wrapper.jar
           sha256sum gradle/wrapper/gradle-wrapper.jar
 
-      - name: Generate ephemeral debug signing keystore
+      - name: Ensure ephemeral debug signing keystore
         working-directory: apps/mobile
         run: |
           set -euo pipefail
-          keytool -genkeypair -v -storetype JKS \
-            -keystore android/app/debug.keystore \
-            -storepass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -alias androiddebugkey -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US"
+          if [ -s android/app/debug.keystore ]; then
+            keytool -list -keystore android/app/debug.keystore -storepass android >/dev/null
+          else
+            keytool -genkeypair -v -storetype JKS \
+              -keystore android/app/debug.keystore \
+              -storepass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias androiddebugkey -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
           test -s android/app/debug.keystore
 
       - name: Build debug development APK

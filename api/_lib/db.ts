@@ -39,7 +39,7 @@
 import {
   BUSINESS_ID,
   LOOKS,
-  hashPin,
+  hashPin, vipNet,
   newToken,
   nowIso,
   type Store,
@@ -114,6 +114,7 @@ type PoolLike = {
   on?: (event: "error", listener: (error: Error) => void) => void;
 };
 
+const INIT_ADVISORY_LOCK_KEY = 1946101274;
 const INVENTORY_SYNC_MIGRATION = `
 -- Additive inventory synchronization alignment. Safe on fresh and existing staging DBs.
 ALTER TABLE inventory_movements ADD COLUMN IF NOT EXISTS ref_sale_id BIGINT;
@@ -259,85 +260,112 @@ export class PostgresStore implements Store {
   }
 
   /** Bootstrap the core schema if missing, create aux tables, and seed business 1. */
-  private async init(): Promise<void> {
+  private async initWithQuery(query: QueryRunner): Promise<void> {
+    const db = {
+      query: async (text: string, params: unknown[] = []): Promise<QueryResult> => ({
+        rows: await query(text, params),
+      }),
+    };
+
     // Fresh Neon databases may be empty and integration-managed credentials
     // are not readable outside the runtime. Apply the embedded canonical
     // schema exactly once when the core table is absent.
-    const probe = await this.pool.query("SELECT to_regclass('public.businesses') AS t");
+    const probe = await db.query("SELECT to_regclass('public.businesses') AS t");
     if (probe.rows[0]?.t == null) {
       try {
-        await this.pool.query(CORE_SCHEMA_SQL);
+        await db.query(CORE_SCHEMA_SQL);
       } catch (error) {
         // Two cold starts can race. Only duplicate-table is safe to ignore.
         const code = (error as { code?: string })?.code;
         if (code !== "42P07") throw error;
       }
     }
-    await this.pool.query(AUX_SCHEMA);
-    await this.pool.query(INVENTORY_SYNC_MIGRATION);
-    const existing = await this.pool.query("SELECT id FROM businesses WHERE id = $1", [BUSINESS_ID]);
+    await db.query(AUX_SCHEMA);
+    await db.query(INVENTORY_SYNC_MIGRATION);
+    const existing = await db.query("SELECT id FROM businesses WHERE id = $1", [BUSINESS_ID]);
     if (existing.rows.length > 0) return;
     const seed = SEED_APPROVED as unknown as {
       business: { name: string; address: string; phone: string; email: string; hours: string; hours_note: string };
       settings: Record<string, number>;
       products: { id: number; name: string; category: string; price_cents: number | null; sizes: string[]; stock_seeded: number }[];
     };
-    await this.pool.query(
+    await db.query(
       "INSERT INTO businesses (id, name, address, phone, email, hours_json) VALUES ($1,$2,$3,$4,$5,$6)",
       [BUSINESS_ID, seed.business.name, seed.business.address, seed.business.phone, seed.business.email, JSON.stringify({ hours: seed.business.hours, note: seed.business.hours_note })],
     );
     for (const [key, value] of Object.entries(seed.settings)) {
       if (key === "note") continue;
-      await this.pool.query(
+      await db.query(
         "INSERT INTO business_settings (business_id, key, value, version) VALUES ($1,$2,$3,1)",
         [BUSINESS_ID, key, String(value)],
       );
     }
     for (const role of ["owner", "staff", "consultant_admin"]) {
-      await this.pool.query("INSERT INTO roles (business_id, name) VALUES ($1,$2)", [BUSINESS_ID, role]);
+      await db.query("INSERT INTO roles (business_id, name) VALUES ($1,$2)", [BUSINESS_ID, role]);
     }
-    const roleRows = await this.pool.query("SELECT id, name FROM roles WHERE business_id = $1", [BUSINESS_ID]);
+    const roleRows = await db.query("SELECT id, name FROM roles WHERE business_id = $1", [BUSINESS_ID]);
     const roleId = (name: string) => (roleRows.rows.find((r) => r.name === name)?.id as number);
     // Staff places: Dana Bird (owner, unclaimed) + test staff (unclaimed). No PINs.
-    await this.pool.query(
+    await db.query(
       "INSERT INTO users (business_id, role_id, kind, email, phone, is_active) VALUES ($1,$2,'staff',NULL,NULL,true)",
       [BUSINESS_ID, roleId("owner")],
     );
-    await this.pool.query(
+    await db.query(
       "INSERT INTO users (business_id, role_id, kind, email, phone, is_active) VALUES ($1,$2,'staff',NULL,NULL,true)",
       [BUSINESS_ID, roleId("staff")],
     );
     // Staff display names live in an aux-free way: users has no name column,
     // so names are kept in business_settings under staff.<id>.name. The two
     // seeded users are ids 1 (Dana Bird) and 2 (Test Staff) by insert order.
-    const staffNames = await this.pool.query("SELECT id FROM users WHERE business_id=$1 AND kind='staff' ORDER BY id", [BUSINESS_ID]);
+    const staffNames = await db.query("SELECT id FROM users WHERE business_id=$1 AND kind='staff' ORDER BY id", [BUSINESS_ID]);
     const [danaId, testId] = staffNames.rows.map((r) => r.id as number);
-    await this.pool.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [BUSINESS_ID, `staff.${danaId}.name`, "Dana Bird"]);
-    await this.pool.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [BUSINESS_ID, `staff.${testId}.name`, "Test Staff (staging only)"]);
+    await db.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [BUSINESS_ID, `staff.${danaId}.name`, "Dana Bird"]);
+    await db.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [BUSINESS_ID, `staff.${testId}.name`, "Test Staff (staging only)"]);
     for (const p of seed.products) {
-      const prod = await this.pool.query(
+      const prod = await db.query(
         "INSERT INTO products (business_id, name, category, description, hidden) VALUES ($1,$2,$3,NULL,false) RETURNING id",
         [BUSINESS_ID, p.name, p.category],
       );
       const productId = prod.rows[0].id as number;
-      const variant = await this.pool.query(
+      const variant = await db.query(
         "INSERT INTO product_variants (business_id, product_id, sku, size, price_cents, cost_cents) VALUES ($1,$2,$3,NULL,$4,NULL) RETURNING id",
         [BUSINESS_ID, productId, `LP-${p.id}`, p.price_cents],
       );
       const variantId = variant.rows[0].id as number;
-      await this.pool.query(
+      await db.query(
         "INSERT INTO inventory_movements (business_id, variant_id, kind, qty_delta, reason) VALUES ($1,$2,'opening',$3,'Opening inventory (seed-approved)')",
         [BUSINESS_ID, variantId, p.stock_seeded],
       );
       // Sizes are not a schema column; keep them in business_settings.
-      await this.pool.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [
+      await db.query("INSERT INTO business_settings (business_id,key,value,version) VALUES ($1,$2,$3,1)", [
         BUSINESS_ID,
         `product.${productId}.sizes`,
         JSON.stringify(p.sizes),
       ]);
     }
+  
   }
 
+  private async init(): Promise<void> {
+    if (!this.pool.connect) {
+      await this.initWithQuery(async (text, params = []) => (await this.pool.query(text, params)).rows);
+      return;
+    }
+    const client = await this.pool.connect();
+    const query: QueryRunner = async (text, params = []) => (await client.query(text, params)).rows;
+    let locked = false;
+    try {
+      await query("SELECT pg_advisory_lock($1::bigint)", [INIT_ADVISORY_LOCK_KEY]);
+      locked = true;
+      await this.initWithQuery(query);
+    } finally {
+      try {
+        if (locked) await query("SELECT pg_advisory_unlock($1::bigint)", [INIT_ADVISORY_LOCK_KEY]);
+      } finally {
+        client.release();
+      }
+    }
+  }
   // -- settings helpers ------------------------------------------------------
   private async getSetting(key: string): Promise<string | null> {
     const rows = await this.q(
@@ -436,6 +464,44 @@ export class PostgresStore implements Store {
       BUSINESS_ID,
     ]);
     return next;
+  }
+  private async vipCounts(query: QueryRunner, id: number) {
+    const [row] = await query(
+      `SELECT COALESCE(SUM(CASE WHEN (CASE WHEN r.receipt_text LIKE '{%' THEN r.receipt_text::jsonb ELSE NULL END)->>'fifthVisit'='true' THEN -4 ELSE 1 END),0) AS visits
+       FROM orders o JOIN payments p ON p.order_id=o.id AND p.business_id=o.business_id
+       JOIN receipts r ON r.order_id=o.id AND r.business_id=o.business_id
+       WHERE o.business_id=$1 AND o.customer_id=$2 AND p.tender='cash' AND p.status IN ('succeeded','refunded')
+       AND (CASE WHEN r.receipt_text LIKE '{%' THEN r.receipt_text::jsonb ELSE NULL END)->>'vipVisit'='true'
+       AND (o.total_cents=0 OR COALESCE((SELECT SUM(amount_cents) FROM refunds WHERE payment_id=p.id),0)<o.total_cents)`,
+      [BUSINESS_ID, id]);
+    const [posts] = await query("SELECT count(*) AS n FROM audit_events WHERE business_id=$1 AND action='vip.post' AND detail->>'customerId'=$2", [BUSINESS_ID, String(id)]);
+    return { visits: Number(row.visits), posts: Number(posts.n) };
+  }
+  async vipProgress(id: number) { return this.vipCounts(this.q.bind(this), id); }
+  async approvePost(id: number, key: string, actor: number) {
+    await this.withTransaction(async query => {
+      // Serialize the cross-member duplicate check and the one-time bonus.
+      await query("SELECT id FROM businesses WHERE id=$1 FOR UPDATE", [BUSINESS_ID]);
+      const seen = await query("SELECT id FROM audit_events WHERE business_id=$1 AND action='vip.post' AND detail->>'key'=$2 LIMIT 1", [BUSINESS_ID, key]);
+      const { posts } = await this.vipCounts(query, id);
+      if (seen.length || posts >= 5) throw new Error("VIP_POST");
+      await query("INSERT INTO audit_events (business_id,actor_user_id,action,detail) VALUES ($1,$2,'vip.post',$3)",
+        [BUSINESS_ID, actor, JSON.stringify({ customerId: id, key, bonus: posts === 4 ? 25 : 0 })]);
+      if (posts === 4) await query(`INSERT INTO loyalty_accounts (business_id,customer_id,points_cents) VALUES ($1,$2,2500)
+        ON CONFLICT (business_id,customer_id) DO UPDATE SET points_cents=loyalty_accounts.points_cents+2500`, [BUSINESS_ID, id]);
+    });
+  }
+  async setTextConsent(id: number, optedIn: boolean) {
+    await this.q(
+      `INSERT INTO customer_consent (business_id,customer_id,channel,source,wording_version,opted_in)
+       SELECT business_id,id,'sms','register','vip-sms-v1',$3 FROM customers
+       WHERE business_id=$1 AND id=$2 AND phone IS NOT NULL`, [BUSINESS_ID, id, optedIn]);
+  }
+  async getRegisterLayout(): Promise<string[]> {
+    return JSON.parse(await this.getSetting("pos.layout") ?? "[]");
+  }
+  async saveRegisterLayout(layout: string[]) {
+    await this.setSetting("pos.layout", JSON.stringify(layout));
   }
   async getSettings(): Promise<Settings> {
     const out = {} as Settings;
@@ -539,14 +605,22 @@ export class PostgresStore implements Store {
     return rows.length > 0;
   }
   async setProductPhoto(id: number, imageKey: string | null): Promise<Product | null> {
+    // Remove the previous approved row before inserting the replacement so a
+    // retry leaves one deterministic current asset. Keep these calls on q()
+    // because the test adapter intentionally exposes query/end without connect.
     const vid = await this.variantIdFor(id);
     if (!vid) return null;
-    if (imageKey === null) {
-      await this.q("DELETE FROM media_assets WHERE business_id=$1 AND variant_id=$2 AND kind='approved'", [BUSINESS_ID, vid]);
-    } else {
-      await this.q("INSERT INTO media_assets (business_id, variant_id, kind, url) VALUES ($1,$2,'approved',$3)", [BUSINESS_ID, vid, imageKey]);
+    await this.q(
+      "DELETE FROM media_assets WHERE business_id=$1 AND variant_id=$2 AND kind='approved'",
+      [BUSINESS_ID, vid],
+    );
+    if (imageKey !== null) {
+      await this.q(
+        "INSERT INTO media_assets (business_id, variant_id, kind, url) VALUES ($1,$2,'approved',$3)",
+        [BUSINESS_ID, vid, imageKey],
+      );
     }
-    return this.productRow(id);
+    return this.getProduct(id);
   }
 
   async stockOf(productId: number): Promise<number> {
@@ -623,6 +697,7 @@ export class PostgresStore implements Store {
          INSERT INTO audit_events (business_id, actor_user_id, action, detail)
          SELECT $1,$5,'inventory.receive',jsonb_build_object('productId',$7::bigint,'qty',$3::int,'movementId',id)
          FROM inserted
+         RETURNING 1
        )
        SELECT *, $7::bigint AS product_id FROM inserted`,
       [BUSINESS_ID, vid, input.qty, input.reason, input.staff.id, input.clientRef, input.productId],
@@ -684,19 +759,37 @@ export class PostgresStore implements Store {
     await this.q("UPDATE users SET is_active=$1 WHERE business_id=$2 AND id=$3", [active, BUSINESS_ID, id]);
     return this.staffRow(id);
   }
-  async claimStaff(id: number, pin: string): Promise<StaffPlace | null> {
-    await this.q("UPDATE users SET password_hash=$1 WHERE business_id=$2 AND id=$3", [hashPin(pin), BUSINESS_ID, id]);
-    return this.staffRow(id);
+  async claimStaff(id: number, pin: string): Promise<Session | null> {
+    const session = this.newSession(id);
+    // A losing concurrent claim must never issue a session or replace the winner's PIN.
+    const rows = await this.q(
+      `WITH claimed AS (
+         UPDATE users SET password_hash=$1
+         WHERE business_id=$2 AND id=$3 AND kind='staff' AND is_active AND password_hash IS NULL
+         RETURNING business_id, id
+       ), logged AS (
+         INSERT INTO audit_events (business_id, actor_user_id, action, detail)
+         SELECT business_id, id, 'staff.claim', jsonb_build_object('staffId', id) FROM claimed
+         RETURNING 1
+       )
+       INSERT INTO staff_sessions (business_id, token_hash, user_id, expires_at)
+       SELECT business_id, $4, id, $5::timestamptz FROM claimed RETURNING user_id`,
+      [hashPin(pin), BUSINESS_ID, id, sessionTokenHash(session.token), session.expiresAt],
+    );
+    return rows.length ? session : null;
   }
   async setLastLogin(id: number): Promise<void> {
     await this.q("UPDATE users SET last_login_at=now() WHERE business_id=$1 AND id=$2", [BUSINESS_ID, id]);
   }
-  async createSession(staffId: number): Promise<Session> {
-    const session: Session = {
+  private newSession(staffId: number): Session {
+    return {
       token: newToken(),
       staffId,
       expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
     };
+  }
+  async createSession(staffId: number): Promise<Session> {
+    const session = this.newSession(staffId);
     await this.q(
       "INSERT INTO staff_sessions (business_id, token_hash, user_id, expires_at) VALUES ($1,$2,$3,$4)",
       [BUSINESS_ID, sessionTokenHash(session.token), staffId, session.expiresAt],
@@ -878,6 +971,19 @@ export class PostgresStore implements Store {
         return { orderId: existingRows[0].id as number, created: false };
       }
       const orderId = orderRows[0].id as number;
+      if (s.customerId && s.vipVisit) {
+        await query("SELECT id FROM customers WHERE business_id=$1 AND id=$2 FOR NO KEY UPDATE", [BUSINESS_ID, s.customerId]);
+        const { visits } = await this.vipCounts(query, s.customerId);
+        if ((visits >= 4) !== !!s.fifthVisit) throw new Error("VIP_REFRESH");
+      }
+      if (s.customerId && (s.vipEarned || s.vipSpent)) {
+        await query("INSERT INTO loyalty_accounts (business_id, customer_id) VALUES ($1,$2) ON CONFLICT (business_id,customer_id) DO NOTHING", [BUSINESS_ID, s.customerId]);
+        const changed = await query(
+          `UPDATE loyalty_accounts SET points_cents=points_cents+$3-$4
+           WHERE business_id=$1 AND customer_id=$2 AND ($4::int=0 OR points_cents >= $4)
+           RETURNING customer_id`, [BUSINESS_ID, s.customerId, s.vipEarned ?? 0, s.vipSpent ?? 0]);
+        if (!changed.length) throw new Error("VIP_BALANCE");
+      }
       for (const it of s.items) {
         const variants = it.productId == null
           ? []
@@ -900,7 +1006,7 @@ export class PostgresStore implements Store {
         [
           BUSINESS_ID,
           orderId,
-          JSON.stringify({ tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef, method: s.method }),
+          JSON.stringify({ vipVisit: s.vipVisit, fifthVisit: s.fifthVisit, vipEarned: s.vipEarned, vipSpent: s.vipSpent, tenderedCents: s.tenderedCents, changeCents: s.changeCents, clientRef, method: s.method }),
         ],
       );
       for (const it of s.items) {
@@ -963,10 +1069,32 @@ export class PostgresStore implements Store {
   ): Promise<Sale | null> {
     await this.withTransaction(async (query) => {
       const orderRows = await query(
-        "SELECT id FROM orders WHERE business_id=$1 AND id=$2 FOR UPDATE",
+        "SELECT id, customer_id, total_cents FROM orders WHERE business_id=$1 AND id=$2 FOR UPDATE",
         [BUSINESS_ID, id],
       );
       if (!orderRows.length) throw new Error("SALE_NOT_FOUND");
+      const order = orderRows[0];
+      if (order.customer_id != null) {
+        await query("SELECT id FROM customers WHERE business_id=$1 AND id=$2 FOR NO KEY UPDATE", [BUSINESS_ID, order.customer_id]);
+        const [receipt] = await query(
+          `SELECT r.receipt_text, p.status,
+            (SELECT COALESCE(SUM(amount_cents),0) FROM refunds WHERE business_id=$1 AND payment_id=p.id) AS refunded
+           FROM receipts r JOIN payments p ON p.business_id=r.business_id AND p.order_id=r.order_id
+           WHERE r.business_id=$1 AND r.order_id=$2 ORDER BY r.id LIMIT 1`, [BUSINESS_ID, id]);
+        if (receipt && receipt.status !== "voided") {
+          let parsed: { vipEarned?: number; vipSpent?: number } = {};
+          const raw = String(receipt.receipt_text ?? "");
+          if (raw.startsWith("{")) {
+            try { parsed = JSON.parse(raw) as { vipEarned?: number; vipSpent?: number }; } catch { parsed = {}; }
+          }
+          const vipEarned = Number(parsed.vipEarned ?? 0);
+          const vipSpent = Number(parsed.vipSpent ?? 0);
+          const net = (refund: number, voided = false) => vipNet(vipEarned, vipSpent, Number(order.total_cents), refund, voided);
+          const prior = Number(receipt.refunded);
+          const delta = net(Math.max(prior, patch.refundedCents ?? 0), patch.paymentStatus === "voided") - net(prior);
+          if (delta) await query("UPDATE loyalty_accounts SET points_cents=points_cents+$3 WHERE business_id=$1 AND customer_id=$2", [BUSINESS_ID, order.customer_id, delta]);
+        }
+      }
       if (restoreInventory) {
         for (const item of items) {
           if (item.productId == null) continue;
@@ -1173,10 +1301,10 @@ export class PostgresStore implements Store {
     return { ...s, id: rows[0].id as number, businessId: BUSINESS_ID, createdAt: new Date(rows[0].created_at as string).toISOString() };
   }
   async listCustomers(): Promise<Customer[]> {
-    const rows = await this.q("SELECT id, name, phone, email, is_vip, created_at FROM customers WHERE business_id=$1 ORDER BY id", [BUSINESS_ID]);
+    const rows = await this.q("SELECT c.*, (SELECT opted_in FROM customer_consent cc WHERE cc.business_id=c.business_id AND cc.customer_id=c.id AND cc.channel='sms' ORDER BY cc.id DESC LIMIT 1) AS sms_opt_in, COALESCE(l.points_cents,0) AS points_cents FROM customers c LEFT JOIN loyalty_accounts l ON l.business_id=c.business_id AND l.customer_id=c.id WHERE c.business_id=$1 ORDER BY c.id", [BUSINESS_ID]);
     const out: Customer[] = [];
     for (const r of rows) {
-      const pts = await this.q("SELECT points_cents FROM loyalty_accounts WHERE business_id=$1 AND customer_id=$2", [BUSINESS_ID, r.id]);
+
       out.push({
         id: r.id as number,
         businessId: BUSINESS_ID,
@@ -1184,7 +1312,8 @@ export class PostgresStore implements Store {
         phone: (r.phone as string | null) ?? null,
         email: (r.email as string | null) ?? null,
         isVip: r.is_vip as boolean,
-        loyaltyPointsCents: pts.length ? (pts[0].points_cents as number) : 0,
+        marketingConsent: r.sms_opt_in === true,
+        loyaltyPointsCents: Number(r.points_cents),
         createdAt: new Date(r.created_at as string).toISOString(),
       });
     }
@@ -1196,6 +1325,7 @@ export class PostgresStore implements Store {
   }
   async findCustomerByPhone(phone: string): Promise<Customer | null> {
     const norm = phone.replace(/\D/g, "");
+    if (!norm) return null;
     const list = await this.listCustomers();
     return list.find((c) => c.phone && c.phone.replace(/\D/g, "") === norm) ?? null;
   }
@@ -1211,6 +1341,7 @@ export class PostgresStore implements Store {
         BUSINESS_ID,
         input.id,
       ]);
+      if (input.phone != null && input.phone !== existing.phone) await this.setTextConsent(input.id, false);
       if (input.loyaltyPointsCents !== undefined) {
         await this.q(
           `INSERT INTO loyalty_accounts (business_id, customer_id, points_cents) VALUES ($1,$2,$3)

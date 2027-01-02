@@ -288,7 +288,13 @@ try {
 
   const finalCatalogResponse = await call("/api/v1/products", { token });
   evidence.catalogAfter = approvedCatalogSummary(finalCatalogResponse.body.products || [], "catalog after synthetic cleanup");
+  evidence.status = "passed";
   console.log(JSON.stringify(evidence, null, 2));
+} catch (error) {
+  evidence.status = "failed";
+  evidence.error = error instanceof Error ? error.message : "staging write probe failed";
+  console.log(JSON.stringify(evidence, null, 2));
+  process.exitCode = 1;
 } finally {
   if (token && cashSaleId && !cashVoided) {
     try { await call("/api/v1/sales/" + cashSaleId + "/void", { method: "POST", token, body: { reason: "Automated cleanup after failed staging evidence." } }); } catch {}

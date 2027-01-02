@@ -1,0 +1,14 @@
+{
+  "snapshotDate": "2026-12-30",
+  "branch": "codex/expo-sdk54-api36-staging-v2",
+  "branchHead": "1ea82f4b1f53067ae9b3ef3497fbe834d92e6771",
+  "runtimeSource": "1ea82f4b1f53067ae9b3ef3497fbe834d92e6771",
+  "ciRun": "52730318616",
+  "prCiRun": "52682953216",
+  "smokeRun": "52730318799",
+  "testCount": 52,
+  "deploymentUrl": "https://la-posta-boutique-staging-bb567tyno.vercel.app",
+  "deploymentId": "dpl_G3mHEgvyfQ999ZVid3WxPq6KXLQU",
+  "protectedCiRun": "52346613820",
+  "protectedSmokeRun": "52346613711"
+}
