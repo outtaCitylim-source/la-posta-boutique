@@ -489,9 +489,23 @@ describe("roles", () => {
   });
 
   test("claiming an already-claimed place returns 409", async () => {
-    const { call } = await setup();
-    const res = await call("POST", "/auth/staff/claim", { staffId: 1, pin: randomPin() });
+    const { call, ownerPin } = await setup();
+    let wrongPin = randomPin();
+    while (wrongPin === ownerPin) wrongPin = randomPin();
+    const res = await call("POST", "/auth/staff/claim", { staffId: 1, pin: wrongPin });
     assert.equal(res.status, 409);
+  });
+
+  test("re-claiming with the PIN that verifies recovers the session (lost claim response)", async () => {
+    const { call, ownerPin } = await setup();
+    // Simulates the Dec 30 staging incident: the first claim's PIN write
+    // landed but its response/session was lost, so the claimant retries.
+    const res = await call("POST", "/auth/staff/claim", { staffId: 1, pin: ownerPin });
+    assert.equal(res.status, 200);
+    const token = (res.body as { token: string }).token;
+    assert.equal(typeof token, "string");
+    const authed = await call("GET", "/products", undefined, token);
+    assert.equal(authed.status, 200);
   });
 
   test("wrong PIN login returns 401", async () => {
