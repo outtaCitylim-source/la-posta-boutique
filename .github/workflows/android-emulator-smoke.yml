@@ -2,6 +2,21 @@ name: La Posta Android emulator smoke
 
 'on':
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/android-emulator-smoke.yml
+      - apps/mobile/src/**
+      - apps/mobile/app.json
+      - apps/mobile/app.config.js
+      - apps/mobile/src/runtimeConfig.ts
+      - apps/mobile/eas.json
+      - apps/mobile/package.json
+      - apps/mobile/package-lock.json
+      - apps/mobile/android/**
+      - scripts/verify-eas-staging-config.mjs
+      - scripts/android-emulator-inspect.sh
   push:
     branches:
       - main
@@ -60,7 +75,7 @@ jobs:
           set -euo pipefail
           test "${EXPO_PUBLIC_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
           test "${EXPO_PUBLIC_ENVIRONMENT}" = "staging"
-          curl -fsS "${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
+          curl --connect-timeout 5 --max-time 15 --retry 3 --retry-max-time 55 -fsS "${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
           grep -q '"schemaReady":true' /tmp/la-posta-health.json
           grep -q '"durableStoreReady":true' /tmp/la-posta-health.json
 
@@ -168,7 +183,7 @@ jobs:
           set -euo pipefail
           test "${EXPO_PUBLIC_API_BASE_URL}" = "https://la-posta-boutique-staging.vercel.app"
           test "${EXPO_PUBLIC_ENVIRONMENT}" = "staging"
-          curl -fsS "${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
+          curl --connect-timeout 5 --max-time 15 --retry 3 --retry-max-time 55 -fsS "${EXPO_PUBLIC_API_BASE_URL}/api/v1/health" | tee /tmp/la-posta-health.json
           grep -q '"schemaReady":true' /tmp/la-posta-health.json
           grep -q '"durableStoreReady":true' /tmp/la-posta-health.json
 

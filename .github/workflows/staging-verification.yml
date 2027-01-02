@@ -57,7 +57,8 @@ jobs:
 
       - name: Verify canonical staging health probe
         run: |
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 \
+          curl --fail --silent --show-error --retry 5 --retry-all-errors \
+            --connect-timeout 10 --max-time 45 --retry-delay 3 \
             "$CANONICAL_STAGING_DOMAIN/api/v1/health" > health.json
           node -e '
             const fs = require("fs");
@@ -76,9 +77,15 @@ jobs:
         env:
           PGSSLMODE: require
         run: |
+          set -euo pipefail
           mkdir -p artifacts
-          pg_dump "$STAGING_DATABASE_URL" --format=custom --no-owner --no-privileges --file=artifacts/la-posta-staging.dump
-          sha256sum artifacts/la-posta-staging.dump | tee artifacts/la-posta-staging.dump.sha256
+          # Normalize and validate the secret without printing it. This keeps
+          # this workflow aligned with the already-passing backup workflow.
+          DATABASE_URL="$(node scripts/staging-backup-url.mjs)"
+          umask 077
+          pg_dump --dbname="$DATABASE_URL" --format=custom --no-owner --no-privileges --file="$RUNNER_TEMP/la-posta-staging.dump" 2>/dev/null || { echo "Staging dump failed"; exit 1; }
+          test -s "$RUNNER_TEMP/la-posta-staging.dump"
+          (cd "$RUNNER_TEMP" && sha256sum la-posta-staging.dump) | tee artifacts/la-posta-staging.dump.sha256
           cat > artifacts/verification-manifest.json <<EOF
           {
             "workflowRunId": "${GITHUB_RUN_ID}",
@@ -92,9 +99,10 @@ jobs:
           EOF
 
       - name: Verify source staging counts
-        env:
-          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: node scripts/verify-staging.mjs | tee artifacts/source-counts.json
+        run: |
+          set -euo pipefail
+          DATABASE_URL="$(node scripts/staging-backup-url.mjs)" \
+            node scripts/verify-staging.mjs | tee artifacts/source-counts.json
 
       - name: Restore backup into disposable database
         env:
@@ -102,7 +110,7 @@ jobs:
         run: |
           pg_restore --clean --if-exists --exit-on-error --no-owner --no-privileges \
             --dbname=postgresql://postgres:postgres@127.0.0.1:5432/restored_staging \
-            artifacts/la-posta-staging.dump
+            "$RUNNER_TEMP/la-posta-staging.dump"
 
       - name: Verify restored counts and compare evidence
         env:
@@ -122,11 +130,13 @@ jobs:
           console.log(JSON.stringify({ ok: true, comparedTables: keys, source: source.counts, restored: restored.counts }, null, 2));
           NODE
 
-      - name: Upload backup and verification evidence
+      - name: Upload verification evidence and checksum only
         if: always()
         uses: actions/upload-artifact@v5
         with:
           name: la-posta-staging-backup-verification-${{ github.run_id }}
-          path: artifacts/
+          path: |
+            artifacts/*.json
+            artifacts/*.sha256
           retention-days: 30
           if-no-files-found: error

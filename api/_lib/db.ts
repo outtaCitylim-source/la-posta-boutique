@@ -105,7 +105,15 @@ type QueryResult = { rows: Record<string, unknown>[] };
 type QueryRunner = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
 type PoolClientLike = {
   query: (text: string, params?: unknown[]) => Promise<QueryResult>;
-  release: () => void;
+  release: (discard?: boolean) => void;
+};
+type PoolOptions = {
+  connectionString: string;
+  connectionTimeoutMillis?: number;
+  idleTimeoutMillis?: number;
+  query_timeout?: number;
+  statement_timeout?: number;
+  max?: number;
 };
 type PoolLike = {
   query: (text: string, params?: unknown[]) => Promise<QueryResult>;
@@ -114,7 +122,7 @@ type PoolLike = {
   on?: (event: "error", listener: (error: Error) => void) => void;
 };
 
-const INIT_ADVISORY_LOCK_KEY = 1946101274;
+const INIT_ADVISORY_LOCK_KEY = 1946101275;
 const INVENTORY_SYNC_MIGRATION = `
 -- Additive inventory synchronization alignment. Safe on fresh and existing staging DBs.
 ALTER TABLE inventory_movements ADD COLUMN IF NOT EXISTS ref_sale_id BIGINT;
@@ -224,21 +232,28 @@ function sessionTokenHash(token: string): string {
 export class PostgresStore implements Store {
   readonly mode = "postgres" as const;
   private pool: PoolLike;
-  private ready: Promise<void>;
+  private ready?: Promise<void>;
 
   constructor(pool: PoolLike) {
     this.pool = pool;
-    this.ready = this.init();
+  }
+
+  private ensureReady(): Promise<void> {
+    // Share one startup attempt and let a later request recover from a transient failure.
+    return this.ready ??= this.init().catch(error => {
+      this.ready = undefined;
+      throw error;
+    });
   }
 
   private async q(text: string, params: unknown[] = []): Promise<Record<string, unknown>[]> {
-    await this.ready;
+    await this.ensureReady();
     const res = await this.pool.query(text, params);
     return res.rows;
   }
 
   private async withTransaction<T>(fn: (query: QueryRunner) => Promise<T>): Promise<T> {
-    await this.ready;
+    await this.ensureReady();
     if (!this.pool.connect) throw new Error("TRANSACTIONS_UNAVAILABLE");
     const client = await this.pool.connect();
     const query: QueryRunner = async (text, params = []) => (await client.query(text, params)).rows;
@@ -353,17 +368,26 @@ export class PostgresStore implements Store {
     }
     const client = await this.pool.connect();
     const query: QueryRunner = async (text, params = []) => (await client.query(text, params)).rows;
-    let locked = false;
+    let discard = false;
+    // A transaction pool can switch backends between statements. Keep bootstrap
+    // and its lock on one backend, using a key distinct from old session locks.
     try {
-      await query("SELECT pg_advisory_lock($1::bigint)", [INIT_ADVISORY_LOCK_KEY]);
-      locked = true;
+      await query("BEGIN");
+      await query("SET LOCAL lock_timeout = '4s'");
+      await query("SET LOCAL statement_timeout = '8s'");
+      await query("SELECT pg_advisory_xact_lock($1::bigint)", [INIT_ADVISORY_LOCK_KEY]);
       await this.initWithQuery(query);
-    } finally {
+      await query("COMMIT");
+    } catch (error) {
       try {
-        if (locked) await query("SELECT pg_advisory_unlock($1::bigint)", [INIT_ADVISORY_LOCK_KEY]);
-      } finally {
-        client.release();
+        await query("ROLLBACK");
+      } catch {
+        discard = true;
+        throw error;
       }
+      throw error;
+    } finally {
+      client.release(discard);
     }
   }
   // -- settings helpers ------------------------------------------------------
@@ -623,6 +647,15 @@ export class PostgresStore implements Store {
     return this.getProduct(id);
   }
 
+  async stockTotal(productIds: number[]): Promise<number> {
+    const rows = await this.q(
+      `SELECT COALESCE(SUM(m.qty_delta),0) AS total FROM inventory_movements m
+       JOIN product_variants v ON v.id=m.variant_id
+       WHERE m.business_id=$1 AND v.product_id = ANY($2::bigint[])`,
+      [BUSINESS_ID, productIds],
+    );
+    return Number(rows[0].total);
+  }
   async stockOf(productId: number): Promise<number> {
     const rows = await this.q(
       "SELECT COALESCE(SUM(m.qty_delta),0) AS total FROM inventory_movements m JOIN product_variants v ON v.id=m.variant_id WHERE m.business_id=$1 AND v.product_id=$2",
@@ -1557,10 +1590,20 @@ export async function getStore(): Promise<Store> {
   }
   // pg is imported lazily so the memory path never needs the dependency.
   const pg = (await import("pg")) as unknown as {
-    default: { Pool: new (opts: { connectionString: string }) => PoolLike };
+    default: { Pool: new (opts: PoolOptions) => PoolLike };
   };
-  const PoolCtor = pg.default?.Pool ?? (pg as unknown as { Pool: new (opts: { connectionString: string }) => PoolLike }).Pool;
-  const pool = new PoolCtor({ connectionString: url });
+  const PoolCtor = pg.default?.Pool ?? (pg as unknown as { Pool: new (opts: PoolOptions) => PoolLike }).Pool;
+  const pool = new PoolCtor({
+    connectionString: url,
+    // Bound connection and query waits so a transient Neon/network issue
+    // returns a retryable staging-unavailable result instead of a 300-second
+    // Vercel function timeout.
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
+    query_timeout: 30_000,
+    statement_timeout: 30_000,
+    max: 2,
+  });
   // A rejected idle-client error must not terminate a Vercel function
   // without giving the route a chance to return a truthful 503/health result.
   pool.on?.("error", () => undefined);

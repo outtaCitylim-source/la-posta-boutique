@@ -6,7 +6,7 @@
 // La Posta VIP · 1 point per $1; receipts show LP-xxxx numbers.
 import RegisterPad from './RegisterPad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Text, TextInput, TouchableOpacity, Vibration, View } from 'react-native';
+import { Alert, AppState, Text, TextInput, TouchableOpacity, Vibration, View } from 'react-native';
 import { api, ApiError, CreateSaleInput, LookupResult, PaymentMethod, Product, SaleItem, newClientRef } from '../api';
 import { getQueuedSales, queueSale, QueuedSale, syncQueuedSales as syncQueuedSalesWithApi } from '../offlineQueue';
 import { useApp } from '../store';
@@ -89,6 +89,16 @@ export default function Register() {
   useEffect(() => {
     void refreshQueuedSales();
   }, [refreshQueuedSales]);
+
+  useEffect(() => {
+    if (!queuedSales.length || syncing || busy || queuedSales[0].lastError) return;
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') {
+        void syncQueuedSales().catch(() => setError('Check waiting sales and retry sync.'));
+      }
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [queuedSales, syncing, busy, syncQueuedSales]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const query = searchQuery.trim().toLowerCase();
@@ -280,7 +290,9 @@ export default function Register() {
         <View style={[s.card, { borderColor: colors.warning }]}>
           <Text style={type.h3}>Waiting to send: {queuedSales.length}</Text>
           <Text style={[type.small, { marginTop: 4 }]}>
-            Cash/check sales are stored securely on this device until the staging API reconnects.
+            {queuedSales[0].lastError
+              ? 'First ticket needs review. ' + queuedSales[0].lastError
+              : 'Saved on this device. The open register retries every 30 seconds.'}
           </Text>
           <SecondaryButton
             label={syncing ? 'Syncing…' : 'Sync waiting sales'}
