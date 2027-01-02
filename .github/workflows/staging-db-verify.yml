@@ -111,14 +111,14 @@ jobs:
             export "$key=$(printf '%s' "$encoded" | base64 --decode)"
           done < <(load_libpq_env STAGING_DATABASE_URL)
           pg_isready --host="$PGHOST" --port="$PGPORT" --username="$PGUSER" --dbname="$PGDATABASE"
-          pg_dump --format=custom --no-owner --file=/tmp/la-posta-staging.dump
+          pg_dump --format=custom --no-owner --no-acl --file=/tmp/la-posta-staging.dump
           test -s /tmp/la-posta-staging.dump
           pg_restore --list /tmp/la-posta-staging.dump > /tmp/la-posta-dump-list.txt
 
           while IFS='=' read -r key encoded; do
             export "$key=$(printf '%s' "$encoded" | base64 --decode)"
           done < <(load_libpq_env STAGING_RESTORE_DATABASE_URL)
-          pg_restore --clean --if-exists --no-owner --dbname="$PGDATABASE" /tmp/la-posta-staging.dump
+          pg_restore --clean --if-exists --no-owner --no-acl --dbname="$PGDATABASE" /tmp/la-posta-staging.dump
           DATABASE_URL="$STAGING_RESTORE_DATABASE_URL" node scripts/verify-staging-db.mjs | tee /tmp/la-posta-restore-verify.json
 
       - name: Upload database verification evidence
