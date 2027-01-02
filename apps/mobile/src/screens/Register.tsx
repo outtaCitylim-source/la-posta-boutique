@@ -6,12 +6,23 @@
 // La Posta VIP · 1 point per $1; receipts show LP-xxxx numbers.
 import RegisterPad from './RegisterPad';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Text, TextInput, TouchableOpacity, Vibration, View } from 'react-native';
 import { api, ApiError, CreateSaleInput, LookupResult, PaymentMethod, Product, SaleItem, newClientRef } from '../api';
 import { getQueuedSales, queueSale, QueuedSale, syncQueuedSales as syncQueuedSalesWithApi } from '../offlineQueue';
 import { useApp } from '../store';
 import { colors, money, s, type } from '../theme';
 import { Empty, PrimaryButton, ScrollScreen, SecondaryButton } from '../components/ui';
+
+function formatPhoneNumber(value: string) {
+  const digits = value.replace(/\D/g, '');
+  const national = digits.startsWith('1') ? digits.slice(1) : digits;
+  if (national.length > 10) return value;
+  const prefix = digits.startsWith('1') ? '1 ' : '';
+  if (!national) return digits;
+  if (national.length < 4) return prefix + national;
+  return prefix + '(' + national.slice(0, 3) + ') ' + national.slice(3, 6)
+    + (national.length > 6 ? '-' + national.slice(6) : '');
+}
 
 const METHODS: { id: PaymentMethod; label: string; note: string }[] = [
   { id: 'cash', label: 'Cash', note: 'Paid on the spot.' },
@@ -79,7 +90,10 @@ export default function Register() {
     void refreshQueuedSales();
   }, [refreshQueuedSales]);
 
-  const priced = products.filter((p) => !p.hidden && p.priceCents !== null && p.stock > 0);
+  const [searchQuery, setSearchQuery] = useState("");
+  const query = searchQuery.trim().toLowerCase();
+  const priced = products.filter((p) => !p.hidden && p.priceCents !== null && p.stock > 0 &&
+    (!query || p.name.toLowerCase().includes(query) || p.category?.toLowerCase().includes(query)));
   const subtotal = ticket.reduce((sum, l) => sum + (l.product.priceCents ?? 0) * l.qty, 0);
   const manualDiscount = Math.round((subtotal * Math.min(100, Math.max(0, Number(discountPct) || 0))) / 100);
   const fifthDiscountCents = method === 'cash' && (lookup?.visits ?? 0) >= 4 ? Math.min(500, subtotal - manualDiscount) : 0;
@@ -98,6 +112,7 @@ export default function Register() {
       setError('All available units are already on this ticket.'); return;
     }
     setError('');
+    Vibration.vibrate(10);
     setTicket((t) => {
       const i = t.findIndex((l) => l.product.id === product.id && l.size === size);
       if (i >= 0) {
@@ -350,7 +365,7 @@ export default function Register() {
             style={[s.input, { flex: 1, marginRight: 8 }]}
             value={phone}
             editable={!looking && !busy}
-            onChangeText={v => { clearMember(); setPhone(v); }}
+            onChangeText={v => { clearMember(); setPhone(formatPhoneNumber(v)); }}
             placeholder="Customer phone"
             placeholderTextColor={colors.muted}
             keyboardType="phone-pad"
@@ -473,7 +488,9 @@ export default function Register() {
 
       {/* Add items */}
       <Text style={[type.h2, { marginTop: 20, marginBottom: 10 }]}>Add items</Text>
-      {priced.length === 0 ? (
+      <TextInput style={s.input} accessibilityLabel="Search products" placeholder="Search by name or category"
+        value={searchQuery} onChangeText={setSearchQuery} />
+      {query && priced.length === 0 ? <Empty label="No matching items in stock." /> : priced.length === 0 ? (
         <Empty label="No priced items in stock yet — Dana sets prices first." />
       ) : (
         priced.map((p) => (

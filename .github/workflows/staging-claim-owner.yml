@@ -1,0 +1,32 @@
+name: La Posta staging owner claim (one-time setup)
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: la-posta-staging-database-operations
+  cancel-in-progress: false
+
+jobs:
+  claim:
+    name: Claim staging owner place with stored secret PIN
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      STAGING_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+      STAGING_OWNER_ID: ${{ secrets.STAGING_OWNER_ID }}
+      STAGING_OWNER_PIN: ${{ secrets.STAGING_OWNER_PIN }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Claim owner place and verify login
+        run: node scripts/claim-staging-owner.mjs

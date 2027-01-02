@@ -1,0 +1,35 @@
+name: La Posta staging owner PIN set (one-time)
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: la-posta-staging-database-operations
+  cancel-in-progress: false
+
+jobs:
+  set_pin:
+    name: Set staging owner PIN from stored secret
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      STAGING_OWNER_PIN: ${{ secrets.STAGING_OWNER_PIN }}
+      STAGING_API_BASE_URL: https://la-posta-boutique-staging.vercel.app
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install dependencies for the PIN set script
+        run: npm ci --ignore-scripts --omit=optional --no-audit --no-fund
+
+      - name: Set staging owner PIN and verify login
+        run: node scripts/set-staging-owner-pin.mjs
