@@ -25,7 +25,19 @@ function randomPin(): string {
 }
 
 test("postgres claim, claim recovery, and photo response", { skip: !TEST_URL }, async () => {
-  const pool = new pg.Pool({ connectionString: TEST_URL });
+  // Own database, like the bootstrap-recovery test below: CI runs every
+  // TEST_DATABASE_URL test file in parallel against one shared database,
+  // and the inventory suite bootstraps and claims the same seeded staff —
+  // sharing a database makes both suites flake (an owner claim from the
+  // other file turns this file's first claim into a 409, and vice versa).
+  const dbName = `laposta_fixes_${randomInt(100000, 999999)}`;
+  const adminUrl = new URL(TEST_URL!);
+  adminUrl.pathname = "/postgres";
+  const admin = new pg.Pool({ connectionString: adminUrl.toString() });
+  await admin.query(`CREATE DATABASE ${dbName}`);
+  const testUrl = new URL(TEST_URL!);
+  testUrl.pathname = `/${dbName}`;
+  const pool = new pg.Pool({ connectionString: testUrl.toString() });
   try {
     const probe = await pool.query(
       "SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','S','f')",
@@ -92,6 +104,8 @@ test("postgres claim, claim recovery, and photo response", { skip: !TEST_URL }, 
     assert.equal((removed.body as { product: { imageKey: string | null } }).product.imageKey, null);
   } finally {
     await pool.end();
+    await admin.query(`DROP DATABASE ${dbName}`);
+    await admin.end();
   }
 });
 
