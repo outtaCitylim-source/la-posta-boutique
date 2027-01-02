@@ -2,6 +2,21 @@ name: La Posta Android emulator smoke
 
 'on':
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/android-emulator-smoke.yml
+      - apps/mobile/src/**
+      - apps/mobile/app.json
+      - apps/mobile/app.config.js
+      - apps/mobile/src/runtimeConfig.ts
+      - apps/mobile/eas.json
+      - apps/mobile/package.json
+      - apps/mobile/package-lock.json
+      - apps/mobile/android/**
+      - scripts/verify-eas-staging-config.mjs
+      - scripts/android-emulator-inspect.sh
   push:
     branches:
       - main
