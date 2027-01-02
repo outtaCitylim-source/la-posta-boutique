@@ -107,6 +107,14 @@ type PoolClientLike = {
   query: (text: string, params?: unknown[]) => Promise<QueryResult>;
   release: () => void;
 };
+type PoolOptions = {
+  connectionString: string;
+  connectionTimeoutMillis?: number;
+  idleTimeoutMillis?: number;
+  query_timeout?: number;
+  statement_timeout?: number;
+  max?: number;
+};
 type PoolLike = {
   query: (text: string, params?: unknown[]) => Promise<QueryResult>;
   connect?: () => Promise<PoolClientLike>;
@@ -355,7 +363,16 @@ export class PostgresStore implements Store {
     const query: QueryRunner = async (text, params = []) => (await client.query(text, params)).rows;
     let locked = false;
     try {
-      await query("SELECT pg_advisory_lock($1::bigint)", [INIT_ADVISORY_LOCK_KEY]);
+      // Do not let a cold-start initializer wait for an abandoned or slow
+      // session forever. A losing initializer fails fast; the health handler
+      // drops its rejected store promise and the next request can retry.
+      const lockRows = await query(
+        "SELECT pg_try_advisory_lock($1::bigint) AS locked",
+        [INIT_ADVISORY_LOCK_KEY],
+      );
+      if (lockRows[0]?.locked !== true && lockRows[0]?.locked !== "t") {
+        throw new Error("INIT_LOCK_BUSY");
+      }
       locked = true;
       await this.initWithQuery(query);
     } finally {
@@ -1557,10 +1574,20 @@ export async function getStore(): Promise<Store> {
   }
   // pg is imported lazily so the memory path never needs the dependency.
   const pg = (await import("pg")) as unknown as {
-    default: { Pool: new (opts: { connectionString: string }) => PoolLike };
+    default: { Pool: new (opts: PoolOptions) => PoolLike };
   };
-  const PoolCtor = pg.default?.Pool ?? (pg as unknown as { Pool: new (opts: { connectionString: string }) => PoolLike }).Pool;
-  const pool = new PoolCtor({ connectionString: url });
+  const PoolCtor = pg.default?.Pool ?? (pg as unknown as { Pool: new (opts: PoolOptions) => PoolLike }).Pool;
+  const pool = new PoolCtor({
+    connectionString: url,
+    // Bound connection and query waits so a transient Neon/network issue
+    // returns a retryable staging-unavailable result instead of a 300-second
+    // Vercel function timeout.
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
+    query_timeout: 30_000,
+    statement_timeout: 30_000,
+    max: 2,
+  });
   // A rejected idle-client error must not terminate a Vercel function
   // without giving the route a chance to return a truthful 503/health result.
   pool.on?.("error", () => undefined);
